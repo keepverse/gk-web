@@ -737,6 +737,22 @@ export class BattlefieldScene extends Phaser.Scene {
     }
   }
 
+  /** World hex (playable coords) → screen px relative to the canvas parent.
+   * Used to anchor the DOM forecast card when intent was locked from the
+   * keyboard (no pointer position exists to pin to). */
+  hexToScreen(hex: { x: number; y: number }): { x: number; y: number } | null {
+    const field = this.geometry.fromPlayable(hex);
+    const world = this.geometry.hexToPixel(field);
+    const cam = this.cameras.main;
+    const origin = cam.worldView;
+    const view = {
+      x: (world.x - origin.x) * cam.zoom,
+      y: (world.y - origin.y) * cam.zoom,
+    };
+    if (!Number.isFinite(view.x) || !Number.isFinite(view.y)) return null;
+    return view;
+  }
+
   /** Centre the camera on one stack (double-click chip / `C` key affordances). */
   centerOnActor(key: string): void {
     const c = this.unitContainers.get(key);

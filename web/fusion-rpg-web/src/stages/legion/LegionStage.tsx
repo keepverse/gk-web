@@ -121,6 +121,8 @@ export function LegionStage() {
   // S6 PIN position: forecast card anchor frozen at the moment intent locks (gate M1).
   const [pinnedCardPos, setPinnedCardPos] = useState<{ x: number; y: number } | null>(null);
   const mousePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const kbCursorRef = useRef<{ x: number; y: number } | null>(null);
+  const lastLockWasKeyboardRef = useRef(false);
   const [hint, setHint] = useState<string | null>(null);
   const lastInspectClick = useRef<{ key: string; at: number } | null>(null);
   const hexClickRef = useRef<(h: { x: number; y: number } | null) => void>(() => {});
@@ -150,6 +152,7 @@ export function LegionStage() {
           ) => void;
           setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
           centerOnActor?: (key: string) => void;
+          hexToScreen?: (hex: { x: number; y: number }) => { x: number; y: number } | null;
         })
       : null;
 
@@ -241,6 +244,7 @@ export function LegionStage() {
     setArmedActionId(null);
     setIntentDest(null);
     setIntentTargetKey(null);
+    setPinnedCardPos(null);
     setLegal(null);
     setHint(null);
     setKbCursor(null);
@@ -484,7 +488,19 @@ export function LegionStage() {
   const applyIntent = (dest: { x: number; y: number } | null, target: string | null) => {
     setIntentDest(dest);
     setIntentTargetKey(target);
-    setPinnedCardPos(target ? { ...mousePosRef.current } : null);
+    if (!target) {
+      setPinnedCardPos(null);
+    } else {
+      // Keyboard lock has no pointer position: anchor to the locked hex on screen
+      // when a keyboard cursor is active; mouse lock keeps the pointer position.
+      const kbHex = kbCursorRef.current;
+      const sceneForAnchor = getBattlefieldScene();
+      const screenPos =
+        kbHex && sceneForAnchor?.hexToScreen && lastLockWasKeyboardRef.current
+          ? sceneForAnchor.hexToScreen(kbHex)
+          : null;
+      setPinnedCardPos(screenPos ?? { ...mousePosRef.current });
+    }
     const scene = getBattlefieldScene();
     scene?.setIntentPlayable?.(dest);
     if (!target) scene?.setApproachPlayable?.(null);
@@ -526,6 +542,7 @@ export function LegionStage() {
   };
 
   const handleHexClick = (hex: { x: number; y: number } | null) => {
+    lastLockWasKeyboardRef.current = false;
     if (!hex || !session || session.isFinished || busy) return;
     const key = stackAt(hex);
     if (armedDef) {
@@ -668,7 +685,10 @@ export function LegionStage() {
         if (intentDest || intentTargetKey) commitIntent();
         else if (armedDef && (armedDef.command === "wait" || armedDef.command === "defend"))
           void step(armedDef.id);
-        else if (kbCursor) handleHexClick(kbCursor);
+        else if (kbCursor) {
+          lastLockWasKeyboardRef.current = true;
+          handleHexClick(kbCursor);
+        }
       } else if (k === "Escape") {
         cancelOneStep();
       } else if (k === "c" || k === "C") {
@@ -688,6 +708,7 @@ export function LegionStage() {
           y: Math.max(0, Math.min(10, base.y + d.y)),
         };
         setKbCursor(next);
+        kbCursorRef.current = next;
         setHoverHex(next);
         getBattlefieldScene()?.setPlayableSelected?.(next);
       }
