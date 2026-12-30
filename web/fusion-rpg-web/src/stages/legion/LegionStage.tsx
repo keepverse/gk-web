@@ -14,6 +14,13 @@ import type {
   LegionUnitView,
 } from "./legionTypes";
 import { VISUAL_TOKENS, visualTokenCssDeclarations } from "@/game/battlefield/visualTokens";
+import {
+  getMotionSettings,
+  motionSettle,
+  onMotionSettingsChange,
+  setMotionSettings,
+  type MotionSettings,
+} from "@/game/battlefield/motionSettings";
 
 /**
  * The legion stage — `#/legion-battle`. Keepverse's own army-battle surface.
@@ -46,6 +53,8 @@ export function LegionStage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const [motion, setMotion] = useState<MotionSettings>(() => getMotionSettings());
+  useEffect(() => onMotionSettingsChange(setMotion), []);
   const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -285,7 +294,7 @@ export function LegionStage() {
     async (outcomes: LegionStepEnvelopeView["outcomes"]) => {
       for (const o of outcomes ?? []) {
         syncSceneActors(o.state, o.state.activeKey);
-        await new Promise((r) => setTimeout(r, 420));
+        await new Promise((r) => setTimeout(r, motionSettle(420)));
       }
       if (sessionRef.current) syncSceneActors(sessionRef.current, sessionRef.current.activeKey);
     },
@@ -1197,6 +1206,37 @@ export function LegionStage() {
                 <div>Enter: {_(msg`confirm`)} · Esc / right-click: {_(msg`step back`)}</div>
                 <div>{_(msg`Click hex`)}: {_(msg`inspect (double-click centres)`)}</div>
                 <div>Arrows: {_(msg`move cursor`)} · C: {_(msg`centre on active stack`)}</div>
+                <div className="mt-2 border-t border-amber-200/20 pt-2" data-testid="legion-motion-settings">
+                  <div className="flex items-center justify-between gap-2">
+                    <span>{_(msg`Animation speed`)}</span>
+                    <span className="flex gap-1">
+                      {([0.5, 1, 2] as const).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          data-testid={`legion-motion-speed-${s}`}
+                          onClick={() => setMotionSettings({ speed: s })}
+                          className={`rounded-sm border px-1.5 py-0.5 ${
+                            motion.speed === s
+                              ? "border-amber-300 bg-amber-500/70 text-black"
+                              : "border-amber-200/30 text-amber-100/80"
+                          }`}
+                        >
+                          {s}×
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                  <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2">
+                    <span>{_(msg`Reduced motion`)}</span>
+                    <input
+                      type="checkbox"
+                      data-testid="legion-motion-reduced"
+                      checked={motion.reducedMotion}
+                      onChange={(e) => setMotionSettings({ reducedMotion: e.target.checked })}
+                    />
+                  </label>
+                </div>
               </div>
             )}
             <div className="flex items-center gap-2 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm">

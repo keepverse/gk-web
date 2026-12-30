@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { VISUAL_TOKENS } from "../visualTokens";
+import { motionDuration, motionShake } from "../motionSettings";
 import { createBoardLayers, type BoardLayers } from "@/game/board/BoardLayers";
 import { ClipStage, type ClipScene } from "@/game/presentation/ClipStage";
 import { clipKey } from "@/game/presentation/clip";
@@ -646,7 +647,14 @@ export class BattlefieldScene extends Phaser.Scene {
     g.lineStyle(3, VISUAL_TOKENS.stateIntent, 1);
     g.strokePoints(pts, true);
     g.setAlpha(1);
-    this.tweens.add({ targets: g, alpha: 0.55, duration: 520, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.tweens.add({
+      targets: g,
+      alpha: 0.55,
+      duration: Math.max(1, motionDuration(520)),
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
   }
 
   /** Approach-landing preview (playable coords): dashed hexagon (distinct from intent). */
@@ -823,7 +831,7 @@ export class BattlefieldScene extends Phaser.Scene {
           targets: container,
           x: cx,
           y: cy,
-          duration: Math.max(180, (movedDist / 340) * 1000),
+          duration: motionDuration(Math.max(180, (movedDist / 340) * 1000)),
           ease: "Linear",
           onComplete: () => {
             const sprite1 = this.unitSprites.get(a.key);
@@ -931,7 +939,7 @@ export class BattlefieldScene extends Phaser.Scene {
           targets: attackerContainer,
           x: attackerContainer.x + (dx / len) * 26,
           y: attackerContainer.y + (dy / len) * 14,
-          duration: 160,
+          duration: Math.max(1, motionDuration(160)) * (motionShake(1) === 0 ? 0 : 1),
           yoyo: true,
           ease: "Quad.easeOut",
         });
@@ -943,7 +951,7 @@ export class BattlefieldScene extends Phaser.Scene {
         if (!c || !sprite || !actor) continue;
         this.playGroup(sprite, actor.unitId, 3, false);
         sprite.setTint(0xff6b6b);
-        this.time.delayedCall(200, () => {
+        this.time.delayedCall(motionDuration(200), () => {
           if (sprite.active) sprite.setTint(actor.survived ? 0xffffff : 0x777777);
         });
         const floater = this.add
