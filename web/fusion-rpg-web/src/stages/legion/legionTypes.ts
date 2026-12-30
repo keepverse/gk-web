@@ -59,15 +59,27 @@ export type LegionSessionView = {
 /** Wire action reference is the pack-declared action id (data-driven) — the stage
  * renders whatever the active unit declares, never a hardcoded vocabulary. */
 
+/** One forecast-bearing legal target (`GET /api/legion/sessions/{id}/legal`, T1.2). */
+export type LegionLegalTargetView = {
+  targetKey: string;
+  delivery: string;
+  retaliation: boolean;
+  targetUnits: number;
+  targetHp: number;
+  damageMin?: number;
+  damageMax?: number;
+  killsMin?: number;
+  killsMax?: number;
+  retaliationDamageMin?: number;
+  retaliationDamageMax?: number;
+  hitChanceMilli?: number;
+  rangeBand?: string;
+  shotsLeft?: number;
+};
+
 /** Server legal surface for the active stack (`GET /api/legion/sessions/{id}/legal`). */
 export type LegionLegalView = {
   activeKey: string | null;
   moves: { col: number; row: number; cost: number }[];
-  targets: {
-    targetKey: string;
-    delivery: string;
-    retaliation: boolean;
-    targetUnits: number;
-    targetHp: number;
-  }[];
+  targets: LegionLegalTargetView[];
 };

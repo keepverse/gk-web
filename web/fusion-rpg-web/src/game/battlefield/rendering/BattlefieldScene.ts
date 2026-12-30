@@ -189,6 +189,8 @@ export class BattlefieldScene extends Phaser.Scene {
   private unitSprites = new Map<string, Phaser.GameObjects.Sprite>();
   private selectionRing: Phaser.GameObjects.Graphics | null = null;
   private legalG: Phaser.GameObjects.Graphics | null = null;
+  private intentG: Phaser.GameObjects.Graphics | null = null;
+  private approachG: Phaser.GameObjects.Graphics | null = null;
   private pendingSync: { actors: BattlefieldActorSync[]; selectedKey: string | null } | null = null;
   private pendingLegal: {
     moves: { x: number; y: number }[];
@@ -296,9 +298,10 @@ export class BattlefieldScene extends Phaser.Scene {
 
   /**
    * Free-viewport camera (field size is configuration, never assumed to fit):
-   * initial framing zooms to fit only when the whole field is smaller than the
-   * viewport; a larger field starts at native 1:1 pixels centered — the player
-   * pans/zooms from there. Resize refits only until the user takes the camera over.
+   * initial framing always fits the whole field (the player must see both armies
+   * before acting — audit W0 D9); afterwards the camera is free (drag pan, wheel
+   * zoom-to-pointer) and oversized fields are explored by moving it, never by
+   * shrinking the layout system. Resize refits only until the user takes over.
    */
   private frameField(): void {
     const size = this.geometry.fieldPixelSize();
@@ -306,7 +309,7 @@ export class BattlefieldScene extends Phaser.Scene {
     const margin = 240;
     cam.setBounds(-margin, -margin, size.width + margin * 2, size.height + margin * 2);
     const fitZoom = Math.min(this.scale.width / size.width, this.scale.height / size.height);
-    cam.setZoom(fitZoom >= 1 ? Math.min(fitZoom, 1.5) : 1);
+    cam.setZoom(Math.min(fitZoom, 1.5));
     cam.centerOn(size.width / 2, size.height / 2);
   }
 
@@ -340,6 +343,10 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers.units.add(this.selectionRing);
     this.legalG = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.legalG);
+    this.approachG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.approachG);
+    this.intentG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.intentG);
     this.redrawLegal();
     if (this.pendingLegal) {
       const pending = this.pendingLegal;
@@ -603,6 +610,61 @@ export class BattlefieldScene extends Phaser.Scene {
     this.redrawOverlay();
   }
 
+  /** Keyboard cursor (playable coords from the host; converted to field here). */
+  setPlayableSelected(hex: { x: number; y: number } | null): void {
+    this.selected = hex ? this.geometry.fromPlayable(hex) : null;
+    this.redrawOverlay();
+  }
+
+  /** Intent-locked hex (playable coords): closed hexagon pulse outline (states spec §4). */
+  setIntentPlayable(hex: { x: number; y: number } | null): void {
+    if (!this.intentG) return;
+    const g = this.intentG;
+    g.clear();
+    this.tweens.killTweensOf(g);
+    if (!hex) return;
+    const field = this.geometry.fromPlayable(hex);
+    const c = this.geometry.hexToPixel(field);
+    const pts = this.geometry.polygon(field).map((pt) => {
+      const dx = pt.x - c.x;
+      const dy = pt.y - c.y;
+      return new Phaser.Math.Vector2(c.x + dx * 1.12, c.y + dy * 1.12);
+    });
+    g.lineStyle(3, 0xffb347, 1);
+    g.strokePoints(pts, true);
+    g.setAlpha(1);
+    this.tweens.add({ targets: g, alpha: 0.55, duration: 520, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  }
+
+  /** Approach-landing preview (playable coords): dashed hexagon (distinct from intent). */
+  setApproachPlayable(hex: { x: number; y: number } | null): void {
+    if (!this.approachG) return;
+    const g = this.approachG;
+    g.clear();
+    if (!hex) return;
+    const field = this.geometry.fromPlayable(hex);
+    const c = this.geometry.hexToPixel(field);
+    const pts = this.geometry.polygon(field).map((pt) => {
+      const dx = pt.x - c.x;
+      const dy = pt.y - c.y;
+      return new Phaser.Math.Vector2(c.x + dx * 1.08, c.y + dy * 1.08);
+    });
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[(i + 1) % pts.length]!;
+      g.lineStyle(2, 0xf5f0e1, 0.9);
+      g.lineBetween(a.x, a.y, a.x + (b.x - a.x) * 0.55, a.y + (b.y - a.y) * 0.55);
+    }
+  }
+
+  /** Centre the camera on one stack (double-click chip / `C` key affordances). */
+  centerOnActor(key: string): void {
+    const c = this.unitContainers.get(key);
+    if (!c) return;
+    this.userMovedCamera = true;
+    this.cameras.main.pan(c.x, c.y, 420, "Quad.easeOut");
+  }
+
   /**
    * Sync stack sprites from a session snapshot (placeholder rendering milestone):
    * create/move/fade unit containers in the units layer, count badge per stack,
@@ -675,7 +737,12 @@ export class BattlefieldScene extends Phaser.Scene {
       } else {
         container.setPosition(cx, cy);
       }
-      container.setDepth(cy);
+      // Why not setDepth(cy): Phaser sorts by absolute depth across the display
+      // list, so a world-y depth here (hundreds) can fall *below* objects added
+      // later at depth 0 — the streamed backdrop (depth -1000, added first, reset
+      // by setTexture is fine) — and, once layers exist, relative order inside the
+      // units layer is what matters. Keep children near 0; the layer decides.
+      container.setDepth(0);
       const prevHp = this.prevHp.get(a.key);
       if (prevHp !== undefined && a.hpRemaining < prevHp) hitTargets.push({ key: a.key, amount: prevHp - a.hpRemaining });
       const prevSurvived = this.prevSurvived.get(a.key);
@@ -701,11 +768,6 @@ export class BattlefieldScene extends Phaser.Scene {
         hpBar.fillStyle(a.side === "squad" ? 0x7bd88a : 0xe05c5c, 1);
         hpBar.fillRect(-17, -111, 34 * frac, 3);
       }
-      if (a.key === selectedKey && this.selectionRing) {
-        this.selectionRing.clear();
-        this.selectionRing.lineStyle(3, 0xffd75e, 1);
-        this.selectionRing.strokeCircle(cx, cy, 40);
-      }
     }
     for (const [key, container] of this.unitContainers) {
       if (!seen.has(key)) {
@@ -718,12 +780,36 @@ export class BattlefieldScene extends Phaser.Scene {
         this.hpBars.delete(key);
       }
     }
+    // Shape-coded markers (states spec §1/§4.5): active = dashed gold ring,
+    // inspected = parchment corner brackets. Never colour alone, never concentric.
+    if (this.selectionRing) {
+      const g = this.selectionRing;
+      g.clear();
+      const inspected = selectedKey ? this.unitContainers.get(selectedKey) : undefined;
+      if (inspected) {
+        const cx = inspected.x;
+        const cy = inspected.y;
+        const half = 36;
+        const arm = 13;
+        g.lineStyle(3, 0xf5f0e1, 0.95);
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+          g.lineBetween(cx + sx * half, cy + sy * half, cx + sx * (half - arm), cy + sy * half);
+          g.lineBetween(cx + sx * half, cy + sy * half, cx + sx * half, cy + sy * (half - arm));
+        }
+      }
+    }
     if (this.activeRing) {
-      this.activeRing.clear();
+      const g = this.activeRing;
+      g.clear();
       const active = activeKey ? this.unitContainers.get(activeKey) : undefined;
       if (active) {
-        this.activeRing.lineStyle(2, 0x7bd8ff, 0.9);
-        this.activeRing.strokeCircle(active.x, active.y, 34);
+        g.lineStyle(3, 0xf2b63d, 1);
+        for (let i = 0; i < 8; i++) {
+          const start = (i * Math.PI) / 4 + 0.12;
+          g.beginPath();
+          g.arc(active.x, active.y, 36, start, start + Math.PI / 4 - 0.24, false);
+          g.strokePath();
+        }
       }
     }
 
@@ -833,6 +919,10 @@ export class BattlefieldScene extends Phaser.Scene {
       this.redrawOverlay();
       this.redrawLegal();
       this.events.emit("hex-hover", hex);
+      const onHovered = this.registry.get("onHexHovered") as
+        | ((h: { x: number; y: number } | null) => void)
+        | undefined;
+      onHovered?.(hex ? this.geometry.toPlayable(hex) : null);
     }
   }
 
@@ -848,10 +938,11 @@ export class BattlefieldScene extends Phaser.Scene {
     this.events.emit("hex-selected", hex);
     // Registry callback is the host-facing seam (scene events alone proved
     // unreliable to subscribe to before boot in this Phaser version's lifecycle).
+    // Hosts receive playable (server) coords, matching legal/snapshot payloads.
     const onSelected = this.registry.get("onHexSelected") as
-      | ((h: HexCoord | null) => void)
+      | ((h: { x: number; y: number } | null) => void)
       | undefined;
-    onSelected?.(hex);
+    onSelected?.(hex ? this.geometry.toPlayable(hex) : null);
   }
 
   private redrawOverlay(): void {
