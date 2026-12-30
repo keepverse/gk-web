@@ -191,6 +191,8 @@ export class BattlefieldScene extends Phaser.Scene {
   private legalG: Phaser.GameObjects.Graphics | null = null;
   private intentG: Phaser.GameObjects.Graphics | null = null;
   private approachG: Phaser.GameObjects.Graphics | null = null;
+  private rangeG: Phaser.GameObjects.Graphics | null = null;
+  private threatG: Phaser.GameObjects.Graphics | null = null;
   private pendingSync: { actors: BattlefieldActorSync[]; selectedKey: string | null } | null = null;
   private pendingLegal: {
     moves: { x: number; y: number }[];
@@ -347,6 +349,10 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers.overlays.add(this.approachG);
     this.intentG = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.intentG);
+    this.rangeG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.rangeG);
+    this.threatG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.threatG);
     this.redrawLegal();
     if (this.pendingLegal) {
       const pending = this.pendingLegal;
@@ -507,6 +513,12 @@ export class BattlefieldScene extends Phaser.Scene {
       if (this.textures.exists("legion-backdrop-streamed")) this.textures.remove("legion-backdrop-streamed");
       this.textures.addCanvas("legion-backdrop-streamed", canvas);
       this.backdropImage?.setTexture("legion-backdrop-streamed");
+      // Streamed art is authored at field pixel size (800×556); scale it to the
+      // configured field so it covers the whole battlefield at any hex size.
+      const field = this.geometry.fieldPixelSize();
+      this.backdropImage
+        ?.setDisplaySize(Math.ceil(field.width), Math.ceil(field.height))
+        .setPosition(0, 0);
     } catch (err) {
       console.warn("[legion] streamed backdrop unavailable, keeping procedural ground:", err);
     }
@@ -654,6 +666,73 @@ export class BattlefieldScene extends Phaser.Scene {
       const b = pts[(i + 1) % pts.length]!;
       g.lineStyle(2, 0xf5f0e1, 0.9);
       g.lineBetween(a.x, a.y, a.x + (b.x - a.x) * 0.55, a.y + (b.y - a.y) * 0.55);
+    }
+  }
+
+  /**
+   * DEC-7 range bands around the active shooter while ranged attack is armed:
+   * solid ring at normal range, dashed ring at max, centred on the firing hex.
+   * Hex-distance rings are drawn as polygon outlines through ring hex centres —
+   * a legible band, not a circle the hex grid would contradict.
+   */
+  setRangeBandsPlayable(
+    centre: { x: number; y: number } | null,
+    normal: number,
+    max: number,
+  ): void {
+    if (!this.rangeG) return;
+    const g = this.rangeG;
+    g.clear();
+    if (!centre) return;
+    const ring = (radius: number, colour: number, dashed: boolean) => {
+      const field = this.geometry.fromPlayable(centre);
+      const c = this.geometry.hexToPixel(field);
+      const pts: Phaser.Math.Vector2[] = [];
+      const steps = Math.max(12, radius * 6);
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        // Hex-shaped ring: radius modulated by angle toward flat-top hex corners.
+        const sector = ((a + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6;
+        const rr = (radius * 58) / Math.max(0.45, Math.cos(sector));
+        pts.push(new Phaser.Math.Vector2(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr));
+      }
+      if (dashed) {
+        g.lineStyle(2, colour, 0.85);
+        for (let i = 0; i < pts.length - 1; i += 2) {
+          g.lineBetween(pts[i]!.x, pts[i]!.y, pts[i + 1]!.x, pts[i + 1]!.y);
+        }
+      } else {
+        g.lineStyle(2, colour, 0.9);
+        g.beginPath();
+        g.moveTo(pts[0]!.x, pts[0]!.y);
+        for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
+        g.strokePath();
+      }
+    };
+    ring(normal, 0x7bd88a, false);
+    if (max > normal) ring(max, 0xffb347, true);
+  }
+
+  /** Threat shade (VCMI hover lesson): tinted footprint of the hovered enemy
+   * with claw-tick border marks; cleared with null. Playable coords in. */
+  setThreatPlayable(cells: { x: number; y: number }[] | null): void {
+    if (!this.threatG) return;
+    const g = this.threatG;
+    g.clear();
+    if (!cells || cells.length === 0) return;
+    for (const cell of cells) {
+      const field = this.geometry.fromPlayable(cell);
+      const pts = this.geometry.polygon(field).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
+      g.fillStyle(0xb04a8a, 0.22);
+      g.fillPoints(pts, true);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i]!;
+        const b = pts[(i + 1) % pts.length]!;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        g.lineStyle(2, 0xd86ab0, 0.9);
+        g.lineBetween(mx - 3, my - 3, mx + 3, my + 3);
+      }
     }
   }
 

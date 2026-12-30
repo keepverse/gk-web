@@ -1,9 +1,16 @@
 /** Wire shapes of `GET /api/legion/units` and `POST /api/legion/battle` (server-owned). */
 
+export type LegionRangeView = {
+  normal: number;
+  max: number;
+  penaltyPerIncrement: number;
+};
+
 export type LegionActionView = {
   id: string;
   name: string;
   command: string;
+  range?: LegionRangeView | null;
 };
 
 export type LegionUnitView = {
@@ -23,6 +30,7 @@ export type LegionUnitView = {
   shots?: number;
   abilities?: string[];
   actions?: LegionActionView[];
+  range?: LegionRangeView | null;
   /** VCMI creature key this unit is dressed as (streamed art), from pack data. */
   artCreature?: string;
 };
@@ -54,6 +62,27 @@ export type LegionSessionView = {
   isFinished: boolean;
   actors: LegionActorView[];
   log: string[];
+  aiStepsThisCall?: number;
+};
+
+/** Playback envelope returned by session create/step (T1.5): final state plus the
+ * ordered per-activation outcomes (incl. wave AI steps) for animation queues. */
+export type LegionStepEnvelopeView = {
+  state: LegionSessionView;
+  outcomes: {
+    attackerKey: string | null;
+    targetKey: string | null;
+    signedDelta: number;
+    retaliated: boolean;
+    movement: {
+      actorKey: string;
+      delivery: string;
+      distance: number;
+      path: { col: number; row: number }[];
+      landing: { col: number; row: number }[];
+    } | null;
+    state: LegionSessionView;
+  }[];
 };
 
 /** Wire action reference is the pack-declared action id (data-driven) — the stage

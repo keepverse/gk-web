@@ -3,11 +3,26 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/render";
 
+const sceneMock = {
+  events: { on: vi.fn() },
+  setGridMode: vi.fn(),
+  syncActors: vi.fn(),
+  showLegal: vi.fn(),
+  attachStreamedArt: vi.fn(),
+  setBackdropFromUrl: vi.fn(async () => {}),
+  setIntentPlayable: vi.fn(),
+  setApproachPlayable: vi.fn(),
+  setPlayableSelected: vi.fn(),
+  setRangeBandsPlayable: vi.fn(),
+  setThreatPlayable: vi.fn(),
+  centerOnActor: vi.fn(),
+};
 const createGameMock = vi.fn(() => ({
   scene: {
     start: vi.fn(),
-    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn(), syncActors: vi.fn(), showLegal: vi.fn(), attachStreamedArt: vi.fn(), setBackdropFromUrl: vi.fn(async () => {}) }),
+    getScene: () => sceneMock,
   },
+  registry: { get: vi.fn(), set: vi.fn() },
 }));
 vi.mock("@/game/createGame", () => ({ createGame: (...a: unknown[]) => createGameMock(...(a as [])) }));
 vi.mock("@/game/destroyGame", () => ({ destroyGame: vi.fn(async () => {}) }));
@@ -26,10 +41,12 @@ import { LegionStage } from "./LegionStage";
 // Action names are deliberately non-standard ("Strike!"/"Hold"/"Guard"): if the
 // buttons render these labels, they provably come from pack data, not hardcoded text.
 const ACTIONS = [
+  { id: "fantasy.move", name: "March!", command: "move" },
   { id: "fantasy.basic-attack", name: "Strike!", command: "attack" },
   { id: "fantasy.wait", name: "Hold", command: "wait" },
   { id: "fantasy.defend", name: "Guard", command: "defend" },
 ];
+const envelope = (state: unknown) => ({ state, outcomes: [] });
 const UNITS = [
   { id: "fantasy.spearman", name: "Spearman", tier: 1, role: "melee", size: "single", flying: false, speed: 4, actions: ACTIONS },
   { id: "fantasy.bowman", name: "Bowman", tier: 2, role: "ranged", size: "single", flying: false, speed: 4, actions: ACTIONS },
@@ -55,17 +72,23 @@ describe("LegionStage (HUD Group A)", () => {
     createGameMock.mockClear();
   });
 
-  it("starts a session, shows turn strip + rosters, and steps the active stack", async () => {
+  it("starts a session, arms from pack actions, locks intent with keyboard, and confirms", async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url.startsWith("/api/legion/units")) return new Response(JSON.stringify(UNITS), { status: 200 });
-      if (url === "/api/legion/sessions" && init?.method === "POST") return new Response(JSON.stringify(STATE1), { status: 200 });
+      if (url === "/api/legion/sessions" && init?.method === "POST") return new Response(JSON.stringify(envelope(STATE1)), { status: 200 });
       if (url.startsWith("/api/legion/sessions/s1/legal")) {
         return new Response(JSON.stringify({ activeKey: "wave:0", moves: [{ col: 13, row: 1, cost: 1 }], targets: [] }), { status: 200 });
       }
       if (url === "/api/legion/sessions/s1/step") {
-        const body = JSON.parse(String(init?.body)) as { actionId: string };
-        expect(body.actionId).toBe("fantasy.basic-attack");
-        return new Response(JSON.stringify(STATE2), { status: 200 });
+        const body = JSON.parse(String(init?.body)) as {
+          actionId: string;
+          destination: { col: number; row: number } | null;
+          targetKey: string | null;
+        };
+        expect(body.actionId).toBe("fantasy.move");
+        expect(body.destination).toEqual({ col: 13, row: 1 });
+        expect(body.targetKey).toBeNull();
+        return new Response(JSON.stringify(envelope(STATE2)), { status: 200 });
       }
       throw new Error(`unexpected fetch ${url}`);
     });
@@ -73,21 +96,32 @@ describe("LegionStage (HUD Group A)", () => {
 
     renderWithProviders(<LegionStage />);
     // Player-facing names only — the pack display name, never the internal id.
-    expect(await screen.findByText(/Spearman t1/)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Start battle" })).toBeTruthy();
     expect(screen.queryByText(/fantasy\.spearman/)).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Start battle" }));
+    expect(await screen.findByTestId("legion-medallion")).toBeTruthy();
     expect(await screen.findByTestId("legion-turn-chip-wave:0")).toBeTruthy();
     expect(screen.getByTestId("legion-roster-squad")).toBeTruthy();
     expect(screen.getByTestId("legion-roster-wave")).toBeTruthy();
     expect(screen.getByText(/Round 1/)).toBeTruthy();
 
+    // BG3-PC targeting (DEC-2): clicking an action ARMS it — it must not execute.
     // The button label is the pack-declared action name, not a hardcoded verb.
-    await userEvent.click(screen.getByRole("button", { name: "Strike!" }));
+    await userEvent.click(screen.getByTestId("legion-action-fantasy.move"));
+    expect(screen.queryByText(/Active.*Spearman/)).toBeNull();
+    expect(await screen.findByText(/Move armed/)).toBeTruthy();
+
+    // Keyboard cursor: active Gryphon head is (14,1); one ArrowLeft reaches (13,1),
+    // Enter locks the intent, a second Enter confirms to the server.
+    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByTestId("legion-intent")).toBeTruthy();
+    await userEvent.keyboard("{Enter}");
     expect(await screen.findByText(/Active.*Spearman/)).toBeTruthy();
     expect(screen.getByTestId("legion-turn-done-wave:0")).toBeTruthy();
     // Foundation contract: exactly one Phaser.Game for the stage's whole life —
     // session steps update state, they never recreate the game.
     expect(createGameMock).toHaveBeenCalledTimes(1);
-  });
+  }, 30_000);
 });

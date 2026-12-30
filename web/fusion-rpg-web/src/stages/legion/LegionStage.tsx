@@ -10,8 +10,10 @@ import type {
   LegionActorView,
   LegionLegalView,
   LegionSessionView,
+  LegionStepEnvelopeView,
   LegionUnitView,
 } from "./legionTypes";
+import { VISUAL_TOKENS } from "@/game/battlefield/visualTokens";
 
 /**
  * The legion stage — `#/legion-battle`. Keepverse's own army-battle surface.
@@ -43,7 +45,7 @@ export function LegionStage() {
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [logOpen, setLogOpen] = useState(true);
+  const [logOpen, setLogOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -106,7 +108,7 @@ export function LegionStage() {
       .catch(() => {});
   }, [sceneReady]);
 
-  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("hidden");
+  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("interactive");
   // Targeting chain state (BG3-PC, states spec S2–S6): armed action, locked intent,
   // hover hex, keyboard cursor. Inspect (inspectedKey) is independent of activation focus.
   const [armedActionId, setArmedActionId] = useState<string | null>(null);
@@ -138,6 +140,12 @@ export function LegionStage() {
           setIntentPlayable?: (hex: { x: number; y: number } | null) => void;
           setApproachPlayable?: (hex: { x: number; y: number } | null) => void;
           setPlayableSelected?: (hex: { x: number; y: number } | null) => void;
+          setRangeBandsPlayable?: (
+            centre: { x: number; y: number } | null,
+            normal: number,
+            max: number,
+          ) => void;
+          setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
           centerOnActor?: (key: string) => void;
         })
       : null;
@@ -168,6 +176,7 @@ export function LegionStage() {
     game.registry.set("onHexHovered", (h: { x: number; y: number } | null) => hexHoverRef.current(h));
     game.scene.start("legion-battlefield", {
       archetypes: archetypes.map((u) => ({ id: u.id, tier: u.tier, role: u.role, flying: u.flying })),
+      gridMode: "interactive",
     });
   }, []);
 
@@ -229,9 +238,14 @@ export function LegionStage() {
     setIntentDest(null);
     setIntentTargetKey(null);
     setLegal(null);
+    setHint(null);
+    setKbCursor(null);
+    setLogOpen(false);
     syncSceneActors(next, next.activeKey);
-    getBattlefieldScene()?.setIntentPlayable?.(null);
-    getBattlefieldScene()?.setApproachPlayable?.(null);
+    const scene = getBattlefieldScene();
+    scene?.setIntentPlayable?.(null);
+    scene?.setApproachPlayable?.(null);
+    scene?.setPlayableSelected?.(null);
     // Group B v1: legal destinations/targets come from the server every activation;
     // the scene only draws them (path preview runs over the server's reachable set).
     if (!next.isFinished) {
@@ -276,7 +290,8 @@ export function LegionStage() {
         const body = (await r.json().catch(() => null)) as { error?: string } | null;
         throw new Error(body?.error ?? `session ${r.status}`);
       }
-      await applyState((await r.json()) as LegionSessionView);
+      const env = (await r.json()) as LegionStepEnvelopeView;
+      await applyState(env.state);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -322,7 +337,9 @@ export function LegionStage() {
         const body = (await r.json().catch(() => null)) as { error?: string } | null;
         throw new Error(body?.error ?? `step ${r.status}`);
       }
-      await applyState((await r.json()) as LegionSessionView);
+      const env = (await r.json()) as LegionStepEnvelopeView;
+      await applyState(env.state);
+      if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -404,6 +421,22 @@ export function LegionStage() {
     hoverHex && legal
       ? (legal.targets.find((t) => t.targetKey === stackAt(hoverHex)) ?? null)
       : null;
+  // S6 forecast PIN: once intent is locked on a target, its forecast stays pinned
+  // even if the pointer leaves (states spec §2 forecast row).
+  const pinnedTarget =
+    intentTargetKey && legal
+      ? (legal.targets.find((t) => t.targetKey === intentTargetKey) ?? null)
+      : null;
+  const forecastTarget = pinnedTarget ?? hoveredTarget;
+  // Waited/defended this round, read from the sanitised round log (display only).
+  const stanceOf = (key: string) => {
+    if (!session) return null;
+    const name = unitName(byKey.get(key)?.unitId ?? "");
+    const lines = sanitizeLog(session.log).filter((l) => l.startsWith(`Round ${session.round}:`));
+    if (lines.some((l) => l.includes(`${name} defends`))) return "⛨";
+    if (lines.some((l) => l.includes(`${name} waits`))) return "⌛";
+    return null;
+  };
 
   const applyIntent = (dest: { x: number; y: number } | null, target: string | null) => {
     setIntentDest(dest);
@@ -418,10 +451,13 @@ export function LegionStage() {
   };
   const armAction = (def: LegionActionView) => {
     if (!session || session.isFinished || busy) return;
-    if (armedActionId === def.id) {
-      if (def.command === "wait" || def.command === "defend") void step(def.id);
+    if (def.command === "wait" || def.command === "defend") {
+      // One-click activation commands (task T1.4): no target exists to preview.
+      if (armedActionId === def.id) return;
+      void step(def.id);
       return;
     }
+    if (armedActionId === def.id) return;
     setArmedActionId(def.id);
     applyIntent(null, null);
     setHint(
@@ -452,7 +488,7 @@ export function LegionStage() {
       if (armedDef.command === "move") {
         const mv = legal?.moves.find((m) => m.col === hex.x && m.row === hex.y);
         if (!mv) {
-          setHint("Out of reach — pick a highlighted hex");
+          nope("Out of reach — pick a highlighted hex");
           return;
         }
         if (intentDest && intentDest.x === hex.x && intentDest.y === hex.y) commitIntent();
@@ -462,7 +498,7 @@ export function LegionStage() {
       if (armedDef.command === "attack" && key) {
         const t = legal?.targets.find((x) => x.targetKey === key);
         if (!t) {
-          setHint("Not a legal target from here");
+          nope("Not a legal target from here");
           return;
         }
         if (t.delivery === "ranged") {
@@ -472,7 +508,7 @@ export function LegionStage() {
         }
         const approach = approachFor(key);
         if (!approach) {
-          setHint("Out of reach — use Move to get into striking range first");
+          nope("Out of reach — use Move to get into striking range first");
           return;
         }
         if (
@@ -516,6 +552,37 @@ export function LegionStage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hoverHex, armedActionId, legal, session]);
 
+  // DEC-7 range bands while a ranged attack is armed; threat shade on the hovered enemy.
+  useEffect(() => {
+    const scene = getBattlefieldScene();
+    if (!scene) return;
+    const isRangedArm =
+      armedDef?.command === "attack" && activeActor && activeDef?.role === "ranged";
+    if (isRangedArm && activeActor) {
+      const head = activeActor.footprint[0]!;
+      const band =
+        activeDef?.range ??
+        activeActions.find((d) => d.command === "attack")?.range ??
+        null;
+      scene.setRangeBandsPlayable?.(
+        { x: head.col, y: head.row },
+        band?.normal ?? 12,
+        band?.max ?? 24,
+      );
+    } else {
+      scene.setRangeBandsPlayable?.(null, 0, 0);
+    }
+    if (armedDef?.command === "attack" && hoveredTarget) {
+      const t = byKey.get(hoveredTarget.targetKey);
+      scene.setThreatPlayable?.(
+        t ? t.footprint.map((f) => ({ x: f.col, y: f.row })) : null,
+      );
+    } else if (!pinnedTarget) {
+      scene.setThreatPlayable?.(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [armedActionId, hoverHex, legal, session]);
+
   // States spec F3 rule: while an action is armed the legal overlay must be visible —
   // arming forces grid mode up to at least interactive; disarming restores the setting.
   const savedGridMode = useRef<typeof gridMode>("hidden");
@@ -544,6 +611,8 @@ export function LegionStage() {
       const k = e.key;
       if (k === "Tab" || k === "q" || k === "Q") {
         e.preventDefault();
+        // Spec T7: cycling while an intent is locked cancels it (inspect is not activation).
+        if (intentDest || intentTargetKey) applyIntent(null, null);
         cycleInspect();
       } else if (/^[1-9]$/.test(k)) {
         const def = activeActions[Number(k) - 1];
@@ -601,6 +670,28 @@ export function LegionStage() {
         .replace(/ hp=(\d+)/g, " HP $1"),
     );
 
+  // Affordance cursors (states spec §2 / visual-language §2): inline SVG data URIs.
+  const svgCursor = (svg: string) =>
+    `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}") 14 14, auto`;
+  const CURSOR_SWORD = svgCursor(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M4 24 L20 8' stroke='#ffd75e' stroke-width='3'/><path d='M20 8 L25 3' stroke='#fff' stroke-width='3'/><path d='M6 18 L10 22' stroke='#ffd75e' stroke-width='3'/></svg>`,
+  );
+  const CURSOR_BOW = svgCursor(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M8 3 Q22 14 8 25' fill='none' stroke='#ffd75e' stroke-width='3'/><path d='M8 14 L24 14' stroke='#fff' stroke-width='2'/></svg>`,
+  );
+  const CURSOR_BOOT = svgCursor(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M6 5 L14 5 L14 17 L24 20 L24 24 L6 24 Z' fill='#ffd75e' stroke='#fff' stroke-width='1'/></svg>`,
+  );
+  const CURSOR_DENIED = svgCursor(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='9' fill='none' stroke='#ff5c5c' stroke-width='3'/><path d='M7 21 L21 7' stroke='#ff5c5c' stroke-width='3'/></svg>`,
+  );
+
+  const [nopeAt, setNopeAt] = useState(0);
+  const nope = (msg: string) => {
+    setHint(msg);
+    setNopeAt(Date.now());
+  };
+
   const actionGlyph = (def: LegionActionView) =>
     def.command === "attack"
       ? activeDef?.role === "ranged"
@@ -619,12 +710,14 @@ export function LegionStage() {
       ? "auto"
       : armedDef.command === "move"
         ? legal?.moves.some((m) => m.col === hoverHex.x && m.row === hoverHex.y)
-          ? "pointer"
-          : "not-allowed"
+          ? CURSOR_BOOT
+          : CURSOR_DENIED
         : armedDef.command === "attack"
           ? hoveredTarget
-            ? "crosshair"
-            : "not-allowed"
+            ? hoveredTarget.delivery === "ranged"
+              ? CURSOR_BOW
+              : CURSOR_SWORD
+            : CURSOR_DENIED
           : "auto";
 
   return (
@@ -701,7 +794,7 @@ export function LegionStage() {
                         : "border-amber-200/30 text-amber-100/80"
                     }`}
                   >
-                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
+                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : "—"}
                   </button>
                 );
               })}
@@ -715,7 +808,7 @@ export function LegionStage() {
                     onClick={() => setInspectedKey(key)}
                     className="rounded-sm border border-amber-200/20 px-2 py-1 text-xs text-amber-100/40"
                   >
-                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
+                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}${stanceOf(key) ?? ""}` : "—"}
                   </button>
                 );
               })}
@@ -747,6 +840,7 @@ export function LegionStage() {
                       >
                         {a.survived ? "▲" : "▽"}{" "}
                         {unitName(a.unitId)} — x{a.unitsRemaining} · {a.hpRemaining} HP
+                        {stanceOf(a.key) ? ` ${stanceOf(a.key)}` : ""}
                       </button>
                     </li>
                   ))}
@@ -855,9 +949,17 @@ export function LegionStage() {
                     onClick={() => armAction(def)}
                     className={`relative flex-1 rounded-sm border px-2 py-2 text-sm disabled:opacity-40 ${
                       armedActionId === def.id
-                        ? "border-amber-300 bg-amber-500/80 font-semibold text-black"
+                        ? "font-semibold text-black"
                         : "border-amber-200/40 bg-amber-900/60 text-amber-50 hover:bg-amber-800/70"
                     }`}
+                    style={
+                      armedActionId === def.id
+                        ? {
+                            borderColor: `#${VISUAL_TOKENS.stateActive.toString(16).padStart(6, "0")}`,
+                            backgroundColor: `#${VISUAL_TOKENS.stateIntent.toString(16).padStart(6, "0")}`,
+                          }
+                        : undefined
+                    }
                   >
                     <span className="text-base" aria-hidden>{actionGlyph(def)}</span>{" "}
                     {def.name}
@@ -868,58 +970,70 @@ export function LegionStage() {
               {(intentDest || intentTargetKey) && (
                 <div data-testid="legion-intent" className="mt-2 text-center text-sm text-amber-200">
                   {armedDef?.command === "move"
-                    ? `Move to (${intentDest?.x}, ${intentDest?.y}) — click again or Enter to confirm`
+                    ? `Move — click the locked hex again or press Enter to confirm`
                     : `Strike ${intentTargetKey ? unitName(byKey.get(intentTargetKey)?.unitId ?? "") : ""} — click again or Enter to confirm`}
                 </div>
               )}
-              {hint && <div className="mt-1 text-center text-xs text-amber-100/70">{hint}</div>}
+              {hint && (
+                <div
+                  key={nopeAt}
+                  className={`mt-1 text-center text-xs ${nopeAt > 0 && Date.now() - nopeAt < 900 ? "animate-[legion-nope_160ms_ease-in-out_2] text-red-200" : "text-amber-100/70"}`}
+                >
+                  {hint}
+                </div>
+              )}
+              <style>{`@keyframes legion-nope { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }`}</style>
             </div>
           )}
 
-          {/* Forecast card at the cursor (states S5): consequence numbers only — the
-              side inspector keeps the target's basic stats, never duplicated here. */}
-          {armedDef?.command === "attack" && hoveredTarget && (
-            <div
-              data-testid="legion-forecast"
-              className="pointer-events-none absolute z-30 w-64 rounded-md border border-red-300/60 bg-black/80 p-3 text-sm shadow-2xl backdrop-blur-sm"
-              style={{
-                left: mousePos.x > 1120 ? mousePos.x - 280 : mousePos.x + 16,
-                top: mousePos.y > 800 ? mousePos.y - 190 : mousePos.y + 16,
-              }}
-            >
-              <div className="font-semibold text-amber-50">
-                {unitName(byKey.get(hoveredTarget.targetKey)?.unitId ?? "")}
-                {hoveredTarget.rangeBand === "beyondNormal" && (
-                  <span className="ml-2 rounded bg-amber-500/80 px-1 text-[11px] font-bold text-black">
-                    FAR SHOT »
-                  </span>
-                )}
-              </div>
-              <div className="mt-1 text-xs text-amber-100/80">
-                Hit {Math.round((hoveredTarget.hitChanceMilli ?? 0) / 10)}%
-                {hoveredTarget.shotsLeft ? ` · shots ${hoveredTarget.shotsLeft}` : ""}
-              </div>
-              <div className="mt-1 text-xl font-bold text-red-200">
-                {hoveredTarget.damageMin ?? 0}–{hoveredTarget.damageMax ?? 0}
-                <span className="ml-1 text-xs font-normal text-amber-100/70">damage</span>
-              </div>
-              <div className="text-xs text-amber-100/80">
-                {(hoveredTarget.killsMax ?? 0) > 0
-                  ? `☠ kills ${hoveredTarget.killsMin ?? 0}–${hoveredTarget.killsMax ?? 0}`
-                  : "no kills expected"}
-              </div>
-              <div className="mt-1 text-xs">
-                {hoveredTarget.retaliation ? (
-                  <span className="text-red-200">
-                    ↩ retaliation {hoveredTarget.retaliationDamageMin ?? 0}–
-                    {hoveredTarget.retaliationDamageMax ?? 0}
-                  </span>
-                ) : (
-                  <span className="text-amber-100/60">no retaliation</span>
-                )}
-              </div>
-            </div>
-          )}
+          {/* Forecast card at the cursor (states S5), PINNED at S6: consequence
+              numbers only — the side inspector keeps basic stats, never duplicated. */}
+          {armedDef?.command === "attack" &&
+            forecastTarget &&
+            (() => {
+              const t = forecastTarget;
+              return (
+                <div
+                  data-testid="legion-forecast"
+                  className="pointer-events-none absolute z-30 w-64 rounded-md border border-red-300/60 bg-black/80 p-3 text-sm shadow-2xl backdrop-blur-sm"
+                  style={{
+                    left: mousePos.x > 1120 ? mousePos.x - 280 : mousePos.x + 16,
+                    top: mousePos.y > 800 ? mousePos.y - 190 : mousePos.y + 16,
+                  }}
+                >
+                  <div className="font-semibold text-amber-50">
+                    {unitName(byKey.get(t.targetKey)?.unitId ?? "")}
+                    {t.rangeBand === "beyondNormal" && (
+                      <span className="ml-2 rounded bg-amber-500/80 px-1 text-[11px] font-bold text-black">
+                        FAR SHOT »
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-xs text-amber-100/80">
+                    Hit {Math.round((t.hitChanceMilli ?? 0) / 10)}%
+                    {t.shotsLeft ? ` · shots ${t.shotsLeft}` : ""}
+                  </div>
+                  <div className="mt-1 text-xl font-bold text-red-200">
+                    {t.damageMin ?? 0}–{t.damageMax ?? 0}
+                    <span className="ml-1 text-xs font-normal text-amber-100/70">damage</span>
+                  </div>
+                  <div className="text-xs text-amber-100/80">
+                    {(t.killsMax ?? 0) > 0
+                      ? `☠ kills ${t.killsMin ?? 0}–${t.killsMax ?? 0}`
+                      : "no kills expected"}
+                  </div>
+                  <div className="mt-1 text-xs">
+                    {t.retaliation ? (
+                      <span className="text-red-200">
+                        ↩ retaliation {t.retaliationDamageMin ?? 0}–{t.retaliationDamageMax ?? 0}
+                      </span>
+                    ) : (
+                      <span className="text-amber-100/60">no retaliation</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
           {/* Bottom-right: grid modes + inspected hex + collapsible log */}
           <div className="pointer-events-auto absolute bottom-3 right-3 flex w-80 flex-col items-end gap-2">
@@ -960,12 +1074,8 @@ export function LegionStage() {
                   {mode}
                 </button>
               ))}
-              <span className="text-xs text-amber-100/80">
-                {kbCursor
-                  ? `⌖ (${kbCursor.x}, ${kbCursor.y})`
-                  : hoverHex
-                    ? `⌖ (${hoverHex.x}, ${hoverHex.y})`
-                    : "⌖ —"}
+              <span className="text-xs text-amber-100/80" aria-hidden>
+                {kbCursor || hoverHex ? "⌖" : "⌖—"}
               </span>
             </div>
             {session !== null && (
