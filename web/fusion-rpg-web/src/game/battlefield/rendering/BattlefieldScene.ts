@@ -237,6 +237,15 @@ export class BattlefieldScene extends Phaser.Scene {
     this.unitContainers.clear();
     this.unitBadges.clear();
     this.unitSprites.clear();
+    // T5.4 scene lifecycle reset: corpses and per-battle playback state from the
+    // previous battle must not leak into the next one in the same mount.
+    for (const corpse of this.corpseGhosts) corpse.destroy();
+    this.corpseGhosts = [];
+    this.pathOwned.clear();
+    this.prevPositions.clear();
+    this.prevHp.clear();
+    this.prevSurvived.clear();
+    this.prevActiveKey = null;
   }
 
   preload(): void {
