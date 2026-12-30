@@ -37,6 +37,7 @@ export interface BattlefieldActorSync {
   side: string;
   unitId: string;
   tier: number;
+  role: string;
   survived: boolean;
   unitsRemaining: number;
   hpRemaining: number;
@@ -46,6 +47,43 @@ export interface BattlefieldActorSync {
 }
 
 export const BATTLEFIELD_SCENE_KEY = "legion-battlefield";
+
+/** Decode an uncompressed 24/32-bit BMP (BI_RGB) into a canvas. Throws on anything else. */
+function decodeBmp(bytes: Uint8Array): HTMLCanvasElement {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes[0] !== 0x42 || bytes[1] !== 0x4d) throw new Error("backdrop is not a BMP");
+  const dataOffset = view.getUint32(10, true);
+  const width = view.getInt32(18, true);
+  const rawHeight = view.getInt32(22, true);
+  const bpp = view.getUint16(28, true);
+  const compression = view.getUint32(30, true);
+  if (compression !== 0 || (bpp !== 24 && bpp !== 32) || width <= 0 || rawHeight === 0) {
+    throw new Error(`unsupported BMP (bpp=${bpp}, compression=${compression})`);
+  }
+  const height = Math.abs(rawHeight);
+  const topDown = rawHeight < 0;
+  const rowStride = Math.floor(((bpp * width + 31) / 32)) * 4;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  const image = ctx.createImageData(width, height);
+  const bytesPerPixel = bpp / 8;
+  for (let y = 0; y < height; y++) {
+    const srcRow = topDown ? y : height - 1 - y;
+    const rowStart = dataOffset + srcRow * rowStride;
+    for (let x = 0; x < width; x++) {
+      const si = rowStart + x * bytesPerPixel;
+      const di = (y * width + x) * 4;
+      image.data[di] = bytes[si + 2]!;
+      image.data[di + 1] = bytes[si + 1]!;
+      image.data[di + 2] = bytes[si]!;
+      image.data[di + 3] = bytesPerPixel === 4 ? bytes[si + 3]! : 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -136,6 +174,12 @@ export class BattlefieldScene extends Phaser.Scene {
     targetCells: { x: number; y: number }[][];
     activeHead: { x: number; y: number } | null;
   } | null = null;
+  private backdropImage: Phaser.GameObjects.Image | null = null;
+  private pendingBackdropUrl: string | null = null;
+  private prevPositions = new Map<string, { x: number; y: number }>();
+  private prevHp = new Map<string, number>();
+  private prevSurvived = new Map<string, boolean>();
+  private prevActiveKey: string | null = null;
   private legalMovesField: HexCoord[] = [];
   private legalMoveSet = new Set<string>();
   private legalTargetCells: HexCoord[][] = [];
@@ -246,13 +290,26 @@ export class BattlefieldScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Self-register for the host stage: SceneManager.getScene() can return null
+    // before boot in Phaser 4, the registry is the reliable hand-off.
+    this.registry.set("legionBattlefieldScene", this);
+    const pendingAssets = this.registry.get("legionAssetsByUnit") as Record<string, string> | undefined;
+    if (pendingAssets && Object.keys(pendingAssets).length > 0) {
+      this.attachStreamedArt(pendingAssets);
+    }
     this.frameField();
     this.scale.on("resize", () => {
       if (!this.userMovedCamera) this.frameField();
     });
 
     // Environment sits below the shared board layers (terrain=0 is the lowest there).
-    this.add.image(0, 0, "legion-backdrop").setOrigin(0, 0).setDepth(-1000);
+    // Procedural ground first; setBackdropFromUrl swaps in the streamed battlefield
+    // artwork (pack-declared) when the asset stream is available.
+    this.backdropImage = this.add.image(0, 0, "legion-backdrop").setOrigin(0, 0).setDepth(-1000);
+    const registryBackdrop = this.registry.get("legionBackdropUrl") as string | undefined;
+    const pendingUrl = this.pendingBackdropUrl ?? registryBackdrop ?? null;
+    this.pendingBackdropUrl = null;
+    if (pendingUrl) void this.loadStreamedBackdrop(pendingUrl);
     this.layers = createBoardLayers(this.add);
     this.overlay = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.overlay);
@@ -390,6 +447,37 @@ export class BattlefieldScene extends Phaser.Scene {
       });
   }
 
+  /**
+   * Swap the procedural backdrop for streamed battlefield artwork (raw BMP from
+   * the asset stream, decoded by the browser). Failure keeps the procedural
+   * ground — the battlefield must never be blank because art is unavailable.
+   */
+  async setBackdropFromUrl(url: string): Promise<void> {
+    if (!this.backdropImage) {
+      // Scene not created yet: apply at the end of create().
+      this.pendingBackdropUrl = url;
+      return;
+    }
+    await this.loadStreamedBackdrop(url);
+  }
+
+  private async loadStreamedBackdrop(url: string): Promise<void> {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`backdrop ${res.status}`);
+      // BMP backgrounds: neither createImageBitmap nor <img> decoding is reliable
+      // for BMP across engines (both observed failing) — decode the uncompressed
+      // 24/32-bit BMP directly; streamed battlefield art is exactly that format.
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const canvas = decodeBmp(bytes);
+      if (this.textures.exists("legion-backdrop-streamed")) this.textures.remove("legion-backdrop-streamed");
+      this.textures.addCanvas("legion-backdrop-streamed", canvas);
+      this.backdropImage?.setTexture("legion-backdrop-streamed");
+    } catch (err) {
+      console.warn("[legion] streamed backdrop unavailable, keeping procedural ground:", err);
+    }
+  }
+
   setGridMode(mode: GridMode): void {
     this.gridMode = mode;
     this.redrawOverlay();
@@ -502,6 +590,7 @@ export class BattlefieldScene extends Phaser.Scene {
       return;
     }
     const seen = new Set<string>();
+    const hitTargets: { key: string; amount: number }[] = [];
     for (const a of actors) {
       seen.add(a.key);
       const fieldCells = a.footprint.map((c) => this.geometry.fromPlayable(c));
@@ -538,14 +627,44 @@ export class BattlefieldScene extends Phaser.Scene {
         this.spriteUnitByKey.set(a.key, a.unitId);
         this.tryAttachStreamedArt(sprite, a.unitId);
       }
-      container.setPosition(cx, cy);
+      const prevPos = this.prevPositions.get(a.key);
+      const movedDist = prevPos ? Math.hypot(cx - prevPos.x, cy - prevPos.y) : 0;
+      if (prevPos && movedDist > 4) {
+        // Playback: walk the stack to its new hex instead of teleporting.
+        this.tweens.killTweensOf(container);
+        const sprite0 = this.unitSprites.get(a.key);
+        if (sprite0) this.playGroup(sprite0, a.unitId, 0, true);
+        this.tweens.add({
+          targets: container,
+          x: cx,
+          y: cy,
+          duration: Math.max(180, (movedDist / 340) * 1000),
+          ease: "Linear",
+          onComplete: () => {
+            const sprite1 = this.unitSprites.get(a.key);
+            if (sprite1) this.playGroup(sprite1, a.unitId, 2, true);
+          },
+        });
+      } else {
+        container.setPosition(cx, cy);
+      }
       container.setDepth(cy);
+      const prevHp = this.prevHp.get(a.key);
+      if (prevHp !== undefined && a.hpRemaining < prevHp) hitTargets.push({ key: a.key, amount: prevHp - a.hpRemaining });
+      const prevSurvived = this.prevSurvived.get(a.key);
+      if (prevSurvived && !a.survived) {
+        const sprite2 = this.unitSprites.get(a.key);
+        if (sprite2) this.playGroup(sprite2, a.unitId, 5, false);
+      }
       const sprite = this.unitSprites.get(a.key);
       if (sprite) {
         sprite.setTint(a.survived ? 0xffffff : 0x777777);
         sprite.setAlpha(a.survived ? 1 : 0.45);
       }
       this.unitBadges.get(a.key)?.setText(String(a.unitsRemaining));
+      this.prevPositions.set(a.key, { x: cx, y: cy });
+      this.prevHp.set(a.key, a.hpRemaining);
+      this.prevSurvived.set(a.key, a.survived);
       const hpBar = this.hpBars.get(a.key);
       if (hpBar) {
         const frac = a.maxHp > 0 ? Math.max(0, Math.min(1, a.hpRemaining / a.maxHp)) : 0;
@@ -580,6 +699,83 @@ export class BattlefieldScene extends Phaser.Scene {
         this.activeRing.strokeCircle(active.x, active.y, 34);
       }
     }
+
+    // Hit playback: the previous active stack lunges at the first wounded stack;
+    // every wounded stack flashes HITTED with a floating amount.
+    if (hitTargets.length > 0) {
+      const first = hitTargets[0]!;
+      const targetContainer = this.unitContainers.get(first.key);
+      const attackerContainer = this.prevActiveKey ? this.unitContainers.get(this.prevActiveKey) : undefined;
+      const attackerActor = this.prevActiveKey ? actors.find((x) => x.key === this.prevActiveKey) : undefined;
+      if (attackerContainer && targetContainer && attackerActor) {
+        const dx = targetContainer.x - attackerContainer.x;
+        const dy = targetContainer.y - attackerContainer.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const atkSprite = this.unitSprites.get(attackerActor.key);
+        if (atkSprite) {
+          this.playGroup(atkSprite, attackerActor.unitId, attackerActor.role === "ranged" ? 15 : 12, false);
+        }
+        this.tweens.add({
+          targets: attackerContainer,
+          x: attackerContainer.x + (dx / len) * 26,
+          y: attackerContainer.y + (dy / len) * 14,
+          duration: 160,
+          yoyo: true,
+          ease: "Quad.easeOut",
+        });
+      }
+      for (const hit of hitTargets) {
+        const c = this.unitContainers.get(hit.key);
+        const sprite = this.unitSprites.get(hit.key);
+        const actor = actors.find((x) => x.key === hit.key);
+        if (!c || !sprite || !actor) continue;
+        this.playGroup(sprite, actor.unitId, 3, false);
+        sprite.setTint(0xff6b6b);
+        this.time.delayedCall(200, () => {
+          if (sprite.active) sprite.setTint(actor.survived ? 0xffffff : 0x777777);
+        });
+        const floater = this.add
+          .text(c.x, c.y - 90, `-${hit.amount}`, {
+            fontFamily: "monospace",
+            fontSize: "20px",
+            fontStyle: "bold",
+            color: "#ffd75e",
+            stroke: "#000000",
+            strokeThickness: 4,
+          })
+          .setOrigin(0.5)
+          .setDepth(c.y + 500);
+        this.tweens.add({
+          targets: floater,
+          y: floater.y - 42,
+          alpha: 0,
+          duration: 900,
+          ease: "Quad.easeOut",
+          onComplete: () => floater.destroy(),
+        });
+      }
+    }
+    this.prevActiveKey = activeKey;
+  }
+
+  /** Play one streamed group on a stack sprite; one-shots return to HOLDING (2). */
+  private playGroup(sprite: Phaser.GameObjects.Sprite, unitId: string, group: number, loop: boolean): void {
+    const assetId = this.assetByUnit.get(unitId);
+    if (!assetId) return;
+    this.clips ??= new ClipStage(this as unknown as ClipScene);
+    const request = { source: "vcmi", assetId, group, loop };
+    void this.clips
+      .play(sprite as never, request)
+      .then(() => {
+        if (!loop) {
+          sprite.once("animationcomplete", () => {
+            if (this.assetByUnit.get(unitId) === assetId) {
+              void this.clips?.play(sprite as never, { source: "vcmi", assetId, group: 2, loop: true }).catch(() => {});
+            }
+          });
+        }
+      })
+      .catch(() => {});
   }
 
   private worldPoint(p: Phaser.Input.Pointer): { x: number; y: number } {

@@ -13,7 +13,11 @@ export function resolveUnitAssets(
 ): Record<string, string> {
   const byCreature = new Map<string, string>();
   for (const c of catalogCreatures) {
-    if (c.animation) byCreature.set(c.id, c.animation);
+    if (!c.animation) continue;
+    byCreature.set(c.id, c.animation);
+    // Catalog ids are namespaced (`core:pikeman`); pack data declares the bare key.
+    const bare = c.id.split(":").pop();
+    if (bare) byCreature.set(bare, c.animation);
   }
   const out: Record<string, string> = {};
   for (const u of units) {

@@ -6,7 +6,7 @@ import { renderWithProviders } from "@/test/render";
 const createGameMock = vi.fn(() => ({
   scene: {
     start: vi.fn(),
-    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn(), syncActors: vi.fn(), showLegal: vi.fn(), attachStreamedArt: vi.fn() }),
+    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn(), syncActors: vi.fn(), showLegal: vi.fn(), attachStreamedArt: vi.fn(), setBackdropFromUrl: vi.fn(async () => {}) }),
   },
 }));
 vi.mock("@/game/createGame", () => ({ createGame: (...a: unknown[]) => createGameMock(...(a as [])) }));

@@ -21,6 +21,20 @@ describe("resolveUnitAssets", () => {
     });
   });
 
+  it("matches namespaced catalog ids (core:pikeman) against bare pack keys", () => {
+    const out = resolveUnitAssets(
+      [unit("fantasy.spearman", "pikeman"), unit("fantasy.gryphon", "griffin")],
+      [
+        { id: "core:pikeman", animation: "CPKMAN" },
+        { id: "core:griffin", animation: "CGRIFF" },
+      ],
+    );
+    expect(out).toEqual({
+      "fantasy.spearman": "CPKMAN",
+      "fantasy.gryphon": "CGRIFF",
+    });
+  });
+
   it("omits units without artCreature or missing from the catalog (placeholder stays)", () => {
     const out = resolveUnitAssets(
       [unit("fantasy.spearman", "pikeman"), unit("fantasy.cleric", "monk"), unit("fantasy.seraph")],

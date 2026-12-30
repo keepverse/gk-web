@@ -67,8 +67,38 @@ export function LegionStage() {
   useEffect(() => {
     if (catalogCreatures.length === 0 || units.length === 0 || !sceneReady) return;
     const assets = resolveUnitAssets(units, catalogCreatures);
-    if (Object.keys(assets).length > 0) getBattlefieldScene()?.attachStreamedArt?.(assets);
+    if (Object.keys(assets).length === 0) return;
+    const game = gameRef.current;
+    if (!game) return;
+    const scene =
+      (game.registry.get("legionBattlefieldScene") as
+        | { attachStreamedArt?: (a: Record<string, string>) => void }
+        | undefined) ?? getBattlefieldScene();
+    if (scene?.attachStreamedArt) {
+      scene.attachStreamedArt(assets);
+    } else {
+      // Scene not created yet: the scene picks this up in create().
+      game.registry.set("legionAssetsByUnit", assets);
+    }
   }, [catalogCreatures, units, sceneReady]);
+
+  // Streamed battlefield background (pack-declared raw path via the asset proxy):
+  // swapped in when the stream answers, procedural ground remains otherwise.
+  useEffect(() => {
+    if (!sceneReady) return;
+    fetch("/api/legion/battlefield?pack=fantasy")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const body = (await r.json()) as { background?: string | null };
+        if (body.background) {
+          const url = `/assets/vcmi/raw/${body.background}`;
+          const scene = getBattlefieldScene();
+          if (scene?.setBackdropFromUrl) await scene.setBackdropFromUrl(url);
+          else gameRef.current?.registry.set("legionBackdropUrl", url);
+        }
+      })
+      .catch(() => {});
+  }, [sceneReady]);
 
   const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("hidden");
   const [selectedHex, setSelectedHex] = useState<{ x: number; y: number } | null>(null);
@@ -86,6 +116,7 @@ export function LegionStage() {
             activeHead: { x: number; y: number } | null,
           ) => void;
           attachStreamedArt?: (assetsByUnit: Record<string, string>) => void;
+          setBackdropFromUrl?: (url: string) => Promise<void>;
         })
       : null;
 
@@ -158,6 +189,7 @@ export function LegionStage() {
           ...a,
           footprint: a.footprint.map((h) => ({ x: h.col, y: h.row })),
           tier: def?.tier ?? 1,
+          role: def?.role ?? "melee",
           maxHp: Math.max(1, presetCount(a.key) * (def?.hp ?? 1)),
         };
       }),

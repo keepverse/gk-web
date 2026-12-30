@@ -121,12 +121,15 @@ export class ClipStage {
     const loadImage = this.options.loadImage || defaultLoadImage;
     const descriptor = await fetchJson(withToken(`${base}${clipPlayPath(request)}`, this.options.token));
     const frames = descriptor.frames || [];
-    const frameKeys: Array<{ key: string }> = [];
-    for (const frame of frames) {
-      const frameKey = `${key}:${frame.index}`;
-      await loadImage(this.scene, frameKey, withToken(`${base}${clipFramePath(request, frame.index)}`, this.options.token));
-      frameKeys.push({ key: frameKey });
-    }
+    // Frames are independent images — load them concurrently (the stream service
+    // serves them in parallel); sequential loading made first attach take seconds.
+    const frameKeys: Array<{ key: string }> = await Promise.all(
+      frames.map(async (frame) => {
+        const frameKey = `${key}:${frame.index}`;
+        await loadImage(this.scene, frameKey, withToken(`${base}${clipFramePath(request, frame.index)}`, this.options.token));
+        return { key: frameKey };
+      }),
+    );
     if (frameKeys.length === 0) throw new Error(`clip_empty:${key}`);
     const duration = descriptor.frameDurationMs || frames[0]?.durationMs || 100;
     this.scene.anims.create({
