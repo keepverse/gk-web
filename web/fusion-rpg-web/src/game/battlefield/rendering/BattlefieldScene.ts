@@ -121,6 +121,8 @@ export class BattlefieldScene extends Phaser.Scene {
   private assetByUnit = new Map<string, string>();
   private spriteUnitByKey = new Map<string, string>();
   private shadowByKey = new Map<string, Phaser.GameObjects.Image>();
+  private hpBars = new Map<string, Phaser.GameObjects.Graphics>();
+  private activeRing: Phaser.GameObjects.Graphics | null = null;
   private frameBBoxCache = new Map<string, { w: number; h: number; originX: number; originY: number } | null>();
   private clips: ClipStage | null = null;
   private unitContainers = new Map<string, Phaser.GameObjects.Container>();
@@ -254,6 +256,8 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers = createBoardLayers(this.add);
     this.overlay = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.overlay);
+    this.activeRing = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.units.add(this.activeRing);
     this.selectionRing = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.units.add(this.selectionRing);
     this.legalG = this.make.graphics({ x: 0, y: 0 }, false);
@@ -490,7 +494,7 @@ export class BattlefieldScene extends Phaser.Scene {
    * gold ring on the selected stack. Positions snap for now — tweened playback
    * between snapshots lands with the streamed-asset animation work.
    */
-  syncActors(actors: BattlefieldActorSync[], selectedKey: string | null): void {
+  syncActors(actors: BattlefieldActorSync[], selectedKey: string | null, activeKey: string | null = null): void {
     if (!this.layers) {
       // Scene not created yet (host synced right after Game construction): keep the
       // latest snapshot and apply it at the end of create().
@@ -514,16 +518,18 @@ export class BattlefieldScene extends Phaser.Scene {
         sprite.setScale(a.tier >= 6 ? 1.3 : 1.05);
         if (a.side === "wave") sprite.setFlipX(true);
         const badge = this.add
-          .text(26, 20, String(a.unitsRemaining), {
+          .text(24, 18, String(a.unitsRemaining), {
             fontFamily: "monospace",
-            fontSize: "15px",
+            fontSize: "11px",
             fontStyle: "bold",
             color: "#ffffff",
             backgroundColor: "rgba(0,0,0,0.55)",
-            padding: { x: 5, y: 2 },
+            padding: { x: 3, y: 1 },
           })
           .setOrigin(0.5);
-        container.add([shadow, sprite, badge]);
+        const hpBar = this.make.graphics({ x: 0, y: 0 }, false);
+        container.add([shadow, sprite, hpBar, badge]);
+        this.hpBars.set(a.key, hpBar);
         this.shadowByKey.set(a.key, shadow);
         this.layers.units.add(container);
         this.unitContainers.set(a.key, container);
@@ -540,6 +546,15 @@ export class BattlefieldScene extends Phaser.Scene {
         sprite.setAlpha(a.survived ? 1 : 0.45);
       }
       this.unitBadges.get(a.key)?.setText(String(a.unitsRemaining));
+      const hpBar = this.hpBars.get(a.key);
+      if (hpBar) {
+        const frac = a.maxHp > 0 ? Math.max(0, Math.min(1, a.hpRemaining / a.maxHp)) : 0;
+        hpBar.clear();
+        hpBar.fillStyle(0x1a1a1a, 0.8);
+        hpBar.fillRect(-18, -112, 36, 5);
+        hpBar.fillStyle(a.side === "squad" ? 0x7bd88a : 0xe05c5c, 1);
+        hpBar.fillRect(-17, -111, 34 * frac, 3);
+      }
       if (a.key === selectedKey && this.selectionRing) {
         this.selectionRing.clear();
         this.selectionRing.lineStyle(3, 0xffd75e, 1);
@@ -554,6 +569,15 @@ export class BattlefieldScene extends Phaser.Scene {
         this.unitSprites.delete(key);
         this.spriteUnitByKey.delete(key);
         this.shadowByKey.delete(key);
+        this.hpBars.delete(key);
+      }
+    }
+    if (this.activeRing) {
+      this.activeRing.clear();
+      const active = activeKey ? this.unitContainers.get(activeKey) : undefined;
+      if (active) {
+        this.activeRing.lineStyle(2, 0x7bd8ff, 0.9);
+        this.activeRing.strokeCircle(active.x, active.y, 34);
       }
     }
   }

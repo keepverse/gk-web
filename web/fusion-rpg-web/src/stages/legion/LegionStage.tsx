@@ -78,7 +78,7 @@ export function LegionStage() {
   const getBattlefieldScene = () =>
     gameRef.current
       ? (gameRef.current.scene.getScene("legion-battlefield") as unknown as {
-          syncActors: (actors: unknown[], selectedKey: string | null) => void;
+          syncActors: (actors: unknown[], selectedKey: string | null, activeKey?: string | null) => void;
           setGridMode: (m: "hidden" | "interactive" | "tactical") => void;
           showLegal: (
             moves: { x: number; y: number }[],
@@ -162,6 +162,7 @@ export function LegionStage() {
         };
       }),
       selected,
+      state.activeKey,
     );
   }, [units]);
 
