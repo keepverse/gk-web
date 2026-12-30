@@ -122,7 +122,6 @@ export function LegionStage() {
   const [pinnedCardPos, setPinnedCardPos] = useState<{ x: number; y: number } | null>(null);
   const mousePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const kbCursorRef = useRef<{ x: number; y: number } | null>(null);
-  const lastLockWasKeyboardRef = useRef(false);
   const [hint, setHint] = useState<string | null>(null);
   const lastInspectClick = useRef<{ key: string; at: number } | null>(null);
   const hexClickRef = useRef<(h: { x: number; y: number } | null) => void>(() => {});
@@ -248,6 +247,7 @@ export function LegionStage() {
     setLegal(null);
     setHint(null);
     setKbCursor(null);
+    kbCursorRef.current = null;
     setLogOpen(false);
     if (!opts?.deferSceneSync) syncSceneActors(next, next.activeKey);
     const scene = getBattlefieldScene();
@@ -485,21 +485,24 @@ export function LegionStage() {
     return null;
   };
 
-  const applyIntent = (dest: { x: number; y: number } | null, target: string | null) => {
+  const applyIntent = (
+    dest: { x: number; y: number } | null,
+    target: string | null,
+    source: "mouse" | "keyboard" = "mouse",
+  ) => {
     setIntentDest(dest);
     setIntentTargetKey(target);
     if (!target) {
       setPinnedCardPos(null);
-    } else {
-      // Keyboard lock has no pointer position: anchor to the locked hex on screen
-      // when a keyboard cursor is active; mouse lock keeps the pointer position.
+    } else if (source === "keyboard") {
+      // Keyboard lock has no pointer position: anchor to the locked hex on screen.
       const kbHex = kbCursorRef.current;
       const sceneForAnchor = getBattlefieldScene();
       const screenPos =
-        kbHex && sceneForAnchor?.hexToScreen && lastLockWasKeyboardRef.current
-          ? sceneForAnchor.hexToScreen(kbHex)
-          : null;
+        kbHex && sceneForAnchor?.hexToScreen ? sceneForAnchor.hexToScreen(kbHex) : null;
       setPinnedCardPos(screenPos ?? { ...mousePosRef.current });
+    } else {
+      setPinnedCardPos({ ...mousePosRef.current });
     }
     const scene = getBattlefieldScene();
     scene?.setIntentPlayable?.(dest);
@@ -537,12 +540,15 @@ export function LegionStage() {
       setHint(null);
     } else {
       setKbCursor(null);
+      kbCursorRef.current = null;
       getBattlefieldScene()?.setPlayableSelected?.(null);
     }
   };
 
-  const handleHexClick = (hex: { x: number; y: number } | null) => {
-    lastLockWasKeyboardRef.current = false;
+  const handleHexClick = (
+    hex: { x: number; y: number } | null,
+    source: "mouse" | "keyboard" = "mouse",
+  ) => {
     if (!hex || !session || session.isFinished || busy) return;
     const key = stackAt(hex);
     if (armedDef) {
@@ -564,7 +570,7 @@ export function LegionStage() {
         }
         if (t.delivery === "ranged") {
           if (intentTargetKey === key) commitIntent();
-          else applyIntent(null, key);
+          else applyIntent(null, key, source);
           return;
         }
         const approach = approachFor(key);
@@ -580,7 +586,7 @@ export function LegionStage() {
         ) {
           commitIntent();
         } else {
-          applyIntent(approach, key);
+          applyIntent(approach, key, source);
           getBattlefieldScene()?.setApproachPlayable?.(approach);
         }
       }
@@ -686,8 +692,7 @@ export function LegionStage() {
         else if (armedDef && (armedDef.command === "wait" || armedDef.command === "defend"))
           void step(armedDef.id);
         else if (kbCursor) {
-          lastLockWasKeyboardRef.current = true;
-          handleHexClick(kbCursor);
+          handleHexClick(kbCursor, "keyboard");
         }
       } else if (k === "Escape") {
         cancelOneStep();
