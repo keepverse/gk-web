@@ -41,6 +41,13 @@ const PRESET = {
   pack: "fantasy",
 };
 
+/** T5.2 deployment defaults: the preset armies as the enemy preview and the
+ * starting selection for the player's own tray (unitId → count, >0 = fielded). */
+const DEPLOY_DEFAULTS: Record<string, number> = {
+  "fantasy.spearman": 10,
+  "fantasy.bowman": 5,
+};
+
 export function LegionStage() {
   useStageMountGuard("legion-battle");
   const { _ } = useLingui();
@@ -49,6 +56,8 @@ export function LegionStage() {
   const generationRef = useRef(1);
   const [units, setUnits] = useState<LegionUnitView[]>([]);
   const [session, setSession] = useState<LegionSessionView | null>(null);
+  // T5.2 deployment tray: chosen counts per unit (0 = not fielded), max 7 stacks.
+  const [deployCounts, setDeployCounts] = useState<Record<string, number>>({ ...DEPLOY_DEFAULTS });
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -330,6 +339,42 @@ export function LegionStage() {
       syncSceneActors(sessionRef.current, sessionRef.current.activeKey);
     }
   }, [units, syncSceneActors]);
+
+  const startCustomBattle = useCallback(async () => {
+    const squad = Object.entries(deployCounts)
+      .filter(([, n]) => n > 0)
+      .map(([unitId, count]) => ({ unitId, count }));
+    if (squad.length === 0 || squad.length > 7) {
+      setError("Field 1–7 stacks to start the battle.");
+      return;
+    }
+    // Placement heads: squad stacks down rows 1.. in column 0, wave preview mirrored.
+    const placements = [
+      ...squad.map((_, i) => ({ side: "squad", stackIndex: i, head: { col: 0, row: 1 + i } })),
+      ...PRESET.wave.map((_, i) => ({ side: "wave", stackIndex: i, head: { col: 14, row: 1 + i } })),
+    ];
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/legion/sessions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ squad, wave: PRESET.wave, seed: PRESET.seed, pack: PRESET.pack, placements }),
+      });
+      if (!r.ok) {
+        const body = (await r.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `session ${r.status}`);
+      }
+      const env = (await r.json()) as LegionStepEnvelopeView;
+      await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
+      if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
+      await playOutcomes(env.outcomes);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }, [applyState, deployCounts, playOutcomes]);
 
   const startBattle = useCallback(async () => {
     setBusy(true);
@@ -869,14 +914,75 @@ export function LegionStage() {
               </p>
             )}
             {session === null && (
-              <button
-                type="button"
-                onClick={() => void startBattle()}
-                disabled={busy || units.length === 0}
-                className="mt-2 rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1 text-sm text-amber-50 hover:bg-amber-800/70 disabled:opacity-40"
-              >
-                {_(msg`Start battle`)}
-              </button>
+              <div data-testid="legion-deploy" className="mt-2 w-80 max-w-[92vw]">
+                <div className="flex flex-wrap gap-1.5">
+                  {units.map((u) => {
+                    const n = deployCounts[u.id] ?? 0;
+                    return (
+                      <span
+                        key={u.id}
+                        className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-1 text-xs ${
+                          n > 0
+                            ? "border-amber-300 bg-amber-500/70 text-black"
+                            : "border-amber-200/30 text-amber-100/80"
+                        }`}
+                        title={`${u.name} · T${u.tier} · ${u.role}${u.flying ? " · flying" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          aria-label={`− ${u.name}`}
+                          disabled={n <= 0}
+                          onClick={() =>
+                            setDeployCounts((c) => ({ ...c, [u.id]: Math.max(0, n - 1) }))
+                          }
+                        >
+                          −
+                        </button>
+                        <span className="min-w-24 text-center">
+                          {n > 0 ? `${u.name} ×${n}` : u.name}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`+ ${u.name}`}
+                          onClick={() =>
+                            setDeployCounts((c) => ({ ...c, [u.id]: n + 1 }))
+                          }
+                        >
+                          +
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="legion-deploy-start"
+                    onClick={() => void startCustomBattle()}
+                    disabled={busy || units.length === 0}
+                    className="rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1 text-sm text-amber-50 hover:bg-amber-800/70 disabled:opacity-40"
+                  >
+                    {_(msg`Start battle`)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void startBattle()}
+                    disabled={busy || units.length === 0}
+                    className="rounded-sm border border-amber-200/30 px-2 py-1 text-xs text-amber-100/70 hover:bg-white/5 disabled:opacity-40"
+                  >
+                    {_(msg`Default army`)}
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-amber-100/60">
+                  {_(msg`Enemy preview`)}:{" "}
+                  {PRESET.wave
+                    .map(
+                      (w) =>
+                        `${units.find((u) => u.id === w.unitId)?.name ?? w.unitId} ×${w.count}`,
+                    )
+                    .join(" · ")}
+                </p>
+              </div>
             )}
             {error !== null && (
               <p role="alert" className="mt-2 text-sm text-red-300">
@@ -1045,12 +1151,30 @@ export function LegionStage() {
               <div className="mt-1 text-sm text-amber-100/80">
                 {_(msg`Rounds`)} {session.round}
               </div>
-              <ul className="mt-2 text-left font-mono text-xs text-amber-100/80">
-                {session.actors.map((a) => (
-                  <li key={a.key}>
-                    {unitName(a.unitId)} — {a.survived ? `x${a.unitsRemaining} alive` : "destroyed"}
-                  </li>
-                ))}
+              {/* T5.3 casualty bars: survivors vs destroyed per stack at a glance. */}
+              <ul className="mt-2 flex flex-col gap-1.5 text-left text-xs text-amber-100/80">
+                {session.actors.map((a) => {
+                  const total = Math.max(1, maxHpFor(a) / Math.max(1, units.find((u) => u.id === a.unitId)?.hp ?? 1));
+                  const alivePct = Math.max(0, Math.min(100, (a.unitsRemaining / total) * 100));
+                  return (
+                    <li key={a.key}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span>
+                          {a.side === "squad" ? "▲" : "▽"} {unitName(a.unitId)}
+                        </span>
+                        <span className="tabular-nums">
+                          {a.survived ? `x${a.unitsRemaining} alive` : "destroyed"}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 h-1.5 overflow-hidden rounded bg-white/10">
+                        <div
+                          className={`h-full ${a.survived ? "bg-amber-400" : "bg-red-400/70"}`}
+                          style={{ width: `${alivePct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
               <button
                 type="button"
