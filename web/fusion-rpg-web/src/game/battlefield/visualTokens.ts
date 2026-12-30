@@ -7,6 +7,8 @@
 export const VISUAL_TOKENS = {
   sideAlly: 0x2fa8c9,
   sideEnemy: 0xd84a3a,
+  hpAlly: 0x7bd88a,
+  hpEnemy: 0xe05c5c,
   stateActive: 0xf2b63d,
   stateInspect: 0xf5f0e1,
   stateIntent: 0xffb347,
@@ -24,9 +26,22 @@ export const VISUAL_TOKENS = {
 export type VisualTokenName = keyof typeof VISUAL_TOKENS;
 
 /** CSS custom property per token (consumed by the legion stage styles). */
+/** CSS declarations for every token, generated from the numbers above (one source). */
+export function visualTokenCssDeclarations(): string {
+  return (Object.entries(VISUAL_TOKENS) as [VisualTokenName, number][])
+    .map(
+      ([name, value]) =>
+        `${VISUAL_TOKEN_CSS_VARS[name]}: #${value.toString(16).padStart(6, "0")};`,
+    )
+    .join(" ");
+}
+
+/** CSS custom property per token (consumed by the legion stage styles). */
 export const VISUAL_TOKEN_CSS_VARS: Record<VisualTokenName, string> = {
   sideAlly: "--side-ally",
   sideEnemy: "--side-enemy",
+  hpAlly: "--hp-ally",
+  hpEnemy: "--hp-enemy",
   stateActive: "--state-active",
   stateInspect: "--state-inspect",
   stateIntent: "--state-intent",

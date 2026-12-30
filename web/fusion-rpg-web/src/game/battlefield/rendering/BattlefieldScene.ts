@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { VISUAL_TOKENS } from "../visualTokens";
 import { createBoardLayers, type BoardLayers } from "@/game/board/BoardLayers";
 import { ClipStage, type ClipScene } from "@/game/presentation/ClipStage";
 import { clipKey } from "@/game/presentation/clip";
@@ -709,8 +710,8 @@ export class BattlefieldScene extends Phaser.Scene {
         g.strokePath();
       }
     };
-    ring(normal, 0x7bd88a, false);
-    if (max > normal) ring(max, 0xffb347, true);
+    ring(normal, VISUAL_TOKENS.rangeNormal, false);
+    if (max > normal) ring(max, VISUAL_TOKENS.rangePenalty, true);
   }
 
   /** Threat shade (VCMI hover lesson): tinted footprint of the hovered enemy
@@ -844,7 +845,10 @@ export class BattlefieldScene extends Phaser.Scene {
         hpBar.clear();
         hpBar.fillStyle(0x1a1a1a, 0.8);
         hpBar.fillRect(-18, -112, 36, 5);
-        hpBar.fillStyle(a.side === "squad" ? 0x7bd88a : 0xe05c5c, 1);
+        hpBar.fillStyle(
+          a.side === "squad" ? VISUAL_TOKENS.hpAlly : VISUAL_TOKENS.hpEnemy,
+          1,
+        );
         hpBar.fillRect(-17, -111, 34 * frac, 3);
       }
     }

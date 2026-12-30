@@ -13,7 +13,7 @@ import type {
   LegionStepEnvelopeView,
   LegionUnitView,
 } from "./legionTypes";
-import { VISUAL_TOKENS } from "@/game/battlefield/visualTokens";
+import { VISUAL_TOKENS, visualTokenCssDeclarations } from "@/game/battlefield/visualTokens";
 
 /**
  * The legion stage — `#/legion-battle`. Keepverse's own army-battle surface.
@@ -306,8 +306,8 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
-      if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
+      if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
       await playOutcomes(env.outcomes);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
@@ -468,13 +468,13 @@ export function LegionStage() {
     }
     return null;
   })();
-  // Waited/defended this round, read from the sanitised round log (display only).
+  // Waited/defended this round, matched on the RAW actor key in this round's log
+  // lines (display names collide when two stacks share a unit kind — gate M2).
   const stanceOf = (key: string) => {
     if (!session) return null;
-    const name = unitName(byKey.get(key)?.unitId ?? "");
-    const lines = sanitizeLog(session.log).filter((l) => l.startsWith(`Round ${session.round}:`));
-    if (lines.some((l) => l.includes(`${name} defends`))) return "⛨";
-    if (lines.some((l) => l.includes(`${name} waits`))) return "⌛";
+    const lines = session.log.filter((l) => l.startsWith(`r${session.round} `));
+    if (lines.some((l) => l.includes(`${key} defends`))) return "⛨";
+    if (lines.some((l) => l.includes(`${key} waits`))) return "⌛";
     return null;
   };
 
@@ -762,11 +762,14 @@ export function LegionStage() {
 
   return (
     <StageHost>
+      {/* Token CSS vars generated from the same VISUAL_TOKENS module the Phaser
+          scene consumes — one source, no forked literals (visual spec §3). */}
+      <style>{`:root { ${visualTokenCssDeclarations()} }`}</style>
       {/* Full-viewport composition: the battlefield canvas fills the stage; every HUD
           element is an overlay layer above it (show/hide independent), never a block
           in page flow. The camera moves inside the canvas — layout never reflows. */}
       <div
-        className="relative h-dvh w-dvw overflow-hidden"
+        className="relative h-dvh w-dvw overflow-hidden [container-type:size]"
         onMouseMove={(e) => {
           const rect = parentRef.current?.getBoundingClientRect();
           if (rect) setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
@@ -881,9 +884,11 @@ export function LegionStage() {
                             : "border-amber-200/25 text-amber-100/85"
                         } ${a.survived ? "" : "opacity-60"}`}
                       >
-                        {a.survived ? "▲" : "▽"}{" "}
+                        {/* Side glyph by SHAPE (▲ ally / ▽ enemy); death rides the dim channel. */}
+                        {a.side === "squad" ? "▲" : "▽"}{" "}
                         {unitName(a.unitId)} — x{a.unitsRemaining} · {a.hpRemaining} HP
                         {stanceOf(a.key) ? ` ${stanceOf(a.key)}` : ""}
+                        {!a.survived ? " †" : ""}
                       </button>
                     </li>
                   ))}
