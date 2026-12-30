@@ -247,17 +247,43 @@ export class BattlefieldScene extends Phaser.Scene {
     for (const corpse of this.corpseGhosts) corpse.destroy();
     this.corpseGhosts = [];
     this.pathOwned.clear();
-    // Stop any in-flight playback tweens on unit containers so a stale leg
-    // cannot drag a fresh container across the field.
-    for (const c of this.unitContainers.values()) this.tweens.killTweensOf(c);
+    // Stop any in-flight playback tweens, then destroy every unit container so
+    // no sprite/badge/HP bar from the previous battle survives into deployment
+    // or the next battle (a reused key would otherwise keep stale art).
+    for (const c of this.unitContainers.values()) {
+      this.tweens.killTweensOf(c);
+      c.destroy();
+    }
+    this.unitContainers.clear();
+    this.unitBadges.clear();
+    this.unitSprites.clear();
+    this.spriteUnitByKey.clear();
+    this.shadowByKey.clear();
+    this.hpBars.clear();
+    // Legal/threat/marker graphics and their backing fields of the old battle.
+    this.legalMovesField = [];
+    this.legalMoveSet = new Set();
+    this.legalTargetCells = [];
+    this.activeHeadField = null;
+    this.pendingLegal = null;
+    this.pendingSync = null;
+    if (this.intentG) {
+      this.tweens.killTweensOf(this.intentG);
+      this.intentG.clear();
+    }
+    this.approachG?.clear();
+    this.legalG?.clear();
+    this.rangeG?.clear();
+    this.threatG?.clear();
+    this.activeRing?.clear();
+    this.selectionRing?.clear();
     this.prevPositions.clear();
     this.prevHp.clear();
     this.prevSurvived.clear();
     this.prevActiveKey = null;
     this.hovered = null;
     this.selected = null;
-    this.intentG?.clear();
-    this.approachG?.clear();
+    this.redrawOverlay();
   }
 
   preload(): void {

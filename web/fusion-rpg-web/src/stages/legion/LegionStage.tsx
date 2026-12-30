@@ -366,9 +366,12 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
-      startCountsRef.current = new Map(
-        env.state.actors.map((a) => [a.key, a.unitsRemaining]),
-      );
+      // Start counts come from the REQUEST (exact), not the first snapshot: the
+      // endpoint may already have run wave-AI activations before replying.
+      startCountsRef.current = new Map<string, number>([
+        ...squad.map((s, i) => [`squad:${i}`, s.count] as const),
+        ...PRESET.wave.map((w, i) => [`wave:${i}`, w.count] as const),
+      ]);
       getBattlefieldScene()?.resetBattleState?.();
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
@@ -394,9 +397,10 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
-      startCountsRef.current = new Map(
-        env.state.actors.map((a) => [a.key, a.unitsRemaining]),
-      );
+      startCountsRef.current = new Map<string, number>([
+        ...PRESET.squad.map((s, i) => [`squad:${i}`, s.count] as const),
+        ...PRESET.wave.map((w, i) => [`wave:${i}`, w.count] as const),
+      ]);
       getBattlefieldScene()?.resetBattleState?.();
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
