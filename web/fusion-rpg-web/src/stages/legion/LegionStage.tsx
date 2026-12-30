@@ -108,7 +108,7 @@ export function LegionStage() {
       .catch(() => {});
   }, [sceneReady]);
 
-  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("interactive");
+  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("tactical");
   // Targeting chain state (BG3-PC, states spec S2–S6): armed action, locked intent,
   // hover hex, keyboard cursor. Inspect (inspectedKey) is independent of activation focus.
   const [armedActionId, setArmedActionId] = useState<string | null>(null);
@@ -176,7 +176,7 @@ export function LegionStage() {
     game.registry.set("onHexHovered", (h: { x: number; y: number } | null) => hexHoverRef.current(h));
     game.scene.start("legion-battlefield", {
       archetypes: archetypes.map((u) => ({ id: u.id, tier: u.tier, role: u.role, flying: u.flying })),
-      gridMode: "interactive",
+      gridMode: "tactical",
     });
   }, []);
 
@@ -821,7 +821,7 @@ export function LegionStage() {
               <div
                 key={side}
                 data-testid={`legion-roster-${side}`}
-                className={`pointer-events-auto absolute top-1/3 w-56 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm ${
+                className={`pointer-events-auto absolute top-1/3 w-64 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm ${
                   side === "squad" ? "left-3" : "right-3"
                 }`}
               >
