@@ -4,7 +4,6 @@ import { useLingui } from "@lingui/react";
 import { StageHost, useStageMountGuard } from "@/shell/stageHost";
 import { createGame } from "@/game/createGame";
 import { destroyGame } from "@/game/destroyGame";
-import { legionBoardPixelSize } from "./hexLayout";
 import type { LegionSessionView, LegionUnitView } from "./legionTypes";
 
 /**
@@ -47,50 +46,62 @@ export function LegionStage() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  const mountScene = useCallback(async (state: LegionSessionView, selected: string | null) => {
+  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("hidden");
+  const [selectedHex, setSelectedHex] = useState<{ x: number; y: number } | null>(null);
+
+  // Battlefield foundation (Layer 1, M2/M3): one Phaser game for the stage's life —
+  // mounted on entry, destroyed on unmount. Session steps never recreate it.
+  const mountBattlefield = useCallback(async () => {
     const parent = parentRef.current;
-    if (!parent) return;
+    if (!parent || gameRef.current) return;
+    // Lazy: Phaser (and the scene class extending it) only loads for this stage —
+    // the same discipline the lawn stage uses for its game chunk.
+    const { BattlefieldScene } = await import("@/game/battlefield/rendering/BattlefieldScene");
     const previous = gameRef.current;
     if (previous) {
       gameRef.current = null;
-      await destroyGame({ game: previous, sceneKey: "legion-battle", emitDestroyed: () => {}, generation: generationRef.current });
+      await destroyGame({ game: previous, sceneKey: "legion-battlefield", emitDestroyed: () => {}, generation: generationRef.current });
     }
     parent.replaceChildren();
-    // Lazy: Phaser (and the scene class extending it) only loads when a battle runs —
-    // the same discipline the lawn stage uses for its game chunk.
-    const { LegionBattleScene } = await import("./LegionBattleScene");
-    const { width, height } = legionBoardPixelSize();
     const game = createGame({
       parent,
-      scenes: [LegionBattleScene],
+      scenes: [BattlefieldScene],
       generation: generationRef.current++,
-      width,
-      height,
+      width: parent.clientWidth || 900,
+      height: parent.clientHeight || 480,
       backgroundColor: "#0b0f14",
     });
     gameRef.current = game;
-    game.scene.start("legion-battle", { actors: state.actors, selectedKey: selected });
+    game.registry.set("onHexSelected", (h: { x: number; y: number } | null) => setSelectedHex(h));
   }, []);
+
+  useEffect(() => {
+    void mountBattlefield();
+  }, [mountBattlefield]);
+
+  const setGridMode = (mode: "hidden" | "interactive" | "tactical") => {
+    setGridModeState(mode);
+    const game = gameRef.current;
+    if (game) {
+      (game.scene.getScene("legion-battlefield") as unknown as { setGridMode: (m: typeof mode) => void })
+        .setGridMode(mode);
+    }
+  };
 
   useEffect(() => {
     return () => {
       const game = gameRef.current;
       gameRef.current = null;
       if (game) {
-        void destroyGame({ game, sceneKey: "legion-battle", emitDestroyed: () => {}, generation: generationRef.current });
+        void destroyGame({ game, sceneKey: "legion-battlefield", emitDestroyed: () => {}, generation: generationRef.current });
       }
     };
   }, []);
 
-  const applyState = useCallback(
-    async (next: LegionSessionView) => {
-      setSession(next);
-      const selected = next.activeKey;
-      setSelectedKey(selected);
-      await mountScene(next, selected);
-    },
-    [mountScene],
-  );
+  const applyState = useCallback(async (next: LegionSessionView) => {
+    setSession(next);
+    setSelectedKey(next.activeKey);
+  }, []);
 
   const startBattle = useCallback(async () => {
     setBusy(true);
@@ -287,6 +298,25 @@ export function LegionStage() {
             {error}
           </p>
         )}
+        {/* Battlefield foundation (M3): grid visibility modes + inspected hex — inspection readout only, no rule lives here */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(["hidden", "interactive", "tactical"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              data-testid={`legion-gridmode-${mode}`}
+              onClick={() => setGridMode(mode)}
+              className={`rounded-sm border px-2 py-1 text-xs ${
+                gridMode === mode ? "border-lawn-hot bg-lawn text-text" : "border-border text-muted"
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
+          <span className="font-mono text-xs text-muted" data-testid="legion-selected-hex">
+            Hex: {selectedHex ? `(${selectedHex.x}, ${selectedHex.y})` : "—"}
+          </span>
+        </div>
         <div
           ref={parentRef}
           data-testid="legion-battle-canvas"

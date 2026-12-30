@@ -3,10 +3,18 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/render";
 
-const createGameMock = vi.fn(() => ({ scene: { start: vi.fn() } }));
+const createGameMock = vi.fn(() => ({
+  scene: {
+    start: vi.fn(),
+    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn() }),
+  },
+}));
 vi.mock("@/game/createGame", () => ({ createGame: (...a: unknown[]) => createGameMock(...(a as [])) }));
 vi.mock("@/game/destroyGame", () => ({ destroyGame: vi.fn(async () => {}) }));
-vi.mock("./LegionBattleScene", () => ({ LegionBattleScene: class { constructor() {} } }));
+vi.mock("@/game/battlefield/rendering/BattlefieldScene", () => ({
+  BattlefieldScene: class { constructor() {} },
+  BATTLEFIELD_SCENE_KEY: "legion-battlefield",
+}));
 
 import { LegionStage } from "./LegionStage";
 
@@ -75,6 +83,8 @@ describe("LegionStage (HUD Group A)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Strike!" }));
     expect(await screen.findByText(/Active.*Spearman/)).toBeTruthy();
     expect(screen.getByTestId("legion-turn-done-wave:0")).toBeTruthy();
-    expect(createGameMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+    // Foundation contract: exactly one Phaser.Game for the stage's whole life —
+    // session steps update state, they never recreate the game.
+    expect(createGameMock).toHaveBeenCalledTimes(1);
   });
 });
