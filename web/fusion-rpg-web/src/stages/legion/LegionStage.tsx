@@ -394,7 +394,7 @@ export function LegionStage() {
         throw new Error(body?.error ?? `step ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
-      await applyState(env.state);
+      await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
       await playOutcomes(env.outcomes);
     } catch (e: unknown) {

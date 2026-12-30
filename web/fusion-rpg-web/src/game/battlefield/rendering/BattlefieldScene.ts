@@ -204,6 +204,11 @@ export class BattlefieldScene extends Phaser.Scene {
   private backdropImage: Phaser.GameObjects.Image | null = null;
   private pendingBackdropUrl: string | null = null;
   private prevPositions = new Map<string, { x: number; y: number }>();
+  /** Actors whose movement is currently owned by playMovementPath (B1 guard):
+   * syncActors must not kill, snap or straight-tween them mid-path. */
+  private pathOwned = new Set<string>();
+  /** Persistent corpse markers drawn for stacks that died this session (T4.2). */
+  private corpseGhosts: Phaser.GameObjects.Graphics[] = [];
   private prevHp = new Map<string, number>();
   private prevSurvived = new Map<string, boolean>();
   private prevActiveKey: string | null = null;
@@ -647,14 +652,17 @@ export class BattlefieldScene extends Phaser.Scene {
     g.lineStyle(3, VISUAL_TOKENS.stateIntent, 1);
     g.strokePoints(pts, true);
     g.setAlpha(1);
-    this.tweens.add({
-      targets: g,
-      alpha: 0.55,
-      duration: Math.max(1, motionDuration(520)),
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
+    // Reduced motion: hold steady at full alpha instead of a 1ms strobe (gate M3).
+    if (motionDuration(520) > 0) {
+      this.tweens.add({
+        targets: g,
+        alpha: 0.55,
+        duration: motionDuration(520),
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    }
   }
 
   /** Approach-landing preview (playable coords): dashed hexagon (distinct from intent). */
@@ -783,13 +791,23 @@ export class BattlefieldScene extends Phaser.Scene {
     const per = Math.max(1, total / Math.max(1, points.length - 1));
     const sprite = this.unitSprites.get(actorKey);
     const unitId = this.spriteUnitByKey.get(actorKey);
-    if (sprite && unitId && !teleport) this.playGroup(sprite, unitId, 0, true);
+    if (teleport || total <= 0) {
+      // Snap straight to the landing point; syncActors sees prevPositions already
+      // at the destination and does not re-tween.
+      const last = points[points.length - 1]!;
+      container.setPosition(last.x, last.y);
+      this.pathOwned.delete(actorKey);
+      return;
+    }
+    this.pathOwned.add(actorKey);
+    if (sprite && unitId) this.playGroup(sprite, unitId, 0, true);
     // Sequential legs via chained onComplete (Phaser 4 has no tweens.timeline
     // in this typings surface): each leg starts only after the previous lands.
     let leg = 1;
     const stepLeg = () => {
       if (leg >= points.length) {
-        if (sprite && unitId && !teleport) this.playGroup(sprite, unitId, 2, true);
+        this.pathOwned.delete(actorKey);
+        if (sprite && unitId) this.playGroup(sprite, unitId, 2, true);
         return;
       }
       const target = points[leg]!;
@@ -798,7 +816,7 @@ export class BattlefieldScene extends Phaser.Scene {
         targets: container,
         x: target.x,
         y: target.y,
-        duration: teleport ? 1 : per,
+        duration: per,
         ease: "Linear",
         onComplete: stepLeg,
       });
@@ -814,12 +832,18 @@ export class BattlefieldScene extends Phaser.Scene {
     return c.x < view.x || c.y < view.y || c.x > view.x + view.width || c.y > view.y + view.height;
   }
 
-  /** Centre the camera on one stack (double-click chip / `C` key affordances). */
+  /** Centre the camera on one stack (double-click chip / `C` key affordances).
+   * Pan duration routes through the motion gate (reduced motion snaps). */
   centerOnActor(key: string): void {
     const c = this.unitContainers.get(key);
     if (!c) return;
     this.userMovedCamera = true;
-    this.cameras.main.pan(c.x, c.y, 420, "Quad.easeOut");
+    const dur = motionDuration(420);
+    if (dur <= 0) {
+      this.cameras.main.centerOn(c.x, c.y);
+    } else {
+      this.cameras.main.pan(c.x, c.y, dur, "Quad.easeOut");
+    }
   }
 
   /**
@@ -875,8 +899,12 @@ export class BattlefieldScene extends Phaser.Scene {
       }
       const prevPos = this.prevPositions.get(a.key);
       const movedDist = prevPos ? Math.hypot(cx - prevPos.x, cy - prevPos.y) : 0;
-      if (prevPos && movedDist > 4) {
-        // Playback: walk the stack to its new hex instead of teleporting.
+      if (this.pathOwned.has(a.key)) {
+        // B1: the server-path playback owns this container right now. Do not kill
+        // its leg tweens, snap it, or straight-tween it — data (badges/HP/death)
+        // still syncs below; the legs land it on (cx, cy) by construction.
+      } else if (prevPos && movedDist > 4 && motionDuration(1) > 0) {
+        // Fallback playback (no server path, e.g. auto-policy steps): walk straight.
         this.tweens.killTweensOf(container);
         const sprite0 = this.unitSprites.get(a.key);
         if (sprite0) this.playGroup(sprite0, a.unitId, 0, true);
@@ -906,6 +934,18 @@ export class BattlefieldScene extends Phaser.Scene {
       if (prevSurvived && !a.survived) {
         const sprite2 = this.unitSprites.get(a.key);
         if (sprite2) this.playGroup(sprite2, a.unitId, 5, false);
+        // Persistent corpse marker on the units layer at the death hex (T4.2):
+        // a dark fallen glyph that stays after the sprite fades.
+        const corpse = this.add.graphics();
+        corpse.setDepth(0);
+        corpse.lineStyle(3, 0x2a2320, 0.85);
+        corpse.lineBetween(cx - 16, cy + 10, cx + 16, cy + 10);
+        corpse.lineBetween(cx - 8, cy + 10, cx - 2, cy - 4);
+        corpse.lineBetween(cx + 10, cy + 10, cx + 16, cy);
+        corpse.fillStyle(0x1c1815, 0.55);
+        corpse.fillEllipse(cx, cy + 12, 44, 12);
+        this.layers.units.add(corpse);
+        this.corpseGhosts.push(corpse);
       }
       const sprite = this.unitSprites.get(a.key);
       if (sprite) {
@@ -988,14 +1028,54 @@ export class BattlefieldScene extends Phaser.Scene {
         if (atkSprite) {
           this.playGroup(atkSprite, attackerActor.unitId, attackerActor.role === "ranged" ? 15 : 12, false);
         }
-        this.tweens.add({
-          targets: attackerContainer,
-          x: attackerContainer.x + (dx / len) * 26,
-          y: attackerContainer.y + (dy / len) * 14,
-          duration: Math.max(1, motionDuration(160)) * (motionShake(1) === 0 ? 0 : 1),
-          yoyo: true,
-          ease: "Quad.easeOut",
-        });
+        // Proportional juice (T4.2): hit-stop + shake scale with the HP share lost.
+        const share = Math.min(1, first.amount / Math.max(1, attackerActor.maxHp ?? first.amount));
+        const shake = motionShake(share);
+        const stopMs = motionDuration(Math.round(40 + share * 110));
+        if (stopMs > 0) {
+          this.tweens.pauseAll();
+          this.time.delayedCall(stopMs, () => this.tweens.resumeAll());
+        }
+        if (shake > 0) {
+          this.cameras.main.shake(motionDuration(180), 0.004 * shake);
+        }
+        if (attackerActor.role === "ranged") {
+          // Projectile arc from shooter to target (ranged never bundles movement).
+          const proj = this.add.graphics().setDepth(5000);
+          const sx = attackerContainer.x;
+          const sy = attackerContainer.y - 40;
+          const tx = targetContainer.x;
+          const ty = targetContainer.y - 40;
+          const midX = (sx + tx) / 2;
+          const midY = Math.min(sy, ty) - 60;
+          proj.fillStyle(VISUAL_TOKENS.stateActive, 1);
+          proj.fillCircle(sx, sy, 4);
+          const flight = { t: 0 };
+          this.tweens.add({
+            targets: flight,
+            t: 1,
+            duration: motionDuration(420),
+            ease: "Quad.easeIn",
+            onUpdate: () => {
+              proj.clear();
+              const t = flight.t;
+              const px = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * midX + t * t * tx;
+              const py = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * midY + t * t * ty;
+              proj.fillStyle(VISUAL_TOKENS.stateActive, 1);
+              proj.fillCircle(px, py, 4);
+            },
+            onComplete: () => proj.destroy(),
+          });
+        } else if (motionDuration(160) > 0) {
+          this.tweens.add({
+            targets: attackerContainer,
+            x: attackerContainer.x + (dx / len) * 26,
+            y: attackerContainer.y + (dy / len) * 14,
+            duration: motionDuration(160),
+            yoyo: true,
+            ease: "Quad.easeOut",
+          });
+        }
       }
       for (const hit of hitTargets) {
         const c = this.unitContainers.get(hit.key);
@@ -1022,7 +1102,7 @@ export class BattlefieldScene extends Phaser.Scene {
           targets: floater,
           y: floater.y - 42,
           alpha: 0,
-          duration: 900,
+          duration: motionDuration(900),
           ease: "Quad.easeOut",
           onComplete: () => floater.destroy(),
         });
