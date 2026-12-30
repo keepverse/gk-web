@@ -31,6 +31,9 @@ const SiegeStage = lazy(() => import("@/stages/siege/SiegeStage").then((m) => ({
 // Lazy like every other non-entry stage. D5.1 wires the shell only — a minimal placeholder, the same
 // starting shape `SiegeStage` had after its own 21.1 — the real room graph is D5.4's later task.
 const DelveStage = lazy(() => import("@/stages/delve/DelveStage").then((m) => ({ default: m.DelveStage })));
+// fantasy legion slice (Wave 6): dev surface over POST /api/legion/battle — renders the
+// server's hex-battle result; no rules client-side.
+const LegionBattlePage = lazy(() => import("@/dev/LegionBattlePage").then((m) => ({ default: m.LegionBattlePage })));
 
 /** T12: developer tree surfaces, reached via `` ` `` or `?dev=<id>` — never a route of their own. */
 const DEV_ROUTE_REDIRECTS: Record<string, string> = {
@@ -136,6 +139,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<ChunkFallback testId="chunk-fallback-creatures" />}>
               <CreaturesPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="legion-battle"
+          element={
+            <Suspense fallback={<ChunkFallback testId="chunk-fallback-legion-battle" />}>
+              <LegionBattlePage />
             </Suspense>
           }
         />
