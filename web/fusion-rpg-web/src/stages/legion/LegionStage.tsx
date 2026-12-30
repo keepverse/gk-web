@@ -36,6 +36,7 @@ export function LegionStage() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [logOpen, setLogOpen] = useState(true);
 
   useEffect(() => {
     fetch("/api/legion/units?pack=fantasy")
@@ -179,156 +180,181 @@ export function LegionStage() {
 
   return (
     <StageHost>
-      <div className="flex h-full w-full flex-col gap-2 overflow-auto p-3">
-        <h1 className="text-lg text-text">{_(msg`Legion Battle (fantasy pack)`)}</h1>
-        <p className="text-sm text-muted">
-          {units.map((u) => `${u.name} t${u.tier} ${u.role} spd${u.speed}`).join(" | ")}
-        </p>
-
-        {session !== null && (
-          <>
-            {/* Group A: round indicator + turn-order strip */}
-            <div className="flex flex-wrap items-center gap-2" data-testid="legion-turn-strip">
-              <span className="rounded-sm border border-border px-2 py-1 text-sm text-text">
-                {_(msg`Round`)} {session.round}
-              </span>
-              {session.isFinished ? (
-                <span className="text-sm text-text">
-                  {_(msg`Victor`)}: {session.victorSide ?? "stalemate"}
-                </span>
-              ) : (
-                <span className="text-sm text-muted">
-                  {_(msg`Active`)}: {session.activeKey ? actorName(session.activeKey) : ""}
-                </span>
-              )}
-              <span className="flex flex-wrap items-center gap-1">
-                {(session.queueKeys).map((key) => {
-                  const a = byKey.get(key);
-                  const isActive = key === session.activeKey;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      data-testid={`legion-turn-chip-${key}`}
-                      onClick={() => setSelectedKey(key)}
-                      className={`rounded-sm border px-2 py-1 text-xs ${
-                        isActive
-                          ? "border-lawn-hot bg-lawn text-text"
-                          : "border-border text-muted"
-                      }`}
-                    >
-                      {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
-                    </button>
-                  );
-                })}
-                {actedKeys.map((key) => {
-                  const a = byKey.get(key);
-                  return (
-                    <span
-                      key={key}
-                      data-testid={`legion-turn-done-${key}`}
-                      className="rounded-sm border border-border px-2 py-1 text-xs text-muted opacity-50"
-                    >
-                      {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
-                    </span>
-                  );
-                })}
-              </span>
-            </div>
-
-            {/* Group A: army rosters */}
-            <div className="flex gap-4">
-              {(["squad", "wave"] as const).map((side) => (
-                <div key={side} data-testid={`legion-roster-${side}`} className="min-w-44">
-                  <h2 className="text-sm text-text">{side}</h2>
-                  <ul className="flex flex-col gap-1">
-                    {roster(side).map((a) => (
-                      <li key={a.key}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedKey(a.key)}
-                          className={`w-full rounded-sm border px-2 py-1 text-left text-xs ${
-                            a.key === selectedKey
-                              ? "border-lawn-hot bg-lawn text-text"
-                              : "border-border text-muted"
-                          } ${a.survived ? "" : "opacity-50 line-through"}`}
-                        >
-                          {unitName(a.unitId)} — x{a.unitsRemaining} · {a.hpRemaining} HP
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            {/* Group A: actions for the active stack — rendered from the pack data
-                the server returned for that unit, never a hardcoded vocabulary. */}
-            {!session.isFinished && (
-              <div className="flex gap-2">
-                {(units.find((u) => u.id === byKey.get(session.activeKey ?? "")?.unitId)?.actions ?? []).map((def) => (
-                  <button
-                    key={def.id}
-                    type="button"
-                    data-testid={`legion-action-${def.id}`}
-                    disabled={busy}
-                    onClick={() => void step(def.id)}
-                    className="rounded-sm border border-border px-3 py-1 text-sm text-text hover:bg-panel disabled:opacity-40"
-                  >
-                    {def.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
-        {session === null && (
-          <button
-            type="button"
-            onClick={() => void startBattle()}
-            disabled={busy || units.length === 0}
-            className="w-fit rounded-sm border border-border px-3 py-1 text-sm text-text hover:bg-panel disabled:opacity-40"
-          >
-            {_(msg`Start battle`)}
-          </button>
-        )}
-        {error !== null && (
-          <p role="alert" className="text-danger">
-            {error}
-          </p>
-        )}
-        {/* Battlefield foundation (M3): grid visibility modes + inspected hex — inspection readout only, no rule lives here */}
-        <div className="flex flex-wrap items-center gap-2">
-          {(["hidden", "interactive", "tactical"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              data-testid={`legion-gridmode-${mode}`}
-              onClick={() => setGridMode(mode)}
-              className={`rounded-sm border px-2 py-1 text-xs ${
-                gridMode === mode ? "border-lawn-hot bg-lawn text-text" : "border-border text-muted"
-              }`}
-            >
-              {mode}
-            </button>
-          ))}
-          <span className="font-mono text-xs text-muted" data-testid="legion-selected-hex">
-            Hex: {selectedHex ? `(${selectedHex.x}, ${selectedHex.y})` : "—"}
-          </span>
-        </div>
+      {/* Full-viewport composition: the battlefield canvas fills the stage; every HUD
+          element is an overlay layer above it (show/hide independent), never a block
+          in page flow. The camera moves inside the canvas — layout never reflows. */}
+      <div className="relative h-dvh w-dvw overflow-hidden">
         <div
           ref={parentRef}
           data-testid="legion-battle-canvas"
-          className="min-h-[320px] w-full overflow-hidden rounded-sm border border-border bg-soil"
+          className="absolute inset-0 overflow-hidden bg-soil"
         />
-        {session !== null && (
-          <ul className="font-mono text-xs text-muted">
-            {session.log.map((line, i) => (
-              <li key={i}>{line}</li>
+
+        <div className="pointer-events-none absolute inset-0">
+          {/* Top-left: title + round/active */}
+          <div className="pointer-events-auto absolute left-3 top-3 max-w-sm rounded-md border border-amber-200/30 bg-black/55 p-3 shadow-xl backdrop-blur-sm">
+            <h1 className="text-lg text-amber-100">{_(msg`Legion Battle (fantasy pack)`)}</h1>
+            <p className="mt-1 text-xs text-amber-100/70">
+              {units.map((u) => `${u.name} t${u.tier} ${u.role} spd${u.speed}`).join(" | ")}
+            </p>
+            {session !== null && (
+              <p className="mt-2 text-sm text-amber-50">
+                {_(msg`Round`)} {session.round}
+                {" · "}
+                {session.isFinished
+                  ? `${_(msg`Victor`)}: ${session.victorSide ?? "stalemate"}`
+                  : `${_(msg`Active`)}: ${session.activeKey ? actorName(session.activeKey) : ""}`}
+              </p>
+            )}
+            {session === null && (
+              <button
+                type="button"
+                onClick={() => void startBattle()}
+                disabled={busy || units.length === 0}
+                className="mt-2 rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1 text-sm text-amber-50 hover:bg-amber-800/70 disabled:opacity-40"
+              >
+                {_(msg`Start battle`)}
+              </button>
+            )}
+            {error !== null && (
+              <p role="alert" className="mt-2 text-sm text-red-300">
+                {error}
+              </p>
+            )}
+          </div>
+
+          {/* Top-center: turn-order strip */}
+          {session !== null && (
+            <div
+              className="pointer-events-auto absolute left-1/2 top-3 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm"
+              data-testid="legion-turn-strip"
+            >
+              {session.queueKeys.map((key) => {
+                const a = byKey.get(key);
+                const isActive = key === session.activeKey;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    data-testid={`legion-turn-chip-${key}`}
+                    onClick={() => setSelectedKey(key)}
+                    className={`rounded-sm border px-2 py-1 text-xs ${
+                      isActive
+                        ? "border-amber-300 bg-amber-500/70 text-black"
+                        : "border-amber-200/30 text-amber-100/80"
+                    }`}
+                  >
+                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
+                  </button>
+                );
+              })}
+              {actedKeys.map((key) => {
+                const a = byKey.get(key);
+                return (
+                  <span
+                    key={key}
+                    data-testid={`legion-turn-done-${key}`}
+                    className="rounded-sm border border-amber-200/20 px-2 py-1 text-xs text-amber-100/40"
+                  >
+                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Left/right: army rosters */}
+          {session !== null &&
+            (["squad", "wave"] as const).map((side) => (
+              <div
+                key={side}
+                data-testid={`legion-roster-${side}`}
+                className={`pointer-events-auto absolute top-1/3 w-52 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm ${
+                  side === "squad" ? "left-3" : "right-3"
+                }`}
+              >
+                <h2 className="mb-1 text-sm capitalize text-amber-100">{side}</h2>
+                <ul className="flex flex-col gap-1">
+                  {roster(side).map((a) => (
+                    <li key={a.key}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedKey(a.key)}
+                        className={`w-full rounded-sm border px-2 py-1 text-left text-xs ${
+                          a.key === selectedKey
+                            ? "border-amber-300 bg-amber-500/70 text-black"
+                            : "border-amber-200/25 text-amber-100/85"
+                        } ${a.survived ? "" : "line-through opacity-50"}`}
+                      >
+                        {unitName(a.unitId)} — x{a.unitsRemaining} · {a.hpRemaining} HP
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        )}
+
+          {/* Bottom-left: actions of the active stack, from pack data */}
+          {session !== null && !session.isFinished && (
+            <div className="pointer-events-auto absolute bottom-3 left-3 flex gap-2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm">
+              {(units.find((u) => u.id === byKey.get(session.activeKey ?? "")?.unitId)?.actions ?? []).map((def) => (
+                <button
+                  key={def.id}
+                  type="button"
+                  data-testid={`legion-action-${def.id}`}
+                  disabled={busy}
+                  onClick={() => void step(def.id)}
+                  className="rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1.5 text-sm text-amber-50 hover:bg-amber-800/70 disabled:opacity-40"
+                >
+                  {def.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Bottom-right: grid modes + inspected hex + collapsible log */}
+          <div className="pointer-events-auto absolute bottom-3 right-3 flex w-80 flex-col items-end gap-2">
+            <div className="flex items-center gap-2 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm">
+              {(["hidden", "interactive", "tactical"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  data-testid={`legion-gridmode-${mode}`}
+                  onClick={() => setGridMode(mode)}
+                  className={`rounded-sm border px-2 py-1 text-xs ${
+                    gridMode === mode
+                      ? "border-amber-300 bg-amber-500/70 text-black"
+                      : "border-amber-200/30 text-amber-100/80"
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+              <span className="font-mono text-xs text-amber-100/80" data-testid="legion-selected-hex">
+                Hex: {selectedHex ? `(${selectedHex.x}, ${selectedHex.y})` : "—"}
+              </span>
+            </div>
+            {session !== null && (
+              <div className="w-full rounded-md border border-amber-200/30 bg-black/55 shadow-xl backdrop-blur-sm">
+                <button
+                  type="button"
+                  data-testid="legion-log-toggle"
+                  onClick={() => setLogOpen((v) => !v)}
+                  className="w-full px-2 py-1 text-left text-xs text-amber-100/80"
+                >
+                  {logOpen ? "▾" : "▸"} Log
+                </button>
+                {logOpen && (
+                  <ul className="max-h-36 overflow-auto px-2 pb-2 font-mono text-xs text-amber-100/80">
+                    {session.log.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </StageHost>
   );
