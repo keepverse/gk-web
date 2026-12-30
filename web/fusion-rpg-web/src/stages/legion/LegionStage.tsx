@@ -230,7 +230,8 @@ export function LegionStage() {
     );
   }, [units]);
 
-  const applyState = useCallback(async (next: LegionSessionView) => {
+  const applyState = useCallback(
+    async (next: LegionSessionView, opts?: { deferSceneSync?: boolean }) => {
     sessionRef.current = next;
     setSession(next);
     setInspectedKey(next.activeKey);
@@ -241,7 +242,7 @@ export function LegionStage() {
     setHint(null);
     setKbCursor(null);
     setLogOpen(false);
-    syncSceneActors(next, next.activeKey);
+    if (!opts?.deferSceneSync) syncSceneActors(next, next.activeKey);
     const scene = getBattlefieldScene();
     scene?.setIntentPlayable?.(null);
     scene?.setApproachPlayable?.(null);
@@ -305,7 +306,8 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
-      await applyState(env.state);
+      if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
+      await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       await playOutcomes(env.outcomes);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
@@ -444,6 +446,28 @@ export function LegionStage() {
       ? (legal.targets.find((t) => t.targetKey === intentTargetKey) ?? null)
       : null;
   const forecastTarget = pinnedTarget ?? hoveredTarget;
+  // T2.1 movement drain: cost of the hovered (or intent-locked) destination from the
+  // server legal surface; melee approach cost when hovering a strikeable enemy.
+  const hoveredMoveCost = (() => {
+    if (!legal) return null;
+    const locked = intentDest ?? null;
+    if (locked) {
+      const m = legal.moves.find((x) => x.col === locked.x && x.row === locked.y);
+      if (m) return m.cost;
+    }
+    if (hoverHex) {
+      const m = legal.moves.find((x) => x.col === hoverHex.x && x.row === hoverHex.y);
+      if (m) return m.cost;
+    }
+    if (armedDef?.command === "attack" && hoveredTarget && hoveredTarget.delivery !== "ranged") {
+      const ap = approachFor(hoveredTarget.targetKey);
+      if (ap) {
+        const m = legal.moves.find((x) => x.col === ap.x && x.row === ap.y);
+        if (m) return m.cost;
+      }
+    }
+    return null;
+  })();
   // Waited/defended this round, read from the sanitised round log (display only).
   const stanceOf = (key: string) => {
     if (!session) return null;
@@ -954,6 +978,25 @@ export function LegionStage() {
                 {activeDef.abilities && activeDef.abilities.length > 0
                   ? ` · ${activeDef.abilities.map((a) => a.split(".").pop()).join(" · ")}`
                   : ""}
+              </div>
+              {/* T2.1 movement meter: drains along the hovered/locked path cost. */}
+              <div className="mt-1.5" data-testid="legion-move-meter">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-amber-100/70" aria-hidden>➔</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded bg-white/10">
+                    <div
+                      className="h-full bg-sky-300 transition-[width] duration-150"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, (((activeDef.speed ?? 0) - (hoveredMoveCost ?? 0)) / Math.max(1, activeDef.speed ?? 1)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="text-[11px] tabular-nums text-amber-100/80">
+                    {hoveredMoveCost !== null
+                      ? `${Math.max(0, (activeDef.speed ?? 0) - hoveredMoveCost)}/${activeDef.speed ?? 0}`
+                      : `${activeDef.speed ?? 0}`}
+                  </span>
+                </div>
               </div>
               <div className="mt-2 flex gap-2">
                 {activeActions.map((def, i) => (
