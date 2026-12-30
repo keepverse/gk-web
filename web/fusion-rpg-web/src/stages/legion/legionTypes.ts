@@ -111,4 +111,6 @@ export type LegionLegalView = {
   activeKey: string | null;
   moves: { col: number; row: number; cost: number }[];
   targets: LegionLegalTargetView[];
+  /** T3.2: per-enemy strike heads against the active stack (server-computed). */
+  threats?: { enemyKey: string; heads: { col: number; row: number }[] }[];
 };

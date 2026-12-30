@@ -614,9 +614,12 @@ export function LegionStage() {
     }
     if (armedDef?.command === "attack" && hoveredTarget) {
       const t = byKey.get(hoveredTarget.targetKey);
-      scene.setThreatPlayable?.(
-        t ? t.footprint.map((f) => ({ x: f.col, y: f.row })) : null,
-      );
+      const threatHeads =
+        legal?.threats?.find((th) => th.enemyKey === hoveredTarget.targetKey)?.heads ?? [];
+      scene.setThreatPlayable?.([
+        ...(t ? t.footprint.map((f) => ({ x: f.col, y: f.row })) : []),
+        ...threatHeads.map((h) => ({ x: h.col, y: h.row })),
+      ]);
     } else if (!pinnedTarget) {
       scene.setThreatPlayable?.(null);
     }
@@ -1082,7 +1085,7 @@ export function LegionStage() {
                     : `Strike ${intentTargetKey ? unitName(byKey.get(intentTargetKey)?.unitId ?? "") : ""} — click again or Enter to confirm`}
                 </div>
               )}
-              {hint && (
+              {hint && !(intentDest || intentTargetKey) && (
                 <div
                   key={nopeAt}
                   className={`mt-1 text-center text-xs ${nopeAt > 0 && Date.now() - nopeAt < 900 ? "animate-[legion-nope_160ms_ease-in-out_2] text-red-200" : "text-amber-100/70"}`}

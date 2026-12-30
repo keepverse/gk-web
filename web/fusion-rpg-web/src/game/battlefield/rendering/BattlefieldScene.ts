@@ -562,14 +562,14 @@ export class BattlefieldScene extends Phaser.Scene {
     if (this.gridMode === "tactical") {
       for (const c of this.legalMovesField) {
         const pts = this.geometry.polygon(c).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
-        g.fillStyle(0x7bd8ff, 0.32);
+        g.fillStyle(VISUAL_TOKENS.overlayLegal, 0.32);
         g.fillPoints(pts, true);
       }
     }
     for (const cells of this.legalTargetCells) {
       for (const c of cells) {
         const pts = this.geometry.polygon(c).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
-        g.lineStyle(2, 0xff5c5c, 0.95);
+        g.lineStyle(2, VISUAL_TOKENS.overlayLegalTarget, 0.95);
         g.strokePoints(pts, true);
       }
     }
@@ -643,7 +643,7 @@ export class BattlefieldScene extends Phaser.Scene {
       const dy = pt.y - c.y;
       return new Phaser.Math.Vector2(c.x + dx * 1.12, c.y + dy * 1.12);
     });
-    g.lineStyle(3, 0xffb347, 1);
+    g.lineStyle(3, VISUAL_TOKENS.stateIntent, 1);
     g.strokePoints(pts, true);
     g.setAlpha(1);
     this.tweens.add({ targets: g, alpha: 0.55, duration: 520, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -665,7 +665,7 @@ export class BattlefieldScene extends Phaser.Scene {
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i]!;
       const b = pts[(i + 1) % pts.length]!;
-      g.lineStyle(2, 0xf5f0e1, 0.9);
+      g.lineStyle(2, VISUAL_TOKENS.overlayPath, 0.9);
       g.lineBetween(a.x, a.y, a.x + (b.x - a.x) * 0.55, a.y + (b.y - a.y) * 0.55);
     }
   }
@@ -724,14 +724,14 @@ export class BattlefieldScene extends Phaser.Scene {
     for (const cell of cells) {
       const field = this.geometry.fromPlayable(cell);
       const pts = this.geometry.polygon(field).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
-      g.fillStyle(0xb04a8a, 0.22);
+      g.fillStyle(VISUAL_TOKENS.overlayThreat, 0.22);
       g.fillPoints(pts, true);
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]!;
         const b = pts[(i + 1) % pts.length]!;
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
-        g.lineStyle(2, 0xd86ab0, 0.9);
+        g.lineStyle(2, VISUAL_TOKENS.overlayThreat, 0.9);
         g.lineBetween(mx - 3, my - 3, mx + 3, my + 3);
       }
     }
@@ -874,7 +874,7 @@ export class BattlefieldScene extends Phaser.Scene {
         const cy = inspected.y;
         const half = 36;
         const arm = 13;
-        g.lineStyle(3, 0xf5f0e1, 0.95);
+        g.lineStyle(3, VISUAL_TOKENS.stateInspect, 0.95);
         for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
           g.lineBetween(cx + sx * half, cy + sy * half, cx + sx * (half - arm), cy + sy * half);
           g.lineBetween(cx + sx * half, cy + sy * half, cx + sx * half, cy + sy * (half - arm));
@@ -886,7 +886,7 @@ export class BattlefieldScene extends Phaser.Scene {
       g.clear();
       const active = activeKey ? this.unitContainers.get(activeKey) : undefined;
       if (active) {
-        g.lineStyle(3, 0xf2b63d, 1);
+        g.lineStyle(3, VISUAL_TOKENS.stateActive, 1);
         for (let i = 0; i < 8; i++) {
           const start = (i * Math.PI) / 4 + 0.12;
           g.beginPath();
