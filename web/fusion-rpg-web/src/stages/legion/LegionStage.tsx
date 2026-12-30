@@ -834,7 +834,9 @@ export function LegionStage() {
                         : "border-amber-200/30 text-amber-100/80"
                     }`}
                   >
-                    {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : "—"}
+                    {a
+                      ? `${unitName(a.unitId)} x${a.unitsRemaining}${stanceOf(key) ?? ""}`
+                      : "—"}
                   </button>
                 );
               })}
@@ -855,15 +857,16 @@ export function LegionStage() {
             </div>
           )}
 
-          {/* Left/right: army rosters */}
+          {/* Left/right: army rosters — faded while targeting (states S4–S6),
+              full while planning/inspecting (S2/S3), per matrix. */}
           {session !== null &&
             (["squad", "wave"] as const).map((side) => (
               <div
                 key={side}
                 data-testid={`legion-roster-${side}`}
-                className={`pointer-events-auto absolute top-1/3 w-64 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm ${
-                  side === "squad" ? "left-3" : "right-3"
-                }`}
+                className={`pointer-events-auto absolute top-1/3 w-64 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm transition-opacity duration-300 ${
+                  armedActionId ? "opacity-40 hover:opacity-100" : "opacity-100"
+                } ${side === "squad" ? "left-3" : "right-3"}`}
               >
                 <h2 className="mb-1 text-sm capitalize text-amber-100">{side}</h2>
                 <ul className="flex flex-col gap-1">
@@ -895,23 +898,64 @@ export function LegionStage() {
               data-testid="legion-inspector"
               className="pointer-events-auto absolute bottom-[204px] right-3 w-80 max-w-[90vw] rounded-md border border-amber-200/30 bg-black/55 p-2 text-xs text-amber-100/90 shadow-xl backdrop-blur-sm"
             >
-              <div className="text-sm text-amber-50">
-                {inspectedDef.name} · tier {inspectedDef.tier} · {inspectedDef.role}
-                {inspectedDef.flying ? " · flying" : ""} · {inspectedDef.size}
+              <div className="flex items-baseline gap-2">
+                <span className="text-sm font-semibold text-amber-50">{inspectedDef.name}</span>
+                <span className="text-[11px] uppercase tracking-wide text-amber-100/60">
+                  T{inspectedDef.tier}
+                </span>
+                <span className="text-[11px] text-amber-100/70">
+                  {inspectedDef.role}
+                  {inspectedDef.flying ? " · 🪽" : ""}
+                  {inspectedDef.size === "double" ? " · ≪≫" : ""}
+                </span>
               </div>
-              <div className="mt-1 font-mono">
-                HP/unit {inspectedDef.hp ?? "?"} · ATK {inspectedDef.attack ?? "?"} · DEF{" "}
-                {inspectedDef.defense ?? "?"} · DMG {inspectedDef.damageMin ?? "?"}–
-                {inspectedDef.damageMax ?? "?"} · SPD {inspectedDef.speed}
-                {inspectedDef.role === "ranged" ? ` · shots ${inspectedDef.shots ?? "?"}` : ""}
-                {" · "}retaliation x{inspectedDef.retaliationCount ?? 1}
+              {/* T2.3 icon chips: glyph + number, words only in tooltips. */}
+              <div className="mt-2 flex flex-wrap gap-1.5" data-testid="legion-inspector-chips">
+                {[
+                  ["♥", inspectedDef.hp ?? "?", "HP per unit"],
+                  ["⚔", inspectedDef.attack ?? "?", "Attack"],
+                  ["⛨", inspectedDef.defense ?? "?", "Defense"],
+                  ["✦", `${inspectedDef.damageMin ?? "?"}–${inspectedDef.damageMax ?? "?"}`, "Damage"],
+                  ["➔", inspectedDef.speed, "Movement"],
+                  ...(inspectedDef.role === "ranged"
+                    ? [["➶", inspectedDef.shots ?? "?", "Shots"] as const]
+                    : []),
+                  ["↩", inspectedDef.retaliationCount ?? 1, "Retaliations per round"],
+                ].map(([glyph, value, tip]) => (
+                  <span
+                    key={tip}
+                    title={String(tip)}
+                    className="rounded border border-amber-200/25 bg-white/5 px-1.5 py-0.5 tabular-nums"
+                  >
+                    <span aria-hidden>{glyph}</span> {String(value)}
+                  </span>
+                ))}
               </div>
-              <div className="mt-1">
-                {_(msg`Alive`)}: {inspected.unitsRemaining} · {inspected.hpRemaining} HP
-                {(inspectedDef.abilities ?? []).length > 0 && (
-                  <> · abilities: {(inspectedDef.abilities ?? []).map((a) => a.split(".").pop()).join(", ")}</>
-                )}
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-amber-100/80">
+                  x{inspected.unitsRemaining} · {inspected.hpRemaining} HP
+                </span>
+                <span className="h-1.5 flex-1 overflow-hidden rounded bg-white/10">
+                  <span
+                    className="block h-full bg-amber-400"
+                    style={{
+                      width: `${Math.max(0, Math.min(100, (inspected.hpRemaining / maxHpFor(inspected)) * 100))}%`,
+                    }}
+                  />
+                </span>
               </div>
+              {(inspectedDef.abilities ?? []).length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {(inspectedDef.abilities ?? []).map((a) => (
+                    <span
+                      key={a}
+                      className="rounded-full border border-sky-200/40 bg-sky-900/40 px-2 py-0.5 text-[11px] text-sky-100"
+                    >
+                      {a.split(".").pop()}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
