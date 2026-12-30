@@ -10,10 +10,12 @@ export type MotionSettings = {
   speed: 0.5 | 1 | 2;
   /** When true, all motion collapses: steps apply instantly, no shake/hit-stop. */
   reducedMotion: boolean;
+  /** T4.3: gently centre the camera when the newly active stack is off-screen. */
+  centreOnActive: boolean;
 };
 
 const KEY = "legion-motion-settings-v1";
-const DEFAULTS: MotionSettings = { speed: 1, reducedMotion: false };
+const DEFAULTS: MotionSettings = { speed: 1, reducedMotion: false, centreOnActive: true };
 
 let current: MotionSettings = load();
 
@@ -25,6 +27,7 @@ function load(): MotionSettings {
     return {
       speed: parsed.speed === 0.5 || parsed.speed === 2 ? parsed.speed : 1,
       reducedMotion: parsed.reducedMotion === true,
+      centreOnActive: parsed.centreOnActive !== false,
     };
   } catch {
     return { ...DEFAULTS };

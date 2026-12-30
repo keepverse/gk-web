@@ -761,6 +761,59 @@ export class BattlefieldScene extends Phaser.Scene {
     return view;
   }
 
+  /** Playback along the server's movement path (T4.2): walk the container through
+   * each head centre in order instead of one straight tween to the landing hex.
+   * Teleport deliveries (distance 0) snap. Reduced motion snaps via the gate. */
+  playMovementPath(
+    actorKey: string,
+    pathHeadsPlayable: { x: number; y: number }[],
+    delivery: string,
+  ): void {
+    const container = this.unitContainers.get(actorKey);
+    if (!container || pathHeadsPlayable.length < 2) return;
+    this.tweens.killTweensOf(container);
+    const points = pathHeadsPlayable.map((h) => {
+      const field = this.geometry.fromPlayable(h);
+      return this.geometry.hexToPixel(field);
+    });
+    const teleport = delivery === "teleport";
+    const total = motionDuration(
+      teleport ? 1 : Math.max(180, pathHeadsPlayable.length * 130),
+    );
+    const per = Math.max(1, total / Math.max(1, points.length - 1));
+    const sprite = this.unitSprites.get(actorKey);
+    const unitId = this.spriteUnitByKey.get(actorKey);
+    if (sprite && unitId && !teleport) this.playGroup(sprite, unitId, 0, true);
+    // Sequential legs via chained onComplete (Phaser 4 has no tweens.timeline
+    // in this typings surface): each leg starts only after the previous lands.
+    let leg = 1;
+    const stepLeg = () => {
+      if (leg >= points.length) {
+        if (sprite && unitId && !teleport) this.playGroup(sprite, unitId, 2, true);
+        return;
+      }
+      const target = points[leg]!;
+      leg += 1;
+      this.tweens.add({
+        targets: container,
+        x: target.x,
+        y: target.y,
+        duration: teleport ? 1 : per,
+        ease: "Linear",
+        onComplete: stepLeg,
+      });
+    };
+    stepLeg();
+  }
+
+  /** True when the stack's container centre lies outside the current view. */
+  isActorOffScreen(actorKey: string): boolean {
+    const c = this.unitContainers.get(actorKey);
+    if (!c) return false;
+    const view = this.cameras.main.worldView;
+    return c.x < view.x || c.y < view.y || c.x > view.x + view.width || c.y > view.y + view.height;
+  }
+
   /** Centre the camera on one stack (double-click chip / `C` key affordances). */
   centerOnActor(key: string): void {
     const c = this.unitContainers.get(key);

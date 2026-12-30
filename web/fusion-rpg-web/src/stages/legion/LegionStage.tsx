@@ -159,6 +159,12 @@ export function LegionStage() {
             max: number,
           ) => void;
           setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
+          playMovementPath?: (
+            actorKey: string,
+            pathHeads: { x: number; y: number }[],
+            delivery: string,
+          ) => void;
+          isActorOffScreen?: (key: string) => boolean;
           centerOnActor?: (key: string) => void;
           hexToScreen?: (hex: { x: number; y: number }) => { x: number; y: number } | null;
         })
@@ -293,8 +299,25 @@ export function LegionStage() {
   const playOutcomes = useCallback(
     async (outcomes: LegionStepEnvelopeView["outcomes"]) => {
       for (const o of outcomes ?? []) {
+        if (o.movement) {
+          getBattlefieldScene()?.playMovementPath?.(
+            o.movement.actorKey,
+            o.movement.path.map((h) => ({ x: h.col, y: h.row })),
+            o.movement.delivery,
+          );
+        }
         syncSceneActors(o.state, o.state.activeKey);
         await new Promise((r) => setTimeout(r, motionSettle(420)));
+        // T4.3: centre on the new active stack only when it is off-screen and the
+        // player is not mid-targeting (armed state was reset by applyState).
+        const scene = getBattlefieldScene();
+        if (
+          getMotionSettings().centreOnActive &&
+          o.state.activeKey &&
+          scene?.isActorOffScreen?.(o.state.activeKey)
+        ) {
+          scene.centerOnActor?.(o.state.activeKey);
+        }
       }
       if (sessionRef.current) syncSceneActors(sessionRef.current, sessionRef.current.activeKey);
     },
@@ -1234,6 +1257,15 @@ export function LegionStage() {
                       data-testid="legion-motion-reduced"
                       checked={motion.reducedMotion}
                       onChange={(e) => setMotionSettings({ reducedMotion: e.target.checked })}
+                    />
+                  </label>
+                  <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2">
+                    <span>{_(msg`Centre camera on active stack`)}</span>
+                    <input
+                      type="checkbox"
+                      data-testid="legion-motion-centre"
+                      checked={motion.centreOnActive}
+                      onChange={(e) => setMotionSettings({ centreOnActive: e.target.checked })}
                     />
                   </label>
                 </div>
