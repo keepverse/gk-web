@@ -4,7 +4,7 @@ import { useLingui } from "@lingui/react";
 import { StageHost, useStageMountGuard } from "@/shell/stageHost";
 import { createGame } from "@/game/createGame";
 import { destroyGame } from "@/game/destroyGame";
-import type { LegionSessionView, LegionUnitView } from "./legionTypes";
+import type { LegionLegalView, LegionSessionView, LegionUnitView } from "./legionTypes";
 
 /**
  * The legion stage — `#/legion-battle`. Keepverse's own army-battle surface.
@@ -58,6 +58,11 @@ export function LegionStage() {
       ? (gameRef.current.scene.getScene("legion-battlefield") as unknown as {
           syncActors: (actors: unknown[], selectedKey: string | null) => void;
           setGridMode: (m: "hidden" | "interactive" | "tactical") => void;
+          showLegal: (
+            moves: { x: number; y: number }[],
+            targetCells: { x: number; y: number }[][],
+            activeHead: { x: number; y: number } | null,
+          ) => void;
         })
       : null;
 
@@ -141,6 +146,27 @@ export function LegionStage() {
     setSession(next);
     setSelectedKey(next.activeKey);
     syncSceneActors(next, next.activeKey);
+    // Group B v1: legal destinations/targets come from the server every activation;
+    // the scene only draws them (path preview runs over the server's reachable set).
+    if (!next.isFinished) {
+      try {
+        const r = await fetch(`/api/legion/sessions/${next.sessionId}/legal`);
+        if (r.ok) {
+          const legal = (await r.json()) as LegionLegalView;
+          const scene = getBattlefieldScene();
+          const byKeyNow = new Map(next.actors.map((a) => [a.key, a]));
+          const active = next.activeKey ? byKeyNow.get(next.activeKey) : undefined;
+          scene?.showLegal(
+            legal.moves.map((m) => ({ x: m.col, y: m.row })),
+            legal.targets.map((t) => (byKeyNow.get(t.targetKey)?.footprint ?? []).map((h) => ({ x: h.col, y: h.row }))),
+            active?.footprint[0] ? { x: active.footprint[0].col, y: active.footprint[0].row } : null,
+          );
+        }
+      } catch {
+        // Legal surface is additive: a failed fetch leaves the last drawn layer;
+        // the next snapshot retries. The battle itself never depends on this call.
+      }
+    }
   }, [syncSceneActors]);
 
   // If the battlefield mounts after the first snapshot (units load gating), replay it.

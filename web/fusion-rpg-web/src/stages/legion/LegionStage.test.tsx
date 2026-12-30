@@ -6,7 +6,7 @@ import { renderWithProviders } from "@/test/render";
 const createGameMock = vi.fn(() => ({
   scene: {
     start: vi.fn(),
-    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn(), syncActors: vi.fn() }),
+    getScene: () => ({ events: { on: vi.fn() }, setGridMode: vi.fn(), syncActors: vi.fn(), showLegal: vi.fn() }),
   },
 }));
 vi.mock("@/game/createGame", () => ({ createGame: (...a: unknown[]) => createGameMock(...(a as [])) }));
@@ -59,6 +59,9 @@ describe("LegionStage (HUD Group A)", () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url.startsWith("/api/legion/units")) return new Response(JSON.stringify(UNITS), { status: 200 });
       if (url === "/api/legion/sessions" && init?.method === "POST") return new Response(JSON.stringify(STATE1), { status: 200 });
+      if (url.startsWith("/api/legion/sessions/s1/legal")) {
+        return new Response(JSON.stringify({ activeKey: "wave:0", moves: [{ col: 13, row: 1, cost: 1 }], targets: [] }), { status: 200 });
+      }
       if (url === "/api/legion/sessions/s1/step") {
         const body = JSON.parse(String(init?.body)) as { actionId: string };
         expect(body.actionId).toBe("fantasy.basic-attack");

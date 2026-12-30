@@ -120,6 +120,17 @@ export class BattlefieldScene extends Phaser.Scene {
   private unitBadges = new Map<string, Phaser.GameObjects.Text>();
   private unitSprites = new Map<string, Phaser.GameObjects.Sprite>();
   private selectionRing: Phaser.GameObjects.Graphics | null = null;
+  private legalG: Phaser.GameObjects.Graphics | null = null;
+  private pendingSync: { actors: BattlefieldActorSync[]; selectedKey: string | null } | null = null;
+  private pendingLegal: {
+    moves: { x: number; y: number }[];
+    targetCells: { x: number; y: number }[][];
+    activeHead: { x: number; y: number } | null;
+  } | null = null;
+  private legalMovesField: HexCoord[] = [];
+  private legalMoveSet = new Set<string>();
+  private legalTargetCells: HexCoord[][] = [];
+  private activeHeadField: HexCoord | null = null;
 
   constructor() {
     super(BATTLEFIELD_SCENE_KEY);
@@ -234,6 +245,19 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers.overlays.add(this.overlay);
     this.selectionRing = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.units.add(this.selectionRing);
+    this.legalG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.legalG);
+    this.redrawLegal();
+    if (this.pendingLegal) {
+      const pending = this.pendingLegal;
+      this.pendingLegal = null;
+      this.showLegal(pending.moves, pending.targetCells, pending.activeHead);
+    }
+    if (this.pendingSync) {
+      const pending = this.pendingSync;
+      this.pendingSync = null;
+      this.syncActors(pending.actors, pending.selectedKey);
+    }
 
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.onPointerMove(p));
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
@@ -258,6 +282,94 @@ export class BattlefieldScene extends Phaser.Scene {
   setGridMode(mode: GridMode): void {
     this.gridMode = mode;
     this.redrawOverlay();
+    this.redrawLegal();
+  }
+
+  /**
+   * Tactical layer (Group B v1): server-provided legal destinations and targets,
+   * in server playable coords (the scene maps them into field coords). Movement
+   * fill shows in tactical mode; target outlines show in interactive+tactical.
+   * Hover path preview runs over the server's reachable set (visual only —
+   * destination legality already came from the server).
+   */
+  showLegal(
+    movesServer: { x: number; y: number }[],
+    targetCellsServer: { x: number; y: number }[][],
+    activeHeadServer: { x: number; y: number } | null,
+  ): void {
+    if (!this.geometry) {
+      this.pendingLegal = { moves: movesServer, targetCells: targetCellsServer, activeHead: activeHeadServer };
+      return;
+    }
+    this.legalMovesField = movesServer.map((c) => this.geometry.fromPlayable(c));
+    this.legalMoveSet = new Set(this.legalMovesField.map((c) => `${c.x},${c.y}`));
+    this.legalTargetCells = targetCellsServer.map((cells) => cells.map((c) => this.geometry.fromPlayable(c)));
+    this.activeHeadField = activeHeadServer ? this.geometry.fromPlayable(activeHeadServer) : null;
+    this.redrawLegal();
+  }
+
+  private redrawLegal(): void {
+    if (!this.legalG) return;
+    const g = this.legalG;
+    g.clear();
+    if (this.gridMode === "hidden") return;
+    if (this.gridMode === "tactical") {
+      for (const c of this.legalMovesField) {
+        const pts = this.geometry.polygon(c).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
+        g.fillStyle(0x7bd8ff, 0.32);
+        g.fillPoints(pts, true);
+      }
+    }
+    for (const cells of this.legalTargetCells) {
+      for (const c of cells) {
+        const pts = this.geometry.polygon(c).map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
+        g.lineStyle(2, 0xff5c5c, 0.95);
+        g.strokePoints(pts, true);
+      }
+    }
+    // Path preview: BFS over the server's reachable heads to the hovered hex.
+    if (this.hovered && this.activeHeadField && this.legalMoveSet.has(`${this.hovered.x},${this.hovered.y}`)) {
+      const path = this.pathThroughLegalHeads(this.activeHeadField, this.hovered);
+      if (path.length > 1) {
+        g.lineStyle(3, 0xffffff, 0.9);
+        g.beginPath();
+        const first = this.geometry.hexToPixel(path[0]!);
+        g.moveTo(first.x, first.y);
+        for (const step of path.slice(1)) {
+          const p = this.geometry.hexToPixel(step);
+          g.lineTo(p.x, p.y);
+        }
+        g.strokePath();
+        const last = this.geometry.hexToPixel(path[path.length - 1]!);
+        g.fillStyle(0xffffff, 1);
+        g.fillCircle(last.x, last.y, 5);
+      }
+    }
+  }
+
+  private pathThroughLegalHeads(from: HexCoord, to: HexCoord): HexCoord[] {
+    const keyOf = (c: HexCoord) => `${c.x},${c.y}`;
+    const prev = new Map<string, HexCoord>();
+    const seen = new Set<string>([keyOf(from)]);
+    const queue: HexCoord[] = [from];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      if (cur.x === to.x && cur.y === to.y) break;
+      for (const n of this.geometry.neighbors(cur)) {
+        const k = keyOf(n);
+        if (seen.has(k) || !this.legalMoveSet.has(k)) continue;
+        seen.add(k);
+        prev.set(k, cur);
+        queue.push(n);
+      }
+    }
+    if (!seen.has(keyOf(to))) return [];
+    const path: HexCoord[] = [];
+    for (let cur: HexCoord | undefined = to; cur; cur = prev.get(keyOf(cur))) {
+      path.unshift(cur);
+      if (cur.x === from.x && cur.y === from.y) break;
+    }
+    return path;
   }
 
   setSelected(hex: HexCoord | null): void {
@@ -272,7 +384,12 @@ export class BattlefieldScene extends Phaser.Scene {
    * between snapshots lands with the streamed-asset animation work.
    */
   syncActors(actors: BattlefieldActorSync[], selectedKey: string | null): void {
-    if (!this.layers) return;
+    if (!this.layers) {
+      // Scene not created yet (host synced right after Game construction): keep the
+      // latest snapshot and apply it at the end of create().
+      this.pendingSync = { actors, selectedKey };
+      return;
+    }
     const seen = new Set<string>();
     for (const a of actors) {
       seen.add(a.key);
@@ -355,6 +472,7 @@ export class BattlefieldScene extends Phaser.Scene {
     this.hovered = hex;
     if (changed) {
       this.redrawOverlay();
+      this.redrawLegal();
       this.events.emit("hex-hover", hex);
     }
   }
