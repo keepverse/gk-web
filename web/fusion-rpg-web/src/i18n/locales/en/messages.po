@@ -48,6 +48,10 @@ msgstr "A short warning before your first lawn"
 msgid "onboarding.reveal.ack.title"
 msgstr "Acknowledge this reward"
 
+#: src/stages/legion/LegionStage.tsx:190
+msgid "Active"
+msgstr "Active"
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:41
 msgid "story-scene.chrome.final"
@@ -111,6 +115,10 @@ msgstr "Every ordinary creature in this lawn run now benefits from your empireâ€
 msgid "onboarding.reveal.ack"
 msgstr "Got it"
 
+#: src/stages/legion/LegionStage.tsx:172
+msgid "Legion Battle (fantasy pack)"
+msgstr "Legion Battle (fantasy pack)"
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:64
 msgid "onboarding.reveal.loading"
@@ -150,6 +158,10 @@ msgstr "Retry"
 msgid "story-scene.chrome.retry"
 msgstr "Retry"
 
+#: src/stages/legion/LegionStage.tsx:182
+msgid "Round"
+msgstr "Round"
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:56
 msgid "onboarding.reveal.saving.title"
@@ -178,6 +190,10 @@ msgstr "Skip"
 #: src/features/story-scene/messages.ts:42
 msgid "story-scene.chrome.skip"
 msgstr "Skip intro"
+
+#: src/stages/legion/LegionStage.tsx:282
+msgid "Start battle"
+msgstr "Start battle"
 
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:120
@@ -226,6 +242,10 @@ msgstr "Uh-oh. That lawn is doing the wrong kind of wobbly."
 #: src/features/story-scene/messages.ts:135
 msgid "scene.rift-prologue.beat3.line"
 msgstr "UNSTABLE SECTOR. QUARANTINE PENDING."
+
+#: src/stages/legion/LegionStage.tsx:186
+msgid "Victor"
+msgstr "Victor"
 
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:65

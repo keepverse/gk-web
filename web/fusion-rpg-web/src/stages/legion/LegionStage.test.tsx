@@ -61,7 +61,9 @@ describe("LegionStage (HUD Group A)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     renderWithProviders(<LegionStage />);
-    expect(await screen.findByText(/fantasy\.spearman t1/)).toBeTruthy();
+    // Player-facing names only — the pack display name, never the internal id.
+    expect(await screen.findByText(/Spearman t1/)).toBeTruthy();
+    expect(screen.queryByText(/fantasy\.spearman/)).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Start battle" }));
     expect(await screen.findByTestId("legion-turn-chip-wave:0")).toBeTruthy();
@@ -71,7 +73,7 @@ describe("LegionStage (HUD Group A)", () => {
 
     // The button label is the pack-declared action name, not a hardcoded verb.
     await userEvent.click(screen.getByRole("button", { name: "Strike!" }));
-    expect(await screen.findByText(/Active.*squad:0/)).toBeTruthy();
+    expect(await screen.findByText(/Active.*Spearman/)).toBeTruthy();
     expect(screen.getByTestId("legion-turn-done-wave:0")).toBeTruthy();
     expect(createGameMock.mock.calls.length).toBeGreaterThanOrEqual(2);
   });

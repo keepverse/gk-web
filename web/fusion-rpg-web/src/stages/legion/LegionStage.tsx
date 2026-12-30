@@ -114,11 +114,17 @@ export function LegionStage() {
   }, [applyState]);
 
   // Screenshot/review convenience: ?autostart=1 opens the preset battle immediately.
+  // Hash routing puts the query inside `location.hash` (`#/legion-battle?autostart=1`),
+  // so both query strings are checked.
   const autostartRef = useRef(false);
   useEffect(() => {
     if (autostartRef.current) return;
     autostartRef.current = true;
-    if (new URLSearchParams(window.location.search).has("autostart")) {
+    const hashQuery = window.location.hash.split("?")[1] ?? "";
+    if (
+      new URLSearchParams(window.location.search).has("autostart") ||
+      new URLSearchParams(hashQuery).has("autostart")
+    ) {
       void startBattle();
     }
   }, [startBattle]);
@@ -146,6 +152,14 @@ export function LegionStage() {
   }
 
   const byKey = new Map((session?.actors ?? []).map((a) => [a.key, a]));
+  // Player-facing names only: internal ids (`fantasy.spearman`, `wave:0`) are engine
+  // identifiers and never reach this surface; the pack's display name is the label.
+  const unitName = (unitId: string) =>
+    units.find((u) => u.id === unitId)?.name ?? unitId.split(".").pop() ?? unitId;
+  const actorName = (key: string) => {
+    const a = byKey.get(key);
+    return a ? unitName(a.unitId) : key;
+  };
   const actedKeys = (session?.actors ?? [])
     .filter((a) => a.survived && !(session?.queueKeys ?? []).includes(a.key))
     .map((a) => a.key);
@@ -157,7 +171,7 @@ export function LegionStage() {
       <div className="flex h-full w-full flex-col gap-2 overflow-auto p-3">
         <h1 className="text-lg text-text">{_(msg`Legion Battle (fantasy pack)`)}</h1>
         <p className="text-sm text-muted">
-          {units.map((u) => `${u.id} t${u.tier} ${u.role} spd${u.speed}`).join(" | ")}
+          {units.map((u) => `${u.name} t${u.tier} ${u.role} spd${u.speed}`).join(" | ")}
         </p>
 
         {session !== null && (
@@ -173,7 +187,7 @@ export function LegionStage() {
                 </span>
               ) : (
                 <span className="text-sm text-muted">
-                  {_(msg`Active`)}: {session.activeKey}
+                  {_(msg`Active`)}: {session.activeKey ? actorName(session.activeKey) : ""}
                 </span>
               )}
               <span className="flex flex-wrap items-center gap-1">
@@ -192,7 +206,7 @@ export function LegionStage() {
                           : "border-border text-muted"
                       }`}
                     >
-                      {a ? `${a.unitId.split(".")[1] ?? a.unitId} x${a.unitsRemaining}` : key}
+                      {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
                     </button>
                   );
                 })}
@@ -204,7 +218,7 @@ export function LegionStage() {
                       data-testid={`legion-turn-done-${key}`}
                       className="rounded-sm border border-border px-2 py-1 text-xs text-muted opacity-50"
                     >
-                      {a ? `${a.unitId.split(".")[1] ?? a.unitId} x${a.unitsRemaining}` : key}
+                      {a ? `${unitName(a.unitId)} x${a.unitsRemaining}` : key}
                     </span>
                   );
                 })}
@@ -228,7 +242,7 @@ export function LegionStage() {
                               : "border-border text-muted"
                           } ${a.survived ? "" : "opacity-50 line-through"}`}
                         >
-                          {a.unitId} — x{a.unitsRemaining} · {a.hpRemaining} HP
+                          {unitName(a.unitId)} — x{a.unitsRemaining} · {a.hpRemaining} HP
                         </button>
                       </li>
                     ))}
