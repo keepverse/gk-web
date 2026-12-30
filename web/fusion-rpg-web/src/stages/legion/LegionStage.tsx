@@ -270,6 +270,20 @@ export function LegionStage() {
     }
   }, [syncSceneActors]);
 
+  // Sequential playback of the server outcome queue (T1.5): each outcome syncs the
+  // scene to its own post-step snapshot with a short settle beat, so wave AI
+  // activations are watched one by one instead of merged into a final diff.
+  const playOutcomes = useCallback(
+    async (outcomes: LegionStepEnvelopeView["outcomes"]) => {
+      for (const o of outcomes ?? []) {
+        syncSceneActors(o.state, o.state.activeKey);
+        await new Promise((r) => setTimeout(r, 420));
+      }
+      if (sessionRef.current) syncSceneActors(sessionRef.current, sessionRef.current.activeKey);
+    },
+    [syncSceneActors],
+  );
+
   // If the battlefield mounts after the first snapshot (units load gating), replay it.
   useEffect(() => {
     if (units.length > 0 && sessionRef.current) {
@@ -292,6 +306,7 @@ export function LegionStage() {
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
       await applyState(env.state);
+      await playOutcomes(env.outcomes);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -340,6 +355,7 @@ export function LegionStage() {
       const env = (await r.json()) as LegionStepEnvelopeView;
       await applyState(env.state);
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
+      await playOutcomes(env.outcomes);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
