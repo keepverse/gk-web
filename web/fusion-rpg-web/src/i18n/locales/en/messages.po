@@ -48,9 +48,21 @@ msgstr "A short warning before your first lawn"
 msgid "onboarding.reveal.ack.title"
 msgstr "Acknowledge this reward"
 
-#: src/stages/legion/LegionStage.tsx:190
+#: src/stages/legion/LegionStage.tsx:435
+msgid "act for the active stack, declared by its pack data"
+msgstr "act for the active stack, declared by its pack data"
+
+#: src/stages/legion/LegionStage.tsx:435
+msgid "Action buttons"
+msgstr "Action buttons"
+
+#: src/stages/legion/LegionStage.tsx:260
 msgid "Active"
 msgstr "Active"
+
+#: src/stages/legion/LegionStage.tsx:369
+msgid "Alive"
+msgstr "Alive"
 
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:41
@@ -86,6 +98,10 @@ msgstr "Board layers arrive with a later pass — this one exists to prove they 
 msgid "Board panel"
 msgstr "Board panel"
 
+#: src/stages/legion/LegionStage.tsx:433
+msgid "Click hex"
+msgstr "Click hex"
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:139
 msgid "scene.rift-prologue.beat3.teaching"
@@ -105,6 +121,10 @@ msgstr "Defend the lawn. A settled victory earns Souls and opens {lead_summoner_
 msgid "Delve"
 msgstr "Delve"
 
+#: src/stages/legion/LegionStage.tsx:431
+msgid "Drag"
+msgstr "Drag"
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:46
 msgid "onboarding.reveal.body.species"
@@ -115,7 +135,11 @@ msgstr "Every ordinary creature in this lawn run now benefits from your empire�
 msgid "onboarding.reveal.ack"
 msgstr "Got it"
 
-#: src/stages/legion/LegionStage.tsx:172
+#: src/stages/legion/LegionStage.tsx:433
+msgid "inspect"
+msgstr "inspect"
+
+#: src/stages/legion/LegionStage.tsx:250
 msgid "Legion Battle (fantasy pack)"
 msgstr "Legion Battle (fantasy pack)"
 
@@ -123,6 +147,10 @@ msgstr "Legion Battle (fantasy pack)"
 #: src/stages/sanctum/OnboardingReveal.tsx:64
 msgid "onboarding.reveal.loading"
 msgstr "Loading your first rewards…"
+
+#: src/stages/legion/LegionStage.tsx:401
+msgid "New battle"
+msgstr "New battle"
 
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:33
@@ -138,6 +166,10 @@ msgstr "Next"
 #: src/stages/sanctum/OnboardingReveal.tsx:59
 msgid "onboarding.reveal.open.sheet"
 msgstr "Open Dave’s sheet"
+
+#: src/stages/legion/LegionStage.tsx:431
+msgid "pan camera"
+msgstr "pan camera"
 
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:45
@@ -158,9 +190,13 @@ msgstr "Retry"
 msgid "story-scene.chrome.retry"
 msgstr "Retry"
 
-#: src/stages/legion/LegionStage.tsx:182
+#: src/stages/legion/LegionStage.tsx:256
 msgid "Round"
 msgstr "Round"
+
+#: src/stages/legion/LegionStage.tsx:387
+msgid "Rounds"
+msgstr "Rounds"
 
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:56
@@ -177,6 +213,10 @@ msgstr "Saving…"
 msgid "story-scene.chrome.pending"
 msgstr "Saving…"
 
+#: src/stages/legion/LegionStage.tsx:434
+msgid "select stack"
+msgstr "select stack"
+
 #: src/stages/siege/SiegeStage.tsx:36
 msgid "Siege"
 msgstr "Siege"
@@ -191,7 +231,7 @@ msgstr "Skip"
 msgid "story-scene.chrome.skip"
 msgstr "Skip intro"
 
-#: src/stages/legion/LegionStage.tsx:282
+#: src/stages/legion/LegionStage.tsx:270
 msgid "Start battle"
 msgstr "Start battle"
 
@@ -233,6 +273,10 @@ msgstr "This layer arrives with a later pass."
 msgid "onboarding.reveal.body.default"
 msgstr "This reward is saved automatically and is ready on your commander sheet."
 
+#: src/stages/legion/LegionStage.tsx:434
+msgid "Turn chips / rosters"
+msgstr "Turn chips / rosters"
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:116
 msgid "scene.rift-prologue.beat1.line"
@@ -243,7 +287,8 @@ msgstr "Uh-oh. That lawn is doing the wrong kind of wobbly."
 msgid "scene.rift-prologue.beat3.line"
 msgstr "UNSTABLE SECTOR. QUARANTINE PENDING."
 
-#: src/stages/legion/LegionStage.tsx:186
+#: src/stages/legion/LegionStage.tsx:259
+#: src/stages/legion/LegionStage.tsx:384
 msgid "Victor"
 msgstr "Victor"
 
@@ -257,6 +302,10 @@ msgstr "We couldn’t load your first rewards."
 msgid "story-scene.chrome.ackFailed"
 msgstr "We couldn't save that just now — try again next time, or carry on to the lawn."
 
+#: src/stages/legion/LegionStage.tsx:432
+msgid "Wheel"
+msgstr "Wheel"
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/FocusCard.tsx:13
 msgid "sanctum.focus.firstRun.meet"
@@ -266,3 +315,7 @@ msgstr "Win a run to meet {lead_summoner_article, select, definite {the } other 
 #: src/stages/sanctum/OnboardingReveal.tsx:39
 msgid "onboarding.reveal.title.species"
 msgstr "Your empire is learning"
+
+#: src/stages/legion/LegionStage.tsx:432
+msgid "zoom"
+msgstr "zoom"

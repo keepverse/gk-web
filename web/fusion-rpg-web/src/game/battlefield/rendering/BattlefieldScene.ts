@@ -24,6 +24,23 @@ export type GridMode = "hidden" | "interactive" | "tactical";
 export interface BattlefieldSceneData {
   config?: BattlefieldConfig;
   gridMode?: GridMode;
+  /** Unit archetypes for placeholder texture generation (streamed real art replaces
+   * these textures later without touching placement/sync code). */
+  archetypes?: { id: string; tier: number; role: string; flying: boolean }[];
+}
+
+/** One stack as the stage syncs it: server footprint coords, pool state, selection. */
+export interface BattlefieldActorSync {
+  key: string;
+  side: string;
+  unitId: string;
+  tier: number;
+  survived: boolean;
+  unitsRemaining: number;
+  hpRemaining: number;
+  maxHp: number;
+  /** Server playable coords (15-wide window); the scene maps them into the field. */
+  footprint: { x: number; y: number }[];
 }
 
 export const BATTLEFIELD_SCENE_KEY = "legion-battlefield";
@@ -98,6 +115,11 @@ export class BattlefieldScene extends Phaser.Scene {
   private selected: HexCoord | null = null;
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
   private dragMoved = false;
+  private archetypes: { id: string; tier: number; role: string; flying: boolean }[] = [];
+  private unitContainers = new Map<string, Phaser.GameObjects.Container>();
+  private unitBadges = new Map<string, Phaser.GameObjects.Text>();
+  private unitSprites = new Map<string, Phaser.GameObjects.Sprite>();
+  private selectionRing: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
     super(BATTLEFIELD_SCENE_KEY);
@@ -111,12 +133,74 @@ export class BattlefieldScene extends Phaser.Scene {
     this.hovered = null;
     this.selected = null;
     this.userMovedCamera = false;
+    this.archetypes = data.archetypes ?? [];
+    this.unitContainers.clear();
+    this.unitBadges.clear();
+    this.unitSprites.clear();
   }
 
   preload(): void {
     const size = this.geometry.fieldPixelSize();
     const canvas = makeBackdropCanvas(Math.ceil(size.width), Math.ceil(size.height));
     this.textures.addCanvas("legion-backdrop", canvas);
+    for (const a of this.archetypes) {
+      this.generateArchetypeTexture(a.id, a.tier, a.role, a.flying);
+    }
+    if (this.archetypes.length === 0) {
+      this.generateArchetypeTexture("unit-default", 1, "melee", false);
+    }
+    const shadow = this.make.graphics({ x: 0, y: 0 }, false);
+    shadow.fillStyle(0x000000, 0.35);
+    shadow.fillEllipse(32, 10, 56, 16);
+    shadow.generateTexture("unit-shadow", 64, 20);
+    shadow.destroy();
+  }
+
+  /**
+   * Placeholder unit art, drawn once into a texture per archetype: a robed figure
+   * whose silhouette encodes role (weapon vs bow) and flying (wings), palette by
+   * tier. Streamed .DEF-derived art will replace these textures under the same keys.
+   */
+  private generateArchetypeTexture(id: string, tier: number, role: string, flying: boolean): void {
+    const W = 96;
+    const H = 120;
+    const g = this.make.graphics({ x: 0, y: 0 }, false);
+    const clothByTier = [0x8a6d4b, 0x6b7f4e, 0x7a5aa0, 0x9a9aa2, 0xd8c98a, 0xa03a30, 0xf2e3b3];
+    const cloth = clothByTier[Math.min(6, Math.max(0, tier - 1))];
+    const accent = 0xffd75e;
+    if (flying) {
+      g.fillStyle(0xe8e2d0, 0.9);
+      g.fillTriangle(48, 38, 6, 18, 10, 52);
+      g.fillTriangle(48, 38, 90, 18, 86, 52);
+    }
+    // robe
+    g.fillStyle(cloth, 1);
+    g.fillTriangle(48, 34, 68, 104, 28, 104);
+    // head
+    g.fillStyle(0xe8c39a, 1);
+    g.fillCircle(48, 26, 10);
+    // sash
+    g.fillStyle(accent, 1);
+    g.fillRect(38, 62, 20, 5);
+    // legs hint
+    g.fillStyle(0x3a2f28, 1);
+    g.fillRect(40, 102, 6, 12);
+    g.fillRect(50, 102, 6, 12);
+    if (role === "ranged") {
+      g.lineStyle(4, 0x8a6d4b, 1);
+      g.beginPath();
+      g.arc(72, 58, 16, -Math.PI / 2.4, Math.PI / 2.4, false);
+      g.strokePath();
+      g.lineStyle(2, 0xf0f0f0, 1);
+      g.lineBetween(80, 44, 80, 72);
+    } else {
+      g.lineStyle(4, 0xd8d8e0, 1);
+      g.lineBetween(66, 66, 84, 44);
+      g.lineStyle(3, 0xffd75e, 1);
+      g.lineBetween(70, 60, 78, 52);
+    }
+    g.generateTexture(`unit:${id}`, W, H);
+    g.destroy();
   }
 
   private userMovedCamera = false;
@@ -148,6 +232,8 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers = createBoardLayers(this.add);
     this.overlay = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.overlay);
+    this.selectionRing = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.units.add(this.selectionRing);
 
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.onPointerMove(p));
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
@@ -177,6 +263,70 @@ export class BattlefieldScene extends Phaser.Scene {
   setSelected(hex: HexCoord | null): void {
     this.selected = hex;
     this.redrawOverlay();
+  }
+
+  /**
+   * Sync stack sprites from a session snapshot (placeholder rendering milestone):
+   * create/move/fade unit containers in the units layer, count badge per stack,
+   * gold ring on the selected stack. Positions snap for now — tweened playback
+   * between snapshots lands with the streamed-asset animation work.
+   */
+  syncActors(actors: BattlefieldActorSync[], selectedKey: string | null): void {
+    if (!this.layers) return;
+    const seen = new Set<string>();
+    for (const a of actors) {
+      seen.add(a.key);
+      const fieldCells = a.footprint.map((c) => this.geometry.fromPlayable(c));
+      if (fieldCells.length === 0) continue;
+      const centers = fieldCells.map((c) => this.geometry.hexToPixel(c));
+      const cx = centers.reduce((s, p) => s + p.x, 0) / centers.length;
+      const cy = centers.reduce((s, p) => s + p.y, 0) / centers.length;
+      let container = this.unitContainers.get(a.key);
+      if (!container) {
+        container = this.add.container(cx, cy);
+        const shadow = this.add.image(0, 30, "unit-shadow").setAlpha(0.55);
+        const texKey = this.textures.exists(`unit:${a.unitId}`) ? `unit:${a.unitId}` : "unit:unit-default";
+        const sprite = this.add.sprite(0, 0, texKey).setOrigin(0.5, 0.85);
+        sprite.setScale(a.tier >= 6 ? 1.3 : 1.05);
+        if (a.side === "wave") sprite.setFlipX(true);
+        const badge = this.add
+          .text(26, 20, String(a.unitsRemaining), {
+            fontFamily: "monospace",
+            fontSize: "15px",
+            fontStyle: "bold",
+            color: "#ffffff",
+            backgroundColor: "rgba(0,0,0,0.55)",
+            padding: { x: 5, y: 2 },
+          })
+          .setOrigin(0.5);
+        container.add([shadow, sprite, badge]);
+        this.layers.units.add(container);
+        this.unitContainers.set(a.key, container);
+        this.unitBadges.set(a.key, badge);
+        this.unitSprites.set(a.key, sprite);
+      }
+      container.setPosition(cx, cy);
+      container.setDepth(cy);
+      const sprite = this.unitSprites.get(a.key);
+      if (sprite) {
+        sprite.setTint(a.survived ? 0xffffff : 0x777777);
+        sprite.setAlpha(a.survived ? 1 : 0.45);
+      }
+      this.unitBadges.get(a.key)?.setText(String(a.unitsRemaining));
+      if (a.key === selectedKey && this.selectionRing) {
+        this.selectionRing.clear();
+        this.selectionRing.lineStyle(3, 0xffd75e, 1);
+        this.selectionRing.strokeCircle(cx, cy, 40);
+      }
+    }
+    for (const [key, container] of this.unitContainers) {
+      if (!seen.has(key)) {
+        container.destroy();
+        this.unitContainers.delete(key);
+        this.unitBadges.delete(key);
+        this.unitSprites.delete(key);
+      }
+    }
   }
 
   private worldPoint(p: Phaser.Input.Pointer): { x: number; y: number } {

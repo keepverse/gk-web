@@ -37,6 +37,7 @@ export function LegionStage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [logOpen, setLogOpen] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/legion/units?pack=fantasy")
@@ -52,7 +53,15 @@ export function LegionStage() {
 
   // Battlefield foundation (Layer 1, M2/M3): one Phaser game for the stage's life —
   // mounted on entry, destroyed on unmount. Session steps never recreate it.
-  const mountBattlefield = useCallback(async () => {
+  const getBattlefieldScene = () =>
+    gameRef.current
+      ? (gameRef.current.scene.getScene("legion-battlefield") as unknown as {
+          syncActors: (actors: unknown[], selectedKey: string | null) => void;
+          setGridMode: (m: "hidden" | "interactive" | "tactical") => void;
+        })
+      : null;
+
+  const mountBattlefield = useCallback(async (archetypes: LegionUnitView[]) => {
     const parent = parentRef.current;
     if (!parent || gameRef.current) return;
     // Lazy: Phaser (and the scene class extending it) only loads for this stage —
@@ -74,11 +83,15 @@ export function LegionStage() {
     });
     gameRef.current = game;
     game.registry.set("onHexSelected", (h: { x: number; y: number } | null) => setSelectedHex(h));
+    game.scene.start("legion-battlefield", {
+      archetypes: archetypes.map((u) => ({ id: u.id, tier: u.tier, role: u.role, flying: u.flying })),
+    });
   }, []);
 
+  // Mount once the pack's unit data is in (archetype textures generate from it).
   useEffect(() => {
-    void mountBattlefield();
-  }, [mountBattlefield]);
+    if (units.length > 0) void mountBattlefield(units);
+  }, [units, mountBattlefield]);
 
   const setGridMode = (mode: "hidden" | "interactive" | "tactical") => {
     setGridModeState(mode);
@@ -99,10 +112,43 @@ export function LegionStage() {
     };
   }, []);
 
+  const sessionRef = useRef<LegionSessionView | null>(null);
+
+  const syncSceneActors = useCallback((state: LegionSessionView, selected: string | null) => {
+    const scene = getBattlefieldScene();
+    if (!scene) return;
+    const presetCount = (key: string) => {
+      const [side, idx] = key.split(":");
+      const army = side === "squad" ? PRESET.squad : PRESET.wave;
+      return army[Number(idx)]?.count ?? 1;
+    };
+    scene.syncActors?.(
+      state.actors.map((a) => {
+        const def = units.find((u) => u.id === a.unitId);
+        return {
+          ...a,
+          footprint: a.footprint.map((h) => ({ x: h.col, y: h.row })),
+          tier: def?.tier ?? 1,
+          maxHp: Math.max(1, presetCount(a.key) * (def?.hp ?? 1)),
+        };
+      }),
+      selected,
+    );
+  }, [units]);
+
   const applyState = useCallback(async (next: LegionSessionView) => {
+    sessionRef.current = next;
     setSession(next);
     setSelectedKey(next.activeKey);
-  }, []);
+    syncSceneActors(next, next.activeKey);
+  }, [syncSceneActors]);
+
+  // If the battlefield mounts after the first snapshot (units load gating), replay it.
+  useEffect(() => {
+    if (units.length > 0 && sessionRef.current) {
+      syncSceneActors(sessionRef.current, sessionRef.current.activeKey);
+    }
+  }, [units, syncSceneActors]);
 
   const startBattle = useCallback(async () => {
     setBusy(true);
@@ -177,6 +223,14 @@ export function LegionStage() {
     .map((a) => a.key);
   const roster = (side: string) =>
     (session?.actors ?? []).filter((a) => a.side === side);
+
+  // Selection ring follows roster/chip clicks, not only activations.
+  useEffect(() => {
+    if (session && selectedKey) syncSceneActors(session, selectedKey);
+  }, [selectedKey, session, syncSceneActors]);
+
+  const inspected = session ? byKey.get(selectedKey ?? session.activeKey ?? "") : undefined;
+  const inspectedDef = inspected ? units.find((u) => u.id === inspected.unitId) : undefined;
 
   return (
     <StageHost>
@@ -294,6 +348,61 @@ export function LegionStage() {
               </div>
             ))}
 
+          {/* Bottom-center: inspector for the selected stack (band stats from pack data) */}
+          {session !== null && inspected && inspectedDef && (
+            <div
+              data-testid="legion-inspector"
+              className="pointer-events-auto absolute bottom-3 left-1/2 w-96 max-w-[90vw] -translate-x-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 text-xs text-amber-100/90 shadow-xl backdrop-blur-sm"
+            >
+              <div className="text-sm text-amber-50">
+                {inspectedDef.name} · tier {inspectedDef.tier} · {inspectedDef.role}
+                {inspectedDef.flying ? " · flying" : ""} · {inspectedDef.size}
+              </div>
+              <div className="mt-1 font-mono">
+                HP/unit {inspectedDef.hp ?? "?"} · ATK {inspectedDef.attack ?? "?"} · DEF{" "}
+                {inspectedDef.defense ?? "?"} · DMG {inspectedDef.damageMin ?? "?"}–
+                {inspectedDef.damageMax ?? "?"} · SPD {inspectedDef.speed}
+                {inspectedDef.role === "ranged" ? ` · shots ${inspectedDef.shots ?? "?"}` : ""}
+                {" · "}retaliation x{inspectedDef.retaliationCount ?? 1}
+              </div>
+              <div className="mt-1">
+                {_(msg`Alive`)}: {inspected.unitsRemaining} · {inspected.hpRemaining} HP
+                {(inspectedDef.abilities ?? []).length > 0 && (
+                  <> · abilities: {(inspectedDef.abilities ?? []).map((a) => a.split(".").pop()).join(", ")}</>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Center: victory report when finished */}
+          {session !== null && session.isFinished && (
+            <div
+              data-testid="legion-victory"
+              className="pointer-events-auto absolute left-1/2 top-1/2 w-96 max-w-[90vw] -translate-x-1/2 -translate-y-1/2 rounded-md border border-amber-300/50 bg-black/70 p-4 text-center shadow-2xl backdrop-blur-sm"
+            >
+              <div className="text-xl text-amber-100">
+                {_(msg`Victor`)}: {session.victorSide ?? "stalemate"}
+              </div>
+              <div className="mt-1 text-sm text-amber-100/80">
+                {_(msg`Rounds`)} {session.round}
+              </div>
+              <ul className="mt-2 text-left font-mono text-xs text-amber-100/80">
+                {session.actors.map((a) => (
+                  <li key={a.key}>
+                    {unitName(a.unitId)} — {a.survived ? `x${a.unitsRemaining} alive` : "destroyed"}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => void startBattle()}
+                className="mt-3 rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1 text-sm text-amber-50 hover:bg-amber-800/70"
+              >
+                {_(msg`New battle`)}
+              </button>
+            </div>
+          )}
+
           {/* Bottom-left: actions of the active stack, from pack data */}
           {session !== null && !session.isFinished && (
             <div className="pointer-events-auto absolute bottom-3 left-3 flex gap-2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm">
@@ -314,7 +423,27 @@ export function LegionStage() {
 
           {/* Bottom-right: grid modes + inspected hex + collapsible log */}
           <div className="pointer-events-auto absolute bottom-3 right-3 flex w-80 flex-col items-end gap-2">
+            {helpOpen && (
+              <div
+                data-testid="legion-help"
+                className="w-full rounded-md border border-amber-200/30 bg-black/70 p-3 text-left text-xs text-amber-100/90 shadow-xl backdrop-blur-sm"
+              >
+                <div>{_(msg`Drag`)}: {_(msg`pan camera`)}</div>
+                <div>{_(msg`Wheel`)}: {_(msg`zoom`)}</div>
+                <div>{_(msg`Click hex`)}: {_(msg`inspect`)}</div>
+                <div>{_(msg`Turn chips / rosters`)}: {_(msg`select stack`)}</div>
+                <div>{_(msg`Action buttons`)}: {_(msg`act for the active stack, declared by its pack data`)}</div>
+              </div>
+            )}
             <div className="flex items-center gap-2 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm">
+              <button
+                type="button"
+                data-testid="legion-help-toggle"
+                onClick={() => setHelpOpen((v) => !v)}
+                className="rounded-sm border border-amber-200/30 px-2 py-1 text-xs text-amber-100/80"
+              >
+                ?
+              </button>
               {(["hidden", "interactive", "tactical"] as const).map((mode) => (
                 <button
                   key={mode}

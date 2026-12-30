@@ -14,6 +14,14 @@ export type LegionUnitView = {
   size: string;
   flying: boolean;
   speed: number;
+  retaliationCount?: number;
+  hp?: number;
+  attack?: number;
+  defense?: number;
+  damageMin?: number;
+  damageMax?: number;
+  shots?: number;
+  abilities?: string[];
   actions?: LegionActionView[];
 };
 
