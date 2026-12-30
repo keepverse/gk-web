@@ -10,13 +10,15 @@ import type { LegionActorView } from "./legionTypes";
  */
 export class LegionBattleScene extends Phaser.Scene {
   private actors: LegionActorView[] = [];
+  private selectedKey: string | null = null;
 
   constructor() {
     super("legion-battle");
   }
 
-  init(data: { actors?: LegionActorView[] }): void {
+  init(data: { actors?: LegionActorView[]; selectedKey?: string | null }): void {
     this.actors = data.actors ?? [];
+    this.selectedKey = data.selectedKey ?? null;
   }
 
   create(): void {
@@ -37,6 +39,17 @@ export class LegionBattleScene extends Phaser.Scene {
       }
     }
     g.lineStyle(1, 0x0b0f14, 1);
+
+    // Selection ring (HUD Group A): thick white outline on the selected stack's hexes.
+    const selected = this.actors.find((a) => a.key === this.selectedKey);
+    if (selected) {
+      g.lineStyle(3, 0xffffff, 1);
+      for (const h of selected.footprint) {
+        const { x, y } = hexCenter(h.col, h.row, size);
+        const pts = hexCorners(x, y, size - 1.5).map((p) => new Phaser.Math.Vector2(p.x, p.y));
+        g.strokePoints(pts, true);
+      }
+    }
 
     for (const a of this.actors) {
       const head = a.footprint[0];

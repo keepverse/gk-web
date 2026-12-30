@@ -11,37 +11,50 @@ vi.mock("./LegionBattleScene", () => ({ LegionBattleScene: class { constructor()
 import { LegionStage } from "./LegionStage";
 
 /**
- * Shapes are the server's own live responses (boot e2e, seed 42). Phaser itself is
+ * Shapes are the server's own live session responses (boot e2e, seed 42). Phaser is
  * never constructed under jsdom (codebase discipline): the stage's contract is that
- * it hands the server result's actors to the Phaser scene via createGame + scene.start.
+ * it mounts the scene with the session actors and drives steps through the endpoint.
  */
-const UNITS = [
-  { id: "fantasy.spearman", name: "Spearman", tier: 1, role: "melee", size: "single", flying: false, speed: 4 },
-  { id: "fantasy.bowman", name: "Bowman", tier: 2, role: "ranged", size: "single", flying: false, speed: 4 },
-  { id: "fantasy.gryphon", name: "Gryphon", tier: 3, role: "melee", size: "double", flying: true, speed: 7 },
+// Action names are deliberately non-standard ("Strike!"/"Hold"/"Guard"): if the
+// buttons render these labels, they provably come from pack data, not hardcoded text.
+const ACTIONS = [
+  { id: "fantasy.basic-attack", name: "Strike!", command: "attack" },
+  { id: "fantasy.wait", name: "Hold", command: "wait" },
+  { id: "fantasy.defend", name: "Guard", command: "defend" },
 ];
-const BATTLE = {
-  victorSide: "squad",
-  rounds: 2,
-  log: ["r1 squad:0 moves (no target in reach)", "r2 squad:0 -> wave:0 hp=0"],
-  actors: [
-    { key: "squad:0", side: "squad", unitId: "fantasy.spearman", unitsRemaining: 7, hpRemaining: 75, survived: true, footprint: [{ col: 4, row: 1 }] },
-    { key: "wave:0", side: "wave", unitId: "fantasy.gryphon", unitsRemaining: 0, hpRemaining: 0, survived: false, footprint: [{ col: 5, row: 0 }, { col: 4, row: 0 }] },
-  ],
+const UNITS = [
+  { id: "fantasy.spearman", name: "Spearman", tier: 1, role: "melee", size: "single", flying: false, speed: 4, actions: ACTIONS },
+  { id: "fantasy.bowman", name: "Bowman", tier: 2, role: "ranged", size: "single", flying: false, speed: 4, actions: ACTIONS },
+  { id: "fantasy.gryphon", name: "Gryphon", tier: 3, role: "melee", size: "double", flying: true, speed: 7, actions: ACTIONS },
+];
+const ACTORS = [
+  { key: "squad:0", side: "squad", unitId: "fantasy.spearman", unitsRemaining: 10, hpRemaining: 120, survived: true, footprint: [{ col: 0, row: 1 }] },
+  { key: "squad:1", side: "squad", unitId: "fantasy.bowman", unitsRemaining: 5, hpRemaining: 50, survived: true, footprint: [{ col: 0, row: 2 }] },
+  { key: "wave:0", side: "wave", unitId: "fantasy.gryphon", unitsRemaining: 5, hpRemaining: 100, survived: true, footprint: [{ col: 14, row: 1 }, { col: 13, row: 1 }] },
+];
+const STATE1 = {
+  sessionId: "s1", round: 1, activeKey: "wave:0", queueKeys: ["wave:0", "squad:0", "squad:1"],
+  victorSide: null, isFinished: false, actors: ACTORS, log: [],
+};
+const STATE2 = {
+  ...STATE1, activeKey: "squad:0", queueKeys: ["squad:0", "squad:1"],
+  log: ["r1 wave:0 moves (no target in reach)"],
 };
 
-describe("LegionStage", () => {
+describe("LegionStage (HUD Group A)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     createGameMock.mockClear();
   });
 
-  it("lists units, runs the preset battle and mounts the Phaser scene with the result", async () => {
+  it("starts a session, shows turn strip + rosters, and steps the active stack", async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url.startsWith("/api/legion/units")) return new Response(JSON.stringify(UNITS), { status: 200 });
-      if (url.startsWith("/api/legion/battle")) {
-        expect(init?.method).toBe("POST");
-        return new Response(JSON.stringify(BATTLE), { status: 200 });
+      if (url === "/api/legion/sessions" && init?.method === "POST") return new Response(JSON.stringify(STATE1), { status: 200 });
+      if (url === "/api/legion/sessions/s1/step") {
+        const body = JSON.parse(String(init?.body)) as { actionId: string };
+        expect(body.actionId).toBe("fantasy.basic-attack");
+        return new Response(JSON.stringify(STATE2), { status: 200 });
       }
       throw new Error(`unexpected fetch ${url}`);
     });
@@ -50,9 +63,16 @@ describe("LegionStage", () => {
     renderWithProviders(<LegionStage />);
     expect(await screen.findByText(/fantasy\.spearman t1/)).toBeTruthy();
 
-    await userEvent.click(screen.getByRole("button", { name: "Run preset battle" }));
-    expect(await screen.findByText(/Victor: squad/)).toBeTruthy();
-    expect(screen.getByText(/r2 squad:0 -> wave:0/)).toBeTruthy();
-    expect(createGameMock).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Start battle" }));
+    expect(await screen.findByTestId("legion-turn-chip-wave:0")).toBeTruthy();
+    expect(screen.getByTestId("legion-roster-squad")).toBeTruthy();
+    expect(screen.getByTestId("legion-roster-wave")).toBeTruthy();
+    expect(screen.getByText(/Round 1/)).toBeTruthy();
+
+    // The button label is the pack-declared action name, not a hardcoded verb.
+    await userEvent.click(screen.getByRole("button", { name: "Strike!" }));
+    expect(await screen.findByText(/Active.*squad:0/)).toBeTruthy();
+    expect(screen.getByTestId("legion-turn-done-wave:0")).toBeTruthy();
+    expect(createGameMock.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 });

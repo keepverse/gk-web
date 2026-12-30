@@ -1,5 +1,11 @@
 /** Wire shapes of `GET /api/legion/units` and `POST /api/legion/battle` (server-owned). */
 
+export type LegionActionView = {
+  id: string;
+  name: string;
+  command: string;
+};
+
 export type LegionUnitView = {
   id: string;
   name: string;
@@ -8,6 +14,7 @@ export type LegionUnitView = {
   size: string;
   flying: boolean;
   speed: number;
+  actions?: LegionActionView[];
 };
 
 export type LegionActorView = {
@@ -26,3 +33,18 @@ export type LegionBattleView = {
   log: string[];
   actors: LegionActorView[];
 };
+
+/** Live session snapshot (`POST /api/legion/sessions`, `/step`) — HUD Group A feed. */
+export type LegionSessionView = {
+  sessionId: string;
+  round: number;
+  activeKey: string | null;
+  queueKeys: string[];
+  victorSide: string | null;
+  isFinished: boolean;
+  actors: LegionActorView[];
+  log: string[];
+};
+
+/** Wire action reference is the pack-declared action id (data-driven) — the stage
+ * renders whatever the active unit declares, never a hardcoded vocabulary. */
