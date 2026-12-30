@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ActorView } from "@/contract/types";
-import { useAuraCatalog, useAuraRuntime, useDisableAura, useEnableAura } from "@/lib/bus/aura";
-import { useActionLoadout, useDiscardUnlock, useSetLoadout } from "@/lib/bus/action";
+import type { ActorSheetDto } from "@/contract/actorSurface";
+import { useDisableActorAura, useEnableActorAura } from "@/lib/bus/aura";
+import { useDiscardUnlock, useSetLoadout } from "@/lib/bus/action";
 import { AuraSlot, type AuraSlotState } from "./AuraSlot";
 import { ActionSlot, type ActionSlotState } from "./ActionSlot";
 import { ConfirmDialog } from "@/ui/ConfirmDialog";
@@ -38,13 +39,10 @@ const REFUSAL_TEXT: Record<string, string> = {
  * is now real too — `PLACEHOLDER_ACTIONS`/`LockedGridSlot` are gone, replaced by A27/A28's real
  * held/equipped/discard surface (`lib/bus/action.ts`).
  */
-export function ActionsTab({ data }: { data: ActorView }) {
-  const catalog = useAuraCatalog();
-  const runtime = useAuraRuntime(data.playerId);
-  const enable = useEnableAura(data.playerId);
-  const disable = useDisableAura(data.playerId);
-
-  const loadout = useActionLoadout(data.instanceId);
+export function ActionsTab({ data, sheet }: { data: ActorView; sheet?: ActorSheetDto | null }) {
+  // AE-3.1: auras and action loadout come from the one /sheet projection; no per-tab state fetch.
+  const enable = useEnableActorAura(data.instanceId);
+  const disable = useDisableActorAura(data.instanceId);
   const setLoadout = useSetLoadout(data.instanceId);
   const discardUnlock = useDiscardUnlock(data.instanceId);
 
@@ -55,21 +53,25 @@ export function ActionsTab({ data }: { data: ActorView }) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [pendingDiscardId, setPendingDiscardId] = useState<string | null>(null);
 
-  if (catalog.isLoading || runtime.isLoading || loadout.isLoading) {
+  if (!sheet) {
     return (
       <div className="mt-4" data-testid="actions-tab-loading">
-        Loading auras…
+        Loading actor sheet…
       </div>
     );
   }
 
-  const auras = catalog.data?.items ?? [];
-  const activeIds = new Set(runtime.data?.activeAuraIds ?? []);
-  const equippedIds = new Set(runtime.data?.equippedAuraIds ?? []);
+  const auraRows = sheet.auras ?? [];
+  const auras = auraRows.map((row) => ({
+    auraId: row.auraId,
+    displayName: row.displayName,
+    upkeep: row.upkeep
+  }));
 
   function stateFor(auraId: string): AuraSlotState {
-    if (activeIds.has(auraId)) return "active";
-    if (equippedIds.has(auraId)) return "equipped-inactive";
+    const state = auraRows.find((row) => row.auraId === auraId)?.state;
+    if (state === "active") return "active";
+    if (state === "equipped-inactive") return "equipped-inactive";
     return "locked";
   }
 
@@ -103,8 +105,8 @@ export function ActionsTab({ data }: { data: ActorView }) {
   }
 
   // ---- Regular actions (A30, T70) ----
-  const heldActionIds = loadout.data?.heldActionIds ?? [];
-  const equippedActionIds = loadout.data?.actionIds ?? [];
+  const heldActionIds = sheet.actions?.heldActionIds ?? [];
+  const equippedActionIds = sheet.actions?.actionLoadout ?? [];
   const equippedActionIdSet = new Set(equippedActionIds);
 
   function actionStateFor(actionId: string): ActionSlotState {

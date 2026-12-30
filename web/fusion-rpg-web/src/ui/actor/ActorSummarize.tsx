@@ -9,7 +9,7 @@ import { TypeIcon } from "@/ui";
 import { roleBadgeFactory } from "@/ui/gui-lego/pieces/badges";
 
 export type ActorSummarizeProps = {
-  displayName: Pending<string>;
+  displayName?: Pending<string>;
   instanceId: string;
   level: number;
   roleLabel: string;
@@ -37,11 +37,19 @@ export function ActorSummarize({
   sheet,
   className
 }: ActorSummarizeProps) {
-  const name = sheet?.displayName || (isKnown(displayName) ? displayName.value : `#${instanceId.slice(0, 6)}`);
+  const name = sheet?.displayName || (displayName && isKnown(displayName) ? displayName.value : `#${instanceId.slice(0, 6)}`);
   const effectiveLevel = sheet?.level ?? level;
+  const hasLevel = effectiveLevel > 0;
   const effectiveRole = (sheet?.roleLabel ?? roleLabel).trim();
-  const tipParts = [name, `Lv ${effectiveLevel}`];
+  const species = sheet?.speciesName ?? null;
+  const rarity = sheet?.identity && typeof sheet.identity.rarity === "string" ? sheet.identity.rarity : null;
+  const elementPrimary = sheet?.elementTyping?.primary ?? null;
+  const contextLabels = sheet?.roles?.contextLabels ?? [];
+  const tipParts = hasLevel ? [name, `Lv ${effectiveLevel}`] : [name];
   if (effectiveRole) tipParts.push(effectiveRole);
+  if (species) tipParts.push(species);
+  if (elementPrimary) tipParts.push(`Element ${elementPrimary}`);
+  if (contextLabels.length > 0) tipParts.push(contextLabels.join(", "));
   const tip = tipParts.join(" · ");
   const initial = displayInitial(displayName, side);
 
@@ -112,8 +120,22 @@ export function ActorSummarize({
             className="mt-0.5 flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted"
             data-testid="actor-summarize-meta"
           >
-            <span data-testid="actor-summarize-level">Lv {effectiveLevel}</span>
+            {hasLevel ? <span data-testid="actor-summarize-level">Lv {effectiveLevel}</span> : null}
             {roleBadge}
+            {species ? (
+              <span data-testid="actor-summarize-species" className="truncate">
+                {species}
+              </span>
+            ) : null}
+            {rarity ? <span data-testid="actor-summarize-rarity">{rarity}</span> : null}
+            {elementPrimary ? (
+              <span data-testid={`actor-summarize-element-${elementPrimary}`}>{elementPrimary}</span>
+            ) : null}
+            {contextLabels.map((label) => (
+              <span key={label} data-testid={`actor-summarize-context-${label}`} className="rounded-sm border border-border-control px-1">
+                {label}
+              </span>
+            ))}
           </div>
         </div>
       </div>

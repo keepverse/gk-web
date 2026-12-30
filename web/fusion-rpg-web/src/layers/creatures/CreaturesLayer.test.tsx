@@ -17,7 +17,7 @@ function ControlledCreaturesLayer() {
 }
 
 const mockUseUniqueActors = vi.fn();
-vi.mock("@/lib/bus", () => ({ useUniqueActors: () => mockUseUniqueActors() }));
+vi.mock("@/lib/bus/creatures", () => ({ useCreatureRoster: () => mockUseUniqueActors() }));
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async (importOriginal) => {

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isKnown } from "@/contract/pending";
 import type { ActorView } from "@/contract/types";
+import type { ActorSheetDto } from "@/contract/actorSurface";
 import { bindSurface } from "@/features/gui-lego/bindSurface";
 import {
   COOK_PRIMARY_TAB_IDS,
@@ -28,7 +29,6 @@ import {
   type ActorSurfaceCatalog,
   useDerivedSurface
 } from "@/lib/bus/actorSurface";
-import { useActorDerived, useActorSheet } from "@/lib/bus/aura";
 import { RecipeMount } from "@/ui/gui-lego/RecipeMount";
 import { ensureDerivedGuiLegoRegistered } from "@/ui/gui-lego/registerDerived";
 
@@ -49,14 +49,15 @@ ensureDerivedGuiLegoRegistered();
 
 export function DerivedTab({
   data,
-  surface
+  surface,
+  sheet
 }: {
   data: ActorView;
   surface: ActorSurfaceCatalog;
+  sheet?: ActorSheetDto | null;
 }) {
   const cook = useDerivedSurface("en", data.side);
-  const sheet = useActorSheet(data.instanceId);
-  const derived = useActorDerived(data.instanceId);
+  const sheetData = sheet ?? null;
 
   const [showUnchanged, setShowUnchanged] = useState(() => {
     try {
@@ -102,13 +103,11 @@ export function DerivedTab({
         if (typeof id === "string") setSelectedId(id);
       }),
       typedBus.on("derived.retry", () => {
-        void sheet.refetch();
-        void derived.refetch();
         setRetryTick((t) => t + 1);
       })
     ];
     return () => offs.forEach((off) => off());
-  }, [typedBus, sheet, derived]);
+  }, [typedBus]);
 
   const tabs = useMemo(() => {
     const cooked = cook.data?.tabs?.length
@@ -117,31 +116,17 @@ export function DerivedTab({
     return [...cooked].sort((a, b) => a.order - b.order);
   }, [cook.data, surface, data.side]);
 
-  const loading = sheet.isLoading;
-  const hasSheet = (sheet.data?.derived?.length ?? 0) > 0;
-  // DC-9: sheet-only when projection ready — lean only for UniqueCreature Pending honesty.
+  const loading = sheetData == null;
+  const hasSheet = (sheetData?.derived?.length ?? 0) > 0;
   const sheetProjectionReady =
     hasSheet &&
-    (sheet.data?.derived?.some(
+    (sheetData?.derived?.some(
       (ch) => ch.renderState != null || ch.unitClass != null || ch.cap !== undefined
     ) ??
       false);
-  const leanOnly =
-    !hasSheet &&
-    !sheet.isLoading &&
-    (derived.data?.channels?.length ?? 0) > 0 &&
-    !derived.isError;
-  const errored =
-    (sheet.isError || (!sheetProjectionReady && derived.isError)) && !loading && !leanOnly;
-  const availability = loading
-    ? "loading"
-    : errored
-      ? "error"
-      : leanOnly
-        ? "pending"
-        : "ready";
+  const availability = loading ? "loading" : "ready";
 
-  const displayName = isKnown(data.displayName) ? data.displayName.value : data.instanceId;
+  const displayName = data.displayName && isKnown(data.displayName) ? data.displayName.value : data.instanceId;
 
   const revision = useMemo(() => {
     revisionRef.current += 1;
@@ -151,8 +136,8 @@ export function DerivedTab({
     data.level,
     data.side,
     tabs,
-    sheet.data,
-    sheetProjectionReady ? undefined : derived.data,
+    sheetData,
+    sheetProjectionReady ? undefined : undefined,
     surface.elements,
     tabId,
     variantId,
@@ -172,8 +157,8 @@ export function DerivedTab({
           side: data.side
         },
         cookTabs: tabs,
-        sheetChannels: sheet.data?.derived,
-        leanChannels: sheetProjectionReady ? undefined : derived.data?.channels,
+        sheetChannels: sheetData?.derived,
+        leanChannels: undefined,
         elements: surface.elements,
         statuses: surface.statuses,
         ui: {
@@ -191,9 +176,9 @@ export function DerivedTab({
       data.level,
       data.side,
       tabs,
-      sheet.data,
+      sheetData,
       sheetProjectionReady,
-      derived.data,
+      undefined,
       surface.elements,
       surface.statuses,
       tabId,

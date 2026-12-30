@@ -128,6 +128,18 @@ test.describe("ActorSheet catalog-era shell", () => {
         body: JSON.stringify({ theta: 100, budget: 300, shares: { Might: 10 } })
       })
     );
+    await page.route("**/api/actors/**/sheet**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          instanceId: "mock", playerId: 1, side: "plant", typeId: 3, displayName: "Emberling",
+          level: 14, derived: [], primary: [], auras: [],
+          actions: { actionLoadout: [], heldActionIds: [] },
+          equipment: { slots: [], modsJson: "{}", mods: [], loadout: [] }
+        })
+      })
+    );
 
     await page.goto("/#/actor-ladder-demo?mock=1");
     await page.getByTestId("actor-ladder-open-panel").click();
@@ -135,7 +147,7 @@ test.describe("ActorSheet catalog-era shell", () => {
 
     await page.getByTestId("actor-sheet-tab-kit").click();
     await expect(page.getByTestId("kit-tab")).toBeVisible();
-    await expect(page.getByTestId("kit-equip-pending")).toBeVisible();
+    await expect(page.getByTestId("kit-equipment-empty")).toBeVisible();
     await expect(page.getByTestId("kit-tab")).not.toContainText(/Strike|Firebolt/i);
     // 9aad045cf (2026-09-07) unmounted the aura/action surface from the Kit tab and pinned its
     // absence here, behind the placeholder "Action slots unlock when the action corpus ships". That
@@ -145,7 +157,9 @@ test.describe("ActorSheet catalog-era shell", () => {
     await expect(page.locator('[data-testid="actions-tab"]')).toHaveCount(1);
 
     await page.getByTestId("actor-sheet-tab-condition").click();
-    await expect(page.getByTestId("actor-panel-deploy")).toBeVisible();
+    await expect(page.getByTestId("actor-panel-close")).toBeVisible();
+    await expect(page.locator('[data-testid="actor-panel-deploy"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="actor-panel-release"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="actor-leftover-footer"]')).toHaveCount(0);
 
     await page.getByTestId("actor-sheet-tab-aptitudes").click();
@@ -153,7 +167,7 @@ test.describe("ActorSheet catalog-era shell", () => {
     await expect(page.locator('[data-testid="actor-panel-deploy"]')).toHaveCount(0);
 
     await page.getByTestId("actor-sheet-tab-shield").click();
-    await expect(page.getByTestId("actor-shield-pending")).toBeVisible();
+    await expect(page.getByTestId("shield-tab")).toBeVisible();
     await expect(page.getByTestId("shield-tab")).not.toContainText(/Ward/i);
 
     await page.getByTestId("actor-sheet-tab-condition").click();

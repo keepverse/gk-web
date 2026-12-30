@@ -125,7 +125,7 @@ describe("DerivedCombatConsole DOM contract", () => {
   });
 
   it("root landmark is derived-combat-console with HTML chrome classes", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     const root = screen.getByTestId("derived-combat-console");
     expect(root).toHaveClass("derived-combat-console", "console");
     expect(root.querySelector(".console-hd")).toBeNull();
@@ -137,7 +137,7 @@ describe("DerivedCombatConsole DOM contract", () => {
   });
 
   it("inspect-split is a direct child of .console (CSS > contract)", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     const root = screen.getByTestId("derived-combat-console");
     expect(root.querySelector(":scope > .inspect-split")).toBeTruthy();
     expect(root.querySelector(":scope > .inspect-split > .dock")).toBeTruthy();
@@ -147,7 +147,7 @@ describe("DerivedCombatConsole DOM contract", () => {
   });
 
   it("primary tablist is exactly cook ids — never sheetGroups", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     const tablist = screen.getByTestId("derived-tab");
     const tabs = within(tablist).getAllByRole("tab");
     const ids = tabs.map((t) => t.getAttribute("data-tab") ?? t.getAttribute("data-testid"));
@@ -167,7 +167,7 @@ describe("DerivedCombatConsole DOM contract", () => {
   });
 
   it("Elements shows variant rail with fire (and other elements)", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     const rail = screen.getByTestId("derived-variant-rail");
     expect(rail).toHaveClass("variant-bar");
     expect(screen.getByTestId("derived-variant-fire")).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe("DerivedCombatConsole DOM contract", () => {
   });
 
   it("inspect exposes share-donut, stack, and sources landmarks matching HTML", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     expect(screen.getByTestId("derived-inspector")).toBeInTheDocument();
     expect(screen.getByTestId("derived-share-donut")).toBeInTheDocument();
     expect(screen.getByTestId("derived-stack")).toBeInTheDocument();

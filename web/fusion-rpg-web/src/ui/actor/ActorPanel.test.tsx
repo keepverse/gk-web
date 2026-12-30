@@ -30,8 +30,23 @@ function readyState(): ActorRungState {
   return { kind: "ready", data };
 }
 
+let actorSheetOverride: unknown = undefined;
+vi.mock("@/lib/bus/aura", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/bus/aura")>("@/lib/bus/aura");
+  return {
+    ...actual,
+    useActorSheet: () => ({
+      data: actorSheetOverride,
+      isLoading: actorSheetOverride === undefined,
+      isError: false,
+      refetch: async () => ({})
+    })
+  };
+});
+
 describe("ActorPanel (catalog-era)", () => {
   beforeEach(() => {
+    actorSheetOverride = undefined;
     window.__fusionRpgActorSurface = actorSurfaceFixture();
     resetActorSheetObsForTests();
     const store = globalThis.localStorage as Storage | undefined;
@@ -160,7 +175,7 @@ describe("ActorPanel (catalog-era)", () => {
     await user.click(screen.getByTestId("actor-sheet-tab-kit"));
     expect(screen.queryByTestId("actor-standing-pending")).not.toBeInTheDocument();
     expect(screen.getByTestId("kit-tab")).toBeInTheDocument();
-    expect(screen.getByTestId("kit-equip-pending")).toBeInTheDocument();
+    expect(screen.getByTestId("kit-equipment-empty")).toBeInTheDocument();
 
     await user.click(screen.getByTestId("actor-sheet-tab-condition"));
     expect(await screen.findByTestId("actor-standing-pending")).toBeInTheDocument();
@@ -181,6 +196,13 @@ describe("ActorPanel (catalog-era)", () => {
 
   it("Kit tab has no placeholder Strike/Firebolt actions", async () => {
     const user = userEvent.setup();
+    actorSheetOverride = {
+      instanceId: "a1", playerId: 1, side: "plant", typeId: 3,
+      displayName: "Emberling", level: 14, derived: [], primary: [],
+      auras: [],
+      actions: { actionLoadout: [], heldActionIds: [] },
+      equipment: { slots: [], modsJson: "{}", mods: [], loadout: [] }
+    };
     renderWithProviders(<ActorPanel state={readyState()} open onOpenChange={vi.fn()} />);
     await user.click(screen.getByTestId("actor-sheet-tab-kit"));
     expect(screen.getByTestId("kit-tab")).toBeInTheDocument();
@@ -199,24 +221,20 @@ describe("ActorPanel (catalog-era)", () => {
     const user = userEvent.setup();
     renderWithProviders(<ActorPanel state={readyState()} open onOpenChange={vi.fn()} />);
     expect(screen.queryByTestId("actor-leftover-footer")).not.toBeInTheDocument();
-    expect(screen.getByTestId("actor-panel-deploy")).toBeInTheDocument();
+    expect(screen.getByTestId("actor-panel-close")).toBeInTheDocument();
 
     await user.click(screen.getByTestId("actor-sheet-tab-aptitudes"));
     expect(screen.getByTestId("actor-leftover-footer")).toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-deploy")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-release")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-close")).not.toBeInTheDocument();
   });
 
-  it("Release and Deploy each close the panel", async () => {
+  it("Close closes the panel (dead Release/Deploy controls removed)", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     renderWithProviders(<ActorPanel state={readyState()} open onOpenChange={onOpenChange} />);
-
-    await user.click(screen.getByTestId("actor-panel-release"));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-
-    onOpenChange.mockClear();
-    await user.click(screen.getByTestId("actor-panel-deploy"));
+    expect(screen.queryByTestId("actor-panel-release")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-deploy")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("actor-panel-close"));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -255,8 +273,7 @@ describe("ActorPanel (catalog-era)", () => {
     );
     expect(screen.getByTestId("commander-sheet-set-default")).toBeInTheDocument();
     expect(screen.getByTestId("commander-sheet-defend")).toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-deploy")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-release")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-close")).not.toBeInTheDocument();
     expect(screen.getByTestId("commander-sheet-overview-default")).toBeInTheDocument();
   });
 
@@ -338,8 +355,7 @@ describe("ActorPanel (catalog-era)", () => {
     );
     await user.click(screen.getByTestId("actor-sheet-tab-aptitudes"));
     expect(screen.getByTestId("actor-panel")).toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-deploy")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("actor-panel-release")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-close")).not.toBeInTheDocument();
   });
 
   it("shows Set default (next run) when matchBanner is set", () => {

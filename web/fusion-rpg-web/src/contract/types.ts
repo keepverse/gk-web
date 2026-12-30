@@ -637,17 +637,17 @@ export type ActorView = {
   playerId: number;
   side: "plant" | "zombie";
   typeId: number;
-  displayName: Pending<string>;
+  /** Optional: wire identity only; the /sheet projection is the sheet-path source of truth. */
+  displayName?: Pending<string>;
   phase: ActorPhase;
   level: number;
   xp: number;
-  xpToNext: Pending<number>;
   revision: number;
-  /** Summary rung: 6-8 non-default channels + "see all N" — spec-derived-stat-sheet.md §5.1. */
-  channelSummary: Pending<ActorChannelDetail[]>;
-  elementTyping: Pending<{ primary: ElementId; secondary?: ElementId }>;
-  shieldStack: Pending<unknown>; // spec-shield-and-elements.md §3.1
-  equipSlots: Pending<unknown>; // spec-equip-and-paperdoll.md
+  xpToNext?: Pending<number>;
+  channelSummary?: Pending<ActorChannelDetail[]>;
+  elementTyping?: Pending<{ primary: ElementId; secondary?: ElementId }>;
+  shieldStack?: Pending<unknown>;
+  equipSlots?: Pending<unknown>;
 };
 
 // ===========================================================================
@@ -971,6 +971,8 @@ export type CommanderListRow = {
   locationStub: string | null;
   legionStub: string | null;
   equipment?: { instanceId: string; containerId: string; role: string } | null;
+  /** Resolved UniqueActor instanceId for a role-holding commander (AE-2.7/AE-3.4); null for authored rows. */
+  actorInstanceId?: string | null;
 };
 
 export type OnboardingCheckpoint = {
@@ -1013,6 +1015,8 @@ export type CommanderSheetMeta = {
   activeAuraName: string | null;
   locationStub: string | null;
   legionStub: string | null;
+  /** Resolved actor instanceId for a role-holder; null/absent for authored commanders (AE-3.4). */
+  actorInstanceId?: string | null;
 };
 
 // ===========================================================================

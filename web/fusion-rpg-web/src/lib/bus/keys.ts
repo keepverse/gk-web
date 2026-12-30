@@ -40,6 +40,7 @@ export const queryKeys = {
   uniqueActor: (instanceId: string) => ["uniqueActor", instanceId] as const,
   uniqueActors: (playerId: number) => ["uniqueActors", playerId] as const,
   uniqueEquipment: (instanceId: string) => ["uniqueEquipment", instanceId] as const,
+  actorSheet: (instanceId: string) => ["actorSheet", instanceId] as const,
   relics: ["relics"] as const,
   aptitudes: (playerId: number) => ["aptitudes", playerId] as const,
   uniqueAptitudes: (instanceId: string) => ["uniqueAptitudes", instanceId] as const,

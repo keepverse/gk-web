@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PLAYER_PENDING } from "@/contract/adapt";
 import { known, pendingWithReason } from "@/contract/pending";
 import type { ActorView } from "@/contract/types";
+import type { ActorSheetDto } from "@/contract/actorSurface";
 import { ActionsTab } from "./ActionsTab";
 
 const enableMutate = vi.fn();
@@ -21,7 +22,7 @@ let catalogData:
 };
 let runtimeData:
   | { activeAuraIds: string[]; equippedAuraIds: string[]; maxActiveAuras: number }
-  | undefined = { activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1 };
+  | undefined = { instanceId: "a1", activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1, revision: 0 };
 
 // A30 (T69/T70): the real held/equipped action set, mirroring the aura fixtures' own shape.
 let loadoutData: { instanceId: string; actionIds: string[]; heldActionIds: string[] } | undefined = {
@@ -31,17 +32,50 @@ let loadoutData: { instanceId: string; actionIds: string[]; heldActionIds: strin
 };
 
 vi.mock("@/lib/bus/aura", () => ({
-  useAuraCatalog: () => ({ data: catalogData, isLoading: catalogData === undefined }),
-  useAuraRuntime: () => ({ data: runtimeData, isLoading: runtimeData === undefined }),
-  useEnableAura: () => ({ mutate: enableMutate, isPending: false }),
-  useDisableAura: () => ({ mutate: disableMutate, isPending: false })
+  useEnableActorAura: () => ({ mutate: enableMutate, isPending: false }),
+  useDisableActorAura: () => ({ mutate: disableMutate, isPending: false })
 }));
 
 vi.mock("@/lib/bus/action", () => ({
-  useActionLoadout: () => ({ data: loadoutData, isLoading: loadoutData === undefined }),
   useSetLoadout: () => ({ mutate: setLoadoutMutate, isPending: false }),
   useDiscardUnlock: () => ({ mutate: discardUnlockMutate, isPending: false })
 }));
+
+function sheetDto(): ActorSheetDto | undefined {
+  if (catalogData === undefined || runtimeData === undefined || loadoutData === undefined) return undefined;
+  const auras = catalogData.items.map((item) => {
+    const active = runtimeData!.activeAuraIds.includes(item.auraId);
+    const equipped = runtimeData!.equippedAuraIds.includes(item.auraId);
+    return {
+      auraId: item.auraId,
+      aptitudeId: item.aptitudeId,
+      displayName: item.auraId,
+      icon: "",
+      reading: "",
+      attributeId: item.aptitudeId,
+      slot: "aura",
+      maxActive: runtimeData!.maxActiveAuras,
+      exclusiveGroup: null,
+      scopeWhere: "battlefield",
+      scopeRelation: "ally",
+      grantChannels: [],
+      contestChannels: [],
+      isReversed: false,
+      upkeep: item.upkeep,
+      perScoreMilli: 1000,
+      equipped,
+      active,
+      state: active ? "active" : equipped ? "equipped-inactive" : "locked",
+      owningGateId: "POST /api/actors/a1/auras/enable|disable"
+    };
+  });
+  return {
+    instanceId: "a1", playerId: 1, side: "plant", typeId: 3,
+    displayName: "Emberling", level: 14, derived: [], primary: [],
+    auras,
+    actions: { actionLoadout: loadoutData.actionIds, heldActionIds: loadoutData.heldActionIds }
+  };
+}
 
 function actorView(): ActorView {
   return {
@@ -74,49 +108,49 @@ describe("ActionsTab", () => {
         { auraId: "Fortitude", aptitudeId: "Fortitude", upkeep: [] }
       ]
     };
-    runtimeData = { activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1 };
+    runtimeData = { instanceId: "a1", activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1, revision: 0 };
     loadoutData = { instanceId: "a1", actionIds: ["action.strike"], heldActionIds: ["action.guard", "action.strike"] };
   });
 
   it("an equipped-but-inactive aura shows the Equipped badge and an Enable button", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.getByTestId("aura-slot-Might-badge")).toHaveTextContent("Equipped");
     expect(screen.getByTestId("aura-slot-Might-toggle")).toHaveTextContent("Enable");
   });
 
   it("a real aura not in the loadout renders locked with a real reason, never a generic string", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     const fortitude = screen.getByTestId("aura-slot-Fortitude");
     expect(fortitude).toHaveAttribute("title", expect.stringContaining("Not equipped"));
     expect(screen.queryByTestId("aura-slot-Fortitude-toggle")).not.toBeInTheDocument();
   });
 
   it("clicking Enable calls the enable mutation with the real aura id", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("aura-slot-Might-toggle"));
     expect(enableMutate).toHaveBeenCalledWith("Might", expect.anything());
   });
 
   it("enabling at the cap names the aura that switched off (GG-55)", () => {
-    runtimeData = { activeAuraIds: ["Fortitude"], equippedAuraIds: ["Might", "Fortitude"], maxActiveAuras: 1 };
-    render(<ActionsTab data={actorView()} />);
+    runtimeData = { instanceId: "a1", activeAuraIds: ["Fortitude"], equippedAuraIds: ["Might", "Fortitude"], maxActiveAuras: 1, revision: 1 };
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
 
     fireEvent.click(screen.getByTestId("aura-slot-Might-toggle"));
     const [, options] = enableMutate.mock.calls[0] as [string, { onSuccess: (r: unknown) => void }];
     act(() => {
-      options.onSuccess({ playerId: 1, enabledAuraId: "Might", evictedAuraId: "Fortitude", activeAuraIds: ["Might"] });
+      options.onSuccess({ instanceId: "a1", enabledAuraId: "Might", evictedAuraId: "Fortitude", activeAuraIds: ["Might"], revision: 2 });
     });
 
     expect(screen.getByTestId("aura-slot-Fortitude-refusal")).toHaveTextContent(/Might took its slot/);
   });
 
   it("a refusal names which reason, not a generic failure (GG-55)", () => {
-    runtimeData = { activeAuraIds: [], equippedAuraIds: [], maxActiveAuras: 1 };
+    runtimeData = { instanceId: "a1", activeAuraIds: [], equippedAuraIds: [], maxActiveAuras: 1, revision: 0 };
     catalogData = { items: [{ auraId: "Might", aptitudeId: "Might", upkeep: [] }] };
     // "Might" renders locked (not equipped) so there is no toggle to click here directly; instead
     // exercise the refusal path on an equipped aura whose enable call the server refuses.
-    runtimeData = { activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1 };
-    render(<ActionsTab data={actorView()} />);
+    runtimeData = { instanceId: "a1", activeAuraIds: [], equippedAuraIds: ["Might"], maxActiveAuras: 1, revision: 0 };
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
 
     fireEvent.click(screen.getByTestId("aura-slot-Might-toggle"));
     const [, options] = enableMutate.mock.calls[0] as [string, { onError: (e: unknown) => void }];
@@ -131,49 +165,49 @@ describe("ActionsTab", () => {
     catalogData = {
       items: [{ auraId: "Might", aptitudeId: "Might", upkeep: [{ resourceId: "stamina", amountMin: 5, amountMax: 5, when: "PerTick" }] }]
     };
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.getByTestId("aura-slot-Might-upkeep")).toHaveTextContent("5 stamina per tick");
   });
 
   it("renders nothing for upkeep when no cost is authored yet, never a fabricated number", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.queryByTestId("aura-slot-Might-upkeep")).not.toBeInTheDocument();
   });
 
   it("shows an honest loading state before catalog/runtime/loadout data arrives", () => {
     catalogData = undefined;
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.getByTestId("actions-tab-loading")).toBeInTheDocument();
   });
 
   // ---- A30 (T70): the real regular-action grid ----
 
   it("a specimen with 2 held, 1 equipped action shows 2 real slots with the correct equip state per slot", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.getByTestId("action-slot-action.strike-badge")).toHaveTextContent("Equipped");
     expect(screen.getByTestId("action-slot-action.guard-badge")).toHaveTextContent("Held");
     expect(screen.queryByTestId("actions-tab-placeholder")).not.toBeInTheDocument();
   });
 
   it("PLACEHOLDER_ACTIONS is gone -- no locked-slot testids remain in the DOM", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.queryByTestId(/^locked-slot-/)).not.toBeInTheDocument();
   });
 
   it("equipping a held-not-equipped action calls the mutation with it added", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("action-slot-action.guard-toggle"));
     expect(setLoadoutMutate).toHaveBeenCalledWith(["action.strike", "action.guard"], expect.anything());
   });
 
   it("unequipping an equipped action calls the mutation with it removed", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("action-slot-action.strike-toggle"));
     expect(setLoadoutMutate).toHaveBeenCalledWith([], expect.anything());
   });
 
   it("an equip rejection (6th slot / category error) renders a real refusal note, not a generic failure", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("action-slot-action.guard-toggle"));
     const [, options] = setLoadoutMutate.mock.calls[0] as [string[], { onError: (e: unknown) => void }];
     act(() => {
@@ -183,7 +217,7 @@ describe("ActionsTab", () => {
   });
 
   it("discarding a held unlock requires a confirm interaction before the mutation fires", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("action-slot-action.guard-discard"));
 
     expect(discardUnlockMutate).not.toHaveBeenCalled();
@@ -194,7 +228,7 @@ describe("ActionsTab", () => {
   });
 
   it("cancelling the discard confirm never fires the mutation", () => {
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     fireEvent.click(screen.getByTestId("action-slot-action.guard-discard"));
     fireEvent.click(screen.getByTestId("actions-tab-discard-confirm-cancel"));
     expect(discardUnlockMutate).not.toHaveBeenCalled();
@@ -202,7 +236,7 @@ describe("ActionsTab", () => {
 
   it("no held actions renders an honest empty state, not a fabricated grid", () => {
     loadoutData = { instanceId: "a1", actionIds: [], heldActionIds: [] };
-    render(<ActionsTab data={actorView()} />);
+    render(<ActionsTab data={actorView()} sheet={sheetDto()} />);
     expect(screen.getByTestId("actions-tab-actions-empty")).toBeInTheDocument();
   });
 });

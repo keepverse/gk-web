@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { findEmptyPendingReasons, scanForRestDtoImports } from "./contractGuard";
+import { findEmptyPendingReasons, scanForActorViewPendingFabrication, scanForRestDtoImports } from "./contractGuard";
 
 const srcDir = join(__dirname, "..");
 
@@ -144,5 +144,13 @@ describe("scanForRestDtoImports — fixtures", () => {
     const violations = scanForRestDtoImports(fixtureDir);
     expect(violations).toHaveLength(1);
     expect(violations[0]?.file).toBe("stages/world/Rogue.tsx");
+  });
+});
+
+
+describe("contractGuard — actor adapters are wire identity only (AE-3.6)", () => {
+  it("no pendingWithReason fabrication remains in adaptActor/adaptCommanderSheet", () => {
+    const srcDir = join(__dirname, "..");
+    expect(scanForActorViewPendingFabrication(srcDir)).toEqual([]);
   });
 });

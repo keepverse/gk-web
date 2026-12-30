@@ -379,7 +379,7 @@ describe("DerivedTab UI", () => {
   });
 
   it("renders cook tabs + element sub-tabs without matrix bloat", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     expect(screen.getByTestId("derived-tab")).toBeInTheDocument();
     expect(screen.getByTestId("derived-tab-elements")).toBeInTheDocument();
     expect(screen.getByTestId("derived-tab-status")).toBeInTheDocument();
@@ -413,7 +413,7 @@ describe("DerivedTab UI", () => {
   });
 
   it("join hole expands to no-producer when show unchanged", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     fireEvent.click(screen.getByTestId("derived-show-unchanged"));
     fireEvent.click(screen.getByTestId("derived-tab-elements"));
     fireEvent.click(screen.getByTestId("derived-variant-ice"));
@@ -424,12 +424,12 @@ describe("DerivedTab UI", () => {
   });
 
   it("GG-19 focuses search once when ready", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     expect(screen.getByTestId("derived-search")).toHaveFocus();
   });
 
   it("empty filter shows phase-empty in dock", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     fireEvent.change(screen.getByTestId("derived-search"), {
       target: { value: "zzz-no-such-channel" }
     });
@@ -441,7 +441,7 @@ describe("DerivedTab UI", () => {
   });
 
   it("Show unchanged switch toggles aria-checked and reveals join holes", () => {
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     const toggle = screen.getByTestId("derived-show-unchanged");
     expect(toggle).toHaveAttribute("role", "switch");
     expect(toggle).toHaveAttribute("aria-checked", "false");
@@ -458,26 +458,13 @@ describe("DerivedTab UI", () => {
   it("one-side loading shows loading overlay", () => {
     sheetQuery = { ...sheetQuery, isLoading: true, data: undefined };
     derivedQuery = { ...derivedQuery, isLoading: false };
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={sheetQuery.data as never} />);
     expect(document.querySelector(".phase-loading")).toBeTruthy();
   });
 
-  it("Retry on error refetches sheet and derived", () => {
-    sheetQuery = {
-      data: undefined,
-      isLoading: false,
-      isError: true,
-      refetch: sheetRefetch
-    };
-    derivedQuery = {
-      data: undefined,
-      isLoading: false,
-      isError: true,
-      refetch: derivedRefetch
-    };
-    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(sheetRefetch).toHaveBeenCalled();
-    expect(derivedRefetch).toHaveBeenCalled();
+  it("without a host sheet renders the honest loading overlay (no lean fetch)", () => {
+    wrap(<DerivedTab data={minimalActor()} surface={actorSurfaceFixture()} sheet={undefined} />);
+    expect(document.querySelector(".phase-loading")).toBeTruthy();
+    expect(derivedRefetch).not.toHaveBeenCalled();
   });
 });

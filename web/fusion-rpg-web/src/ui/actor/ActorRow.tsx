@@ -9,7 +9,7 @@ export function ActorRow({ state }: { state: ActorRungState }) {
     return <RungStateFallback state={state} dimensionClass="h-10 w-full rounded-md" label="row" />;
   }
   const { data } = state;
-  const name = data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
+  const name = data.displayName && data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
   return (
     <div
       data-testid="actor-row"

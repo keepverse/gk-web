@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useUniqueActors } from "@/lib/bus";
+import { useCreatureRoster } from "@/lib/bus/creatures";
 import { adaptActor } from "@/contract/adapt";
+import { known } from "@/contract/pending";
 
 // Same pattern RelicsLayer.tsx already uses for this exact situation: a layer may never import a
 // raw REST DTO type directly (contractGuard.ts, T4's sealed-contract rule) — derive it from the
@@ -12,6 +13,7 @@ import { Banner, Button, Select } from "@/ui";
 import {
   ActorCard,
   ActorCollection,
+  ActorSheetStandalone,
   type ActorCollectionItem,
   type ActorCollectionQuery,
   type ActorRungState
@@ -41,10 +43,22 @@ export function CreaturesLayer({
   onSelect: (instanceId: string | null) => void;
 }) {
   const navigate = useNavigate();
-  const query = useUniqueActors(playerId);
-  const actors = query.data?.items ?? [];
-  const selected = selectedId ? actors.find((a) => a.instanceId === selectedId) : undefined;
-  const selectedState: ActorRungState | null = selected ? { kind: "ready", data: adaptActor(selected) } : null;
+  // AE-3.5: roster comes from /api/creatures/{playerId} (profile names/species/rarity).
+  const query = useCreatureRoster(playerId);
+  const rawItems = query.data?.items ?? [];
+  const specimens = rawItems.map((row: unknown) => {
+    const r = row as { actor?: UniqueActorDto; profile?: { nickname?: string | null; speciesId?: string; rarity?: string; star?: number } } & UniqueActorDto;
+    const actor = r.actor ?? r;
+    return { actor, profile: r.profile ?? null };
+  });
+  const toView = (s: { actor: UniqueActorDto; profile: { nickname?: string | null; speciesId?: string; rarity?: string; star?: number } | null }) => {
+    const base = adaptActor(s.actor);
+    const label = s.profile?.nickname ?? s.profile?.speciesId ?? null;
+    return { ...base, displayName: label ? known(label) : base.displayName };
+  };
+  const actors = specimens.map((s) => s.actor);
+  const selected = selectedId ? specimens.find((s) => s.actor.instanceId === selectedId) : undefined;
+  const selectedState: ActorRungState | null = selected ? { kind: "ready", data: toView(selected) } : null;
 
   // T27/GG-51: query + sort belong to the layer — plain `useState` already survives close/reopen
   // within the session (`SanctumStage.tsx`'s `mountedLayers` gate keeps the instance mounted).
@@ -55,18 +69,25 @@ export function CreaturesLayer({
     sort: "default"
   });
   const [sortOrder, setSortOrder] = useState<SortOrder>("level-desc");
+  const [sheetActorId, setSheetActorId] = useState<string | null>(null);
 
   const items: ActorCollectionItem[] = useMemo(() => {
     const sorted = [...actors].sort((a, b) =>
       sortOrder === "level-desc" ? b.level - a.level : a.level - b.level
     );
-    return sorted.map((a: UniqueActorDto) => ({
-      key: a.instanceId,
-      // Search haystack — ActorRow still paints from rungState (names unresolved / Pending).
-      label: `lvl ${a.level} ${a.phase}`,
-      sideLabel: a.side,
-      rungState: { kind: "ready" as const, data: adaptActor(a) }
-    }));
+    return sorted.map((a: UniqueActorDto) => {
+      const specimen = specimens.find((s) => s.actor.instanceId === a.instanceId);
+      const view = specimen ? toView(specimen) : adaptActor(a);
+      const species = specimen?.profile?.speciesId ?? "";
+      const rarity = specimen?.profile?.rarity ?? "";
+      const name = view.displayName && view.displayName.state === "known" ? view.displayName.value : "";
+      return {
+        key: a.instanceId,
+        label: `lvl ${a.level} ${a.phase} ${name} ${species} ${rarity}`.trim(),
+        sideLabel: a.side,
+        rungState: { kind: "ready" as const, data: view }
+      };
+    });
   }, [actors, sortOrder]);
 
   return (
@@ -108,8 +129,8 @@ export function CreaturesLayer({
           </div>
 
           <p className="text-xs text-muted" data-testid="creatures-rung-note">
-            Rows, not the plate's card grid — creature names aren't resolved yet (only side, level and
-            phase are real), and rows keep the virtualized list's row-height math simple at volume.
+            Rows keep the virtualized list's row-height math simple at volume; names, species and
+            rarity come from the unified creature profile.
           </p>
 
           <ActorCollection
@@ -132,13 +153,16 @@ export function CreaturesLayer({
           {selectedState ? (
             <div data-testid="creatures-detail">
               <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Selected</p>
-              <ActorCard state={selectedState} />
-              {selected?.phase === "Roster" ? (
+              <ActorCard
+                state={selectedState}
+                onInspect={() => setSheetActorId(selected?.actor.instanceId ?? null)}
+              />
+              {selected?.actor.phase === "Roster" ? (
                 <Button
                   size="sm"
                   className="mt-2"
                   data-testid="creatures-deploy"
-                  onClick={() => navigate(`/lawn?deploy=${encodeURIComponent(selected.instanceId)}`)}
+                  onClick={() => navigate(`/lawn?deploy=${encodeURIComponent(selected.actor.instanceId)}`)}
                 >
                   Deploy to the lawn
                 </Button>
@@ -147,6 +171,9 @@ export function CreaturesLayer({
           ) : null}
         </div>
       )}
+      {sheetActorId ? (
+        <ActorSheetStandalone actorId={sheetActorId} onClose={() => setSheetActorId(null)} />
+      ) : null}
     </PanelShell>
   );
 }

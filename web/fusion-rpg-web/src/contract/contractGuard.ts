@@ -157,3 +157,42 @@ export function scanForRestDtoImports(srcDir: string): GuardViolation[] {
 
 /** Re-exported for tests that want to construct fixtures without duplicating the Pending shape. */
 export type { Pending };
+
+
+// ---------------------------------------------------------------------------
+// Guard 3 (AE-3.6): the two actor adapters are wire identity only — no permanently-pending derived
+// fields fabricated in `adaptActor` / `adaptCommanderSheet`. Sheet sections come from /sheet.
+// ---------------------------------------------------------------------------
+
+export function scanForActorViewPendingFabrication(srcDir: string): GuardViolation[] {
+  const violations: GuardViolation[] = [];
+  const file = join(srcDir, "contract", "adapt.ts");
+  const relPath = "contract/adapt.ts";
+  let lines: string[];
+  try {
+    lines = readFileSync(file, "utf8").split(/\r?\n/);
+  } catch {
+    return violations;
+  }
+  for (const fn of ["adaptActor", "adaptCommanderSheet"]) {
+    const start = lines.findIndex((l) => new RegExp(`export\\s+function\\s+${fn}\\s*\\(`).test(l));
+    if (start < 0) {
+      violations.push({ file: relPath, line: 0, text: `missing ${fn}` });
+      continue;
+    }
+    let depth = 0;
+    let started = false;
+    for (let i = start; i < lines.length; i++) {
+      const line = lines[i]!;
+      for (const ch of line) {
+        if (ch === "{") { depth++; started = true; }
+        else if (ch === "}") depth--;
+      }
+      if (line.includes("pendingWithReason")) {
+        violations.push({ file: relPath, line: i + 1, text: `${fn}: ${line.trim()}` });
+      }
+      if (started && depth <= 0) break;
+    }
+  }
+  return violations;
+}

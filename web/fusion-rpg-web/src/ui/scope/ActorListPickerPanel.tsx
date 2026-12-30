@@ -15,7 +15,7 @@ function uniqueItems(candidates: ActorRungState[]): ActorCollectionItem[] {
         key: state.data.instanceId,
         rungState: state,
         label:
-          state.data.displayName.state === "known"
+          state.data.displayName?.state === "known"
             ? state.data.displayName.value
             : state.data.instanceId,
         sideLabel: state.data.side
@@ -39,7 +39,7 @@ function targetItems(candidates: ScopeTargetCandidate[]): ActorCollectionItem[] 
         key: ptr,
         rungState: state.rungState,
         label:
-          state.rungState.data.displayName.state === "known"
+          state.rungState.data.displayName?.state === "known"
             ? state.rungState.data.displayName.value
             : ptr,
         sideLabel: state.rungState.data.side

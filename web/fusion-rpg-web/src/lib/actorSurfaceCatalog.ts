@@ -12,7 +12,7 @@
  */
 
 import aptitudeCatalogJson from "@gk-core/data/tuning/aptitude-catalog.v1.json";
-import derivedCatalogJson from "@gk-core/data/tuning/derived-stat-catalog.v2.json";
+import derivedCatalogJson from "@gk-core/data/tuning/derived-stat-catalog.v3.json";
 import elementCatalogJson from "@gk-core/data/tuning/element-catalog.v2.json";
 import resourceCatalogJson from "@gk-core/data/tuning/resource-catalog.v1.json";
 import statusCatalogJson from "@gk-core/data/tuning/status-catalog.v1.json";
@@ -147,14 +147,14 @@ const fixtureCatalog: ActorSurfaceCatalog = {
   elements: elementCatalogJson.entries,
   statuses: statusCatalogJson.entries,
   kitRoles: actorSheetJson.kitRoles,
-  versionStamp: [
-    actorSheetJson.version,
-    aptitudeCatalogJson.version,
-    derivedCatalogJson.version,
-    resourceCatalogJson.version,
-    elementCatalogJson.version,
-    statusCatalogJson.version
-  ].join(".")
+  // Q5 / AE-2.6: same order/format as the server's ActorSurfaceCatalogHub.BuildVersionStamp.
+  versionStamp:
+    `aptitude:${aptitudeCatalogJson.version}` +
+    `|derived:${derivedCatalogJson.version}` +
+    `|status:${statusCatalogJson.version}` +
+    `|resource:${resourceCatalogJson.version}` +
+    `|element:${elementCatalogJson.version}` +
+    `|sheet:${actorSheetJson.version}`
 };
 
 declare global {

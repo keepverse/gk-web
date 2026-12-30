@@ -55,7 +55,8 @@ export function ActorPanel({
   onSetDefault,
   onDefendLawn,
   onOpenCommandersList,
-  matchBanner
+  matchBanner,
+  onCreatePreset
 }: {
   state: ActorRungState;
   open: boolean;
@@ -67,13 +68,16 @@ export function ActorPanel({
   onDefendLawn?: () => void;
   onOpenCommandersList?: () => void;
   matchBanner?: { displayName: string; auraDisplayName: string | null };
+  onCreatePreset?: () => void;
 }) {
   const surface = actorSurfaceCatalogNow();
   const [tab, setTab] = useState<ActorSheetTabKind>(surface.defaultOpen);
   const [aptitudeDraft, setAptitudeDraft] = useState<AptitudeDraftState | null>(null);
   const [railCollapsed, setRailCollapsed] = useState(readRailCollapsed);
   const isCommander = role === "commander";
-  const actorId = state.kind === "ready" && !isCommander ? state.data.instanceId : null;
+  const hasActorSheet =
+    state.kind === "ready" && (!isCommander || Boolean(commanderMeta?.actorInstanceId));
+  const actorId = state.kind === "ready" && hasActorSheet ? state.data.instanceId : null;
   const sheet = useActorSheet(actorId);
   const showLeftover = tab === "aptitudes" || (aptitudeDraft?.dirty ?? false);
 
@@ -108,10 +112,9 @@ export function ActorPanel({
   }
 
   const { data } = state;
-  const name = sheet.data?.displayName || (data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`);
+  const name = sheet.data?.displayName || (data.displayName && data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`);
   const roleLabel =
-    sheet.data?.roleLabel ??
-    (isCommander ? "Commander" : data.side === "plant" ? "Plant" : "Zombie");
+    isCommander ? "Commander" : sheet.data?.roleLabel ?? (data.side === "plant" ? "Plant" : "Zombie");
 
   const tabs = surface.tabs
     .filter((item) => !item.hidden)
@@ -164,6 +167,13 @@ export function ActorPanel({
             </Button>
           </div>
         </>
+      ) : sheet.data?.attributes ? (
+        <div className="flex w-full flex-wrap items-center gap-2" data-testid="actor-leftover-readonly">
+          <LeftoverBar
+            budget={sheet.data.attributes.totalPoints}
+            spent={Math.max(0, sheet.data.attributes.totalPoints - sheet.data.attributes.unspentPoints)}
+          />
+        </div>
       ) : (
         <p className="text-sm text-muted" data-testid="actor-leftover-pending">
           Loading aptitudes…
@@ -185,11 +195,8 @@ export function ActorPanel({
       />
     ) : (
       <>
-        <Button variant="ghost" size="sm" data-testid="actor-panel-release" onClick={() => onOpenChange(false)}>
-          Release
-        </Button>
-        <Button size="sm" data-testid="actor-panel-deploy" onClick={() => onOpenChange(false)}>
-          Deploy
+        <Button variant="ghost" size="sm" data-testid="actor-panel-close" onClick={() => onOpenChange(false)}>
+          Close
         </Button>
       </>
     );
@@ -231,6 +238,19 @@ export function ActorPanel({
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 py-4"
           data-testid="actor-sheet-tab-panel"
         >
+          {onCreatePreset ? (
+            <div className="mb-2 flex justify-end">
+              <Button
+                size="sm"
+                variant="ghost"
+                type="button"
+                data-testid="actor-create-open"
+                onClick={onCreatePreset}
+              >
+                Create / preset character
+              </Button>
+            </div>
+          ) : null}
           {matchBanner ? (
             <Banner tone="info" className="mb-4" data-testid="commander-sheet-match-banner">
               This match: {matchBanner.displayName}
@@ -242,6 +262,11 @@ export function ActorPanel({
             <>
               {isCommander && commanderMeta ? (
                 <>
+                  {!hasActorSheet ? (
+                    <p className="mb-3 text-xs text-muted" data-testid="commander-authored-state">
+                      Authored commander — no bound character sheet.
+                    </p>
+                  ) : null}
                   <div className="mt-0" data-testid="commander-sheet-overview-default">
                     <p className="text-2xs font-bold uppercase tracking-wide text-muted">Default lawn</p>
                     <p className="text-sm text-text">
@@ -261,11 +286,11 @@ export function ActorPanel({
                   </div>
                   <div className="mt-4" data-testid="commander-sheet-overview-location">
                     <p className="text-2xs font-bold uppercase tracking-wide text-muted">Location</p>
-                    <p className="text-sm text-muted">{commanderMeta.locationStub ?? "not shown yet"}</p>
+                    <p className="text-sm text-muted">{commanderMeta.locationStub ?? "Not placed on the lawn"}</p>
                   </div>
                   <div className="mt-4" data-testid="commander-sheet-overview-legion">
                     <p className="text-2xs font-bold uppercase tracking-wide text-muted">Legion</p>
-                    <p className="text-sm text-muted">{commanderMeta.legionStub ?? "not shown yet"}</p>
+                    <p className="text-sm text-muted">{commanderMeta.legionStub ?? "No legion assigned"}</p>
                   </div>
                 </>
               ) : null}
@@ -288,11 +313,12 @@ export function ActorPanel({
                 surface={surface}
                 role={isCommander ? "commander" : "creature"}
                 onDraftState={setAptitudeDraft}
+                sheet={sheet.data}
               />
             </div>
           ) : null}
 
-          {tab === "derived" ? <DerivedTab data={data} surface={surface} /> : null}
+          {tab === "derived" ? <DerivedTab data={data} surface={surface} sheet={sheet.data} /> : null}
           {tab === "shield" ? (
             <ShieldTab
               data={data}
@@ -301,19 +327,15 @@ export function ActorPanel({
               onRetry={() => void sheet.refetch()}
             />
           ) : null}
-          {tab === "status" ? <StatusTab surface={surface} /> : null}
-          {tab === "elements" ? <ElementsTab data={data} surface={surface} /> : null}
+          {tab === "status" ? <StatusTab surface={surface} sheet={sheet.data} /> : null}
+          {tab === "elements" ? <ElementsTab data={data} surface={surface} sheet={sheet.data} /> : null}
           {tab === "kit" ? (
             <>
-              {/* aura-skill T18c: the aura + regular-action surface rides in the Kit tab, which is
-                  where it was mounted from 2026-08-29 until 9aad045cf (2026-09-07) deferred it with a
-                  placeholder reading "Aura row — live aura chrome when present". That condition is met:
-                  /api/aura-runtime is live in the server, so the placeholder's chrome now mounts. */}
-              <ActionsTab data={data} />
-              <KitTab data={data} surface={surface} />
+              <ActionsTab data={data} sheet={sheet.data} />
+              <KitTab data={data} surface={surface} sheet={sheet.data} />
             </>
           ) : null}
-          {tab === "paths" ? <PathsTab elementTyping={data.elementTyping} /> : null}
+          {tab === "paths" ? <PathsTab sheet={sheet.data} /> : null}
         </div>
       </div>
     </PanelShell>

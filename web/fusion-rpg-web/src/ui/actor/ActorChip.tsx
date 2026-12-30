@@ -9,7 +9,7 @@ export function ActorChip({ state }: { state: ActorRungState }) {
     return <RungStateFallback state={state} dimensionClass="h-6 w-40 rounded-md" label="chip" />;
   }
   const { data } = state;
-  const name = data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
+  const name = data.displayName && data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
   return (
     <span
       data-testid="actor-chip"

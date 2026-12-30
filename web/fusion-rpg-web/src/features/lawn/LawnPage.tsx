@@ -1420,7 +1420,8 @@ export function LawnPage() {
           isDefault: commanderListRow.isDefault,
           activeAuraName: commanderListRow.activeAuraName,
           locationStub: commanderListRow.locationStub,
-          legionStub: commanderListRow.legionStub
+          legionStub: commanderListRow.legionStub,
+          actorInstanceId: commanderListRow.actorInstanceId ?? null
         }}
         setDefaultPending={setDefaultCommander.isPending}
         onSetDefault={() => void handleCommanderSetDefault(commanderListRow.id)}

@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./keys";
+import { invalidateActorSheet } from "./invalidate";
 import { clearLogEvents } from "./log-store";
 import { sendJson } from "./rest";
+import type { ActorSheetDto } from "./aura";
 import { clearCheatFloatDirty } from "./cheat-dirty";
 import { getHubConnection } from "./hub";
 import { joinCurrentPlayer } from "./playerRouting";
@@ -264,6 +266,7 @@ export function useSaveAptitudes() {
       sendJson<AptitudesState>("/api/aptitudes/allocate", "POST", body),
     onSuccess: (_data, vars) => {
       void qc.invalidateQueries({ queryKey: queryKeys.aptitudes(vars.playerId) });
+      invalidateActorSheet(qc);
     }
   });
 }
@@ -278,6 +281,7 @@ export function useSaveUniqueAptitudes() {
       sendJson<UniqueAptitudesState>("/api/aptitudes/unique/allocate", "POST", body),
     onSuccess: (_data, vars) => {
       void qc.invalidateQueries({ queryKey: queryKeys.uniqueAptitudes(vars.instanceId) });
+      invalidateActorSheet(qc, vars.instanceId);
     }
   });
 }
@@ -308,6 +312,7 @@ export function useSaveTreeNodes() {
       sendJson<PassiveTreeState>("/api/passive-tree/allocate", "POST", body),
     onSuccess: (_data, vars) => {
       void qc.invalidateQueries({ queryKey: queryKeys.passiveTree(vars.playerId) });
+      invalidateActorSheet(qc);
     }
   });
 }
@@ -351,6 +356,7 @@ export function useRespecSpecies() {
     onSuccess: (_data, vars) => {
       void qc.invalidateQueries({ queryKey: queryKeys.speciesAptitudes(vars.playerId, vars.speciesId) });
       void qc.invalidateQueries({ queryKey: queryKeys.speciesRespecPrice(vars.playerId, vars.speciesId) });
+      invalidateActorSheet(qc);
     }
   });
 }
@@ -453,6 +459,7 @@ function invalidateUniqueActors(
     void qc.invalidateQueries({ queryKey: queryKeys.uniqueActor(instanceId) });
     void qc.invalidateQueries({ queryKey: queryKeys.uniqueEquipment(instanceId) });
   }
+  invalidateActorSheet(qc, instanceId);
 }
 
 export function useCreateUniqueActor() {
@@ -640,5 +647,69 @@ export function useTrimHotTails() {
     meta: { entity: "Storage" },
     mutationFn: () => sendJson<{ ok: boolean }>("/api/storage/trim-tails", "POST", {}),
     onSuccess: () => invalidateStorage(qc)
+  });
+}
+
+export type AllocateActorAttributeResult = {
+  accepted: boolean;
+  error: string | null;
+  revision: number;
+  sheet?: ActorSheetDto;
+  detail?: string;
+};
+
+/** AE-4.1 / W4 — the unified attribute owning gate. Writes to `/api/actors/{id}/attributes/allocate`
+ * and refreshes the one sheet key from the returned projection. */
+export function useAllocateActorAttribute(instanceId: string | null | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { entity: "Attributes" },
+    mutationFn: (vars: { attributeId: string; points?: number; expectedRevision?: number }) =>
+      sendJson<AllocateActorAttributeResult>(
+        `/api/actors/${encodeURIComponent(instanceId!)}/attributes/allocate`,
+        "POST",
+        {
+          attributeId: vars.attributeId,
+          points: vars.points ?? 1,
+          ...(vars.expectedRevision === undefined ? {} : { expectedRevision: vars.expectedRevision })
+        }
+      ),
+    onSuccess: (result) => {
+      if (result.sheet) qc.setQueryData(queryKeys.actorSheet(instanceId ?? ""), result.sheet);
+      invalidateActorSheet(qc, instanceId ?? undefined);
+    }
+  });
+}
+
+export type CreateUnifiedCharacterResult = {
+  accepted: boolean;
+  replayed: boolean;
+  actor: UniqueActorDto;
+  presetId?: string | null;
+  revision: number;
+  sheet: ActorSheetDto;
+};
+
+export function useCreateUnifiedCharacter() {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { entity: "Character" },
+    mutationFn: (body: {
+      displayName: string;
+      presetId?: string;
+      kind?: "pc" | "npc";
+      side?: string;
+      idempotencyKey?: string;
+    }) => {
+      const path =
+        typeof window !== "undefined" && window.location.pathname.startsWith("/keepverse-menu")
+          ? "/keepverse-api/characters"
+          : "/api/characters";
+      return sendJson<CreateUnifiedCharacterResult>(path, "POST", body);
+    },
+    onSuccess: (result) => {
+      qc.setQueryData(queryKeys.actorSheet(result.actor.instanceId), result.sheet);
+      invalidateActorSheet(qc, result.actor.instanceId);
+    }
   });
 }

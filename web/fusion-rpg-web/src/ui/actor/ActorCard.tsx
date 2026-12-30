@@ -17,7 +17,7 @@ export function ActorCard({
     return <RungStateFallback state={state} dimensionClass="h-40 w-64 rounded-md" label="card" />;
   }
   const { data } = state;
-  const name = data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
+  const name = data.displayName && data.displayName.state === "known" ? data.displayName.value : `#${data.instanceId.slice(0, 6)}`;
   return (
     <div
       data-testid="actor-card"
@@ -37,7 +37,7 @@ export function ActorCard({
       </div>
       <div>
         <p className="text-2xs font-bold uppercase tracking-wide text-muted">Standing</p>
-        <PendingNote pending={data.channelSummary} testId="actor-standing-pending" />
+        {data.channelSummary ? <PendingNote pending={data.channelSummary} testId="actor-standing-pending" /> : null}
       </div>
       <div className="mt-auto flex items-center gap-2 border-t border-border pt-2">
         <span className="text-xs text-muted" data-testid="actor-phase">

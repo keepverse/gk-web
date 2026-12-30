@@ -231,21 +231,17 @@ function toActorPhase(phase: string): ActorPhase {
 }
 
 export function adaptActor(dto: UniqueActorDto): ActorView {
+  // AE-3.6: wire identity only — sheet sections come from `/api/actors/{id}/sheet`, never from
+  // permanently-pending adapter fields.
   return {
     instanceId: dto.instanceId,
     playerId: dto.playerId,
     side: dto.side === "zombie" ? "zombie" : "plant",
     typeId: dto.typeId,
-    displayName: pendingWithReason(PLAYER_PENDING.displayName),
     phase: toActorPhase(dto.phase),
     level: dto.level,
     xp: dto.xp,
-    xpToNext: pendingWithReason(PLAYER_PENDING.xpToNext),
-    revision: dto.revision,
-    channelSummary: pendingWithReason(PLAYER_PENDING.channelSummary),
-    elementTyping: pendingWithReason(PLAYER_PENDING.elementTyping),
-    shieldStack: pendingWithReason(PLAYER_PENDING.shieldStack),
-    equipSlots: pendingWithReason(PLAYER_PENDING.equipSlots)
+    revision: dto.revision
   };
 }
 
@@ -353,6 +349,7 @@ type CommanderListRowDto = {
   locationStub: string | null;
   legionStub: string | null;
   equipment?: { instanceId: string; containerId: string; role: string } | null;
+  actorInstanceId?: string | null;
 };
 
 type CommanderListResponseDto = {
@@ -360,23 +357,20 @@ type CommanderListResponseDto = {
   commanders: CommanderListRowDto[];
 };
 
-/** Maps a commander list row into ActorView for the shared ActorPanel commander role. */
+/** Maps a commander list row into ActorView for the shared ActorPanel commander role. The
+ * role-holding actor's resolved instanceId is the sheet id (AE-3.4); authored non-actor rows keep
+ * their stable id and show honest no-sheet state. */
 export function adaptCommanderSheet(row: CommanderListRow, playerId: number): ActorView {
   return {
-    instanceId: row.id,
+    instanceId: row.actorInstanceId ?? row.id,
     playerId,
     side: "plant",
     typeId: 0,
     displayName: known(row.displayName),
     phase: "Idle",
-    level: 1,
+    level: 0,
     xp: 0,
-    xpToNext: pendingWithReason(PLAYER_PENDING.xpToNext),
-    revision: 0,
-    channelSummary: pendingWithReason(PLAYER_PENDING.channelSummary),
-    elementTyping: pendingWithReason(PLAYER_PENDING.elementTyping),
-    shieldStack: pendingWithReason(PLAYER_PENDING.shieldStack),
-    equipSlots: pendingWithReason(PLAYER_PENDING.equipSlots)
+    revision: 0
   };
 }
 
@@ -392,7 +386,8 @@ export function adaptCommanderList(dto: CommanderListResponseDto): CommanderList
         activeAuraName: row.activeAuraName,
         locationStub: row.locationStub,
         legionStub: row.legionStub,
-        ...(row.equipment ? { equipment: row.equipment } : {})
+        ...(row.equipment ? { equipment: row.equipment } : {}),
+        ...(row.actorInstanceId ? { actorInstanceId: row.actorInstanceId } : {})
       })
     )
   };

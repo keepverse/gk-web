@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActorView } from "@/contract/types";
-import type { ActorSurfaceCatalog } from "@/contract/actorSurface";
+import type { ActorSurfaceCatalog, ActorSheetDto } from "@/contract/actorSurface";
 import {
   useAptitudes,
   useAptitudeRespecQuote,
@@ -8,7 +8,8 @@ import {
   usePlayers,
   useSaveAptitudes,
   useSaveUniqueAptitudes,
-  useUniqueAptitudes
+  useUniqueAptitudes,
+  useAllocateActorAttribute
 } from "@/lib/bus";
 import { probeAptitudePresetsApi } from "@/lib/bus/aptitudePresets";
 import { useAllocationDraft } from "@/hooks/useAllocationDraft";
@@ -20,7 +21,7 @@ import { getRecipe } from "@/features/gui-lego/recipeRegistry";
 import { runAutoAssign } from "@/features/aptitudes/runAutoAssign";
 import { ruleLabel } from "@/features/aptitudes/autoAssign";
 import { AptitudePresetConsoleHost } from "@/features/aptitudes/AptitudePresetConsoleHost";
-import { Banner, EmptyState } from "@/ui";
+import { Banner, Button, EmptyState } from "@/ui";
 import { RecipeMount } from "@/ui/gui-lego/RecipeMount";
 import { ensureAptitudesGuiLegoRegistered } from "@/ui/gui-lego/registerAptitudes";
 import { useToastStack } from "@/shell/toastStack";
@@ -45,7 +46,89 @@ export type AptitudeDraftState = {
  * Thin host: Mode A UniqueCreature (creature) vs Mode C commander → aptitudes-console RecipeMount.
  * Shell footer may mirror Confirm/Cancel; in-console decision strip is the primary (D7/S8).
  */
-export function AptitudesTab({
+export function AptitudesTab(props: {
+  data: ActorView;
+  surface: ActorSurfaceCatalog;
+  role?: AptitudesHostRole;
+  onDraftState?: (state: AptitudeDraftState | null) => void;
+  speciesId?: string | null;
+  sheet?: ActorSheetDto | null;
+}) {
+  // Q1 / AE-3.1 + W4: the unified actor sheet reads the twelve absolute attributes + point budget
+  // from the projection and allocates through the owning gate (`/api/actors/{id}/attributes/allocate`)
+  // with expectedRevision. No legacy aptitude state fetch happens on the sheet path.
+  if (props.sheet?.attributes) return <AttributesSheetPanel sheet={props.sheet} />;
+  return <LegacyAptitudesTab {...props} />;
+}
+
+function AttributesSheetPanel({ sheet }: { sheet: ActorSheetDto }) {
+  const a = sheet.attributes;
+  const allocate = useAllocateActorAttribute(sheet.instanceId);
+  const [lastError, setLastError] = useState<string | null>(null);
+  if (!a) return null;
+  const spent = Math.max(0, a.totalPoints - a.unspentPoints);
+  const entries = Object.entries(a.scores);
+  const canAllocate = a.unspentPoints > 0 && !allocate.isPending;
+  return (
+    <div className="mt-4" data-testid="sheet-attributes-panel">
+      <h3 className="font-display text-lg text-text">Attributes</h3>
+      <p className="text-xs text-muted" data-testid="sheet-attributes-budget">
+        {a.unspentPoints} unspent · {spent} spent · {a.totalPoints} total
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {entries.map(([id, score]) => (
+          <div
+            key={id}
+            className="flex items-center justify-between gap-2 rounded-sm border border-border-control px-3 py-2 text-sm"
+            data-testid={`attribute-score-${id}`}
+          >
+            <span className="font-semibold">{id}</span>
+            <span className="flex items-center gap-2">
+              <span data-testid={`attribute-score-value-${id}`}>{score}</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                type="button"
+                data-testid={`attribute-allocate-${id}`}
+                aria-label={`Allocate 1 point to ${id}`}
+                disabled={!canAllocate}
+                title={
+                  a.unspentPoints <= 0
+                    ? "No unspent attribute points"
+                    : allocate.isPending
+                      ? "Saving…"
+                      : `Allocate 1 point to ${id}`
+                }
+                onClick={() => {
+                  setLastError(null);
+                  allocate.mutate(
+                    {
+                      attributeId: id,
+                      points: 1,
+                      ...(typeof sheet.revision === "number" ? { expectedRevision: sheet.revision } : {})
+                    },
+                    {
+                      onError: (error) => setLastError(error instanceof Error ? error.message : "Allocation failed")
+                    }
+                  );
+                }}
+              >
+                +
+              </Button>
+            </span>
+          </div>
+        ))}
+      </div>
+      {lastError ? (
+        <p className="mt-2 text-xs text-bad" role="alert" data-testid="sheet-attributes-error">
+          {lastError}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function LegacyAptitudesTab({
   data,
   surface,
   role = "creature",
@@ -56,7 +139,6 @@ export function AptitudesTab({
   surface: ActorSurfaceCatalog;
   role?: AptitudesHostRole;
   onDraftState?: (state: AptitudeDraftState | null) => void;
-  /** Mode A favour seed when the specimen's species is known (optional). */
   speciesId?: string | null;
 }) {
   ensureAptitudesGuiLegoRegistered();

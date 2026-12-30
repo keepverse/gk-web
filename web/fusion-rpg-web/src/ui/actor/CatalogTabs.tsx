@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { ActorView } from "@/contract/types";
-import type { ActorSurfaceCatalog, StatusCatalogRow } from "@/contract/actorSurface";
+import type { ActorSheetDto, ActorSurfaceCatalog, StatusCatalogRow } from "@/contract/actorSurface";
 import { InspectSplit } from "./InspectSplit";
-import { PendingNote } from "./shared";
 import { StatusGlyph } from "./StatusGlyph";
 
 export { ShieldTab } from "./ShieldTab";
 
-export function StatusTab({ surface }: { surface: ActorSurfaceCatalog }) {
+export function StatusTab({ surface, sheet }: { surface: ActorSurfaceCatalog; sheet?: ActorSheetDto | null }) {
   const [selected, setSelected] = useState<StatusCatalogRow | null>(surface.statuses[0] ?? null);
+  const live = sheet?.liveStatuses ?? [];
 
   return (
     <InspectSplit
@@ -30,7 +30,16 @@ export function StatusTab({ surface }: { surface: ActorSurfaceCatalog }) {
           <>
             <h3 className="font-display text-base text-text">{selected.displayName}</h3>
             <p className="text-sm text-muted">{selected.reading}</p>
-            <p className="mt-2 text-xs italic text-muted">Mastery lifetime totals are pending.</p>
+            <p className="mt-2 text-xs text-muted" data-testid="status-live-state">
+              {live.some((s) => s.statusId === selected.id) ? "Active on this actor now" : "Not active on this actor"}
+            </p>
+            <span
+              className="mt-1 inline-block rounded-sm border border-border-control px-1.5 text-2xs text-muted"
+              data-testid="status-mastery-state"
+              data-state="unavailable"
+            >
+              Mastery unavailable
+            </span>
           </>
         ) : (
           <p className="text-xs italic text-muted">Select a status.</p>
@@ -40,8 +49,18 @@ export function StatusTab({ surface }: { surface: ActorSurfaceCatalog }) {
   );
 }
 
-export function ElementsTab({ data, surface }: { data: ActorView; surface: ActorSurfaceCatalog }) {
-  const knownTyping = data.elementTyping.state === "known" ? data.elementTyping.value : null;
+export function ElementsTab({
+  data,
+  surface,
+  sheet
+}: {
+  data: ActorView;
+  surface: ActorSurfaceCatalog;
+  sheet?: ActorSheetDto | null;
+}) {
+  const knownTyping =
+    sheet?.elementTyping ??
+    (data.elementTyping && data.elementTyping.state === "known" ? data.elementTyping.value : null);
   const concrete = surface.elements.filter((element) => !element.presentationOnly);
 
   return (
@@ -73,19 +92,50 @@ export function ElementsTab({ data, surface }: { data: ActorView; surface: Actor
           );
         })}
       </div>
-      <PendingNote pending={data.elementTyping} testId="actor-element-pending" />
+      {sheet == null ? (
+        <p className="mt-2 text-xs text-muted" data-testid="actor-element-loading">
+          Element typing loads with the actor sheet.
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export function KitTab({ data, surface }: { data: ActorView; surface: ActorSurfaceCatalog }) {
+export function KitTab({
+  data,
+  surface,
+  sheet
+}: {
+  data: ActorView;
+  surface: ActorSurfaceCatalog;
+  sheet?: ActorSheetDto | null;
+}) {
+  const slots = sheet?.equipment?.slots ?? [];
+  const mods = sheet?.equipment?.mods ?? [];
   return (
     <div className="mt-4" data-testid="kit-tab">
       <h3 className="font-display text-lg text-text">Kit</h3>
-      <p className="text-xs text-muted" data-testid="kit-aura-row">
-        Aura row — live aura chrome when present.
-      </p>
-      <p className="text-xs text-muted">Action slots unlock when the action corpus ships.</p>
+      {slots.length === 0 ? (
+        <p className="text-xs text-muted" data-testid="kit-equipment-empty">
+          No equipment equipped.
+        </p>
+      ) : (
+        <div className="mt-2 grid gap-2" data-testid="kit-equipment-list">
+          {slots.map((slot) => (
+            <div key={slot.slot} className="rounded-sm border border-border-control p-2 text-xs" data-testid={`kit-slot-${slot.slot}`}>
+              <span className="font-bold uppercase">{slot.slot}</span>
+              <span className="ml-2 text-muted">{slot.refId}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {mods.length > 0 ? (
+        <ul className="mt-2 text-2xs text-muted" data-testid="kit-mods">
+          {mods.map((m) => (
+            <li key={`${m.channelId}:${m.sourceId}`}>{m.label}: {m.value} {m.channelId}</li>
+          ))}
+        </ul>
+      ) : null}
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {surface.kitRoles.map((role) => (
           <div
@@ -97,7 +147,6 @@ export function KitTab({ data, surface }: { data: ActorView; surface: ActorSurfa
           </div>
         ))}
       </div>
-      <PendingNote pending={data.equipSlots} testId="kit-equip-pending" />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { NotificationWire } from "@/shell/notify/NotificationWire";
 import { OverlayLeave } from "@/shell/OverlayLeave";
 import { FirstOpenSignal } from "@/shell/FirstOpenSignal";
 import { EntryLandingHost } from "@/shell/EntryLandingHost";
+import { ActorSheetStandalone, readStandaloneActorId } from "@/ui/actor/ActorSheetStandalone";
 import { AppProviders } from "./providers";
 import { AppRoutes } from "./routes";
 
@@ -20,6 +21,14 @@ import { AppRoutes } from "./routes";
 //
 // EntryLandingHost must be INSIDE HashRouter — it navigates (rift-gate entry-landing).
 export default function App() {
+  const standaloneActorId = readStandaloneActorId();
+  if (standaloneActorId) {
+    return (
+      <AppProviders>
+        <ActorSheetStandalone actorId={standaloneActorId} />
+      </AppProviders>
+    );
+  }
   return (
     <AppProviders>
       <ActorSurfaceCatalogBootstrap />

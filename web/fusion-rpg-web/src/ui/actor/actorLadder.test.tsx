@@ -114,11 +114,12 @@ function PanelHarness({ state }: { state: ActorRungState }) {
 }
 
 describe("ActorPanel — four states", () => {
-  it("ready renders real data and the deploy/release actions", () => {
+  it("ready renders real data and the Close action (dead Deploy/Release removed)", () => {
     renderWithProviders(<PanelHarness state={ready} />, { withGlobalKeys: true });
     expect(screen.getByTestId("actor-panel")).toBeInTheDocument();
-    expect(screen.getByTestId("actor-panel-deploy")).toBeInTheDocument();
-    expect(screen.getByTestId("actor-panel-release")).toBeInTheDocument();
+    expect(screen.getByTestId("actor-panel-close")).toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-deploy")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("actor-panel-release")).not.toBeInTheDocument();
   });
 
   it("loading renders the shared loading fallback inside the shell", () => {
@@ -174,6 +175,8 @@ describe("one contract type, no forked components (T8)", () => {
   it("not-yet-servable fields render their pending reason honestly instead of fake numbers", () => {
     const data = adaptActor(baseDto);
     render(<ActorCard state={{ kind: "ready", data }} />);
-    expect(screen.getByTestId("actor-standing-pending")).toHaveTextContent(PLAYER_PENDING.channelSummary);
+    // Pending notes only render when a caller supplies an explicit pending field; adaptActor no
+    // longer fabricates one.
+    expect(screen.queryByTestId("actor-standing-pending")).not.toBeInTheDocument();
   });
 });

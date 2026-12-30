@@ -281,3 +281,26 @@ describe("hub-provider PvzStats", () => {
     expect(getLawnRecoveryState().kind).not.toBe("empty");
   });
 });
+
+
+describe("hub-provider actorSheet live refresh (AE-3.9)", () => {
+  it("ActorLiveStateChanged invalidates the specific actorSheet key", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    render(<HubProvider><div /></HubProvider>, { wrapper: wrap(client) });
+    await Promise.resolve();
+    handlers.ActorLiveStateChanged!({ instanceId: "a1" });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.actorSheet("a1") });
+  });
+
+  it("AptitudesUpdated unique scope and PassiveTreeUpdated refresh open actor sheets", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    render(<HubProvider><div /></HubProvider>, { wrapper: wrap(client) });
+    await Promise.resolve();
+    handlers.AptitudesUpdated!({ scope: "unique", instanceId: "a1", playerId: 1 });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.actorSheet("a1") });
+    handlers.PassiveTreeUpdated!({ playerId: 1 });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["actorSheet"] });
+  });
+});

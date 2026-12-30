@@ -37,8 +37,8 @@ describe("ActorSummarize", () => {
     expect(badge).toHaveTextContent("Specimen");
     expect(badge).toHaveClass("role-badge");
     expect(screen.getByTestId("actor-summarize-meta").textContent).not.toMatch(/Lv 14\s*·/);
-    expect(screen.queryByText("Ember Sprout")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("actor-summarize-element-fire")).not.toBeInTheDocument();
+    expect(screen.getByTestId("actor-summarize-species")).toHaveTextContent("Ember Sprout");
+    expect(screen.getByTestId("actor-summarize-element-fire")).toBeInTheDocument();
   });
 
   it("omits role-badge when roleLabel is empty whitespace", () => {

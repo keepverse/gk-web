@@ -13,4 +13,8 @@ describe("queryKeys", () => {
   it("uniqueEquipment key is stable per instanceId", () => {
     expect(queryKeys.uniqueEquipment("a1")).toEqual(["uniqueEquipment", "a1"]);
   });
+
+  it("actorSheet key is stable per instanceId (AE-2.5 shared helper)", () => {
+    expect(queryKeys.actorSheet("abc")).toEqual(["actorSheet", "abc"]);
+  });
 });

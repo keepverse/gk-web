@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { keysForEventKind } from "./invalidate";
+import { describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
+import { invalidateActorSheet, keysForEventKind } from "./invalidate";
 import { queryKeys } from "./keys";
 
 describe("keysForEventKind", () => {
@@ -48,5 +49,23 @@ describe("keysForEventKind", () => {
   it("returns empty for unknown kinds", () => {
     expect(keysForEventKind("injector.hello")).toEqual([]);
     expect(keysForEventKind("custom.thing")).toEqual([]);
+  });
+});
+
+
+describe("invalidateActorSheet", () => {
+  it("invalidates only the specific actor sheet key when instanceId is provided", () => {
+    const client = new QueryClient();
+    const spy = vi.spyOn(client, "invalidateQueries");
+    invalidateActorSheet(client, "a-1");
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["actorSheet", "a-1"] });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("invalidates the actorSheet family when no instanceId is provided", () => {
+    const client = new QueryClient();
+    const spy = vi.spyOn(client, "invalidateQueries");
+    invalidateActorSheet(client);
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["actorSheet"] });
   });
 });

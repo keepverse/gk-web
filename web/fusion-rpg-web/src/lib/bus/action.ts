@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, sendJson } from "./rest";
+import { invalidateActorSheet } from "./invalidate";
 
 // ---- DTOs (A27/A28 wire shapes -- SpecimenLoadoutEndpoints.cs / UnlockDiscardEndpoints.cs) ----
 
@@ -57,6 +58,7 @@ export function useSetLoadout(instanceId: string | null | undefined) {
       sendJson<SetActionLoadoutResultDto>(`/api/actors/${encodeURIComponent(instanceId!)}/loadout`, "POST", { actionIds }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["actionLoadout", instanceId ?? ""] });
+      invalidateActorSheet(qc, instanceId);
     }
   });
 }
@@ -69,6 +71,7 @@ export function useDiscardUnlock(instanceId: string | null | undefined) {
       sendJson<DiscardUnlockResultDto>(`/api/actors/${encodeURIComponent(instanceId!)}/unlock/discard`, "POST", { unlockId }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["actionLoadout", instanceId ?? ""] });
+      invalidateActorSheet(qc, instanceId);
     }
   });
 }

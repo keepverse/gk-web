@@ -211,7 +211,8 @@ export function CommandersLayer({
             isDefault: effectiveRow.isDefault,
             activeAuraName: effectiveRow.activeAuraName,
             locationStub: effectiveRow.locationStub,
-            legionStub: effectiveRow.legionStub
+            legionStub: effectiveRow.legionStub,
+            actorInstanceId: effectiveRow.actorInstanceId ?? null
           }}
           setDefaultPending={setDefault.isPending}
           onSetDefault={() => void handleSetDefault(effectiveRow.id)}

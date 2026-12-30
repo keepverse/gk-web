@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, sendJson } from "./rest";
+import { invalidateActorSheet } from "./invalidate";
 
 /**
  * The item program's surfaces — the read half is `ItemSurfaceEndpoints.cs` (item module 20), the
@@ -503,6 +504,8 @@ export function invalidateItemQueries(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ["itemCompare"] });
   // Every verb but salvage debits materials, and salvage credits them.
   void qc.invalidateQueries({ queryKey: ["creatureMaterials"] });
+  // A workbench verb can change a worn item's atoms; refresh any open unified actor sheet.
+  invalidateActorSheet(qc);
 }
 
 // ---- equip / unequip (item module 4 — `ItemEquipEndpoints.cs`) ---------------------------------
@@ -589,6 +592,8 @@ function invalidateEquipQueries(qc: ReturnType<typeof useQueryClient>, specimenI
   // The card's requirement block and set progress are facts about a WEARER, so equipping moves them.
   void qc.invalidateQueries({ queryKey: ["itemCard"] });
   void qc.invalidateQueries({ queryKey: ["itemCompare"] });
+  // The unified character sheet carries the equipment slots/refs/mods (AE-2.5).
+  invalidateActorSheet(qc, specimenId);
 }
 
 /**

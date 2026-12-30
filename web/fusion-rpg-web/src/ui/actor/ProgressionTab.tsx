@@ -26,11 +26,11 @@ export function ProgressionTab({ data }: { data: ActorView }) {
       <section data-testid="progression-level">
         <p className="text-2xs font-bold uppercase tracking-wide text-muted">Level &amp; XP</p>
         <p className="font-display text-lg text-text">Level {data.level}</p>
-        {data.xpToNext.state === "known" ? (
+        {data.xpToNext && data.xpToNext.state === "known" ? (
           <StatBar label={`${data.xp} / ${data.xp + data.xpToNext.value} xp`} value={data.xp} max={data.xp + data.xpToNext.value} />
-        ) : (
+        ) : data.xpToNext ? (
           <PendingNote pending={data.xpToNext} testId="progression-xp-pending" />
-        )}
+        ) : null}
         <p className="text-xs text-muted" data-testid="progression-xp-raw">
           {data.xp} xp
         </p>

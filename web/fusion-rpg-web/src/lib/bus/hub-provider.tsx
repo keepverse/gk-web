@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getHubConnection } from "./hub";
-import { keysForEventKind } from "./invalidate";
+import { invalidateActorSheet, keysForEventKind } from "./invalidate";
 import {
   appendLogEvent,
   appendLogEvents,
@@ -155,6 +155,8 @@ export function HubProvider({ children }: { children: ReactNode }) {
       // Expeditions ride specimen state: locks, wild-join mints, and materials all land here.
       void qc.invalidateQueries({ queryKey: ["expeditions"] });
       void qc.invalidateQueries({ queryKey: ["creatureMaterials"] });
+      // Profile traits/star/promotion land on the unified actor sheet.
+      invalidateActorSheet(qc);
     };
 
     const onSoulsUpdated = () => {
@@ -176,6 +178,7 @@ export function HubProvider({ children }: { children: ReactNode }) {
         void qc.invalidateQueries({ queryKey: queryKeys.commanders(msg.playerId) });
       }
       void qc.invalidateQueries({ queryKey: ["commanders"] });
+      invalidateActorSheet(qc); // role/context labels on the sheet
     };
 
     // species-build-todo.md T5.1 — real gap found and fixed while wiring the species-build panel:
@@ -207,6 +210,7 @@ export function HubProvider({ children }: { children: ReactNode }) {
       void qc.invalidateQueries({ queryKey: ["aptitudes"] });
       void qc.invalidateQueries({ queryKey: ["uniqueAptitudes"] });
       void qc.invalidateQueries({ queryKey: ["speciesAptitudes"] });
+      invalidateActorSheet(qc, msg?.instanceId ?? null);
     };
 
     // passive-tree-todo.md I3 — PassiveTreeEndpoints.cs already broadcasts "PassiveTreeUpdated" to
@@ -218,15 +222,12 @@ export function HubProvider({ children }: { children: ReactNode }) {
         void qc.invalidateQueries({ queryKey: queryKeys.passiveTree(msg.playerId) });
       }
       void qc.invalidateQueries({ queryKey: ["passiveTree"] });
+      invalidateActorSheet(qc);
     };
 
     // CG-A5 — Hot bag update refreshes Condition + Shield via same actorSheet query.
     const onActorLiveStateChanged = (msg: { instanceId?: string } | null) => {
-      if (msg?.instanceId) {
-        void qc.invalidateQueries({ queryKey: ["actorSheet", msg.instanceId] });
-      } else {
-        void qc.invalidateQueries({ queryKey: ["actorSheet"] });
-      }
+      invalidateActorSheet(qc, msg?.instanceId ?? null);
     };
 
     c.on("Event", onEvent);

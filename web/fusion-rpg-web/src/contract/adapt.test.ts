@@ -37,10 +37,12 @@ describe("adaptActor", () => {
     expect(view.phase).toBe("ActiveBound");
   });
 
-  it("wraps not-yet-servable fields as pending with a non-empty reason", () => {
+  it("is wire identity only: no permanently-pending derived fields (AE-3.6)", () => {
     const view = adaptActor(actorDto);
-    expect(view.channelSummary.state).toBe("pending");
-    expect(view.elementTyping.state).toBe("pending");
+    expect(view.channelSummary).toBeUndefined();
+    expect(view.elementTyping).toBeUndefined();
+    expect(view.xpToNext).toBeUndefined();
+    expect(view.equipSlots).toBeUndefined();
     expect(() => assertNoEmptyPendingReasons(view)).not.toThrow();
   });
 
@@ -159,6 +161,25 @@ describe("adaptRelic (T14)", () => {
 });
 
 describe("adaptCommanderSheet", () => {
+  it("maps a role-holder actorInstanceId to the sheet id and leaves authored rows honest (AE-3.4)", () => {
+    const role = adaptCommanderSheet(
+      {
+        id: "commander:unique:actor-1", displayName: "Holder", isDefault: false,
+        activeAuraId: null, activeAuraName: null, locationStub: null, legionStub: null,
+        actorInstanceId: "actor-1"
+      }, 1);
+    expect(role.instanceId).toBe("actor-1");
+    const authored = adaptCommanderSheet(
+      {
+        id: "commander:dave", displayName: "Crazy Dave", isDefault: true,
+        activeAuraId: null, activeAuraName: null, locationStub: null, legionStub: null,
+        actorInstanceId: null
+      }, 1);
+    expect(authored.instanceId).toBe("commander:dave");
+    expect(authored.level).toBe(0);
+    expect(authored.channelSummary).toBeUndefined();
+  });
+
   it("maps commander list row fields into ActorView for the sheet role", () => {
     const view = adaptCommanderSheet(
       {
@@ -175,8 +196,9 @@ describe("adaptCommanderSheet", () => {
     expect(view.instanceId).toBe("commander:dave");
     expect(view.playerId).toBe(1);
     expect(view.displayName).toEqual({ state: "known", value: "Crazy Dave" });
-    expect(view.level).toBe(1);
-    expect(view.channelSummary.state).toBe("pending");
+    expect(view.level).toBe(0); // authored row: no fabricated Lv 1
+    expect(view.channelSummary).toBeUndefined();
+    expect(view.xpToNext).toBeUndefined();
   });
 });
 
