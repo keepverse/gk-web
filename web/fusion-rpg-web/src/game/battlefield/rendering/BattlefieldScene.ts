@@ -577,7 +577,7 @@ export class BattlefieldScene extends Phaser.Scene {
     if (this.hovered && this.activeHeadField && this.legalMoveSet.has(`${this.hovered.x},${this.hovered.y}`)) {
       const path = this.pathThroughLegalHeads(this.activeHeadField, this.hovered);
       if (path.length > 1) {
-        g.lineStyle(3, 0xffffff, 0.9);
+        g.lineStyle(3, VISUAL_TOKENS.overlayPath, 0.9);
         g.beginPath();
         const first = this.geometry.hexToPixel(path[0]!);
         g.moveTo(first.x, first.y);
@@ -587,7 +587,7 @@ export class BattlefieldScene extends Phaser.Scene {
         }
         g.strokePath();
         const last = this.geometry.hexToPixel(path[path.length - 1]!);
-        g.fillStyle(0xffffff, 1);
+        g.fillStyle(VISUAL_TOKENS.overlayPath, 1);
         g.fillCircle(last.x, last.y, 5);
       }
     }

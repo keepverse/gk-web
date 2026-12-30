@@ -118,6 +118,9 @@ export function LegionStage() {
   const [legal, setLegal] = useState<LegionLegalView | null>(null);
   const [kbCursor, setKbCursor] = useState<{ x: number; y: number } | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  // S6 PIN position: forecast card anchor frozen at the moment intent locks (gate M1).
+  const [pinnedCardPos, setPinnedCardPos] = useState<{ x: number; y: number } | null>(null);
+  const mousePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [hint, setHint] = useState<string | null>(null);
   const lastInspectClick = useRef<{ key: string; at: number } | null>(null);
   const hexClickRef = useRef<(h: { x: number; y: number } | null) => void>(() => {});
@@ -481,6 +484,7 @@ export function LegionStage() {
   const applyIntent = (dest: { x: number; y: number } | null, target: string | null) => {
     setIntentDest(dest);
     setIntentTargetKey(target);
+    setPinnedCardPos(target ? { ...mousePosRef.current } : null);
     const scene = getBattlefieldScene();
     scene?.setIntentPlayable?.(dest);
     if (!target) scene?.setApproachPlayable?.(null);
@@ -775,7 +779,11 @@ export function LegionStage() {
         className="relative h-dvh w-dvw overflow-hidden [container-type:size]"
         onMouseMove={(e) => {
           const rect = parentRef.current?.getBoundingClientRect();
-          if (rect) setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+          if (rect) {
+            const pos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            mousePosRef.current = pos;
+            setMousePos(pos);
+          }
         }}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -1108,8 +1116,12 @@ export function LegionStage() {
                   data-testid="legion-forecast"
                   className="pointer-events-none absolute z-30 w-64 rounded-md border border-red-300/60 bg-black/80 p-3 text-sm shadow-2xl backdrop-blur-sm"
                   style={{
-                    left: mousePos.x > 1120 ? mousePos.x - 280 : mousePos.x + 16,
-                    top: mousePos.y > 800 ? mousePos.y - 190 : mousePos.y + 16,
+                    left: (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) > 1120
+                      ? (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) - 280
+                      : (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) + 16,
+                    top: (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) > 800
+                      ? (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) - 190
+                      : (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) + 16,
                   }}
                 >
                   <div className="font-semibold text-amber-50">
