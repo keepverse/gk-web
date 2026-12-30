@@ -237,15 +237,27 @@ export class BattlefieldScene extends Phaser.Scene {
     this.unitContainers.clear();
     this.unitBadges.clear();
     this.unitSprites.clear();
-    // T5.4 scene lifecycle reset: corpses and per-battle playback state from the
-    // previous battle must not leak into the next one in the same mount.
+    this.resetBattleState();
+  }
+
+  /** Public per-battle reset (T5.4/B1): corpses and per-battle playback state
+   * from the previous battle must not leak into the next one in the same mount.
+   * The host calls this at every battle start (scene init alone never re-runs). */
+  resetBattleState(): void {
     for (const corpse of this.corpseGhosts) corpse.destroy();
     this.corpseGhosts = [];
     this.pathOwned.clear();
+    // Stop any in-flight playback tweens on unit containers so a stale leg
+    // cannot drag a fresh container across the field.
+    for (const c of this.unitContainers.values()) this.tweens.killTweensOf(c);
     this.prevPositions.clear();
     this.prevHp.clear();
     this.prevSurvived.clear();
     this.prevActiveKey = null;
+    this.hovered = null;
+    this.selected = null;
+    this.intentG?.clear();
+    this.approachG?.clear();
   }
 
   preload(): void {

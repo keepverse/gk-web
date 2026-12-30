@@ -58,6 +58,9 @@ export function LegionStage() {
   const [session, setSession] = useState<LegionSessionView | null>(null);
   // T5.2 deployment tray: chosen counts per unit (0 = not fielded), max 7 stacks.
   const [deployCounts, setDeployCounts] = useState<Record<string, number>>({ ...DEPLOY_DEFAULTS });
+  // Real starting counts of the live session (M2): HP bars and casualty bars must
+  // divide by what was actually fielded, never by PRESET lengths.
+  const startCountsRef = useRef<Map<string, number>>(new Map());
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -174,6 +177,7 @@ export function LegionStage() {
             delivery: string,
           ) => void;
           isActorOffScreen?: (key: string) => boolean;
+          resetBattleState?: () => void;
           centerOnActor?: (key: string) => void;
           hexToScreen?: (hex: { x: number; y: number }) => { x: number; y: number } | null;
         })
@@ -238,11 +242,7 @@ export function LegionStage() {
   const syncSceneActors = useCallback((state: LegionSessionView, selected: string | null) => {
     const scene = getBattlefieldScene();
     if (!scene) return;
-    const presetCount = (key: string) => {
-      const [side, idx] = key.split(":");
-      const army = side === "squad" ? PRESET.squad : PRESET.wave;
-      return army[Number(idx)]?.count ?? 1;
-    };
+    const presetCount = (key: string) => startCountsRef.current.get(key) ?? 1;
     scene.syncActors?.(
       state.actors.map((a) => {
         const def = units.find((u) => u.id === a.unitId);
@@ -366,6 +366,10 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
+      startCountsRef.current = new Map(
+        env.state.actors.map((a) => [a.key, a.unitsRemaining]),
+      );
+      getBattlefieldScene()?.resetBattleState?.();
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
       await playOutcomes(env.outcomes);
@@ -390,6 +394,10 @@ export function LegionStage() {
         throw new Error(body?.error ?? `session ${r.status}`);
       }
       const env = (await r.json()) as LegionStepEnvelopeView;
+      startCountsRef.current = new Map(
+        env.state.actors.map((a) => [a.key, a.unitsRemaining]),
+      );
+      getBattlefieldScene()?.resetBattleState?.();
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
       if ((env.state.aiStepsThisCall ?? 0) > 0) setLogOpen(true);
       await playOutcomes(env.outcomes);
@@ -802,9 +810,7 @@ export function LegionStage() {
 
   const maxHpFor = (a: LegionActorView) => {
     const def = units.find((u) => u.id === a.unitId);
-    const [side, idx] = a.key.split(":");
-    const army = side === "squad" ? PRESET.squad : PRESET.wave;
-    const startCount = army[Number(idx)]?.count ?? a.unitsRemaining;
+    const startCount = startCountsRef.current.get(a.key) ?? a.unitsRemaining;
     return Math.max(1, startCount * (def?.hp ?? 1));
   };
 
@@ -1178,10 +1184,28 @@ export function LegionStage() {
               </ul>
               <button
                 type="button"
-                onClick={() => void startBattle()}
+                data-testid="legion-back-to-deploy"
+                onClick={() => {
+                  // Back to deployment, keeping the player's tray choices (B2).
+                  setSession(null);
+                  sessionRef.current = null;
+                  setLegal(null);
+                  setArmedActionId(null);
+                  setIntentDest(null);
+                  setIntentTargetKey(null);
+                  setPinnedCardPos(null);
+                  setKbCursor(null);
+                  kbCursorRef.current = null;
+                  setHoverHex(null);
+                  setInspectedKey(null);
+                  getBattlefieldScene()?.resetBattleState?.();
+                  getBattlefieldScene()?.setIntentPlayable?.(null);
+                  getBattlefieldScene()?.setApproachPlayable?.(null);
+                  getBattlefieldScene()?.setPlayableSelected?.(null);
+                }}
                 className="mt-3 rounded-sm border border-amber-200/40 bg-amber-900/60 px-3 py-1 text-sm text-amber-50 hover:bg-amber-800/70"
               >
-                {_(msg`New battle`)}
+                {_(msg`Back to deployment`)}
               </button>
             </div>
           )}
