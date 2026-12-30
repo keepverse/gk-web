@@ -48,6 +48,27 @@ export interface BattlefieldActorSync {
 
 export const BATTLEFIELD_SCENE_KEY = "legion-battlefield";
 
+/** Decode PNG bytes via an <img> element (reliable for PNG in every engine). */
+async function decodeViaImage(bytes: Uint8Array): Promise<HTMLCanvasElement> {
+  const blob = new Blob([bytes as BlobPart], { type: "image/png" });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("backdrop PNG decode failed"));
+      el.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d")!.drawImage(img, 0, 0);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Decode an uncompressed 24/32-bit BMP (BI_RGB) into a canvas. Throws on anything else. */
 function decodeBmp(bytes: Uint8Array): HTMLCanvasElement {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -469,7 +490,13 @@ export class BattlefieldScene extends Phaser.Scene {
       // for BMP across engines (both observed failing) — decode the uncompressed
       // 24/32-bit BMP directly; streamed battlefield art is exactly that format.
       const bytes = new Uint8Array(await res.arrayBuffer());
-      const canvas = decodeBmp(bytes);
+      // Streamed backgrounds arrive as PNG (export path) or raw BMP bytes (raw
+      // path) depending on pack config — decode by magic, BMP manually (browser
+      // BMP decoding is unreliable), PNG via <img>.
+      const canvas =
+        bytes[0] === 0x89 && bytes[1] === 0x50
+          ? await decodeViaImage(bytes)
+          : decodeBmp(bytes);
       if (this.textures.exists("legion-backdrop-streamed")) this.textures.remove("legion-backdrop-streamed");
       this.textures.addCanvas("legion-backdrop-streamed", canvas);
       this.backdropImage?.setTexture("legion-backdrop-streamed");

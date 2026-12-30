@@ -91,7 +91,7 @@ export function LegionStage() {
         if (!r.ok) return;
         const body = (await r.json()) as { background?: string | null };
         if (body.background) {
-          const url = `/assets/vcmi/raw/${body.background}`;
+          const url = `/assets/vcmi/${body.background}`;
           const scene = getBattlefieldScene();
           if (scene?.setBackdropFromUrl) await scene.setBackdropFromUrl(url);
           else gameRef.current?.registry.set("legionBackdropUrl", url);
