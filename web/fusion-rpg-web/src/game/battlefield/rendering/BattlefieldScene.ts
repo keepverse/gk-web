@@ -120,6 +120,8 @@ export class BattlefieldScene extends Phaser.Scene {
   private archetypes: { id: string; tier: number; role: string; flying: boolean; assetId?: string }[] = [];
   private assetByUnit = new Map<string, string>();
   private spriteUnitByKey = new Map<string, string>();
+  private shadowByKey = new Map<string, Phaser.GameObjects.Image>();
+  private frameBBoxCache = new Map<string, { w: number; h: number; originX: number; originY: number } | null>();
   private clips: ClipStage | null = null;
   private unitContainers = new Map<string, Phaser.GameObjects.Container>();
   private unitBadges = new Map<string, Phaser.GameObjects.Text>();
@@ -305,6 +307,50 @@ export class BattlefieldScene extends Phaser.Scene {
     }
   }
 
+  /** Alpha bounding box of a streamed frame, cached per clip: the painted figure's
+   * size and ground-line origin inside its (mostly transparent) canvas. */
+  private frameBBox(frameKey: string): { w: number; h: number; originX: number; originY: number } | null {
+    if (this.frameBBoxCache.has(frameKey)) return this.frameBBoxCache.get(frameKey) ?? null;
+    let result: { w: number; h: number; originX: number; originY: number } | null = null;
+    try {
+      const tex = this.textures.get(frameKey);
+      const img = tex?.getSourceImage() as HTMLImageElement | HTMLCanvasElement | undefined;
+      if (img && "width" in img && "height" in img && img.width > 0 && img.height > 0) {
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(img, 0, 0);
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          let minX = c.width, minY = c.height, maxX = -1, maxY = -1;
+          for (let y = 0; y < c.height; y++) {
+            for (let x = 0; x < c.width; x++) {
+              if (data[(y * c.width + x) * 4 + 3] > 8) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX >= 0) {
+            result = {
+              w: maxX - minX + 1,
+              h: maxY - minY + 1,
+              originX: (minX + (maxX - minX) / 2) / c.width,
+              originY: (maxY + 1) / c.height,
+            };
+          }
+        }
+      }
+    } catch {
+      result = null;
+    }
+    this.frameBBoxCache.set(frameKey, result);
+    return result;
+  }
+
   private tryAttachStreamedArt(sprite: Phaser.GameObjects.Sprite, unitId: string): void {
     const assetId = this.assetByUnit.get(unitId);
     if (!assetId) return;
@@ -314,13 +360,29 @@ export class BattlefieldScene extends Phaser.Scene {
       .play(sprite as never, request)
       .then(() => {
         const frameKey = `${clipKey(request)}:0`;
-        const tex = this.textures.get(frameKey);
-        const img = tex?.getSourceImage() as { height?: number } | undefined;
-        if (img?.height) sprite.setScale(110 / img.height);
+        const bbox = this.frameBBox(frameKey);
+        if (bbox && bbox.h > 0 && bbox.h < 390) {
+          // Anchor at the painted figure's ground line and scale the figure itself
+          // (not the transparent canvas around it) to a readable hex height.
+          sprite.setOrigin(bbox.originX, bbox.originY);
+          const s = 105 / bbox.h;
+          sprite.setScale(s, s);
+          const actorKey = [...this.spriteUnitByKey.entries()].find(([, u]) => u === unitId)?.[0];
+          if (actorKey) this.shadowByKey.get(actorKey)?.setPosition(0, 4).setAlpha(0.55);
+        } else {
+          // Exported frames may carry an opaque canvas (bbox = whole frame): fall
+          // back to native scale with the origin at the figure's ground band.
+          sprite.setOrigin(0.5, 0.55);
+          sprite.setScale(1, 1);
+          const actorKey = [...this.spriteUnitByKey.entries()].find(([, u]) => u === unitId)?.[0];
+          if (actorKey) this.shadowByKey.get(actorKey)?.setPosition(0, 4).setAlpha(0.55);
+        }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         // Stream unavailable or clip missing: placeholder art stays. No board rule
-        // depends on art, so this never throws into the loop.
+        // depends on art, so this never throws into the loop — but the reason is
+        // logged, because a silent fallback once hid a wiring bug for a full round.
+        console.warn(`[legion] streamed art unavailable for ${unitId} (${assetId}):`, err);
       });
   }
 
@@ -462,6 +524,7 @@ export class BattlefieldScene extends Phaser.Scene {
           })
           .setOrigin(0.5);
         container.add([shadow, sprite, badge]);
+        this.shadowByKey.set(a.key, shadow);
         this.layers.units.add(container);
         this.unitContainers.set(a.key, container);
         this.unitBadges.set(a.key, badge);
@@ -490,6 +553,7 @@ export class BattlefieldScene extends Phaser.Scene {
         this.unitBadges.delete(key);
         this.unitSprites.delete(key);
         this.spriteUnitByKey.delete(key);
+        this.shadowByKey.delete(key);
       }
     }
   }

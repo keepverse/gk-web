@@ -63,11 +63,12 @@ export function LegionStage() {
       .catch(() => {});
   }, []);
 
+  const [sceneReady, setSceneReady] = useState(false);
   useEffect(() => {
-    if (catalogCreatures.length === 0 || units.length === 0) return;
+    if (catalogCreatures.length === 0 || units.length === 0 || !sceneReady) return;
     const assets = resolveUnitAssets(units, catalogCreatures);
     if (Object.keys(assets).length > 0) getBattlefieldScene()?.attachStreamedArt?.(assets);
-  }, [catalogCreatures, units]);
+  }, [catalogCreatures, units, sceneReady]);
 
   const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("hidden");
   const [selectedHex, setSelectedHex] = useState<{ x: number; y: number } | null>(null);
@@ -109,6 +110,7 @@ export function LegionStage() {
       backgroundColor: "#0b0f14",
     });
     gameRef.current = game;
+    setSceneReady(true);
     game.registry.set("onHexSelected", (h: { x: number; y: number } | null) => setSelectedHex(h));
     game.scene.start("legion-battlefield", {
       archetypes: archetypes.map((u) => ({ id: u.id, tier: u.tier, role: u.role, flying: u.flying })),
