@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react";
 import { StageHost, useStageMountGuard } from "@/shell/stageHost";
 import { createGame } from "@/game/createGame";
 import { destroyGame } from "@/game/destroyGame";
+import { resolveUnitAssets, type StreamCatalogCreature } from "./artMapping";
 import type { LegionLegalView, LegionSessionView, LegionUnitView } from "./legionTypes";
 
 /**
@@ -48,6 +49,26 @@ export function LegionStage() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
+  // Streamed art catalog (asset-stream service via the server proxy): when the VCMI
+  // client is running its catalog maps each pack-declared artCreature to a live
+  // animation; when it is not, the fetch fails silently and placeholders remain.
+  const [catalogCreatures, setCatalogCreatures] = useState<StreamCatalogCreature[]>([]);
+  useEffect(() => {
+    fetch("/assets/vcmi/catalog")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const body = (await r.json()) as { creatures?: StreamCatalogCreature[] };
+        setCatalogCreatures(body.creatures ?? []);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (catalogCreatures.length === 0 || units.length === 0) return;
+    const assets = resolveUnitAssets(units, catalogCreatures);
+    if (Object.keys(assets).length > 0) getBattlefieldScene()?.attachStreamedArt?.(assets);
+  }, [catalogCreatures, units]);
+
   const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("hidden");
   const [selectedHex, setSelectedHex] = useState<{ x: number; y: number } | null>(null);
 
@@ -63,6 +84,7 @@ export function LegionStage() {
             targetCells: { x: number; y: number }[][],
             activeHead: { x: number; y: number } | null,
           ) => void;
+          attachStreamedArt?: (assetsByUnit: Record<string, string>) => void;
         })
       : null;
 

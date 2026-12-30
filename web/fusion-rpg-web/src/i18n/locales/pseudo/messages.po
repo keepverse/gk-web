@@ -48,6 +48,22 @@ msgstr ""
 msgid "onboarding.reveal.ack.title"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:435
+msgid "act for the active stack, declared by its pack data"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:435
+msgid "Action buttons"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:260
+msgid "Active"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:369
+msgid "Alive"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:41
 msgid "story-scene.chrome.final"
@@ -82,6 +98,10 @@ msgstr ""
 msgid "Board panel"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:433
+msgid "Click hex"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:139
 msgid "scene.rift-prologue.beat3.teaching"
@@ -101,6 +121,10 @@ msgstr ""
 msgid "Delve"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:431
+msgid "Drag"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:46
 msgid "onboarding.reveal.body.species"
@@ -111,9 +135,21 @@ msgstr ""
 msgid "onboarding.reveal.ack"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:433
+msgid "inspect"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:250
+msgid "Legion Battle (fantasy pack)"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:64
 msgid "onboarding.reveal.loading"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:401
+msgid "New battle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -129,6 +165,10 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:59
 msgid "onboarding.reveal.open.sheet"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:431
+msgid "pan camera"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -150,6 +190,14 @@ msgstr ""
 msgid "story-scene.chrome.retry"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:256
+msgid "Round"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:387
+msgid "Rounds"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:56
 msgid "onboarding.reveal.saving.title"
@@ -165,6 +213,10 @@ msgstr ""
 msgid "story-scene.chrome.pending"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:434
+msgid "select stack"
+msgstr ""
+
 #: src/stages/siege/SiegeStage.tsx:36
 msgid "Siege"
 msgstr ""
@@ -177,6 +229,10 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:42
 msgid "story-scene.chrome.skip"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:270
+msgid "Start battle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -217,6 +273,10 @@ msgstr ""
 msgid "onboarding.reveal.body.default"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:434
+msgid "Turn chips / rosters"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:116
 msgid "scene.rift-prologue.beat1.line"
@@ -225,6 +285,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/story-scene/messages.ts:135
 msgid "scene.rift-prologue.beat3.line"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:259
+#: src/stages/legion/LegionStage.tsx:384
+msgid "Victor"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -237,6 +302,10 @@ msgstr ""
 msgid "story-scene.chrome.ackFailed"
 msgstr ""
 
+#: src/stages/legion/LegionStage.tsx:432
+msgid "Wheel"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/stages/sanctum/FocusCard.tsx:13
 msgid "sanctum.focus.firstRun.meet"
@@ -245,4 +314,8 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:39
 msgid "onboarding.reveal.title.species"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:432
+msgid "zoom"
 msgstr ""

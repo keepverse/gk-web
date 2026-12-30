@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { createBoardLayers, type BoardLayers } from "@/game/board/BoardLayers";
+import { ClipStage, type ClipScene } from "@/game/presentation/ClipStage";
+import { clipKey } from "@/game/presentation/clip";
 import {
   createHexGeometry,
   type BattlefieldConfig,
@@ -26,7 +28,7 @@ export interface BattlefieldSceneData {
   gridMode?: GridMode;
   /** Unit archetypes for placeholder texture generation (streamed real art replaces
    * these textures later without touching placement/sync code). */
-  archetypes?: { id: string; tier: number; role: string; flying: boolean }[];
+  archetypes?: { id: string; tier: number; role: string; flying: boolean; assetId?: string }[];
 }
 
 /** One stack as the stage syncs it: server footprint coords, pool state, selection. */
@@ -115,7 +117,10 @@ export class BattlefieldScene extends Phaser.Scene {
   private selected: HexCoord | null = null;
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
   private dragMoved = false;
-  private archetypes: { id: string; tier: number; role: string; flying: boolean }[] = [];
+  private archetypes: { id: string; tier: number; role: string; flying: boolean; assetId?: string }[] = [];
+  private assetByUnit = new Map<string, string>();
+  private spriteUnitByKey = new Map<string, string>();
+  private clips: ClipStage | null = null;
   private unitContainers = new Map<string, Phaser.GameObjects.Container>();
   private unitBadges = new Map<string, Phaser.GameObjects.Text>();
   private unitSprites = new Map<string, Phaser.GameObjects.Sprite>();
@@ -145,6 +150,10 @@ export class BattlefieldScene extends Phaser.Scene {
     this.selected = null;
     this.userMovedCamera = false;
     this.archetypes = data.archetypes ?? [];
+    this.assetByUnit = new Map(
+      this.archetypes.filter((a) => a.assetId).map((a) => [a.id, a.assetId!]),
+    );
+    this.spriteUnitByKey.clear();
     this.unitContainers.clear();
     this.unitBadges.clear();
     this.unitSprites.clear();
@@ -277,6 +286,42 @@ export class BattlefieldScene extends Phaser.Scene {
       cam.scrollY = before.y - p.y / next;
     });
     this.redrawOverlay();
+  }
+
+  /**
+   * Attach streamed art (asset-stream service, source `vcmi`): for every unit whose
+   * pack-declared creature resolved to a live animation, play its HOLDING clip
+   * (group 2) through the shared ClipStage. Unavailable stream (VCMI not running)
+   * leaves the generated placeholder texture in place — art is additive, never a
+   * gate on the battle.
+   */
+  attachStreamedArt(assetsByUnit: Record<string, string>): void {
+    for (const [unitId, assetId] of Object.entries(assetsByUnit)) {
+      this.assetByUnit.set(unitId, assetId);
+    }
+    for (const [key, unitId] of this.spriteUnitByKey) {
+      const sprite = this.unitSprites.get(key);
+      if (sprite) this.tryAttachStreamedArt(sprite, unitId);
+    }
+  }
+
+  private tryAttachStreamedArt(sprite: Phaser.GameObjects.Sprite, unitId: string): void {
+    const assetId = this.assetByUnit.get(unitId);
+    if (!assetId) return;
+    this.clips ??= new ClipStage(this as unknown as ClipScene);
+    const request = { source: "vcmi", assetId, group: 2, loop: true };
+    void this.clips
+      .play(sprite as never, request)
+      .then(() => {
+        const frameKey = `${clipKey(request)}:0`;
+        const tex = this.textures.get(frameKey);
+        const img = tex?.getSourceImage() as { height?: number } | undefined;
+        if (img?.height) sprite.setScale(110 / img.height);
+      })
+      .catch(() => {
+        // Stream unavailable or clip missing: placeholder art stays. No board rule
+        // depends on art, so this never throws into the loop.
+      });
   }
 
   setGridMode(mode: GridMode): void {
@@ -421,6 +466,8 @@ export class BattlefieldScene extends Phaser.Scene {
         this.unitContainers.set(a.key, container);
         this.unitBadges.set(a.key, badge);
         this.unitSprites.set(a.key, sprite);
+        this.spriteUnitByKey.set(a.key, a.unitId);
+        this.tryAttachStreamedArt(sprite, a.unitId);
       }
       container.setPosition(cx, cy);
       container.setDepth(cy);
@@ -442,6 +489,7 @@ export class BattlefieldScene extends Phaser.Scene {
         this.unitContainers.delete(key);
         this.unitBadges.delete(key);
         this.unitSprites.delete(key);
+        this.spriteUnitByKey.delete(key);
       }
     }
   }

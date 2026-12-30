@@ -23,6 +23,8 @@ export type LegionUnitView = {
   shots?: number;
   abilities?: string[];
   actions?: LegionActionView[];
+  /** VCMI creature key this unit is dressed as (streamed art), from pack data. */
+  artCreature?: string;
 };
 
 export type LegionActorView = {
