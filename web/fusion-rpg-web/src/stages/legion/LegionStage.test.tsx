@@ -136,6 +136,13 @@ describe("LegionStage (HUD Group A)", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
+    // Seed the persisted default to hidden BEFORE mount so a mount-time
+    // snapshot (the old savedGridMode ref) would init to hidden — that is
+    // what made MAJOR-1 reproducible; module state is shared across this
+    // file, so restore tactical afterwards via the clicks below anyway.
+    const { setUiSettings } = await import("./legionUiSettings");
+    setUiSettings({ defaultGridMode: "hidden" });
+
     renderWithProviders(<LegionStage />);
     await userEvent.click(await screen.findByRole("button", { name: "Start battle" }));
     expect(await screen.findByTestId("legion-medallion")).toBeTruthy();

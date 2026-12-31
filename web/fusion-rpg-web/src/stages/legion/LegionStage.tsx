@@ -820,6 +820,10 @@ export function LegionStage() {
         return;
       }
       if (k === "Tab" || k === "q" || k === "Q") {
+        // Pre-battle (deployment) there is no queue to cycle: Tab keeps its
+        // native focus traversal so Start/settings buttons stay keyboard-
+        // reachable from a clean boot (W6 MINOR-4, closed for W7 acceptance).
+        if (!session) return;
         e.preventDefault();
         // Spec T7: cycling while an intent is locked cancels it (inspect is not activation).
         if (intentDest || intentTargetKey) applyIntent(null, null);
@@ -845,6 +849,7 @@ export function LegionStage() {
       } else if (k === "c" || k === "C") {
         if (session?.activeKey) getBattlefieldScene()?.centerOnActor?.(session.activeKey);
       } else if (k.startsWith("Arrow")) {
+        if (!session) return;
         e.preventDefault();
         const base =
           kbCursor ??
