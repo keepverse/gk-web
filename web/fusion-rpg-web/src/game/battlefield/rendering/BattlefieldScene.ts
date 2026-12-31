@@ -776,19 +776,31 @@ export class BattlefieldScene extends Phaser.Scene {
     };
     ring(normal, VISUAL_TOKENS.rangeNormal, false);
     if (max > normal) ring(max, VISUAL_TOKENS.rangePenalty, true);
-    // Beyond-normal legal targets carry a » double-chevron at the hex centre
-    // (W8/G3 redesign): the solid ring alone reads as an impassable boundary;
-    // the chevron marks "outside normal, still shootable at penalty" in-world.
-    for (const cell of beyondCells) {
-      const field = this.geometry.fromPlayable(cell);
-      const c = this.geometry.hexToPixel(field);
-      g.lineStyle(3, VISUAL_TOKENS.rangePenalty, 1);
-      for (const off of [-9, 0]) {
-        g.beginPath();
-        g.moveTo(c.x + off - 7, c.y - 11);
-        g.lineTo(c.x + off + 3, c.y);
-        g.lineTo(c.x + off - 7, c.y + 11);
-        g.strokePath();
+    // Penalty band as territory (W8/G3 redesign v2): hexes between normal and
+    // max range get an amber wash. Blind rounds 1-2 showed a bare ring line
+    // reads as an impassable boundary and a » marker reads as movement/danger;
+    // a target sitting INSIDE a washed band reads as "beyond normal, still in
+    // the extended zone" without any symbol to misread.
+    void beyondCells;
+    if (max > normal) {
+      const toAxial = (x: number, y: number) => ({ q: x - Math.floor(y / 2), r: y });
+      const cAxial = toAxial(centre.x, centre.y);
+      for (let y = 0; y <= 10; y++) {
+        for (let x = 0; x <= 14; x++) {
+          const a = toAxial(x, y);
+          const dq = a.q - cAxial.q;
+          const dr = a.r - cAxial.r;
+          const dist = (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+          if (dist <= normal || dist > max) continue;
+          const field = this.geometry.fromPlayable({ x, y });
+          const pts = this.geometry
+            .polygon(field)
+            .map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
+          g.fillStyle(VISUAL_TOKENS.rangePenalty, 0.34);
+          g.fillPoints(pts, true);
+          g.lineStyle(2, VISUAL_TOKENS.rangePenalty, 0.6);
+          g.strokePoints(pts, true);
+        }
       }
     }
   }
