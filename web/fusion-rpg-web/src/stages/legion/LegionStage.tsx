@@ -216,6 +216,7 @@ export function LegionStage() {
             centre: { x: number; y: number } | null,
             normal: number,
             max: number,
+            beyondCells?: { x: number; y: number }[],
           ) => void;
           setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
           playMovementPath?: (
@@ -785,6 +786,11 @@ export function LegionStage() {
         { x: head.col, y: head.row },
         band?.normal ?? 12,
         band?.max ?? 24,
+        (legal?.targets ?? [])
+          .filter((t) => t.rangeBand === "beyondNormal")
+          .flatMap((t) =>
+            (byKey.get(t.targetKey)?.footprint ?? []).map((f) => ({ x: f.col, y: f.row })),
+          ),
       );
     } else {
       scene.setRangeBandsPlayable?.(null, 0, 0);

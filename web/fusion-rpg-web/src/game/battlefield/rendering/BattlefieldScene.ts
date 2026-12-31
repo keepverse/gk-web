@@ -743,6 +743,7 @@ export class BattlefieldScene extends Phaser.Scene {
     centre: { x: number; y: number } | null,
     normal: number,
     max: number,
+    beyondCells: { x: number; y: number }[] = [],
   ): void {
     if (!this.rangeG) return;
     const g = this.rangeG;
@@ -761,12 +762,12 @@ export class BattlefieldScene extends Phaser.Scene {
         pts.push(new Phaser.Math.Vector2(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr));
       }
       if (dashed) {
-        g.lineStyle(2, colour, 0.85);
+        g.lineStyle(3, colour, 0.9);
         for (let i = 0; i < pts.length - 1; i += 2) {
           g.lineBetween(pts[i]!.x, pts[i]!.y, pts[i + 1]!.x, pts[i + 1]!.y);
         }
       } else {
-        g.lineStyle(2, colour, 0.9);
+        g.lineStyle(3, colour, 1);
         g.beginPath();
         g.moveTo(pts[0]!.x, pts[0]!.y);
         for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
@@ -775,6 +776,21 @@ export class BattlefieldScene extends Phaser.Scene {
     };
     ring(normal, VISUAL_TOKENS.rangeNormal, false);
     if (max > normal) ring(max, VISUAL_TOKENS.rangePenalty, true);
+    // Beyond-normal legal targets carry a » double-chevron at the hex centre
+    // (W8/G3 redesign): the solid ring alone reads as an impassable boundary;
+    // the chevron marks "outside normal, still shootable at penalty" in-world.
+    for (const cell of beyondCells) {
+      const field = this.geometry.fromPlayable(cell);
+      const c = this.geometry.hexToPixel(field);
+      g.lineStyle(3, VISUAL_TOKENS.rangePenalty, 1);
+      for (const off of [-9, 0]) {
+        g.beginPath();
+        g.moveTo(c.x + off - 7, c.y - 11);
+        g.lineTo(c.x + off + 3, c.y);
+        g.lineTo(c.x + off - 7, c.y + 11);
+        g.strokePath();
+      }
+    }
   }
 
   /** Threat shade (VCMI hover lesson): tinted footprint of the hovered enemy
