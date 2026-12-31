@@ -804,6 +804,8 @@ export class BattlefieldScene extends Phaser.Scene {
    * Used to anchor the DOM forecast card when intent was locked from the
    * keyboard (no pointer position exists to pin to). */
   hexToScreen(hex: { x: number; y: number }): { x: number; y: number } | null {
+    // Called from React render (keyboard-hover anchor): init may not have run.
+    if (!this.geometry) return null;
     const field = this.geometry.fromPlayable(hex);
     const world = this.geometry.hexToPixel(field);
     const cam = this.cameras.main;

@@ -124,4 +124,38 @@ describe("LegionStage (HUD Group A)", () => {
     // session steps update state, they never recreate the game.
     expect(createGameMock).toHaveBeenCalledTimes(1);
   }, 30_000);
+
+  it("keeps a just-picked interactive grid default across arm/disarm (W6 MAJOR-1)", async () => {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.startsWith("/api/legion/units")) return new Response(JSON.stringify(UNITS), { status: 200 });
+      if (url === "/api/legion/sessions" && init?.method === "POST") return new Response(JSON.stringify(envelope(STATE1)), { status: 200 });
+      if (url.startsWith("/api/legion/sessions/s1/legal")) {
+        return new Response(JSON.stringify({ activeKey: "wave:0", moves: [{ col: 13, row: 1, cost: 1 }], targets: [] }), { status: 200 });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderWithProviders(<LegionStage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Start battle" }));
+    expect(await screen.findByTestId("legion-medallion")).toBeTruthy();
+
+    // Persist hidden, then pick interactive as the new default.
+    await userEvent.click(screen.getByTestId("legion-gridmode-hidden"));
+    await userEvent.click(screen.getByTestId("legion-gridmode-interactive"));
+    expect(screen.getByTestId("legion-gridmode-interactive").className).toContain("bg-amber-500/70");
+
+    // Arm (no forcing needed: grid is interactive) then disarm with Esc.
+    // The restore must NOT fall back to the stale mount-time hidden value.
+    await userEvent.click(screen.getByTestId("legion-action-fantasy.move"));
+    expect(await screen.findByText(/Move armed/)).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.getByTestId("legion-gridmode-interactive").className).toContain("bg-amber-500/70");
+    expect(screen.getByTestId("legion-gridmode-hidden").className).not.toContain("bg-amber-500/70");
+    // jsdom's localStorage stub has no getItem here; the module API is the
+    // same source of truth the stage renders from.
+    const { getUiSettings } = await import("./legionUiSettings");
+    expect(getUiSettings().defaultGridMode).toBe("interactive");
+  }, 30_000);
 });

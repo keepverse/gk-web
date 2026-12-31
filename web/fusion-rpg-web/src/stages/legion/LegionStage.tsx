@@ -771,12 +771,17 @@ export function LegionStage() {
 
   // States spec F3 rule: while an action is armed the legal overlay must be visible —
   // arming forces grid mode up to at least interactive; disarming restores the setting.
-  const savedGridMode = useRef<GridMode>(getUiSettings().defaultGridMode);
+  // Restore reads the persisted default at disarm time — never a mount-time ref:
+  // a stale saved value would silently undo a default the player just picked
+  // (W6 gate MAJOR-1: hidden → pick interactive → arm → disarm must stay interactive).
   useEffect(() => {
     if (armedActionId && gridMode === "hidden") {
-      savedGridMode.current = gridMode;
       setGridMode("interactive", false);
-    } else if (!armedActionId && gridMode === "interactive" && savedGridMode.current === "hidden") {
+    } else if (
+      !armedActionId &&
+      gridMode === "interactive" &&
+      getUiSettings().defaultGridMode === "hidden"
+    ) {
       setGridMode("hidden", false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -823,10 +828,16 @@ export function LegionStage() {
         const def = activeActions[Number(k) - 1];
         if (def) armAction(def);
       } else if (k === "Enter") {
-        if (intentDest || intentTargetKey) commitIntent();
+        // Consumed Enter must not also activate a focused BUTTON (hybrid
+        // mouse+keyboard double-fire, W6 MINOR-3): stop the default click.
+        if (intentDest || intentTargetKey) {
+          e.preventDefault();
+          commitIntent();
+        }
         else if (armedDef && (armedDef.command === "wait" || armedDef.command === "defend"))
           void step(armedDef.id);
         else if (kbCursor) {
+          e.preventDefault();
           handleHexClick(kbCursor, "keyboard");
         }
       } else if (k === "Escape") {
@@ -1403,17 +1414,26 @@ export function LegionStage() {
               const cardH = 176;
               const gap = 16;
               const edge = 8;
-              let leftPx = anchorX + gap;
-              if (leftPx + cardW > containerSize.w - edge) leftPx = anchorX - gap - cardW;
-              let topPx = anchorY + gap;
-              if (topPx + cardH > containerSize.h - edge) topPx = anchorY - gap - cardH;
+              // All flip math in pre-zoom CSS px: the card's physical size on
+              // screen is cardW*zoom, so comparing unzoomed card px against the
+              // physical container would overflow at enlarged text sizes.
+              const anchorCssX = anchorX / zoom;
+              const anchorCssY = anchorY / zoom;
+              let leftCss = anchorCssX + gap;
+              if (leftCss + cardW > containerSize.w / zoom - edge) {
+                leftCss = anchorCssX - gap - cardW;
+              }
+              let topCss = anchorCssY + gap;
+              if (topCss + cardH > containerSize.h / zoom - edge) {
+                topCss = anchorCssY - gap - cardH;
+              }
               return (
                 <div
                   data-testid="legion-forecast"
                   className="pointer-events-none absolute z-30 w-64 rounded-md border border-red-300/60 bg-black/80 p-3 text-sm shadow-2xl backdrop-blur-sm"
                   style={{
-                    left: Math.max(edge, leftPx) / zoom,
-                    top: Math.max(edge, topPx) / zoom,
+                    left: Math.max(edge, leftCss),
+                    top: Math.max(edge, topCss),
                   }}
                 >
                   <div className="font-semibold text-amber-50">
