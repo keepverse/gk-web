@@ -2,10 +2,7 @@
 
 The browser control room. **Public.**
 
-The binding rules for every Keepverse repository are in the workspace root:
-`../AGENTS.md` (loaded automatically for any agent working inside this folder).
-Docs live in `../docs/`. This file is emitted by kvsplit; change its template in
-`tools/kvsplit/rules/templates/`, not here.
+Workspace rules: `../AGENTS.md`. Docs: `../docs/`.
 
 ## Rules specific to this repo
 
@@ -34,8 +31,3 @@ npm test            # vitest
 npm run build       # tsc --noEmit + vite build
 npm run check:bundle
 ```
-
-## Status
-
-Empty; not staged yet. The ownership rules still route `web/**` to `gk-core`, so
-do not start work here until they are updated.
