@@ -2,6 +2,7 @@
   "instanceId": "fixture-actor-1",
   "playerId": 1,
   "empireId": "dave",
+  "displayName": null,
   "side": "plant",
   "typeId": 1,
   "phase": "Roster",

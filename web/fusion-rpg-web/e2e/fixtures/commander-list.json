@@ -9,7 +9,8 @@
       "activeAuraName": null,
       "locationStub": null,
       "legionStub": null,
-      "equipment": null
+      "equipment": null,
+      "actorInstanceId": null
     }
   ]
 }
