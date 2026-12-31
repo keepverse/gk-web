@@ -427,6 +427,7 @@ export function LegionStage() {
     ];
     setBusy(true);
     setError(null);
+    setPlacingUnitId(null);
     try {
       const r = await fetch("/api/legion/sessions", {
         method: "POST",
@@ -749,6 +750,11 @@ export function LegionStage() {
         if (idx >= 0) setDeployHeads((h) => ({ ...h, [idx]: hex }));
         setPlacingUnitId(null);
         setHint(null);
+        // Clear the keyboard cursor too: a stale cursor would swallow the next
+        // Enter (meant for Start/the pick button) as a no-op lock (W9 MINOR-1).
+        setKbCursor(null);
+        kbCursorRef.current = null;
+        getBattlefieldScene()?.setPlayableSelected?.(null);
       } else {
         nope("Can't deploy there — pick a free hex in the two left columns");
       }
