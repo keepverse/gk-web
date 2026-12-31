@@ -208,6 +208,11 @@ export class BattlefieldScene extends Phaser.Scene {
   private pathOwned = new Set<string>();
   /** Persistent corpse markers drawn for stacks that died this session (T4.2). */
   private corpseGhosts: Phaser.GameObjects.Graphics[] = [];
+  /** One-shot playback effects (T9.2): projectile graphics + damage floaters and
+   * their flight-tween targets, so resetBattleState can kill them mid-flight
+   * instead of letting them flash for <1s on the deployment screen. */
+  private oneShotFx = new Set<Phaser.GameObjects.GameObject>();
+  private oneShotTweens = new Set<object>();
   private prevHp = new Map<string, number>();
   private prevSurvived = new Map<string, boolean>();
   private prevActiveKey: string | null = null;
@@ -245,6 +250,15 @@ export class BattlefieldScene extends Phaser.Scene {
   resetBattleState(): void {
     for (const corpse of this.corpseGhosts) corpse.destroy();
     this.corpseGhosts = [];
+    // T9.2: kill in-flight one-shot effects (projectile/floater) so nothing
+    // from the finished battle flashes onto the deployment screen.
+    for (const t of this.oneShotTweens) this.tweens.killTweensOf(t);
+    this.oneShotTweens.clear();
+    for (const fx of this.oneShotFx) {
+      this.tweens.killTweensOf(fx);
+      fx.destroy();
+    }
+    this.oneShotFx.clear();
     this.pathOwned.clear();
     // Stop any in-flight playback tweens, then destroy every unit container so
     // no sprite/badge/HP bar from the previous battle survives into deployment
@@ -1035,8 +1049,13 @@ export class BattlefieldScene extends Phaser.Scene {
         if (atkSprite) {
           this.playGroup(atkSprite, attackerActor.unitId, attackerActor.role === "ranged" ? 15 : 12, false);
         }
-        // Proportional juice (T4.2): hit-stop + shake scale with the HP share lost.
-        const share = Math.min(1, first.amount / Math.max(1, attackerActor.maxHp ?? first.amount));
+        // Proportional juice (T4.2/T9.3): hit-stop + shake scale with the share
+        // of the DEFENDER's HP lost (was keyed to the attacker's max HP).
+        const defenderActor = actors.find((x) => x.key === first.key);
+        const share = Math.min(
+          1,
+          first.amount / Math.max(1, defenderActor?.maxHp ?? first.amount),
+        );
         const shake = motionShake(share);
         const stopMs = motionDuration(Math.round(40 + share * 110));
         if (stopMs > 0) {
@@ -1049,6 +1068,7 @@ export class BattlefieldScene extends Phaser.Scene {
         if (attackerActor.role === "ranged") {
           // Projectile arc from shooter to target (ranged never bundles movement).
           const proj = this.add.graphics().setDepth(5000);
+          this.oneShotFx.add(proj);
           const sx = attackerContainer.x;
           const sy = attackerContainer.y - 40;
           const tx = targetContainer.x;
@@ -1058,6 +1078,7 @@ export class BattlefieldScene extends Phaser.Scene {
           proj.fillStyle(VISUAL_TOKENS.stateActive, 1);
           proj.fillCircle(sx, sy, 4);
           const flight = { t: 0 };
+          this.oneShotTweens.add(flight);
           this.tweens.add({
             targets: flight,
             t: 1,
@@ -1071,7 +1092,11 @@ export class BattlefieldScene extends Phaser.Scene {
               proj.fillStyle(VISUAL_TOKENS.stateActive, 1);
               proj.fillCircle(px, py, 4);
             },
-            onComplete: () => proj.destroy(),
+            onComplete: () => {
+              this.oneShotFx.delete(proj);
+              this.oneShotTweens.delete(flight);
+              proj.destroy();
+            },
           });
         } else if (motionDuration(160) > 0) {
           this.tweens.add({
@@ -1105,13 +1130,17 @@ export class BattlefieldScene extends Phaser.Scene {
           })
           .setOrigin(0.5)
           .setDepth(c.y + 500);
+        this.oneShotFx.add(floater);
         this.tweens.add({
           targets: floater,
           y: floater.y - 42,
           alpha: 0,
           duration: motionDuration(900),
           ease: "Quad.easeOut",
-          onComplete: () => floater.destroy(),
+          onComplete: () => {
+            this.oneShotFx.delete(floater);
+            floater.destroy();
+          },
         });
       }
     }

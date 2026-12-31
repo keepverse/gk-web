@@ -16,6 +16,7 @@ import type {
 import { VISUAL_TOKENS, visualTokenCssDeclarations } from "@/game/battlefield/visualTokens";
 import {
   getMotionSettings,
+  motionDuration,
   motionSettle,
   onMotionSettingsChange,
   setMotionSettings,
@@ -1146,7 +1147,8 @@ export function LegionStage() {
               <div
                 key={side}
                 data-testid={`legion-roster-${side}`}
-                className={`pointer-events-auto absolute top-1/3 w-64 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm transition-opacity duration-300 ${
+                style={{ transitionDuration: `${motionDuration(300)}ms` }}
+                className={`pointer-events-auto absolute top-1/3 w-64 -translate-y-1/2 rounded-md border border-amber-200/30 bg-black/55 p-2 shadow-xl backdrop-blur-sm transition-opacity ${
                   armedActionId ? "opacity-40 hover:opacity-100" : "opacity-100"
                 } ${side === "squad" ? "left-3" : "right-3"}`}
               >
@@ -1349,8 +1351,9 @@ export function LegionStage() {
                   <span className="text-[11px] text-amber-100/70" aria-hidden>➔</span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded bg-white/10">
                     <div
-                      className="h-full bg-sky-300 transition-[width] duration-150"
+                      className="h-full bg-sky-300 transition-[width]"
                       style={{
+                        transitionDuration: `${motionDuration(150)}ms`,
                         width: `${Math.max(0, Math.min(100, (((activeDef.speed ?? 0) - (hoveredMoveCost ?? 0)) / Math.max(1, activeDef.speed ?? 1)) * 100))}%`,
                       }}
                     />
@@ -1400,7 +1403,7 @@ export function LegionStage() {
               {hint && !(intentDest || intentTargetKey) && (
                 <div
                   key={nopeAt}
-                  className={`mt-1 text-center text-xs ${nopeAt > 0 && Date.now() - nopeAt < 900 ? "animate-[legion-nope_160ms_ease-in-out_2] text-red-200" : "text-amber-100/70"}`}
+                  className={`mt-1 text-center text-xs ${nopeAt > 0 && Date.now() - nopeAt < 900 ? `${motion.reducedMotion ? "" : "animate-[legion-nope_160ms_ease-in-out_2]"} text-red-200` : "text-amber-100/70"}`}
                 >
                   {hint}
                 </div>
