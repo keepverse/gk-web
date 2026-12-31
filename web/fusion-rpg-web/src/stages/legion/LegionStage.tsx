@@ -50,6 +50,26 @@ const PRESET = {
   pack: "fantasy",
 };
 
+/**
+ * SC3 pack-generic control: the stage serves any pack with a legion corpus.
+ * `?pack=` in the page URL (search or hash, same places as autostart) selects
+ * it; absent means fantasy — the shipped default path stays byte-identical.
+ * The fantasy PRESET/default-army shortcut only exists for the fantasy pack;
+ * other packs field armies through the deployment tray like any player would.
+ */
+export function resolveLegionPackId(): string {
+  try {
+    const hashQuery = window.location.hash.split("?")[1] ?? "";
+    return (
+      new URLSearchParams(window.location.search).get("pack") ||
+      new URLSearchParams(hashQuery).get("pack") ||
+      "fantasy"
+    );
+  } catch {
+    return "fantasy";
+  }
+}
+
 /** T5.2 deployment defaults: the preset armies as the enemy preview and the
  * starting selection for the player's own tray (unitId → count, >0 = fielded). */
 const DEPLOY_DEFAULTS: Record<string, number> = {
@@ -60,13 +80,17 @@ const DEPLOY_DEFAULTS: Record<string, number> = {
 export function LegionStage() {
   useStageMountGuard("legion-battle");
   const { _ } = useLingui();
+  const packId = useRef(resolveLegionPackId()).current;
+  const isFantasyPack = packId === "fantasy";
   const parentRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<ReturnType<typeof createGame> | null>(null);
   const generationRef = useRef(1);
   const [units, setUnits] = useState<LegionUnitView[]>([]);
   const [session, setSession] = useState<LegionSessionView | null>(null);
   // T5.2 deployment tray: chosen counts per unit (0 = not fielded), max 7 stacks.
-  const [deployCounts, setDeployCounts] = useState<Record<string, number>>({ ...DEPLOY_DEFAULTS });
+  const [deployCounts, setDeployCounts] = useState<Record<string, number>>(() =>
+    packId === "fantasy" ? { ...DEPLOY_DEFAULTS } : {},
+  );
   // Real starting counts of the live session (M2): HP bars and casualty bars must
   // divide by what was actually fielded, never by PRESET lengths.
   const startCountsRef = useRef<Map<string, number>>(new Map());
@@ -93,7 +117,7 @@ export function LegionStage() {
   const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/legion/units?pack=fantasy")
+    fetch(`/api/legion/units?pack=${packId}`)
       .then(async (r) => {
         if (!r.ok) throw new Error(`units ${r.status}`);
         setUnits((await r.json()) as LegionUnitView[]);
@@ -138,7 +162,7 @@ export function LegionStage() {
   // swapped in when the stream answers, procedural ground remains otherwise.
   useEffect(() => {
     if (!sceneReady) return;
-    fetch("/api/legion/battlefield?pack=fantasy")
+    fetch(`/api/legion/battlefield?pack=${packId}`)
       .then(async (r) => {
         if (!r.ok) return;
         const body = (await r.json()) as { background?: string | null };
@@ -367,6 +391,14 @@ export function LegionStage() {
     }
   }, [units, syncSceneActors]);
 
+  // Enemy army: the fantasy scenario preset, or for any other pack the last
+  // catalog unit x5 (SC3 control packs field through the same tray contract).
+  const waveArmy = isFantasyPack
+    ? PRESET.wave
+    : units.length > 0
+      ? [{ unitId: units[units.length - 1]!.id, count: 5 }]
+      : [];
+
   const startCustomBattle = useCallback(async () => {
     const squad = Object.entries(deployCounts)
       .filter(([, n]) => n > 0)
@@ -378,7 +410,7 @@ export function LegionStage() {
     // Placement heads: squad stacks down rows 1.. in column 0, wave preview mirrored.
     const placements = [
       ...squad.map((_, i) => ({ side: "squad", stackIndex: i, head: { col: 0, row: 1 + i } })),
-      ...PRESET.wave.map((_, i) => ({ side: "wave", stackIndex: i, head: { col: 14, row: 1 + i } })),
+      ...waveArmy.map((_, i) => ({ side: "wave", stackIndex: i, head: { col: 14, row: 1 + i } })),
     ];
     setBusy(true);
     setError(null);
@@ -386,7 +418,7 @@ export function LegionStage() {
       const r = await fetch("/api/legion/sessions", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ squad, wave: PRESET.wave, seed: PRESET.seed, pack: PRESET.pack, placements }),
+        body: JSON.stringify({ squad, wave: waveArmy, seed: PRESET.seed, pack: packId, placements }),
       });
       if (!r.ok) {
         const body = (await r.json().catch(() => null)) as { error?: string } | null;
@@ -397,7 +429,7 @@ export function LegionStage() {
       // endpoint may already have run wave-AI activations before replying.
       startCountsRef.current = new Map<string, number>([
         ...squad.map((s, i) => [`squad:${i}`, s.count] as const),
-        ...PRESET.wave.map((w, i) => [`wave:${i}`, w.count] as const),
+        ...waveArmy.map((w, i) => [`wave:${i}`, w.count] as const),
       ]);
       getBattlefieldScene()?.resetBattleState?.();
       await applyState(env.state, { deferSceneSync: (env.outcomes?.length ?? 0) > 0 });
@@ -408,9 +440,11 @@ export function LegionStage() {
     } finally {
       setBusy(false);
     }
-  }, [applyState, deployCounts, playOutcomes]);
+  }, [applyState, deployCounts, playOutcomes, waveArmy, packId]);
 
   const startBattle = useCallback(async () => {
+    // The PRESET shortcut is fantasy-pack content; other packs start via the tray.
+    if (!isFantasyPack) return;
     setBusy(true);
     setError(null);
     try {
@@ -437,7 +471,7 @@ export function LegionStage() {
     } finally {
       setBusy(false);
     }
-  }, [applyState]);
+  }, [applyState, isFantasyPack]);
 
   // Screenshot/review convenience: ?autostart=1 opens the preset battle immediately.
   // Hash routing puts the query inside `location.hash` (`#/legion-battle?autostart=1`),
@@ -985,7 +1019,11 @@ export function LegionStage() {
         >
           {/* Top-left: title + round/active */}
           <div className="pointer-events-auto absolute left-3 top-3 max-w-sm rounded-md border border-amber-200/30 bg-black/55 p-3 shadow-xl backdrop-blur-sm">
-            <h1 className="text-lg text-amber-100">{_(msg`Legion Battle (fantasy pack)`)}</h1>
+            <h1 className="text-lg text-amber-100">
+              {isFantasyPack
+                ? _(msg`Legion Battle (fantasy pack)`)
+                : `${_(msg`Legion Battle`)} (${packId})`}
+            </h1>
             {session !== null && (
               <p className="mt-2 text-sm text-amber-50">
                 {_(msg`Round`)} {session.round}
@@ -1046,18 +1084,20 @@ export function LegionStage() {
                   >
                     {_(msg`Start battle`)}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void startBattle()}
-                    disabled={busy || units.length === 0}
-                    className="rounded-sm border border-amber-200/30 px-2 py-1 text-xs text-amber-100/70 hover:bg-white/5 disabled:opacity-40"
-                  >
-                    {_(msg`Default army`)}
-                  </button>
+                  {isFantasyPack && (
+                    <button
+                      type="button"
+                      onClick={() => void startBattle()}
+                      disabled={busy || units.length === 0}
+                      className="rounded-sm border border-amber-200/30 px-2 py-1 text-xs text-amber-100/70 hover:bg-white/5 disabled:opacity-40"
+                    >
+                      {_(msg`Default army`)}
+                    </button>
+                  )}
                 </div>
                 <p className="mt-1 text-[11px] text-amber-100/60">
                   {_(msg`Enemy preview`)}:{" "}
-                  {PRESET.wave
+                  {waveArmy
                     .map(
                       (w) =>
                         `${units.find((u) => u.id === w.unitId)?.name ?? w.unitId} ×${w.count}`,

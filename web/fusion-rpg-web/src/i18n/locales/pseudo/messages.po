@@ -48,7 +48,7 @@ msgstr ""
 msgid "onboarding.reveal.ack.title"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:979
+#: src/stages/legion/LegionStage.tsx:1031
 msgid "Active"
 msgstr ""
 
@@ -62,11 +62,11 @@ msgstr ""
 msgid "scene.rift-prologue.beat4.teaching"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1454
+#: src/stages/legion/LegionStage.tsx:1532
 msgid "Animation speed"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1447
+#: src/stages/legion/LegionStage.tsx:1525
 msgid "arm action"
 msgstr ""
 
@@ -75,7 +75,7 @@ msgstr ""
 msgid "story-scene.sprite.hint"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1269
+#: src/stages/legion/LegionStage.tsx:1323
 msgid "Back to deployment"
 msgstr ""
 
@@ -98,19 +98,19 @@ msgstr ""
 msgid "Board panel"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1483
+#: src/stages/legion/LegionStage.tsx:1561
 msgid "Centre camera on active stack"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1450
+#: src/stages/legion/LegionStage.tsx:1528
 msgid "centre on active stack"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1449
+#: src/stages/legion/LegionStage.tsx:1527
 msgid "Click hex"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1448
+#: src/stages/legion/LegionStage.tsx:1526
 msgid "confirm"
 msgstr ""
 
@@ -124,15 +124,15 @@ msgstr ""
 msgid "story-scene.chrome.bypass"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1447
+#: src/stages/legion/LegionStage.tsx:1525
 msgid "cycle stacks"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1039
+#: src/stages/legion/LegionStage.tsx:1092
 msgid "Default army"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1529
+#: src/stages/legion/LegionStage.tsx:1607
 msgid "Default grid"
 msgstr ""
 
@@ -145,11 +145,11 @@ msgstr ""
 msgid "Delve"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1445
+#: src/stages/legion/LegionStage.tsx:1523
 msgid "Drag"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1043
+#: src/stages/legion/LegionStage.tsx:1097
 msgid "Enemy preview"
 msgstr ""
 
@@ -158,7 +158,7 @@ msgstr ""
 msgid "onboarding.reveal.body.species"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1509
+#: src/stages/legion/LegionStage.tsx:1587
 msgid "Extra large"
 msgstr ""
 
@@ -167,15 +167,19 @@ msgstr ""
 msgid "onboarding.reveal.ack"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1449
+#: src/stages/legion/LegionStage.tsx:1527
 msgid "inspect (double-click centres)"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1508
+#: src/stages/legion/LegionStage.tsx:1586
 msgid "Large"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:972
+#: src/stages/legion/LegionStage.tsx:1023
+msgid "Legion Battle"
+msgstr ""
+
+#: src/stages/legion/LegionStage.tsx:1022
 msgid "Legion Battle (fantasy pack)"
 msgstr ""
 
@@ -184,7 +188,7 @@ msgstr ""
 msgid "onboarding.reveal.loading"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1450
+#: src/stages/legion/LegionStage.tsx:1528
 msgid "move cursor"
 msgstr ""
 
@@ -203,7 +207,7 @@ msgstr ""
 msgid "onboarding.reveal.open.sheet"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1445
+#: src/stages/legion/LegionStage.tsx:1523
 msgid "pan camera"
 msgstr ""
 
@@ -216,16 +220,16 @@ msgstr ""
 msgid "Proves a panel can open here without disturbing the board"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1572
+#: src/stages/legion/LegionStage.tsx:1650
 msgid "Queue"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1494
-#: src/stages/legion/LegionStage.tsx:1564
+#: src/stages/legion/LegionStage.tsx:1572
+#: src/stages/legion/LegionStage.tsx:1642
 msgid "Queue strip"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1474
+#: src/stages/legion/LegionStage.tsx:1552
 msgid "Reduced motion"
 msgstr ""
 
@@ -239,11 +243,11 @@ msgstr ""
 msgid "story-scene.chrome.retry"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:975
+#: src/stages/legion/LegionStage.tsx:1027
 msgid "Round"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1219
+#: src/stages/legion/LegionStage.tsx:1273
 msgid "Rounds"
 msgstr ""
 
@@ -276,11 +280,11 @@ msgstr ""
 msgid "story-scene.chrome.skip"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1507
+#: src/stages/legion/LegionStage.tsx:1585
 msgid "Standard"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1031
+#: src/stages/legion/LegionStage.tsx:1083
 msgid "Start battle"
 msgstr ""
 
@@ -289,7 +293,7 @@ msgstr ""
 msgid "scene.rift-prologue.beat1.teaching"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1448
+#: src/stages/legion/LegionStage.tsx:1526
 msgid "step back"
 msgstr ""
 
@@ -298,7 +302,7 @@ msgstr ""
 msgid "scene.rift-prologue.beat2.line"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1503
+#: src/stages/legion/LegionStage.tsx:1581
 msgid "Text size"
 msgstr ""
 
@@ -330,7 +334,7 @@ msgstr ""
 msgid "onboarding.reveal.body.default"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1451
+#: src/stages/legion/LegionStage.tsx:1529
 msgid "toggle queue strip"
 msgstr ""
 
@@ -344,8 +348,8 @@ msgstr ""
 msgid "scene.rift-prologue.beat3.line"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:978
-#: src/stages/legion/LegionStage.tsx:1216
+#: src/stages/legion/LegionStage.tsx:1030
+#: src/stages/legion/LegionStage.tsx:1270
 msgid "Victor"
 msgstr ""
 
@@ -359,7 +363,7 @@ msgstr ""
 msgid "story-scene.chrome.ackFailed"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1446
+#: src/stages/legion/LegionStage.tsx:1524
 msgid "Wheel"
 msgstr ""
 
@@ -373,6 +377,6 @@ msgstr ""
 msgid "onboarding.reveal.title.species"
 msgstr ""
 
-#: src/stages/legion/LegionStage.tsx:1446
+#: src/stages/legion/LegionStage.tsx:1524
 msgid "zoom"
 msgstr ""
