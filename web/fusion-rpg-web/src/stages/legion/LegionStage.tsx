@@ -212,12 +212,6 @@ export function LegionStage() {
           setIntentPlayable?: (hex: { x: number; y: number } | null) => void;
           setApproachPlayable?: (hex: { x: number; y: number } | null) => void;
           setPlayableSelected?: (hex: { x: number; y: number } | null) => void;
-          setRangeBandsPlayable?: (
-            centre: { x: number; y: number } | null,
-            normal: number,
-            max: number,
-            beyondCells?: { x: number; y: number }[],
-          ) => void;
           setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
           playMovementPath?: (
             actorKey: string,
@@ -770,31 +764,11 @@ export function LegionStage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hoverHex, armedActionId, legal, session]);
 
-  // DEC-7 range bands while a ranged attack is armed; threat shade on the hovered enemy.
+  // Threat shade on the hovered enemy. (DEC-7 range rings retired in W8/G3 —
+  // see BattlefieldScene note; penalty semantics ride the forecast card.)
   useEffect(() => {
     const scene = getBattlefieldScene();
     if (!scene) return;
-    const isRangedArm =
-      armedDef?.command === "attack" && activeActor && activeDef?.role === "ranged";
-    if (isRangedArm && activeActor) {
-      const head = activeActor.footprint[0]!;
-      const band =
-        activeDef?.range ??
-        activeActions.find((d) => d.command === "attack")?.range ??
-        null;
-      scene.setRangeBandsPlayable?.(
-        { x: head.col, y: head.row },
-        band?.normal ?? 12,
-        band?.max ?? 24,
-        (legal?.targets ?? [])
-          .filter((t) => t.rangeBand === "beyondNormal")
-          .flatMap((t) =>
-            (byKey.get(t.targetKey)?.footprint ?? []).map((f) => ({ x: f.col, y: f.row })),
-          ),
-      );
-    } else {
-      scene.setRangeBandsPlayable?.(null, 0, 0);
-    }
     if (armedDef?.command === "attack" && hoveredTarget) {
       const t = byKey.get(hoveredTarget.targetKey);
       const threatHeads =

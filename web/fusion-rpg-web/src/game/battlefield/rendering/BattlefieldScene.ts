@@ -193,7 +193,6 @@ export class BattlefieldScene extends Phaser.Scene {
   private legalG: Phaser.GameObjects.Graphics | null = null;
   private intentG: Phaser.GameObjects.Graphics | null = null;
   private approachG: Phaser.GameObjects.Graphics | null = null;
-  private rangeG: Phaser.GameObjects.Graphics | null = null;
   private threatG: Phaser.GameObjects.Graphics | null = null;
   private pendingSync: { actors: BattlefieldActorSync[]; selectedKey: string | null } | null = null;
   private pendingLegal: {
@@ -273,7 +272,6 @@ export class BattlefieldScene extends Phaser.Scene {
     }
     this.approachG?.clear();
     this.legalG?.clear();
-    this.rangeG?.clear();
     this.threatG?.clear();
     this.activeRing?.clear();
     this.selectionRing?.clear();
@@ -403,8 +401,6 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers.overlays.add(this.approachG);
     this.intentG = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.intentG);
-    this.rangeG = this.make.graphics({ x: 0, y: 0 }, false);
-    this.layers.overlays.add(this.rangeG);
     this.threatG = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.threatG);
     this.redrawLegal();
@@ -733,77 +729,11 @@ export class BattlefieldScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * DEC-7 range bands around the active shooter while ranged attack is armed:
-   * solid ring at normal range, dashed ring at max, centred on the firing hex.
-   * Hex-distance rings are drawn as polygon outlines through ring hex centres —
-   * a legible band, not a circle the hex grid would contradict.
-   */
-  setRangeBandsPlayable(
-    centre: { x: number; y: number } | null,
-    normal: number,
-    max: number,
-    beyondCells: { x: number; y: number }[] = [],
-  ): void {
-    if (!this.rangeG) return;
-    const g = this.rangeG;
-    g.clear();
-    if (!centre) return;
-    const ring = (radius: number, colour: number, dashed: boolean) => {
-      const field = this.geometry.fromPlayable(centre);
-      const c = this.geometry.hexToPixel(field);
-      const pts: Phaser.Math.Vector2[] = [];
-      const steps = Math.max(12, radius * 6);
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        // Hex-shaped ring: radius modulated by angle toward flat-top hex corners.
-        const sector = ((a + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6;
-        const rr = (radius * 58) / Math.max(0.45, Math.cos(sector));
-        pts.push(new Phaser.Math.Vector2(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr));
-      }
-      if (dashed) {
-        g.lineStyle(3, colour, 0.9);
-        for (let i = 0; i < pts.length - 1; i += 2) {
-          g.lineBetween(pts[i]!.x, pts[i]!.y, pts[i + 1]!.x, pts[i + 1]!.y);
-        }
-      } else {
-        g.lineStyle(3, colour, 1);
-        g.beginPath();
-        g.moveTo(pts[0]!.x, pts[0]!.y);
-        for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
-        g.strokePath();
-      }
-    };
-    ring(normal, VISUAL_TOKENS.rangeNormal, false);
-    if (max > normal) ring(max, VISUAL_TOKENS.rangePenalty, true);
-    // Penalty band as territory (W8/G3 redesign v2): hexes between normal and
-    // max range get an amber wash. Blind rounds 1-2 showed a bare ring line
-    // reads as an impassable boundary and a » marker reads as movement/danger;
-    // a target sitting INSIDE a washed band reads as "beyond normal, still in
-    // the extended zone" without any symbol to misread.
-    void beyondCells;
-    if (max > normal) {
-      const toAxial = (x: number, y: number) => ({ q: x - Math.floor(y / 2), r: y });
-      const cAxial = toAxial(centre.x, centre.y);
-      for (let y = 0; y <= 10; y++) {
-        for (let x = 0; x <= 14; x++) {
-          const a = toAxial(x, y);
-          const dq = a.q - cAxial.q;
-          const dr = a.r - cAxial.r;
-          const dist = (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
-          if (dist <= normal || dist > max) continue;
-          const field = this.geometry.fromPlayable({ x, y });
-          const pts = this.geometry
-            .polygon(field)
-            .map((pt) => new Phaser.Math.Vector2(pt.x, pt.y));
-          g.fillStyle(VISUAL_TOKENS.rangePenalty, 0.34);
-          g.fillPoints(pts, true);
-          g.lineStyle(2, VISUAL_TOKENS.rangePenalty, 0.6);
-          g.strokePoints(pts, true);
-        }
-      }
-    }
-  }
+  // Range rings RETIRED (W8/G3): three blind rounds (bare ring, chevron,
+  // amber territory) all scored 0/3 strict — the two-band penalty cannot be
+  // read from arcs alone. Penalty semantics ship on the forecast card
+  // (FAR SHOT chip + penalised hit chance) and red legal-target outlines.
+  // See REVIEW Addendum 6.
 
   /** Threat shade (VCMI hover lesson): tinted footprint of the hovered enemy
    * with claw-tick border marks; cleared with null. Playable coords in. */
