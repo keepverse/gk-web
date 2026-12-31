@@ -53,7 +53,8 @@ const PRESET = {
 /**
  * SC3 pack-generic control: the stage serves any pack with a legion corpus.
  * `?pack=` in the page URL (search or hash, same places as autostart) selects
- * it; absent means fantasy — the shipped default path stays byte-identical.
+ * it; absent means fantasy — the shipped default behaviour is unchanged (the
+ * units URL now carries explicit `pack=fantasy`, which the server defaults to).
  * The fantasy PRESET/default-army shortcut only exists for the fantasy pack;
  * other packs field armies through the deployment tray like any player would.
  */

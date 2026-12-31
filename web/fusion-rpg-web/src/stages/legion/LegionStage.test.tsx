@@ -31,7 +31,7 @@ vi.mock("@/game/battlefield/rendering/BattlefieldScene", () => ({
   BATTLEFIELD_SCENE_KEY: "legion-battlefield",
 }));
 
-import { LegionStage } from "./LegionStage";
+import { LegionStage, resolveLegionPackId } from "./LegionStage";
 
 /**
  * Shapes are the server's own live session responses (boot e2e, seed 42). Phaser is
@@ -165,4 +165,17 @@ describe("LegionStage (HUD Group A)", () => {
     const { getUiSettings } = await import("./legionUiSettings");
     expect(getUiSettings().defaultGridMode).toBe("interactive");
   }, 30_000);
+
+  it("resolves the legion pack id from search/hash with fantasy default (SC3)", () => {
+    window.history.pushState({}, "", "/legion.html");
+    expect(resolveLegionPackId()).toBe("fantasy");
+    window.history.pushState({}, "", "/legion.html?pack=fusion");
+    expect(resolveLegionPackId()).toBe("fusion");
+    window.history.pushState({}, "", "/legion.html#/legion-battle?pack=keepverse");
+    expect(resolveLegionPackId()).toBe("keepverse");
+    // Search wins over hash when both carry a pack (same precedence as autostart).
+    window.history.pushState({}, "", "/legion.html?pack=fusion#/legion-battle?pack=keepverse");
+    expect(resolveLegionPackId()).toBe("fusion");
+    window.history.pushState({}, "", "/legion.html");
+  });
 });

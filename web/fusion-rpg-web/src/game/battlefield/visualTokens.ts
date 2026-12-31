@@ -18,8 +18,6 @@ export const VISUAL_TOKENS = {
   overlayPath: 0xf5f0e1,
   stateDangerRetaliation: 0xe0483e,
   stateDangerLethal: 0xff3b30,
-  rangeNormal: 0x7bd88a,
-  rangePenalty: 0xffb347,
   surfacePanel: 0x0b0f14,
   textPrimary: 0xfef3c7,
 } as const;
@@ -52,8 +50,6 @@ export const VISUAL_TOKEN_CSS_VARS: Record<VisualTokenName, string> = {
   overlayPath: "--overlay-path",
   stateDangerRetaliation: "--state-danger-retaliation",
   stateDangerLethal: "--state-danger-lethal",
-  rangeNormal: "--range-normal",
-  rangePenalty: "--range-penalty",
   surfacePanel: "--surface-panel",
   textPrimary: "--text-primary",
 };
