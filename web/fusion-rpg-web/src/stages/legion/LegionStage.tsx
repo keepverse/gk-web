@@ -21,6 +21,15 @@ import {
   setMotionSettings,
   type MotionSettings,
 } from "@/game/battlefield/motionSettings";
+import {
+  getUiSettings,
+  onUiSettingsChange,
+  setUiSettings,
+  uiTextZoom,
+  type GridMode,
+  type LegionUiSettings,
+} from "./legionUiSettings";
+import { snapCursor, type ArrowDirection } from "./cursorSnap";
 
 /**
  * The legion stage — `#/legion-battle`. Keepverse's own army-battle surface.
@@ -67,6 +76,20 @@ export function LegionStage() {
   const [logOpen, setLogOpen] = useState(false);
   const [motion, setMotion] = useState<MotionSettings>(() => getMotionSettings());
   useEffect(() => onMotionSettingsChange(setMotion), []);
+  const [uiSettings, setUiSettingsState] = useState<LegionUiSettings>(() => getUiSettings());
+  useEffect(() => onUiSettingsChange(setUiSettingsState), []);
+  // Real container size for the forecast-card flip (T6.3): thresholds derive
+  // from this instead of assuming a 1400x1000 viewport.
+  const [containerSize, setContainerSize] = useState({ w: 1400, h: 1000 });
+  useEffect(() => {
+    const el = parentRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      setContainerSize({ w: el.clientWidth || 1400, h: el.clientHeight || 1000 });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -129,7 +152,7 @@ export function LegionStage() {
       .catch(() => {});
   }, [sceneReady]);
 
-  const [gridMode, setGridModeState] = useState<"hidden" | "interactive" | "tactical">("tactical");
+  const [gridMode, setGridModeState] = useState<GridMode>(() => getUiSettings().defaultGridMode);
   // Targeting chain state (BG3-PC, states spec S2–S6): armed action, locked intent,
   // hover hex, keyboard cursor. Inspect (inspectedKey) is independent of activation focus.
   const [armedActionId, setArmedActionId] = useState<string | null>(null);
@@ -209,7 +232,8 @@ export function LegionStage() {
     game.registry.set("onHexHovered", (h: { x: number; y: number } | null) => hexHoverRef.current(h));
     game.scene.start("legion-battlefield", {
       archetypes: archetypes.map((u) => ({ id: u.id, tier: u.tier, role: u.role, flying: u.flying })),
-      gridMode: "tactical",
+      // T6.3: a fresh scene starts in the player's persisted default grid mode.
+      gridMode: getUiSettings().defaultGridMode,
     });
   }, []);
 
@@ -218,7 +242,10 @@ export function LegionStage() {
     if (units.length > 0) void mountBattlefield(units);
   }, [units, mountBattlefield]);
 
-  const setGridMode = (mode: "hidden" | "interactive" | "tactical") => {
+  // User picks persist as the default for new battles (T6.3); internal
+  // arm-forcing passes persist:false so it never overwrites the player's default.
+  const setGridMode = (mode: GridMode, persist = true) => {
+    if (persist) setUiSettings({ defaultGridMode: mode });
     setGridModeState(mode);
     const game = gameRef.current;
     if (game) {
@@ -744,13 +771,13 @@ export function LegionStage() {
 
   // States spec F3 rule: while an action is armed the legal overlay must be visible —
   // arming forces grid mode up to at least interactive; disarming restores the setting.
-  const savedGridMode = useRef<typeof gridMode>("hidden");
+  const savedGridMode = useRef<GridMode>(getUiSettings().defaultGridMode);
   useEffect(() => {
     if (armedActionId && gridMode === "hidden") {
       savedGridMode.current = gridMode;
-      setGridMode("interactive");
+      setGridMode("interactive", false);
     } else if (!armedActionId && gridMode === "interactive" && savedGridMode.current === "hidden") {
-      setGridMode("hidden");
+      setGridMode("hidden", false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [armedActionId]);
@@ -767,7 +794,26 @@ export function LegionStage() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) return;
+      // Never steal keys from form fields or browser/OS shortcuts (Ctrl+Z undo,
+      // Cmd+Tab, ...) — the shell keymap only owns plain keystrokes (T6.1).
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       const k = e.key;
+      if (k === "z" || k === "Z") {
+        // T6.1: player-owned queue-strip toggle (persisted; battle state never
+        // auto-hides the strip — only this key or the Queue button flips it).
+        setUiSettings({ queueVisible: !getUiSettings().queueVisible });
+        return;
+      }
       if (k === "Tab" || k === "q" || k === "Q") {
         e.preventDefault();
         // Spec T7: cycling while an intent is locked cancels it (inspect is not activation).
@@ -792,15 +838,20 @@ export function LegionStage() {
         const base =
           kbCursor ??
           (activeActor ? { x: activeActor.footprint[0]!.col, y: activeActor.footprint[0]!.row } : { x: 7, y: 5 });
-        const d =
-          k === "ArrowLeft" ? { x: -1, y: 0 }
-          : k === "ArrowRight" ? { x: 1, y: 0 }
-          : k === "ArrowUp" ? { x: 0, y: -1 }
-          : { x: 0, y: 1 };
-        const next = {
-          x: Math.max(0, Math.min(14, base.x + d.x)),
-          y: Math.max(0, Math.min(10, base.y + d.y)),
-        };
+        const dir: ArrowDirection =
+          k === "ArrowLeft" ? "left"
+          : k === "ArrowRight" ? "right"
+          : k === "ArrowUp" ? "up"
+          : "down";
+        // T6.2: snap to the nearest stack/legal cell in that direction; the
+        // plain one-hex step remains only as the fallback when nothing is ahead.
+        const candidates: { x: number; y: number }[] = [];
+        for (const a of session?.actors ?? []) {
+          if (!a.survived) continue;
+          for (const f of a.footprint) candidates.push({ x: f.col, y: f.row });
+        }
+        for (const m of legal?.moves ?? []) candidates.push({ x: m.col, y: m.row });
+        const next = snapCursor(base, dir, candidates, { maxX: 14, maxY: 10 });
         setKbCursor(next);
         kbCursorRef.current = next;
         setHoverHex(next);
@@ -910,7 +961,12 @@ export function LegionStage() {
           style={{ cursor: canvasCursor }}
         />
 
-        <div className="pointer-events-none absolute inset-0">
+        {/* T6.3 text size scales this HUD overlay only (zoom); the Phaser canvas
+            sibling underneath is never scaled, so board framing is untouched. */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ zoom: uiTextZoom(uiSettings.textSize) }}
+        >
           {/* Top-left: title + round/active */}
           <div className="pointer-events-auto absolute left-3 top-3 max-w-sm rounded-md border border-amber-200/30 bg-black/55 p-3 shadow-xl backdrop-blur-sm">
             <h1 className="text-lg text-amber-100">{_(msg`Legion Battle (fantasy pack)`)}</h1>
@@ -1001,8 +1057,9 @@ export function LegionStage() {
             )}
           </div>
 
-          {/* Top-center: turn-order strip */}
-          {session !== null && (
+          {/* Top-center: turn-order strip (T6.1: hidden only when the player
+              toggled it off with Z / the Queue button — never by battle state) */}
+          {session !== null && uiSettings.queueVisible && (
             <div
               className="pointer-events-auto absolute left-1/2 top-3 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm"
               data-testid="legion-turn-strip"
@@ -1321,17 +1378,42 @@ export function LegionStage() {
             forecastTarget &&
             (() => {
               const t = forecastTarget;
+              // T6.3: flip thresholds derive from the real container size (card is
+              // w-64 = 256px); positions are divided by the HUD zoom so the card
+              // still lands on the anchor pixel when text size is enlarged.
+              const zoom = uiTextZoom(uiSettings.textSize);
+              // Keyboard hover (cursor == hover hex, no pointer involved) anchors
+              // to the cursor hex like the S6 lock does; mouse hover keeps the
+              // pointer anchor. Without this a keyboard-only forecast sits at (0,0).
+              const kbAnchor =
+                !pinnedTarget &&
+                kbCursor &&
+                hoverHex &&
+                kbCursor.x === hoverHex.x &&
+                kbCursor.y === hoverHex.y
+                  ? getBattlefieldScene()?.hexToScreen?.(kbCursor)
+                  : null;
+              const anchorX = pinnedTarget
+                ? (pinnedCardPos?.x ?? mousePos.x)
+                : (kbAnchor?.x ?? mousePos.x);
+              const anchorY = pinnedTarget
+                ? (pinnedCardPos?.y ?? mousePos.y)
+                : (kbAnchor?.y ?? mousePos.y);
+              const cardW = 256;
+              const cardH = 176;
+              const gap = 16;
+              const edge = 8;
+              let leftPx = anchorX + gap;
+              if (leftPx + cardW > containerSize.w - edge) leftPx = anchorX - gap - cardW;
+              let topPx = anchorY + gap;
+              if (topPx + cardH > containerSize.h - edge) topPx = anchorY - gap - cardH;
               return (
                 <div
                   data-testid="legion-forecast"
                   className="pointer-events-none absolute z-30 w-64 rounded-md border border-red-300/60 bg-black/80 p-3 text-sm shadow-2xl backdrop-blur-sm"
                   style={{
-                    left: (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) > 1120
-                      ? (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) - 280
-                      : (pinnedTarget ? (pinnedCardPos?.x ?? mousePos.x) : mousePos.x) + 16,
-                    top: (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) > 800
-                      ? (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) - 190
-                      : (pinnedTarget ? (pinnedCardPos?.y ?? mousePos.y) : mousePos.y) + 16,
+                    left: Math.max(edge, leftPx) / zoom,
+                    top: Math.max(edge, topPx) / zoom,
                   }}
                 >
                   <div className="font-semibold text-amber-50">
@@ -1381,6 +1463,7 @@ export function LegionStage() {
                 <div>Enter: {_(msg`confirm`)} · Esc / right-click: {_(msg`step back`)}</div>
                 <div>{_(msg`Click hex`)}: {_(msg`inspect (double-click centres)`)}</div>
                 <div>Arrows: {_(msg`move cursor`)} · C: {_(msg`centre on active stack`)}</div>
+                <div>Z: {_(msg`toggle queue strip`)}</div>
                 <div className="mt-2 border-t border-amber-200/20 pt-2" data-testid="legion-motion-settings">
                   <div className="flex items-center justify-between gap-2">
                     <span>{_(msg`Animation speed`)}</span>
@@ -1421,6 +1504,63 @@ export function LegionStage() {
                     />
                   </label>
                 </div>
+                <div className="mt-2 border-t border-amber-200/20 pt-2" data-testid="legion-ui-settings">
+                  <label className="flex cursor-pointer items-center justify-between gap-2">
+                    <span>{_(msg`Queue strip`)} (Z)</span>
+                    <input
+                      type="checkbox"
+                      data-testid="legion-ui-queue"
+                      checked={uiSettings.queueVisible}
+                      onChange={(e) => setUiSettings({ queueVisible: e.target.checked })}
+                    />
+                  </label>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <span>{_(msg`Text size`)}</span>
+                    <span className="flex gap-1">
+                      {(
+                        [
+                          ["standard", msg`Standard`],
+                          ["large", msg`Large`],
+                          ["xlarge", msg`Extra large`],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          data-testid={`legion-ui-textsize-${value}`}
+                          onClick={() => setUiSettings({ textSize: value })}
+                          className={`rounded-sm border px-1.5 py-0.5 ${
+                            uiSettings.textSize === value
+                              ? "border-amber-300 bg-amber-500/70 text-black"
+                              : "border-amber-200/30 text-amber-100/80"
+                          }`}
+                        >
+                          {_(label)}
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <span>{_(msg`Default grid`)}</span>
+                    <span className="flex gap-1">
+                      {(["hidden", "interactive", "tactical"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          data-testid={`legion-ui-gridmode-${mode}`}
+                          onClick={() => setGridMode(mode)}
+                          className={`rounded-sm border px-1.5 py-0.5 ${
+                            uiSettings.defaultGridMode === mode
+                              ? "border-amber-300 bg-amber-500/70 text-black"
+                              : "border-amber-200/30 text-amber-100/80"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
             <div className="flex items-center gap-2 rounded-md border border-amber-200/30 bg-black/55 px-2 py-1.5 shadow-xl backdrop-blur-sm">
@@ -1431,6 +1571,20 @@ export function LegionStage() {
                 className="rounded-sm border border-amber-200/30 px-2 py-1 text-xs text-amber-100/80"
               >
                 ?
+              </button>
+              <button
+                type="button"
+                data-testid="legion-queue-toggle"
+                aria-pressed={uiSettings.queueVisible}
+                title={`${_(msg`Queue strip`)} (Z)`}
+                onClick={() => setUiSettings({ queueVisible: !uiSettings.queueVisible })}
+                className={`rounded-sm border px-2 py-1 text-xs ${
+                  uiSettings.queueVisible
+                    ? "border-amber-300 bg-amber-500/70 text-black"
+                    : "border-amber-200/30 text-amber-100/80"
+                }`}
+              >
+                ☰ {_(msg`Queue`)}
               </button>
               {(["hidden", "interactive", "tactical"] as const).map((mode) => (
                 <button
