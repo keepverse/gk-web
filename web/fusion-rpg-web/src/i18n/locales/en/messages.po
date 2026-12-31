@@ -48,7 +48,7 @@ msgstr "A short warning before your first lawn"
 msgid "onboarding.reveal.ack.title"
 msgstr "Acknowledge this reward"
 
-#: src/stages/legion/LegionStage.tsx:1031
+#: src/stages/legion/LegionStage.tsx:1089
 msgid "Active"
 msgstr "Active"
 
@@ -62,11 +62,11 @@ msgstr "Anchor the lawn"
 msgid "scene.rift-prologue.beat4.teaching"
 msgstr "Anchor the lawn now. The wider Rift waits beyond your first victory."
 
-#: src/stages/legion/LegionStage.tsx:1532
+#: src/stages/legion/LegionStage.tsx:1615
 msgid "Animation speed"
 msgstr "Animation speed"
 
-#: src/stages/legion/LegionStage.tsx:1525
+#: src/stages/legion/LegionStage.tsx:1608
 msgid "arm action"
 msgstr "arm action"
 
@@ -75,7 +75,7 @@ msgstr "arm action"
 msgid "story-scene.sprite.hint"
 msgstr "art not yet authored"
 
-#: src/stages/legion/LegionStage.tsx:1323
+#: src/stages/legion/LegionStage.tsx:1405
 msgid "Back to deployment"
 msgstr "Back to deployment"
 
@@ -98,19 +98,27 @@ msgstr "Board layers arrive with a later pass — this one exists to prove they 
 msgid "Board panel"
 msgstr "Board panel"
 
-#: src/stages/legion/LegionStage.tsx:1561
+#: src/stages/legion/LegionStage.tsx:1644
 msgid "Centre camera on active stack"
 msgstr "Centre camera on active stack"
 
-#: src/stages/legion/LegionStage.tsx:1528
+#: src/stages/legion/LegionStage.tsx:1611
 msgid "centre on active stack"
 msgstr "centre on active stack"
 
-#: src/stages/legion/LegionStage.tsx:1527
+#: src/stages/legion/LegionStage.tsx:1176
+msgid "click a hex in the two left columns (Esc cancels)"
+msgstr "click a hex in the two left columns (Esc cancels)"
+
+#: src/stages/legion/LegionStage.tsx:1119
+msgid "Click a hex in the two left columns to place this stack"
+msgstr "Click a hex in the two left columns to place this stack"
+
+#: src/stages/legion/LegionStage.tsx:1610
 msgid "Click hex"
 msgstr "Click hex"
 
-#: src/stages/legion/LegionStage.tsx:1526
+#: src/stages/legion/LegionStage.tsx:1609
 msgid "confirm"
 msgstr "confirm"
 
@@ -124,15 +132,15 @@ msgstr "Containment can save a world—or cut it away."
 msgid "story-scene.chrome.bypass"
 msgstr "Continue to lawn"
 
-#: src/stages/legion/LegionStage.tsx:1525
+#: src/stages/legion/LegionStage.tsx:1608
 msgid "cycle stacks"
 msgstr "cycle stacks"
 
-#: src/stages/legion/LegionStage.tsx:1092
+#: src/stages/legion/LegionStage.tsx:1160
 msgid "Default army"
 msgstr "Default army"
 
-#: src/stages/legion/LegionStage.tsx:1607
+#: src/stages/legion/LegionStage.tsx:1690
 msgid "Default grid"
 msgstr "Default grid"
 
@@ -145,11 +153,11 @@ msgstr "Defend the lawn. A settled victory earns Souls and opens {lead_summoner_
 msgid "Delve"
 msgstr "Delve"
 
-#: src/stages/legion/LegionStage.tsx:1523
+#: src/stages/legion/LegionStage.tsx:1606
 msgid "Drag"
 msgstr "Drag"
 
-#: src/stages/legion/LegionStage.tsx:1097
+#: src/stages/legion/LegionStage.tsx:1165
 msgid "Enemy preview"
 msgstr "Enemy preview"
 
@@ -158,7 +166,7 @@ msgstr "Enemy preview"
 msgid "onboarding.reveal.body.species"
 msgstr "Every ordinary creature in this lawn run now benefits from your empire’s species progression."
 
-#: src/stages/legion/LegionStage.tsx:1587
+#: src/stages/legion/LegionStage.tsx:1670
 msgid "Extra large"
 msgstr "Extra large"
 
@@ -167,19 +175,19 @@ msgstr "Extra large"
 msgid "onboarding.reveal.ack"
 msgstr "Got it"
 
-#: src/stages/legion/LegionStage.tsx:1527
+#: src/stages/legion/LegionStage.tsx:1610
 msgid "inspect (double-click centres)"
 msgstr "inspect (double-click centres)"
 
-#: src/stages/legion/LegionStage.tsx:1586
+#: src/stages/legion/LegionStage.tsx:1669
 msgid "Large"
 msgstr "Large"
 
-#: src/stages/legion/LegionStage.tsx:1023
+#: src/stages/legion/LegionStage.tsx:1081
 msgid "Legion Battle"
 msgstr "Legion Battle"
 
-#: src/stages/legion/LegionStage.tsx:1022
+#: src/stages/legion/LegionStage.tsx:1080
 msgid "Legion Battle (fantasy pack)"
 msgstr "Legion Battle (fantasy pack)"
 
@@ -188,7 +196,7 @@ msgstr "Legion Battle (fantasy pack)"
 msgid "onboarding.reveal.loading"
 msgstr "Loading your first rewards…"
 
-#: src/stages/legion/LegionStage.tsx:1528
+#: src/stages/legion/LegionStage.tsx:1611
 msgid "move cursor"
 msgstr "move cursor"
 
@@ -207,9 +215,13 @@ msgstr "Next"
 msgid "onboarding.reveal.open.sheet"
 msgstr "Open Dave’s sheet"
 
-#: src/stages/legion/LegionStage.tsx:1523
+#: src/stages/legion/LegionStage.tsx:1606
 msgid "pan camera"
 msgstr "pan camera"
+
+#: src/stages/legion/LegionStage.tsx:1175
+msgid "Placing"
+msgstr "Placing"
 
 #. js-lingui-explicit-id
 #: src/stages/sanctum/OnboardingReveal.tsx:45
@@ -220,16 +232,16 @@ msgstr "Progress unlocked"
 msgid "Proves a panel can open here without disturbing the board"
 msgstr "Proves a panel can open here without disturbing the board"
 
-#: src/stages/legion/LegionStage.tsx:1650
+#: src/stages/legion/LegionStage.tsx:1733
 msgid "Queue"
 msgstr "Queue"
 
-#: src/stages/legion/LegionStage.tsx:1572
-#: src/stages/legion/LegionStage.tsx:1642
+#: src/stages/legion/LegionStage.tsx:1655
+#: src/stages/legion/LegionStage.tsx:1725
 msgid "Queue strip"
 msgstr "Queue strip"
 
-#: src/stages/legion/LegionStage.tsx:1552
+#: src/stages/legion/LegionStage.tsx:1635
 msgid "Reduced motion"
 msgstr "Reduced motion"
 
@@ -243,11 +255,11 @@ msgstr "Retry"
 msgid "story-scene.chrome.retry"
 msgstr "Retry"
 
-#: src/stages/legion/LegionStage.tsx:1027
+#: src/stages/legion/LegionStage.tsx:1085
 msgid "Round"
 msgstr "Round"
 
-#: src/stages/legion/LegionStage.tsx:1273
+#: src/stages/legion/LegionStage.tsx:1353
 msgid "Rounds"
 msgstr "Rounds"
 
@@ -280,11 +292,11 @@ msgstr "Skip"
 msgid "story-scene.chrome.skip"
 msgstr "Skip intro"
 
-#: src/stages/legion/LegionStage.tsx:1585
+#: src/stages/legion/LegionStage.tsx:1668
 msgid "Standard"
 msgstr "Standard"
 
-#: src/stages/legion/LegionStage.tsx:1083
+#: src/stages/legion/LegionStage.tsx:1151
 msgid "Start battle"
 msgstr "Start battle"
 
@@ -293,7 +305,7 @@ msgstr "Start battle"
 msgid "scene.rift-prologue.beat1.teaching"
 msgstr "Start from something familiar—and worth protecting."
 
-#: src/stages/legion/LegionStage.tsx:1526
+#: src/stages/legion/LegionStage.tsx:1609
 msgid "step back"
 msgstr "step back"
 
@@ -302,7 +314,7 @@ msgstr "step back"
 msgid "scene.rift-prologue.beat2.line"
 msgstr "Temporal signal unstable."
 
-#: src/stages/legion/LegionStage.tsx:1581
+#: src/stages/legion/LegionStage.tsx:1664
 msgid "Text size"
 msgstr "Text size"
 
@@ -334,7 +346,7 @@ msgstr "This layer arrives with a later pass."
 msgid "onboarding.reveal.body.default"
 msgstr "This reward is saved automatically and is ready on your commander sheet."
 
-#: src/stages/legion/LegionStage.tsx:1529
+#: src/stages/legion/LegionStage.tsx:1612
 msgid "toggle queue strip"
 msgstr "toggle queue strip"
 
@@ -348,8 +360,8 @@ msgstr "Uh-oh. That lawn is doing the wrong kind of wobbly."
 msgid "scene.rift-prologue.beat3.line"
 msgstr "UNSTABLE SECTOR. QUARANTINE PENDING."
 
-#: src/stages/legion/LegionStage.tsx:1030
-#: src/stages/legion/LegionStage.tsx:1270
+#: src/stages/legion/LegionStage.tsx:1088
+#: src/stages/legion/LegionStage.tsx:1350
 msgid "Victor"
 msgstr "Victor"
 
@@ -363,7 +375,7 @@ msgstr "We couldn’t load your first rewards."
 msgid "story-scene.chrome.ackFailed"
 msgstr "We couldn't save that just now — try again next time, or carry on to the lawn."
 
-#: src/stages/legion/LegionStage.tsx:1524
+#: src/stages/legion/LegionStage.tsx:1607
 msgid "Wheel"
 msgstr "Wheel"
 
@@ -377,6 +389,6 @@ msgstr "Win a run to meet {lead_summoner_article, select, definite {the } other 
 msgid "onboarding.reveal.title.species"
 msgstr "Your empire is learning"
 
-#: src/stages/legion/LegionStage.tsx:1524
+#: src/stages/legion/LegionStage.tsx:1607
 msgid "zoom"
 msgstr "zoom"

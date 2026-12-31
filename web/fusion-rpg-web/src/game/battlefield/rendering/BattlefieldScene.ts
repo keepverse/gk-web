@@ -194,6 +194,7 @@ export class BattlefieldScene extends Phaser.Scene {
   private intentG: Phaser.GameObjects.Graphics | null = null;
   private approachG: Phaser.GameObjects.Graphics | null = null;
   private threatG: Phaser.GameObjects.Graphics | null = null;
+  private deployG: Phaser.GameObjects.Graphics | null = null;
   private pendingSync: { actors: BattlefieldActorSync[]; selectedKey: string | null } | null = null;
   private pendingLegal: {
     moves: { x: number; y: number }[];
@@ -287,6 +288,7 @@ export class BattlefieldScene extends Phaser.Scene {
     this.approachG?.clear();
     this.legalG?.clear();
     this.threatG?.clear();
+    this.deployG?.clear();
     this.activeRing?.clear();
     this.selectionRing?.clear();
     this.prevPositions.clear();
@@ -417,6 +419,8 @@ export class BattlefieldScene extends Phaser.Scene {
     this.layers.overlays.add(this.intentG);
     this.threatG = this.make.graphics({ x: 0, y: 0 }, false);
     this.layers.overlays.add(this.threatG);
+    this.deployG = this.make.graphics({ x: 0, y: 0 }, false);
+    this.layers.overlays.add(this.deployG);
     this.redrawLegal();
     if (this.pendingLegal) {
       const pending = this.pendingLegal;
@@ -748,6 +752,34 @@ export class BattlefieldScene extends Phaser.Scene {
   // read from arcs alone. Penalty semantics ship on the forecast card
   // (FAR SHOT chip + penalised hit chance) and red legal-target outlines.
   // See REVIEW Addendum 6.
+
+  /**
+   * Deployment ghost (T9.5 click-place): hexagon outline at the hovered hex —
+   * amber solid when the placement is legal (own columns, footprint fits, free),
+   * red with a diagonal slash when it is not. The server placement contract
+   * remains the final validator; this layer only previews the same rules.
+   */
+  setDeployGhostPlayable(hex: { x: number; y: number } | null, valid: boolean): void {
+    if (!this.deployG) return;
+    const g = this.deployG;
+    g.clear();
+    if (!hex) return;
+    const field = this.geometry.fromPlayable(hex);
+    const c = this.geometry.hexToPixel(field);
+    const pts = this.geometry.polygon(field).map((pt) => {
+      const dx = pt.x - c.x;
+      const dy = pt.y - c.y;
+      return new Phaser.Math.Vector2(c.x + dx * 1.06, c.y + dy * 1.06);
+    });
+    if (valid) {
+      g.lineStyle(3, VISUAL_TOKENS.stateIntent, 1);
+      g.strokePoints(pts, true);
+    } else {
+      g.lineStyle(3, VISUAL_TOKENS.overlayLegalTarget, 1);
+      g.strokePoints(pts, true);
+      g.lineBetween(c.x - 20, c.y + 20, c.x + 20, c.y - 20);
+    }
+  }
 
   /** Threat shade (VCMI hover lesson): tinted footprint of the hovered enemy
    * with claw-tick border marks; cleared with null. Playable coords in. */

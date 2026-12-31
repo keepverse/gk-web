@@ -93,6 +93,16 @@ export function LegionStage() {
   const [deployCounts, setDeployCounts] = useState<Record<string, number>>(() =>
     packId === "fantasy" ? { ...DEPLOY_DEFAULTS } : {},
   );
+  // T9.5 click-place deployment: the tray stack currently being placed by hand
+  // and the chosen heads per squad stack index (absent = default row head).
+  const [placingUnitId, setPlacingUnitId] = useState<string | null>(null);
+  const [deployHeads, setDeployHeads] = useState<Record<number, { x: number; y: number }>>({});
+  const changeDeployCount = (unitId: string, next: number) => {
+    setDeployCounts((c) => ({ ...c, [unitId]: next }));
+    // Stack indices shift when the fielded set changes: chosen heads reset.
+    setDeployHeads({});
+    if (next <= 0 && placingUnitId === unitId) setPlacingUnitId(null);
+  };
   // Real starting counts of the live session (M2): HP bars and casualty bars must
   // divide by what was actually fielded, never by PRESET lengths.
   const startCountsRef = useRef<Map<string, number>>(new Map());
@@ -215,6 +225,7 @@ export function LegionStage() {
           setApproachPlayable?: (hex: { x: number; y: number } | null) => void;
           setPlayableSelected?: (hex: { x: number; y: number } | null) => void;
           setThreatPlayable?: (cells: { x: number; y: number }[] | null) => void;
+          setDeployGhostPlayable?: (hex: { x: number; y: number } | null, valid: boolean) => void;
           playMovementPath?: (
             actorKey: string,
             pathHeads: { x: number; y: number }[],
@@ -406,7 +417,12 @@ export function LegionStage() {
     }
     // Placement heads: squad stacks down rows 1.. in column 0, wave preview mirrored.
     const placements = [
-      ...squad.map((_, i) => ({ side: "squad", stackIndex: i, head: { col: 0, row: 1 + i } })),
+      ...squad.map((_, i) => ({
+        side: "squad",
+        stackIndex: i,
+        // T9.5: player-chosen head when click-placed, else the default row head.
+        head: deployHeads[i] ? { col: deployHeads[i].x, row: deployHeads[i].y } : { col: 0, row: 1 + i },
+      })),
       ...waveArmy.map((_, i) => ({ side: "wave", stackIndex: i, head: { col: 14, row: 1 + i } })),
     ];
     setBusy(true);
@@ -437,7 +453,7 @@ export function LegionStage() {
     } finally {
       setBusy(false);
     }
-  }, [applyState, deployCounts, playOutcomes, waveArmy, packId]);
+  }, [applyState, deployCounts, deployHeads, playOutcomes, waveArmy, packId]);
 
   const startBattle = useCallback(async () => {
     // The PRESET shortcut is fantasy-pack content; other packs start via the tray.
@@ -577,6 +593,29 @@ export function LegionStage() {
     }
     return cells;
   };
+  // T9.5 deployment validity (mirrors the server T5.1 contract for preview only):
+  // whole footprint inside the squad two columns (cols 0..1), on-board, and free
+  // of every other stack's chosen/default head footprint.
+  const deploySquadIdsNow = () =>
+    Object.entries(deployCounts)
+      .filter(([, n]) => n > 0)
+      .map(([unitId]) => unitId);
+  const isDeployHexValid = (hex: { x: number; y: number }, unitId: string) => {
+    const def = units.find((u) => u.id === unitId);
+    const cells = footprintCellsOf(hex, def, "squad");
+    if (cells.some((c) => c.x < 0 || c.x > 1 || c.y < 0 || c.y > 10)) return false;
+    const ids = deploySquadIdsNow();
+    const selfIdx = ids.indexOf(unitId);
+    const occupied = new Set<string>();
+    ids.forEach((id, j) => {
+      if (j === selfIdx) return;
+      const h = deployHeads[j] ?? { x: 0, y: 1 + j };
+      for (const c of footprintCellsOf(h, units.find((u) => u.id === id), "squad")) {
+        occupied.add(`${c.x},${c.y}`);
+      }
+    });
+    return !cells.some((c) => occupied.has(`${c.x},${c.y}`));
+  };
   const approachFor = (targetKey: string) => {
     const target = byKey.get(targetKey);
     if (!target || !legal || !activeActor) return null;
@@ -679,7 +718,10 @@ export function LegionStage() {
     );
   };
   const cancelOneStep = () => {
-    if (intentDest || intentTargetKey) {
+    if (!session && placingUnitId) {
+      setPlacingUnitId(null);
+      setHint(null);
+    } else if (intentDest || intentTargetKey) {
       applyIntent(null, null);
       setHint("Intent cancelled — pick a target or press Esc to disarm");
     } else if (armedActionId) {
@@ -696,7 +738,23 @@ export function LegionStage() {
     hex: { x: number; y: number } | null,
     source: "mouse" | "keyboard" = "mouse",
   ) => {
-    if (!hex || !session || session.isFinished || busy) return;
+    if (!hex) return;
+    // T9.5 deployment click-place: before any session exists, a click sets the
+    // placing stack's head when the ghost says valid; invalid clicks refuse by
+    // hint and change nothing (server re-validates at Start regardless).
+    if (!session && placingUnitId) {
+      if (busy) return;
+      if (isDeployHexValid(hex, placingUnitId)) {
+        const idx = deploySquadIdsNow().indexOf(placingUnitId);
+        if (idx >= 0) setDeployHeads((h) => ({ ...h, [idx]: hex }));
+        setPlacingUnitId(null);
+        setHint(null);
+      } else {
+        nope("Can't deploy there — pick a free hex in the two left columns");
+      }
+      return;
+    }
+    if (!session || session.isFinished || busy) return;
     const key = stackAt(hex);
     if (armedDef) {
       if (armedDef.command === "move") {
@@ -785,6 +843,18 @@ export function LegionStage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [armedActionId, hoverHex, legal, session]);
 
+  // T9.5 deployment ghost follows the hovered hex while a stack is being placed.
+  useEffect(() => {
+    const scene = getBattlefieldScene();
+    if (!scene?.setDeployGhostPlayable) return;
+    if (!session && placingUnitId && hoverHex) {
+      scene.setDeployGhostPlayable(hoverHex, isDeployHexValid(hoverHex, placingUnitId));
+    } else {
+      scene.setDeployGhostPlayable(null, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, placingUnitId, hoverHex, deployCounts, deployHeads, units]);
+
   // States spec F3 rule: while an action is armed the legal overlay must be visible —
   // arming forces grid mode up to at least interactive; disarming restores the setting.
   // Restore reads the persisted default at disarm time — never a mount-time ref:
@@ -865,11 +935,15 @@ export function LegionStage() {
       } else if (k === "c" || k === "C") {
         if (session?.activeKey) getBattlefieldScene()?.centerOnActor?.(session.activeKey);
       } else if (k.startsWith("Arrow")) {
-        if (!session) return;
+        if (!session && !placingUnitId) return;
         e.preventDefault();
         const base =
           kbCursor ??
-          (activeActor ? { x: activeActor.footprint[0]!.col, y: activeActor.footprint[0]!.row } : { x: 7, y: 5 });
+          (activeActor
+            ? { x: activeActor.footprint[0]!.col, y: activeActor.footprint[0]!.row }
+            : placingUnitId
+              ? { x: 0, y: 1 }
+              : { x: 7, y: 5 });
         const dir: ArrowDirection =
           k === "ArrowLeft" ? "left"
           : k === "ArrowRight" ? "right"
@@ -1027,28 +1101,38 @@ export function LegionStage() {
                           n > 0
                             ? "border-amber-300 bg-amber-500/70 text-black"
                             : "border-amber-200/30 text-amber-100/80"
-                        }`}
+                        } ${placingUnitId === u.id ? "ring-2 ring-amber-100" : ""}`}
                         title={`${u.name} · T${u.tier} · ${u.role}${u.flying ? " · flying" : ""}`}
                       >
                         <button
                           type="button"
                           aria-label={`− ${u.name}`}
                           disabled={n <= 0}
-                          onClick={() =>
-                            setDeployCounts((c) => ({ ...c, [u.id]: Math.max(0, n - 1) }))
-                          }
+                          onClick={() => changeDeployCount(u.id, Math.max(0, n - 1))}
                         >
                           −
                         </button>
-                        <span className="min-w-24 text-center">
+                        <button
+                          type="button"
+                          data-testid={`legion-deploy-pick-${u.id}`}
+                          aria-pressed={placingUnitId === u.id}
+                          title={_(msg`Click a hex in the two left columns to place this stack`)}
+                          onClick={() => {
+                            if (n <= 0) {
+                              changeDeployCount(u.id, 1);
+                              setPlacingUnitId(u.id);
+                            } else {
+                              setPlacingUnitId((cur) => (cur === u.id ? null : u.id));
+                            }
+                          }}
+                          className={`min-w-24 text-center ${placingUnitId === u.id ? "font-bold underline" : ""}`}
+                        >
                           {n > 0 ? `${u.name} ×${n}` : u.name}
-                        </span>
+                        </button>
                         <button
                           type="button"
                           aria-label={`+ ${u.name}`}
-                          onClick={() =>
-                            setDeployCounts((c) => ({ ...c, [u.id]: n + 1 }))
-                          }
+                          onClick={() => changeDeployCount(u.id, n + 1)}
                         >
                           +
                         </button>
@@ -1086,6 +1170,17 @@ export function LegionStage() {
                     )
                     .join(" · ")}
                 </p>
+                {placingUnitId !== null && (
+                  <p className="mt-1 text-[11px] font-semibold text-amber-200" data-testid="legion-deploy-placing">
+                    {_(msg`Placing`)} {units.find((u) => u.id === placingUnitId)?.name ?? placingUnitId} —{" "}
+                    {_(msg`click a hex in the two left columns (Esc cancels)`)}
+                  </p>
+                )}
+                {hint !== null && (
+                  <p role="alert" className="mt-1 text-[11px] text-red-200">
+                    {hint}
+                  </p>
+                )}
               </div>
             )}
             {error !== null && (
@@ -1298,6 +1393,8 @@ export function LegionStage() {
                   kbCursorRef.current = null;
                   setHoverHex(null);
                   setInspectedKey(null);
+                  setPlacingUnitId(null);
+                  setHint(null);
                   getBattlefieldScene()?.resetBattleState?.();
                   getBattlefieldScene()?.setIntentPlayable?.(null);
                   getBattlefieldScene()?.setApproachPlayable?.(null);
