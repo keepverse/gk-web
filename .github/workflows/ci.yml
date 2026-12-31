@@ -45,17 +45,17 @@ jobs:
           repository: keepverse/gk-core
           path: gk-core
 
-      # gk-data is PRIVATE and stays private (A4). It is checked out with a token rather than
-      # vendored, and the absence of that token is a NAMED failure below - never a skipped step,
+      # gk-data is PRIVATE and stays private (A4). It is checked out with a key rather than
+      # vendored, and the absence of that key is a NAMED failure below - never a skipped step,
       # because src/i18n/leadNames.ts imports @gk-data at build time and a job that quietly
       # tested less than it claims to is precisely the failure this gate exists to prevent.
-      - name: Refuse without the private-data token
+      - name: Refuse without the private-data key
         shell: pwsh
         env:
-          TOKEN: ${{ secrets.KEEPVERSE_DATA_TOKEN }}
+          DATA_KEY: ${{ secrets.KEEPVERSE_DATA_SSH_KEY }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:TOKEN)) {
-            throw ("gk-web CI needs secrets.KEEPVERSE_DATA_TOKEN to check out the private " +
+          if ([string]::IsNullOrWhiteSpace($env:DATA_KEY)) {
+            throw ("gk-web CI needs secrets.KEEPVERSE_DATA_SSH_KEY to check out the private " +
                    "gk-data pack: src/i18n/leadNames.ts imports @gk-data/data/seed/narrative/" +
                    "_registry/names.en.v1.json, so neither `npm test` nor `npm run build` can run " +
                    "without it. This gate fails closed rather than skipping.")
@@ -65,7 +65,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: keepverse/gk-data
-          token: ${{ secrets.KEEPVERSE_DATA_TOKEN }}
+          # A read-only deploy key of gk-data: it opens that one repository and cannot push.
+          ssh-key: ${{ secrets.KEEPVERSE_DATA_SSH_KEY }}
+          persist-credentials: false
           path: gk-data
 
       - name: Setup Node
