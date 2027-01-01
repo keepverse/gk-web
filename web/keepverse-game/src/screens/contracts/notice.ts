@@ -1,5 +1,5 @@
-import { attributeArtOf, dagger, itemImage, nail, shaded, tack, twistArtOf } from '#art';
-import { changeLine, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
+import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, tack, twistArtOf } from '#art';
+import { changeLine, elementOf, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
 import type { ContractView, Fact, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
@@ -14,9 +14,12 @@ function scores(foe: Foe, hero: HeroView): HTMLElement | null {
   return points.length ? h('p', { class: 'scores' }, ...points) : null;
 }
 /** The captain beyond its kind: what it is like, and anything else the rules tell of it. */
-function captain(foe: Foe): HTMLElement {
+function captain(foe: Foe, hero: HeroView): HTMLElement {
+  // A skill is known by its seal, as on the hero's own page.
+  const seal = (name: string) => { const s = hero.skills.find(x => x.name === name); return s ? h('i', { class: 'seal', style: `--at:${elementOf(s.tags).ink}`, title: `${s.name}. ${s.text}` }, svg(iconOf(s.id, s.tags)), h('span', { class: 'sr' }, s.name)) : h('span', null, name); };
   return h('div', { class: 'captain' }, ...told(foe, 'trait').map(f => { const [name, means] = halves(f.value); return h('p', null, h('b', null, name), means); }),
-    ...foe.facts.filter(f => f.kind === 'skills' || f.kind === 'nodes' || f.kind === null).map(f => h('p', null, h('b', null, f.name), f.value)));
+    ...told(foe, 'skills').map(f => h('p', { class: 'seals' }, h('b', null, f.name), ...f.value.split(', ').map(seal))),
+    ...foe.facts.filter(f => f.kind === 'nodes' || f.kind === null).map(f => h('p', { class: 'nodes', title: f.value }, h('b', null, f.name), f.value)));
 }
 
 /** The reward: what it is, what the captain does to you with it, what it would change on this hero now, what of it would sleep, and what it would replace. */
@@ -46,7 +49,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say,
       h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null),
       h('div', { class: 'tell', id: `notice${i}` },
         h('ul', { class: 'foes' }, ...[...c.foes].sort((a, b) => Number(b.elite) - Number(a.elite)).map(f => h('li', { class: f.elite ? 'elite' : null }, f.bodies > 1 ? h('b', null, `${f.bodies}`) : null, f.name, f.late ? h('small', null, say('contracts.late', { n: f.late })) : null))),
-        elite ? captain(elite) : null,
+        elite ? captain(elite, hero) : null,
         h('p', { class: 'begin' }, h('b', null, c.opening.name), c.opening.text),
         ...c.twists.map(t => h('p', { class: 'twist' }, svg(twistArtOf(t.id)), h('span', null, h('b', null, t.name), t.text))),
         prize(c, elite, hero, say)),
