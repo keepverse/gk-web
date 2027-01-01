@@ -51,7 +51,8 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **An attribute:** one record in `attributes.ts`: seal, inks, wood of its arm, and who moves when a point goes in.
 - **A tree node:** an emblem and its rank in `nodes.ts`. Without them it is a plain leaf.
 - **A land or an hour:** `places.ts`, chosen by the words of a contract's title, the same on the board and in the fight.
-- **A screen with a board:** put `boardCss` before its own styles, add the layers it wants to a `Stage`, and give `Pointing` a `Hand`. Marks and pieces
+- **A screen with a board:** put `boardCss` before its own styles, add the layers it wants to a `Stage`, and give `Pointing` a `Hand`. `Framing` keeps
+  those who stand on it large, on a field of any size. Marks and pieces
   make room by themselves, and shadows follow the camera: 640 hexes are 14 draw calls.
 - **A ground, status or element:** an entry in `grounds.ts`, `icons.ts` or `effects.ts` (ink in `kit/tokens.ts`).
 - **A skill:** an icon in `icons.ts` and how it is performed in `skills.ts`. Without them it follows its tags.
