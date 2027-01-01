@@ -1,0 +1,18 @@
+export const UI_SCHEMA_VERSION: number;
+export const UI_LAYERS: readonly string[];
+export const UI_NAMESPACES: readonly string[];
+export const UI_ACTION_NAMES: readonly string[];
+export const UI_LIMITS: Record<string, number>;
+export const UI_FORMATTERS: readonly string[];
+export const UI_COMPONENTS: Record<string, unknown>;
+export function isValueExpr(v: unknown): boolean;
+export function isCondition(v: unknown): boolean;
+export function isValidPath(path: unknown): boolean;
+export function resolvePath(path: string, scope: unknown): unknown;
+export function evalExpr(value: unknown, scope: unknown): unknown;
+export function evalCondition(cond: unknown, scope: unknown): boolean;
+export function evalActionArgs(action: unknown, scope: unknown): Record<string, unknown>;
+export function validateScreen(screen: unknown, opts?: { file?: string | null }): { ok: boolean; errors: Array<Record<string, unknown>> };
+export function validateManifest(manifest: unknown, opts?: { file?: string }): { ok: boolean; errors: Array<Record<string, unknown>> };
+export function validateTheme(theme: unknown, opts?: { file?: string }): { ok: boolean; errors: Array<Record<string, unknown>> };
+export function uiPackVersion(pack: { packId: string; version: string }): string;
