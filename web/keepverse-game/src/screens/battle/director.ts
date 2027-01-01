@@ -132,7 +132,7 @@ export class Director {
       a.hp.now = e.hp; a.ward = e.ward;
       this.#label(e.actor);
       c.figures.flinch(e.actor, Math.sign(away.x) || 1, weight);
-      void c.vfx.star(at.clone().add(new Vector3(0, 0.3, -0.32)), el.rise ? ink.ink : c.theme.paperLight, el.rise ? ink.glow : c.theme.gold, 1.05 + weight * 0.5);
+      void c.vfx.star(at.clone().add(new Vector3(0, 0.45, -1.05)), el.rise ? ink.ink : c.theme.paperLight, el.rise ? ink.glow : c.theme.gold, 1.15 + weight * 0.45);
       c.vfx.scraps(at, [...el.scraps, a.side === 'enemy' ? c.theme.enemy : c.theme.warband], Math.round(18 * weight + (deadly ? 26 : 0)), 0.9 + weight * 0.35, away);
       c.vfx.ink(this.#spot(e.actor).add(away.clone().multiplyScalar(0.5)), a.side === 'enemy' ? c.theme.enemyDeep : c.theme.ink, 1.3 + weight * 0.8);
       c.overlay.float(e.actor, String(e.amount), e.tags.includes('Fire') ? 'fire' : e.tags.includes('Frost') ? 'frost' : e.tags.includes('Storm') ? 'storm' : 'iron', Math.min(1.9, 1.05 + e.amount / 45));
