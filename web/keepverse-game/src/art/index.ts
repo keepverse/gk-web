@@ -6,3 +6,4 @@ export * from './icons.ts';
 export * from './nodes.ts';
 export * from './scenery.ts';
 export * from './skills.ts';
+export * from './tree.ts';

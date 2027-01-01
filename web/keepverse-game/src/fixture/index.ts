@@ -1,20 +1,22 @@
 import type { Commands, GameClient, Views } from '#port';
 import * as pages from './pages.ts';
 import { ToyBattle } from './toy.ts';
+import { ToyTree } from './tree.ts';
 
 /** A whole game behind the port, inside the browser: canned pages and one playable toy fight. */
 export function fixtureClient(): GameClient {
   let battle = new ToyBattle();
   let won = false;
+  const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
   const copy = structuredClone as <T>(v: T) => T;
-  const read = { ...pages, battle: () => battle.view() };
+  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view() };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give),
     'hero.create': () => pages.hero.numbers,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true }],
-    'tree.open': ({ node }) => [{ name: pages.tree.nodes.find(n => n.id === node)?.name ?? node, before: 'closed', after: 'open', better: true }],
+    'tree.open': ({ node }) => tree.preview(node),
   };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
     'save.open': () => ({ place: 'camp' }), 'hero.create': () => ({ place: 'camp' }),
@@ -22,7 +24,7 @@ export function fixtureClient(): GameClient {
     'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }),
-    'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'tree.open': () => pages.tree, 'tree.reset': () => pages.tree,
+    'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
   };
   return {
     read: async <P extends keyof Views>(page: P) => { const r: unknown = read[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },
