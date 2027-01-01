@@ -1,16 +1,23 @@
-import { crest, elementArtOf, groundOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
+import { crest, elementArtOf, figureOf, groundOf, iconOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
 import { chance, ease, elementOf, isCue, motion, type Theme } from '#kit';
-import type { ActorView, BattleEvent, BattleStep, BattleView, Hex, StatusView } from '#port';
+import type { ActorView, BattleStep, BattleView, Hex, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
+import { blockers, bodyOf, standing } from './body.ts';
 import type { AudioLayer, FigureLayer, GroundLayer, HudLayer, OverlayLayer, Spot } from './layers.ts';
+import { score, type Cue, type Walk } from './score.ts';
 
-export interface Stagehands { stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme }
-type Of<T extends BattleEvent['type']> = Extract<BattleEvent, { type: T }>;
-type Shown = ActorView & { statuses: StatusView[] };
+export interface Stagehands {
+  stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme;
+  /** Name of a source or boost, or null when nobody knows it. */
+  name: (id: string) => string | null;
+}
+type Of<T extends Cue['type']> = T extends 'Moved' ? Walk : Extract<Cue, { type: T }>;
+type Shown = Omit<ActorView, 'statuses'> & { statuses: StatusView[] };
+interface Blow { art: SkillArt; tags: readonly string[]; from: Vector3; by: string; source: string; last: Vector3 | null }
 
 const FLOOR = 0.12;
-export const spotOf = (a: ActorView, tall: number): Spot => { const p = place(a.at); return { x: p.x, y: FLOOR, z: p.z, tall, facing: a.side === 'enemy' ? -1 : 1 }; };
+export const spotOf = (a: ActorView): Spot => { const p = place(a.at), art = figureOf(bodyOf(a)); return { x: p.x, y: FLOOR, z: p.z, tall: art.size * (a.rank === 'elite' ? 1.25 : 1) * (art.hover ? 2.42 : 2.42) + art.hover, facing: a.side === 'enemy' ? -1 : 1 }; };
 
 /** Plays what the port says happened, beat by beat. It adds weight and timing, never facts. */
 export class Director {
@@ -19,36 +26,73 @@ export class Director {
   /** The state on show; events change it, the view at the end confirms it. */
   #shown = new Map<string, Shown>();
   #view: BattleView;
-  #blow: { art: SkillArt; tags: readonly string[]; from: Vector3; by: string } | null = null;
+  #next: BattleView;
+  #blow: Blow | null = null;
   #settling: Promise<unknown>[] = [];
+  #said = new Set<string>();
+  #swing = 0;
 
-  constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = view; this.#learn(view); }
+  constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
-  #learn(view: BattleView): void { this.#view = view; this.#shown = new Map(view.actors.map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
+  #learn(view: BattleView): void { this.#view = view; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
+  get #hurried(): boolean { return this.#c.stage.clock.rate > 4; }
 
   async play(step: BattleStep): Promise<void> {
-    const beats = new Map<number, BattleEvent[]>();
-    for (const e of step.events) beats.set(e.beat, [...(beats.get(e.beat) ?? []), e]);
+    this.#next = step.view; this.#said.clear();
+    const places = new Map([...this.#shown.values()].map(a => [a.id, a.at]));
     this.#view = { ...step.view, order: this.#view.order, round: this.#view.round };
-    for (const beat of [...beats.keys()].sort((a, b) => a - b)) await Promise.all(beats.get(beat)!.map((e, i) => this.#one(e, i)));
+    for (const together of score(step.events, places)) await Promise.all(together.map((e, i) => this.#one(e, i)));
     await Promise.all(this.#settling.splice(0));
     this.#learn(step.view);
-    for (const a of step.view.actors) this.#label(a.id);
-    if (!step.view.result) this.#c.stage.look();
+    for (const a of this.#shown.values()) { const p = place(a.at), s = this.#c.spots.get(a.id); if (s) Object.assign(s, { x: p.x, y: FLOOR, z: p.z }); this.#label(a.id); }
+    this.#c.figures.warm([], []);
+    if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
   }
 
-  async #one(e: BattleEvent, i: number): Promise<void> {
-    const play = this.#plays[e.type] as ((e: BattleEvent, i: number) => Promise<unknown> | void) | undefined;
-    await play?.call(this, e, i);
-  }
+  async #one(e: Cue, i: number): Promise<void> { await (this.#plays[e.type] as (e: Cue, i: number) => Promise<unknown> | void).call(this, e, i); }
 
   #spot(id: string): Vector3 { const s = this.#c.spots.get(id); return s ? new Vector3(s.x, s.y, s.z) : new Vector3(); }
   #chest(id: string): Vector3 { return this.#spot(id).add(new Vector3(0, (this.#c.spots.get(id)?.tall ?? 2) * 0.5, 0.35)); }
-  #label(id: string): void { const a = this.#shown.get(id); if (a) this.#c.overlay.set(id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses }); }
-  #focus(a: Vector3, b: Vector3, near: number): void { this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 1, near }); }
+  #label(id: string): void { const a = this.#shown.get(id); if (!a) return; this.#c.overlay.set(id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses.filter(s => s.id !== 'status.ward') }); this.#c.figures.wear(id, a.statuses, a.ward); }
+  #at(h: Hex): string | null { const p = place(h); for (const [id, s] of this.#c.spots) if (this.#shown.has(id) && Math.hypot(s.x - p.x, s.z - p.z) < 0.6) return id; return null; }
+  #why(ids: readonly string[]): string | undefined { return [...new Set(ids.map(b => this.#c.name(b)).filter(Boolean))].join(', ') || undefined; }
 
-  /** One entry per event of the port. A new event needs one more here and nothing else. */
-  readonly #plays: { [T in BattleEvent['type']]?: (e: Of<T>, i: number) => Promise<unknown> | void } = {
+  /** Brings the camera to two places and turns it until one no longer stands before the other. */
+  #focus(a: Vector3, b: Vector3, near: number): void {
+    const dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
+    this.#swing = flat > 0.5 && Math.abs(dx) < Math.abs(dz) * 1.4 ? 0.4 * Math.sign(-dz * (dx || 1)) : 0;
+    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing });
+  }
+
+  /** Steps aside before a blow by hand, so that the one who is struck stays in sight. Returns the way back. */
+  #aside(id: string, to: Vector3, ms: number): () => void {
+    const s = this.#c.spots.get(id), a = this.#shown.get(id), { clock } = this.#c.stage;
+    if (!s || !a) return () => {};
+    const c = Math.cos(this.#swing), n = Math.sin(this.#swing), gap = (to.x - s.x) * c - (to.z - s.z) * n, art = figureOf(bodyOf(a)), lunge = (art.poses.strike?.reach ?? 0) * 1.7 * art.size;
+    const need = Math.min(0.85, Math.max(0, 1.3 + lunge - Math.abs(gap))) * -Math.sign(gap || 1), from = { x: s.x, z: s.z };
+    void clock.tween(ms, k => { s.x = from.x + need * c * k; s.z = from.z - need * n * k; }, ease.out);
+    return () => void clock.tween(240, k => { s.x = from.x + need * c * (1 - k); s.z = from.z - need * n * (1 - k); }, ease.inOut);
+  }
+
+  async #swingAt(by: string, to: Vector3, art: SkillArt, quick: boolean): Promise<void> {
+    const c = this.#c, { clock } = c.stage, from = this.#spot(by), way = to.x - from.x || (c.spots.get(by)?.facing ?? 1), close = from.distanceTo(to) < 2.2;
+    await c.figures.face(by, way);
+    const back = close ? this.#aside(by, to, quick ? 130 : 210) : () => {};
+    await c.figures.pose(by, art.before, quick ? 130 : 210);
+    c.audio.play(art.form === 'shot' ? 'arrow' : 'swing', art.weight);
+    const act = c.figures.pose(by, art.action, 85), chest = this.#chest(by), angle = Math.atan2(-(to.z - from.z) * 0.6, to.x - from.x);
+    if (art.form === 'blow') void c.vfx.stroke(chest, angle + 1.5 * Math.sign(way), angle - 1.1 * Math.sign(way), 1.15, 0.5, c.theme.paperLight, '#ffffff', -0.35, 220);
+    await act;
+    this.#settling.push(clock.wait(quick ? 170 : 240).then(() => { back(); return c.figures.pose(by, 'rest', 300); }));
+  }
+
+  async #shoot(by: string, target: Vector3, tags: readonly string[]): Promise<void> {
+    const c = this.#c, chest = this.#chest(by), el = elementArtOf(tags), far = chest.distanceTo(target), shots = Math.max(1, this.#shown.get(by)?.bodies.now ?? 1);
+    await Promise.all(Array.from({ length: shots }, (_, i) => c.stage.clock.wait(i * 55).then(() => c.vfx.fly(el.rise ? el.rise(this.#dice) : shaft(elementOf(tags).ink), chest.clone(), target.clone().add(new Vector3((i - 1) * 0.16, i * 0.12, 0)), 0.5 + far * 0.1, 120 + far * 30, { trail: el.sparks ?? c.theme.paperLight, size: el.rise ? 0.34 : 0.62, glow: el.glow }))));
+  }
+
+  /** One entry per thing that can be played. A new event needs one more here and nothing else. */
+  readonly #plays: { [T in Cue['type']]: (e: Of<T>, i: number) => Promise<unknown> | void } = {
     RoundStart: e => { this.#view = { ...this.#view, round: e.round }; },
 
     Turn: async e => {
@@ -56,93 +100,112 @@ export class Director {
       if (!a) return;
       const order = this.#view.order, at = order.findIndex(t => t.actor === e.actor && t.state !== 'done');
       const rest = [...order.slice(at + 1).filter(t => this.#shown.has(t.actor)), ...(order.length < 12 ? [...this.#shown.keys()].map(actor => ({ actor, round: 'next' as const, state: 'waiting' as const })) : [])];
-      c.hud.turn([{ actor: e.actor, round: 'now', state: 'active' }, ...rest], this.#view.round);
       this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active' }, ...rest] };
-      c.overlay.banner(a.name, a.side);
-      if (a.side === 'warband') c.audio.play('turn');
-      c.stage.look({ x: this.#spot(e.actor).x * 0.2, z: this.#spot(e.actor).z * 0.15, near: 0.96 });
-      await c.stage.clock.wait(a.side === 'enemy' ? 420 : 240);
+      c.hud.turn(this.#view.order, this.#view.round);
+      c.overlay.point(e.actor, []);
+      if (a.side === 'warband') { c.audio.play('turn'); this.#swing = 0; c.stage.look({ near: 0.94 }); return; }
+      await c.stage.clock.wait(170);
     },
 
+    Arrived: e => this.#arrive(e.actor, e.at, e.source),
+
     Moved: async e => {
-      const s = this.#c.spots.get(e.actor), { clock } = this.#c.stage, { figures, audio, vfx } = this.#c;
-      if (!s) return;
+      const c = this.#c, { clock } = c.stage, { figures, audio, vfx } = c;
+      if (!this.#shown.has(e.actor)) await this.#arrive(e.actor, e.path.at(-1)!, e.source);
+      const s = c.spots.get(e.actor), a = this.#shown.get(e.actor);
+      if (!s || !a) return;
       const points = e.path.map(h => place(h, FLOOR)), first = points[0]!, last = points.at(-1)!;
+      a.at = e.path.at(-1)!;
+      if (points.length < 2) return;
       const glide = (ms: number, curve: typeof ease.out, lift: (k: number) => number) => clock.tween(ms, k => {
         const along = k * (points.length - 1), i = Math.min(points.length - 2, Math.floor(along)), p = points[i]!.clone().lerp(points[i + 1]!, along - i);
         s.x = p.x; s.z = p.z; s.y = FLOOR + lift(k);
       }, curve);
-      if (e.how === 'pushed') {
-        vfx.dust(this.#spot(e.actor), 4, 1);
-        await glide(150 + 70 * points.length, ease.out, k => Math.sin(k * Math.PI) * 0.12);
-        vfx.dust(this.#spot(e.actor), 3, 0.8);
-        return;
-      }
+      if (e.how === 'pushed') { vfx.dust(this.#spot(e.actor), 4, 1); await glide(110 + 70 * (points.length - 1), ease.out, k => Math.sin(k * Math.PI) * 0.12); vfx.dust(this.#spot(e.actor), 2, 0.8); return; }
+      if (e.how === 'leap') { vfx.dust(first, 6, 1); audio.play('unfold'); await figures.fold(e.actor, () => { s.x = last.x; s.z = last.z; vfx.dust(last, 6, 1); }); return; }
       await figures.face(e.actor, last.x - first.x);
       if (e.how === 'dash') {
-        void figures.pose(e.actor, 'ready', 130);
+        this.#focus(first, last, 0.56);
+        void figures.pose(e.actor, 'ready', 110);
         audio.play('swing', 1);
-        await clock.wait(140);
-        vfx.dust(this.#spot(e.actor), 6, 1.2);
-        await glide(190, ease.in, () => 0);
+        await clock.wait(120);
+        vfx.dust(first, 6, 1.2);
+        await glide(90 + 50 * points.length, ease.in, () => 0);
         return;
       }
-      if (e.how === 'fly' || e.how === 'leap') { audio.play('unfold'); await glide(300 + 90 * points.length, ease.inOut, k => Math.sin(k * Math.PI) * 1.1); audio.play('step'); return; }
+      if (e.how === 'fly') { audio.play('unfold'); await glide(240 + 70 * points.length, ease.inOut, k => Math.sin(k * Math.PI) * 1.1); audio.play('step'); return; }
+      const step = Math.max(110, motion.step - points.length * 14);
       for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1]!, b = points[i]!;
-        await clock.tween(motion.step, k => { s.x = a.x + (b.x - a.x) * k; s.z = a.z + (b.z - a.z) * k; s.y = FLOOR + Math.sin(Math.PI * k) * 0.3; }, ease.inOut);
+        const from = points[i - 1]!, to = points[i]!;
+        await clock.tween(step, k => { s.x = from.x + (to.x - from.x) * k; s.z = from.z + (to.z - from.z) * k; s.y = FLOOR + Math.sin(Math.PI * k) * 0.26; }, ease.inOut);
         audio.play('step');
-        vfx.dust(b, 2, 0.6);
+        vfx.dust(to, 2, 0.6);
       }
       s.y = FLOOR;
     },
 
+    Swing: async e => {
+      const c = this.#c, name = c.name(e.source), to = this.#spot(e.target), art = skillArtOf('', e.tags);
+      this.#blow = { art: { ...art, weight: 0.75 }, tags: e.tags, from: this.#spot(e.actor), by: e.actor, source: e.source, last: null };
+      if (name) c.overlay.caption(e.actor, name);
+      this.#focus(this.#spot(e.actor), to, 0.58);
+      this.#aim(e.actor, [e.target]);
+      await this.#swingAt(e.actor, to, { ...art, weight: 0.75 }, true);
+      if (art.form === 'shot') await this.#shoot(e.actor, this.#chest(e.target), e.tags);
+    },
+
     Acted: async e => {
       const c = this.#c, { clock } = c.stage, art = skillArtOf(e.skill, e.tags), el = elementArtOf(e.tags), ink = elementOf(e.tags);
-      const from = this.#spot(e.actor), to = place(e.at, FLOOR), way = to.x - from.x || (c.spots.get(e.actor)?.facing ?? 1);
-      this.#blow = { art, tags: e.tags, from, by: e.actor };
-      this.#focus(from, to, art.form === 'gift' ? 0.72 : 0.53);
-      if (art.form !== 'gift') await c.figures.face(e.actor, way);
-      await c.figures.pose(e.actor, art.before, art.form === 'gift' ? 160 : 270);
-      if (art.form !== 'gift') await clock.wait(60 * art.weight);
-      c.audio.play(art.form === 'shot' ? 'arrow' : 'swing', art.weight);
-      const act = c.figures.pose(e.actor, art.action, 95);
-      const angle = Math.atan2(-(to.z - from.z) * 0.6, to.x - from.x), chest = this.#chest(e.actor);
-      if (art.form === 'blow') void c.vfx.stroke(chest, angle + 1.5 * Math.sign(way), angle - 1.1 * Math.sign(way), 1.2, 0.6, c.theme.paperLight, '#ffffff', -0.35, 250);
+      const from = this.#spot(e.actor), to = place(e.at, FLOOR), target = this.#at(e.at), struck = [...new Set([e.at, ...e.area].map(h => this.#at(h)).filter((t): t is string => !!t && t !== e.actor))];
+      this.#blow = { art, tags: e.tags, from, by: e.actor, source: e.source, last: null };
+      if (art.form === 'leap') { void c.figures.pose(e.actor, art.before, 90); return; }
+      const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
+      this.#focus(from, to, calm ? 0.7 : 0.53);
+      this.#aim(e.actor, struck);
+      if (calm) { await c.figures.pose(e.actor, art.before, 120); void c.figures.pose(e.actor, art.action, 110); this.#settling.push(clock.wait(520).then(() => c.figures.pose(e.actor, 'rest', 300))); }
+      if (art.form === 'order') { c.audio.play('select'); await c.vfx.lift(banner(iconOf(e.skill, e.tags), ink.ink), this.#chest(e.actor).add(new Vector3(0, 0.4, 0.2)), 0.8, 0.5); return; }
+      if (art.form === 'thread') { const a = this.#chest(e.actor), b = target ? this.#chest(target) : to.clone().setY(1), up = new Vector3(0, 0.9, 0); c.audio.play('heal'); await c.vfx.thread(target === e.actor ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => a.clone().add(new Vector3(Math.cos(i * 1.3) * 0.7, i * 0.16 - 0.7, Math.sin(i * 1.3) * 0.5))) : [a, a.clone().lerp(b, 0.3).add(up), a.clone().lerp(b, 0.7).add(up), b], '#c22f4c', '#ff9db0', 0.05, 340, { hold: 500 }); return; }
+      if (calm) { if (art.form === 'doom') await this.#sweep(e.area, el, ink.ink, 30); return; }
+
+      await this.#swingAt(e.actor, to, art, false);
+      const chest = this.#chest(e.actor), cue = e.tags.find(isCue);
       if (art.form === 'wave') {
-        void c.vfx.stroke(chest.clone().setY(0.75), angle + 2 * Math.sign(way), angle - 1.9 * Math.sign(way), 1.65, 0.95, ink.ink, ink.glow, -0.95, 360);
-        c.vfx.light(to, el.light, 20, 800);
-        const name = e.tags.find(isCue);
-        if (name) c.audio.play(name, art.weight);
-        e.area.forEach((h, i) => { const p = place(h, FLOOR); if (el.rise) for (const [dx, dz, size] of [[-0.45, -0.1, 0.8], [0.4, -0.25, 1], [0, 0.3, 0.7]] as const) void clock.wait(i * 70 + Math.abs(dx) * 60).then(() => c.vfx.rise(el.rise!(this.#dice), p.clone().add(new Vector3(dx, 0, dz)), el.size * size, { glow: el.glow, end: 'burn', ms: 200 })); if (el.sparks) c.vfx.sparks(p.clone().setY(0.6), el.sparks, 14, 1.4); });
+        const way = Math.sign(to.x - from.x || 1), angle = Math.atan2(-(to.z - from.z) * 0.6, to.x - from.x), far = from.distanceTo(to);
+        void c.vfx.stroke(from.clone().setY(0.7), angle + 1.9 * way, angle - 1.8 * way, Math.max(1.5, far * 0.92), 0.85, ink.ink, ink.glow, -0.98, 340);
+        if (cue) c.audio.play(cue, art.weight);
+        void this.#sweep(e.area, el, el.light, 60);
       }
-      if (art.form === 'shot') {
-        await act;
-        const far = from.distanceTo(to), shots = Math.max(1, this.#shown.get(e.actor)?.bodies.now ?? 1), target = this.#target(e.at);
-        await Promise.all(Array.from({ length: shots }, (_, i) => clock.wait(i * 70).then(() => c.vfx.fly(el.rise ? el.rise(this.#dice) : shaft(ink.ink), chest.clone(), (target ? this.#chest(target) : to.clone().setY(1)).add(new Vector3((i - 1) * 0.16, i * 0.12, 0)), 0.5 + far * 0.1, 150 + far * 34, { trail: el.sparks ?? c.theme.paperLight, size: el.rise ? 0.34 : 0.62, glow: el.glow }))));
+      if (art.form === 'lance') {
+        if (cue) c.audio.play(cue, art.weight);
+        const end = place(e.area.at(-1) ?? e.at, 0.7);
+        void c.vfx.thread([chest, end], ink.ink, '#ffffff', 0.13, 150, { shine: 2.4, hold: 90 });
+        void this.#sweep(e.area, el, el.light, 45);
       }
-      await act;
-      this.#settling.push(clock.wait(300).then(() => c.figures.pose(e.actor, 'rest', 360)));
+      if (art.form === 'shot') await this.#shoot(e.actor, target ? this.#chest(target) : to.clone().setY(1), e.tags);
+      if (art.form === 'rope' && target) { await c.vfx.thread([chest, chest.clone().lerp(this.#chest(target), 0.5).add(new Vector3(0, 0.55, 0)), this.#chest(target)], '#3a2a3c', '#c9a36a', 0.055, 170, { hold: 620 }); }
     },
 
     Hit: async (e, i) => {
-      const c = this.#c, a = this.#shown.get(e.actor), blow = this.#blow, el = elementArtOf(e.tags), weight = blow?.art.weight ?? 0.8;
+      const c = this.#c, a = this.#shown.get(e.actor), blow = this.#blow, el = elementArtOf(e.tags), weight = (e.by ? blow?.art.weight : 0.5) ?? 0.8;
       if (!a) return;
       const at = this.#chest(e.actor), away = at.clone().sub(blow?.from ?? at).setY(0).normalize(), deadly = e.hp <= 0, ink = elementOf(e.tags);
+      if (e.by && blow?.art.form === 'bolt') { c.audio.play('Storm', i ? 0.4 : 0.9); const from = blow.last ?? this.#chest(e.by); blow.last = at.clone(); await c.vfx.thread([from, at], ink.ink, ink.glow, 0.1, 90, { jag: 0.34, shine: 3, hold: 200 }); c.vfx.light(at, ink.glow, 16, 380); }
+      // Damage passed on by a rule runs from the one who was struck.
+      if (!e.by && blow?.last) await c.vfx.thread([blow.last, blow.last.clone().lerp(at, 0.5).add(new Vector3(0, 0.7, 0)), at], c.theme.enemy, '#ff9db0', 0.05, 170, { hold: 200 });
+      else if (blow && e.by) blow.last = at.clone();
       a.hp.now = e.hp; a.ward = e.ward;
       this.#label(e.actor);
       c.figures.flinch(e.actor, Math.sign(away.x) || 1, weight);
-      void c.vfx.star(at.clone().add(new Vector3(0, 0.45, -1.05)), el.rise ? ink.ink : c.theme.paperLight, el.rise ? ink.glow : c.theme.gold, 1.15 + weight * 0.45);
+      if (e.by) void c.vfx.star(at.clone().add(new Vector3(0, 0.45, -1.05)), el.rise ? ink.ink : c.theme.paperLight, el.rise ? ink.glow : c.theme.gold, 1.1 + weight * 0.45);
       c.vfx.scraps(at, [...el.scraps, a.side === 'enemy' ? c.theme.enemy : c.theme.warband], Math.round(18 * weight + (deadly ? 26 : 0)), 0.9 + weight * 0.35, away);
       c.vfx.ink(this.#spot(e.actor).add(away.clone().multiplyScalar(0.5)), a.side === 'enemy' ? c.theme.enemyDeep : c.theme.ink, 1.3 + weight * 0.8);
-      c.overlay.float(e.actor, String(e.amount), e.tags.includes('Fire') ? 'fire' : e.tags.includes('Frost') ? 'frost' : e.tags.includes('Storm') ? 'storm' : 'iron', Math.min(1.9, 1.05 + e.amount / 45));
+      c.overlay.float(e.actor, String(e.amount), e.tags.includes('Fire') ? 'fire' : e.tags.includes('Frost') ? 'frost' : e.tags.includes('Storm') ? 'storm' : 'iron', Math.min(1.6, 0.9 + e.amount / 70), this.#why(e.by ? e.boosts : [e.source]));
       if (i === 0) {
         c.audio.play('hit', Math.min(1.2, 0.55 + weight * 0.5));
-        c.stage.kick(away.x, away.z * 0.5, weight * (deadly ? 1.5 : 1));
-        c.stage.clock.hitStop(deadly ? motion.heavyStop : motion.hitStop * weight);
+        if (!this.#hurried) { c.stage.kick(away.x, away.z * 0.5, weight * (deadly ? 1.5 : 1)); c.stage.clock.hitStop(deadly ? motion.heavyStop : motion.hitStop * weight); }
       }
       if (this.#settling.length < 9) this.#settling.push(c.stage.clock.wait(motion.linger));
-      await c.stage.clock.wait(190);
+      await c.stage.clock.wait(150);
     },
 
     Impact: async e => {
@@ -151,41 +214,45 @@ export class Director {
       const away = into.clone().sub(at).setY(0).normalize();
       c.figures.flinch(e.actor, -Math.sign(away.x) || 1, 1.5);
       void c.vfx.star(at.clone().lerp(into, 0.5).add(new Vector3(0, 0, 0.2)), c.theme.ink, c.theme.paperLight, 1.05);
-      c.vfx.scraps(into, [groundOf('ground.stone').chip, '#4d5366', c.theme.paperLight, c.theme.ink], 46, 1.25, away.clone().multiplyScalar(-0.4));
-      c.vfx.dust(into.clone().setY(FLOOR), 9, 1.5);
-      c.overlay.float(e.actor, String(e.amount), 'iron', 1.35);
+      c.vfx.scraps(into, [groundOf('ground.stone').chip, '#4d5366', c.theme.paperLight, c.theme.ink], 40, 1.25, away.clone().multiplyScalar(-0.4));
+      c.vfx.dust(into.clone().setY(FLOOR), 8, 1.4);
+      c.overlay.float(e.actor, String(e.amount), 'iron', 1.25);
       c.audio.play('stone');
-      c.stage.kick(away.x, 0.6, 1.9);
-      c.stage.clock.hitStop(motion.heavyStop);
+      if (!this.#hurried) { c.stage.kick(away.x, 0.6, 1.9); c.stage.clock.hitStop(motion.heavyStop); }
       this.#settling.push(c.stage.clock.wait(motion.linger));
-      await c.stage.clock.wait(260);
+      await c.stage.clock.wait(210);
     },
 
     Tick: async e => {
       const c = this.#c, a = this.#shown.get(e.actor), ink = inkOf(e.status);
       if (a) { a.hp.now = e.hp; this.#label(e.actor); }
-      c.vfx.sparks(this.#chest(e.actor), ink, 22, 1);
+      this.#aim(null, [e.actor]);
+      c.vfx.sparks(this.#chest(e.actor), ink, 18, 1);
       c.figures.flinch(e.actor, 1, 0.5);
-      c.overlay.float(e.actor, String(e.amount), e.status.split('.')[1] ?? '', 0.85);
-      c.audio.play('Fire', 0.4);
-      await c.stage.clock.wait(380);
+      c.overlay.float(e.actor, String(e.amount), e.status.split('.')[1] ?? '', 0.85, this.#why([e.status]));
+      c.audio.play(e.status === 'status.burning' ? 'Fire' : 'hit', 0.35);
+      await c.stage.clock.wait(260);
     },
 
     Status: async e => {
       const a = this.#shown.get(e.actor), c = this.#c;
       if (!a) return;
+      const had = a.statuses.find(s => s.id === e.status.id)?.stacks ?? 0;
       a.statuses = [...a.statuses.filter(s => s.id !== e.status.id), ...(e.gone ? [] : [e.status])];
       if (e.status.id === 'status.ward' && e.gone) a.ward = 0;
       this.#label(e.actor);
-      if (!e.gone) c.vfx.sparks(this.#chest(e.actor), inkOf(e.status.id), 10, 0.8);
+      if (!e.gone && e.status.stacks > had) { c.vfx.sparks(this.#chest(e.actor), inkOf(e.status.id), 12, 0.9); if (e.status.id === 'status.chilled') c.audio.play('Frost', 0.5); }
     },
 
-    Ground: async e => {
-      const c = this.#c, art = groundOf(e.ground);
-      c.vfx.dust(place(e.at, FLOOR), 3, 0.9);
-      if (art.light) { c.vfx.light(place(e.at), art.light.colour, 12, 700); c.vfx.sparks(place(e.at, 0.4), '#ffb04a', 16, 1.2); }
-      c.audio.play('unfold');
-      await c.ground.change(e.at, e.ground);
+    Ground: async (e, i) => {
+      const c = this.#c, art = groundOf(e.ground), name = e.source.startsWith('twist.') ? c.name(e.source) : null;
+      if (name) this.#once(`ground ${e.source}`, () => c.overlay.caption('', name));
+      await c.stage.clock.wait(Math.min(i, 12) * 26);
+      if (i < 5) c.vfx.dust(place(e.at, FLOOR), 3, 0.9);
+      if (art.light) { if (!i) c.vfx.light(place(e.at), art.light.colour, 12, 700); c.vfx.sparks(place(e.at, 0.4), '#ffb04a', i < 5 ? 14 : 4, 1.2); }
+      if (i < 3) c.audio.play('unfold');
+      this.#settling.push(c.ground.change(e.at, e.ground));
+      await c.stage.clock.wait(150);
     },
 
     Healed: async e => {
@@ -193,53 +260,99 @@ export class Director {
       if (a) { a.hp.now = e.hp; a.bodies.now = e.bodies; this.#label(e.actor); }
       c.figures.rise(e.actor, e.bodies);
       c.audio.play('heal');
-      c.overlay.float(e.actor, `+${e.amount}`, 'good', 1);
-      await c.vfx.lift(spring(), this.#spot(e.actor).setY(1), 0.9, 0.6);
+      c.overlay.float(e.actor, `+${e.amount}`, 'good', 1, e.source === this.#blow?.source ? undefined : this.#why([e.source]));
+      const grow = c.vfx.lift(spring(), this.#spot(e.actor).setY(1), 0.8, 0.6);
+      await (this.#settling.push(grow), c.stage.clock.wait(260));
     },
 
     Ward: async e => {
-      const a = this.#shown.get(e.actor), c = this.#c;
+      const a = this.#shown.get(e.actor), c = this.#c, had = a?.ward ?? 0;
       if (a) a.ward = e.ward;
       this.#label(e.actor);
+      if (e.ward <= had) return;
       c.audio.play('ward');
-      c.vfx.sparks(this.#chest(e.actor), c.theme.goldLight, 26, 1);
-      c.vfx.light(this.#spot(e.actor), c.theme.goldLight, 14, 900);
-      c.overlay.float(e.actor, `+${e.ward}`, 'gold', 1);
-      await c.vfx.lift(crest(), this.#chest(e.actor).add(new Vector3(0, -0.7, 0.35)), 1.05, 0.5);
+      c.vfx.sparks(this.#chest(e.actor), c.theme.goldLight, 20, 1);
+      c.vfx.light(this.#spot(e.actor), c.theme.goldLight, 12, 700);
+      c.overlay.float(e.actor, `+${e.ward}`, 'gold', 1, e.source === this.#blow?.source ? undefined : this.#why([e.source]));
+      this.#settling.push(c.vfx.lift(crest(), this.#chest(e.actor).add(new Vector3(0, -0.7, 0.35)), 0.95, 0.5));
+      await c.stage.clock.wait(260);
     },
 
-    Triggered: async e => { this.#c.overlay.float(e.actor, e.name, 'gold', 0.8); this.#c.audio.play('select'); await this.#c.stage.clock.wait(260); },
+    Triggered: async e => {
+      const c = this.#c;
+      c.overlay.caption(e.actor, e.name);
+      await this.#once(`${e.actor} ${e.name}`, () => { c.audio.play('select'); return c.stage.clock.wait(190); });
+    },
 
     BodyFell: async e => {
       const a = this.#shown.get(e.actor), c = this.#c, from = this.#blow?.from ?? new Vector3(), away = Math.sign(this.#spot(e.actor).x - from.x) || 1;
       if (a) a.bodies.now = e.bodies;
       this.#label(e.actor);
-      await c.stage.clock.wait(60);
+      await c.stage.clock.wait(50);
       c.audio.play('tear');
-      const fallen = c.figures.fall(e.actor, e.bodies, this.#blow?.tags.includes('Fire') ? 'burn' : 'tear', away);
-      c.vfx.scraps(this.#chest(e.actor), [c.theme.paperLight, c.theme.paper, a?.side === 'enemy' ? c.theme.enemy : c.theme.warband], 22, 0.8);
-      this.#settling.push(fallen);
-      await c.stage.clock.wait(240);
+      const burnt = this.#blow?.tags.includes('Fire') || e.source === 'status.burning';
+      this.#settling.push(c.figures.fall(e.actor, e.bodies, burnt ? 'burn' : 'tear', away));
+      c.vfx.scraps(this.#chest(e.actor), [c.theme.paperLight, c.theme.paper, a?.side === 'enemy' ? c.theme.enemy : c.theme.warband], 20, 0.8);
+      await c.stage.clock.wait(190);
     },
 
-    ActorFell: async e => { this.#shown.delete(e.actor); this.#c.overlay.leave(e.actor); await this.#c.stage.clock.wait(420); this.#settling.push(this.#c.stage.clock.wait(900).then(() => this.#c.spots.delete(e.actor))); },
+    ActorFell: async e => { this.#shown.delete(e.actor); this.#c.overlay.leave(e.actor); await this.#c.stage.clock.wait(300); this.#settling.push(this.#c.stage.clock.wait(700).then(() => this.#c.spots.delete(e.actor))); },
 
     Ended: async e => {
-      const c = this.#c;
+      const c = this.#c, { clock } = c.stage;
       await Promise.all(this.#settling.splice(0));
+      clock.rate = 1;
+      c.overlay.point(null, []);
       // The camera leaves room for the words above those who are still standing.
-      const left = [...this.#shown.keys()].map(id => this.#spot(id)), middle = left.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(Math.max(1, left.length));
-      c.stage.look({ x: middle.x, z: middle.z, y: 2.1, near: 0.46 });
+      const left = [...this.#shown.keys()].map(id => this.#spot(id)), middle = left.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(Math.max(1, left.length)), wide = Math.max(0, ...left.map(p => p.distanceTo(middle)));
+      c.stage.look({ x: middle.x, z: middle.z, y: 2.1, near: Math.min(0.9, 0.46 + wide * 0.055) });
       c.audio.play(e.result);
-      if (e.result === 'won') for (const a of this.#shown.values()) {
+      if (e.result === 'lost') void clock.tween(1600, k => { c.stage.dim = 0.5 * k; }, ease.inOut);
+      for (const a of this.#shown.values()) {
         const s = c.spots.get(a.id)!;
         void c.figures.pose(a.id, 'ready', 240);
-        void c.stage.clock.tween(560, k => { s.y = FLOOR + Math.abs(Math.sin(k * Math.PI * 2)) * 0.5 * (1 - k * 0.5); }, ease.linear).then(() => c.figures.pose(a.id, 'rest', 300));
-        c.vfx.scraps(this.#chest(a.id).setY(3.4), [c.theme.gold, c.theme.goldLight, c.theme.paperLight, c.theme.warband], 60, 1.1);
+        void clock.tween(560, k => { s.y = FLOOR + Math.abs(Math.sin(k * Math.PI * 2)) * 0.5 * (1 - k * 0.5); }, ease.linear).then(() => c.figures.pose(a.id, 'rest', 300));
+        if (e.result === 'won') c.vfx.scraps(this.#chest(a.id).setY(3.4), [c.theme.gold, c.theme.goldLight, c.theme.paperLight, c.theme.warband], 60, 1.1);
       }
-      await c.stage.clock.wait(900);
+      // Lost: the ink runs out over the page, from the middle to the rim.
+      if (e.result === 'lost') for (let i = 0; i < 26; i++) void clock.wait(200 + i * 55).then(() => c.vfx.ink(new Vector3(middle.x + Math.cos(i * 2.4) * i * 0.3, 0, middle.z + Math.sin(i * 2.4) * i * 0.26), c.theme.ink, 2 + this.#dice() * 2.6));
+      await clock.wait(e.result === 'won' ? 800 : 1500);
     },
   };
 
-  #target(h: Hex): string | null { const p = place(h); for (const [id, s] of this.#c.spots) if (Math.hypot(s.x - p.x, s.z - p.z) < 0.5) return id; return null; }
+  #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); this.#c.figures.warm([], blockers(this.#c.spots, targets, this.#swing).filter(id => id !== by)); }
+
+  async #once(key: string, play: () => unknown): Promise<void> { if (this.#said.has(key)) return; this.#said.add(key); await play(); }
+
+  /** Cards of an element spring up over the hexes, one after another. */
+  async #sweep(area: readonly Hex[], el: ReturnType<typeof elementArtOf>, light: string, gap: number): Promise<void> {
+    const c = this.#c;
+    c.vfx.light(place(area[0] ?? { q: 0, r: 0 }), light, 20, 800);
+    await Promise.all(area.map(async (h, i) => {
+      await c.stage.clock.wait(i * gap);
+      const p = place(h, FLOOR), few = area.length > 5;
+      if (el.sparks) c.vfx.sparks(p.clone().setY(0.6), el.sparks, few ? 8 : 14, 1.4);
+      if (el.rise) await Promise.all((few ? [[0, 0, 1]] : [[-0.45, -0.1, 0.8], [0.4, -0.25, 1], [0, 0.3, 0.7]]).map(([dx, dz, size]) => c.vfx.rise(el.rise!(this.#dice), p.clone().add(new Vector3(dx, 0, dz)), el.size * size!, { glow: el.glow, end: 'burn', ms: 150 })));
+    }));
+  }
+
+  /** Someone who was not on the page walks in. */
+  async #arrive(actor: string, at: Hex, source: string): Promise<void> {
+    const c = this.#c, a = this.#next.actors.find(x => x.id === actor);
+    if (!a) return;
+    const fresh: ActorView = { ...a, at, hp: { now: a.hp.max, max: a.hp.max }, bodies: { now: a.bodies.max, max: a.bodies.max }, statuses: [], ward: 0 };
+    c.spots.set(a.id, spotOf(fresh));
+    this.#shown.set(a.id, { ...fresh, statuses: [] });
+    const name = c.name(source);
+    if (name) c.overlay.caption('', name);
+    c.stage.look({ x: this.#spot(a.id).x * 0.5, z: this.#spot(a.id).z * 0.5, near: 0.7 });
+    c.audio.play('unfold');
+    await c.figures.enter([fresh]);
+    c.overlay.enter([fresh]);
+    c.vfx.dust(this.#spot(a.id), 9, 1.4);
+    await c.figures.open();
+  }
 }
+
+/** A flag with the picture of an order. */
+const banner = (icon: string, ink: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280"><path d="M34 14L40 276" stroke="#1b1830" stroke-width="16" stroke-linecap="round"/><path d="M34 14L40 276" stroke="#8a5a32" stroke-width="7"/><path d="M40 26L226 40L190 96L222 152L42 148Z" fill="${ink}" stroke="#1b1830" stroke-width="7" stroke-linejoin="round"/><g transform="translate(82 54) scale(1.15)" color="#fff6dc">${icon.replaceAll('currentColor', '#fff6dc').replace(/var\(--cut, [^)]*\)/g, ink).replace(/<\/?svg[^>]*>/g, '')}</g></svg>`;

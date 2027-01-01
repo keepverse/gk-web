@@ -1,158 +1,205 @@
-import { groundOf, picture, shape, type GroundArt } from '#art';
+import { groundOf, groundIds, picture, portraitOf, shape } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import { hexKey, sameHex, type ContentId, type Hex, type TileView } from '#port';
-import { assemble, cut, Hinge, layFlat, paper, place, type Cutout, type PaperMaterial, type Stage, type Vfx } from '#stage';
-import { Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, Shape, ShapeGeometry, Vector2, Vector3, type BufferGeometry } from 'three';
+import { Batch, cut, Hinge, layFlat, place, sketch, type Kind, type Piece, type Stage, type Vfx } from '#stage';
+import {
+  BufferAttribute, BufferGeometry, CanvasTexture, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, Shape, ShapeGeometry, SRGBColorSpace, Vector2, Vector3,
+} from 'three';
 import type { GroundLayer, Marks } from '../layers.ts';
 
-const KINDS = 4;
-interface Tile { at: Hex; ground: ContentId; group: Group; card: Mesh; props: Hinge[] }
-interface Print { tiles: Cutout[]; props: Cutout[][] }
+const TILES = 3, CUTS = 2;
+interface Tile { at: Hex; ground: ContentId; group: Group; flip: Group; pieces: Piece[]; props: Hinge[] }
 
 /** A hexagon ring or plate, lying flat. */
 function hexShape(outer: number, inner = 0): BufferGeometry {
-  const ring = (r: number) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return [Math.cos(a) * r, Math.sin(a) * r] as const; });
-  const s = new Shape(); ring(outer).forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
-  if (inner) { const hole = new Shape(); ring(inner).reverse().forEach(([x, y], i) => (i ? hole.lineTo(x, y) : hole.moveTo(x, y))); s.holes.push(hole); }
+  const ring = (r: number) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); });
+  const s = new Shape(ring(outer));
+  if (inner) s.holes.push(new Shape(ring(inner).reverse()));
   return new ShapeGeometry(s).rotateX(-Math.PI / 2);
 }
 
-/** Many copies of one flat mark, set each time the choice changes. */
+/** Many copies of one flat mark, set each time the choice changes. Nothing is drawn while it has none. */
 class Stamp {
   readonly mesh: InstancedMesh;
-  constructor(geometry: BufferGeometry, material: MeshBasicMaterial | MeshStandardMaterial, most: number) {
+  constructor(geometry: BufferGeometry, material: MeshBasicMaterial | MeshStandardMaterial, most: number, order = 2) {
     this.mesh = new InstancedMesh(geometry, material, most);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 2;
+    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = order;
   }
-  set(places: readonly Matrix4[]): void { this.mesh.count = Math.min(places.length, this.mesh.instanceMatrix.count); places.slice(0, this.mesh.count).forEach((m, i) => this.mesh.setMatrixAt(i, m)); this.mesh.instanceMatrix.needsUpdate = true; }
+  set(places: readonly Matrix4[], inks?: readonly string[]): void {
+    const n = Math.min(places.length, this.mesh.instanceMatrix.count), c = new Color();
+    this.mesh.count = n; this.mesh.visible = n > 0;
+    for (let i = 0; i < n; i++) { this.mesh.setMatrixAt(i, places[i]!); if (inks) this.mesh.setColorAt(i, c.set(inks[i]!)); }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (inks && this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+/** Faces printed on the page: one sheet of portraits, one draw call. */
+class Seals {
+  readonly mesh: InstancedMesh;
+  readonly #c = sketch(1024, 256);
+  readonly #map = new CanvasTexture(this.#c.canvas);
+  readonly #cell = new InstancedBufferAttribute(new Float32Array(24), 1);
+  readonly #cells = new Map<string, number>();
+  constructor() {
+    this.#map.colorSpace = SRGBColorSpace;
+    const material = new MeshBasicMaterial({ map: this.#map, transparent: true, depthWrite: false });
+    material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = vec2((mod(aCell, 8.) + uv.x)/8., 1. - (floor(aCell/8.) + 1. - uv.y)/2.);'); };
+    const geometry = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    geometry.setAttribute('aCell', this.#cell);
+    this.mesh = new InstancedMesh(geometry, material, 24);
+    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 5;
+  }
+  #of(kind: ContentId, side: 'warband' | 'enemy', edge: string): number {
+    const key = `${side} ${kind}`;
+    let cell = this.#cells.get(key);
+    if (cell === undefined) {
+      this.#cells.set(key, (cell = this.#cells.size % 16));
+      const x = (cell % 8) * 128, y = Math.floor(cell / 8) * 128, c = this.#c, image = new Image();
+      image.src = portraitOf(kind, side);
+      void image.decode().then(() => {
+        c.clearRect(x, y, 128, 128);
+        c.save(); c.beginPath(); c.arc(x + 64, y + 64, 56, 0, 7); c.fillStyle = '#fbeed2'; c.fill(); c.clip();
+        if (side === 'enemy') { c.translate(x * 2 + 128, 0); c.scale(-1, 1); }
+        c.drawImage(image, x + 10, y + 8, 108, 112);
+        c.restore();
+        c.lineWidth = 9; c.strokeStyle = edge; c.beginPath(); c.arc(x + 64, y + 64, 55, 0, 7); c.stroke();
+        this.#map.needsUpdate = true;
+      });
+    }
+    return cell;
+  }
+  set(list: readonly { at: Vector3; kind: ContentId; side: 'warband' | 'enemy'; size: number }[], edge: (side: 'warband' | 'enemy') => string): void {
+    const n = Math.min(list.length, 24);
+    this.mesh.count = n; this.mesh.visible = n > 0;
+    for (let i = 0; i < n; i++) { const s = list[i]!; this.#cell.setX(i, this.#of(s.kind, s.side, edge(s.side))); this.mesh.setMatrixAt(i, new Matrix4().compose(s.at, new Quaternion(), new Vector3(s.size, 1, s.size))); }
+    this.#cell.needsUpdate = true; this.mesh.instanceMatrix.needsUpdate = true;
+  }
 }
 
 /** The page under the fight: printed hexes, what stands on them, and the marks of a choice. */
 export class Field implements GroundLayer {
   readonly root = new Group();
   readonly #stage: Stage;
+  readonly #theme: Theme;
   readonly #sparks: Vfx | null;
   readonly #dice = chance(17);
-  readonly #prints = new Map<ContentId, Promise<Print>>();
   readonly #tiles = new Map<string, Tile>();
-  readonly #swaying: { material: PaperMaterial; sway: number; phase: number }[] = [];
-  readonly #waves: { group: Group; phase: number }[] = [];
-  readonly #fires = Array.from({ length: 3 }, () => new PointLight('#ff8a24', 0, 6.5, 1.5));
+  readonly #tileKind = new Map<ContentId, number[]>();
+  readonly #propKind = new Map<ContentId, number[][]>();
+  #batch: Batch | null = null;
+  #moving = 0;
+  readonly #fires = Array.from({ length: 2 }, () => new PointLight('#ff8a24', 0, 6.5, 1.5));
   readonly #gold: MeshStandardMaterial;
-  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge', Stamp>;
+  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge' | 'burst' | 'change' | 'doom', Stamp>;
+  readonly #seals = new Seals();
+  readonly #trace: Mesh<BufferGeometry, MeshBasicMaterial>;
   readonly #cursor: Mesh;
   readonly #seat: Mesh;
   #want = new Vector3();
 
   constructor(stage: Stage, theme: Theme, sparks: Vfx | null) {
-    this.#stage = stage; this.#sparks = sparks;
+    this.#stage = stage; this.#sparks = sparks; this.#theme = theme;
     const gold = (this.#gold = new MeshStandardMaterial({ color: theme.gold, metalness: 0.35, roughness: 0.3, emissive: theme.gold, emissiveIntensity: 0.75 }));
-    const wash = (c: string, opacity: number) => new MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false });
-    const dash = new PlaneGeometry(0.34, 0.15).rotateX(-Math.PI / 2), head = new ShapeGeometry(new Shape([[0.34, 0], [-0.2, 0.3], [-0.08, 0], [-0.2, -0.3]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
+    const wash = (c: string, opacity: number) => new MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false }), ink = (c = '#ffffff') => new MeshBasicMaterial({ color: c });
+    const dash = new PlaneGeometry(0.34, 0.15).rotateX(-Math.PI / 2), dot = new PlaneGeometry(0.2, 0.11).rotateX(-Math.PI / 2), head = new ShapeGeometry(new Shape([[0.34, 0], [-0.2, 0.3], [-0.08, 0], [-0.2, -0.3]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
+    const burst = new ShapeGeometry(new Shape(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 6.283, r = i % 2 ? 0.34 : 0.72 + (i % 4) * 0.06; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); }))).rotateX(-Math.PI / 2);
     this.#marks = {
       fill: new Stamp(hexShape(0.94), wash(theme.goldLight, 0.17), 61), edge: new Stamp(new PlaneGeometry(1.04, 0.1).rotateX(-Math.PI / 2), gold, 180),
-      area: new Stamp(hexShape(0.93), wash('#ffffff', 0.5), 30), target: new Stamp(hexShape(0.95, 0.8), new MeshBasicMaterial({ color: '#ffffff' }), 30),
-      step: new Stamp(dash, gold, 60), push: new Stamp(head, new MeshBasicMaterial({ color: '#ffffff' }), 20), plan: new Stamp(dash, new MeshBasicMaterial({ color: theme.enemy }), 90), planEdge: new Stamp(head, new MeshBasicMaterial({ color: theme.enemy }), 12),
+      area: new Stamp(hexShape(0.93), wash('#ffffff', 0.5), 40), target: new Stamp(hexShape(0.95, 0.8), ink(), 40), change: new Stamp(hexShape(0.72, 0.5), ink(), 30), doom: new Stamp(hexShape(0.95, 0.62), ink(theme.enemy), 24),
+      step: new Stamp(dash, gold, 60, 4), push: new Stamp(head, ink(), 20, 5), plan: new Stamp(dot, ink(), 160, 3), planEdge: new Stamp(head, ink(), 12, 4), burst: new Stamp(burst, ink(), 8, 4),
     };
+    this.#trace = new Mesh(new BufferGeometry(), wash('#ffffff', 0.9));
+    this.#trace.frustumCulled = false; this.#trace.visible = false; this.#trace.renderOrder = 4;
     this.#cursor = new Mesh(hexShape(1.02, 0.86), gold);
     this.#seat = new Mesh(hexShape(0.9, 0.76), gold);
     this.#cursor.visible = this.#seat.visible = false;
-    this.root.add(this.#cursor, this.#seat, ...Object.values(this.#marks).map(m => m.mesh), ...this.#fires);
-  }
-
-  #print(id: ContentId): Promise<Print> {
-    let print = this.#prints.get(id);
-    if (!print) {
-      const art = groundOf(id), many = <T>(n: number, make: () => T) => Array.from({ length: n }, make);
-      print = (async () => ({
-        tiles: await Promise.all(many(KINDS, () => cut(art.tile(this.#dice), { margin: 0.5, thick: 22, detail: 1.5, paper: art.paper ?? '#f3e4c0' }))),
-        props: await Promise.all(art.props.map(p => Promise.all(many(3, () => cut(p.draw(this.#dice), { margin: p.margin ?? 6, thick: 8, detail: Math.min(1.4, p.size * 1.3) }))))),
-      }))();
-      this.#prints.set(id, print);
-    }
-    return print;
+    this.root.add(this.#cursor, this.#seat, this.#trace, this.#seals.mesh, ...Object.values(this.#marks).map(m => m.mesh), ...this.#fires);
   }
 
   async lay(tiles: readonly TileView[]): Promise<void> {
-    await this.#plates();
-    // Fire may come to any field, so its print is ready before the first spark.
-    await Promise.all([...new Set([...tiles.map(t => t.ground), 'ground.open', 'ground.ember'])].map(id => this.#print(id)));
+    // Any ground may come during a fight, so all of them are cut and printed on one sheet before it starts.
+    const kinds: Kind[] = [], many = <T>(n: number, make: () => T) => Array.from({ length: n }, make), d = this.#dice;
+    const [, ...prints] = await Promise.all([this.#plates(), ...groundIds.map(async id => {
+      const art = groundOf(id);
+      return { id, art, tiles: await Promise.all(many(TILES, () => cut(art.tile(d), { margin: 0.5, thick: 22, detail: 1.5, paper: art.paper ?? '#f3e4c0' }))), props: await Promise.all(art.props.map(p => Promise.all(many(CUTS, () => cut(p.draw(d), { margin: p.margin ?? 6, thick: 8, detail: Math.min(1.4, p.size * 1.3) }))))) };
+    })]);
+    for (const p of prints) {
+      this.#tileKind.set(p.id, p.tiles.map(t => kinds.push({ card: t.cards[0]! }) - 1));
+      this.#propKind.set(p.id, p.props.map((cuts, k) => cuts.map(c => kinds.push({ card: c.cards[0]!, sway: p.art.props[k]!.sway, glow: p.art.props[k]!.glow ?? 0, drift: p.id === 'ground.water' ? 1 : 0 }) - 1)));
+    }
+    this.#batch = new Batch(kinds, 420);
+    this.root.add(this.#batch.mesh);
     for (const t of tiles) {
-      const group = new Group(), tile: Tile = { at: t.at, ground: t.ground, group, card: new Mesh(), props: [] };
+      const group = new Group(), tile: Tile = { at: t.at, ground: t.ground, group, flip: new Group(), pieces: [], props: [] };
       group.position.copy(place(t.at));
       this.root.add(group);
       this.#tiles.set(hexKey(t.at), tile);
-      await this.#dress(tile, t.ground);
+      this.#dress(tile, t.ground);
       group.scale.setScalar(0.001);
     }
+    this.#batch.update();
     this.#kindle();
   }
 
   /** Layers of cut paper under the field, like the heights on a map. */
   async #plates(): Promise<void> {
     const plate = (size: number, fill: string, edge: string) => {
-      const next = chance(size * 10), points = Array.from({ length: 42 }, (_, i) => { const a = (i / 42) * Math.PI * 2, k = Math.cos((a % (Math.PI / 3)) - Math.PI / 6), r = ((400 * size * 0.866) / k) * (0.985 + next() * 0.03); return `${i ? 'L' : 'M'}${Math.round(500 + Math.cos(a) * r)} ${Math.round(500 + Math.sin(a) * r * 1.0)}`; });
+      const next = chance(size * 10), points = Array.from({ length: 42 }, (_, i) => { const a = (i / 42) * Math.PI * 2, k = Math.cos((a % (Math.PI / 3)) - Math.PI / 6), r = ((400 * size * 0.866) / k) * (0.985 + next() * 0.03); return `${i ? 'L' : 'M'}${Math.round(500 + Math.cos(a) * r)} ${Math.round(500 + Math.sin(a) * r)}`; });
       return picture(1000, 1000, shape(`${points.join('')}Z`, fill, 7, edge));
     };
-    for (const [size, y, fill, edge] of [[1.2, -0.3, '#2f6f68', '#174945'], [1.1, -0.22, '#d09a4c', '#8a5a22'], [1.02, -0.14, '#4b2f3c', '#2d1a20']] as const) this.root.add(layFlat(await cut(plate(size, fill, edge), { margin: 9, thick: 9, detail: 0.9 }), y, 4.35));
+    await Promise.all(([[1.2, -0.3, '#2f6f68', '#174945'], [1.1, -0.22, '#d09a4c', '#8a5a22'], [1.02, -0.14, '#4b2f3c', '#2d1a20']] as const).map(async ([size, y, fill, edge]) => this.root.add(layFlat(await cut(plate(size, fill, edge), { margin: 9, thick: 9, detail: 0.9 }), y, 4.35))));
   }
 
-  async #dress(tile: Tile, ground: ContentId): Promise<void> {
-    const art = groundOf(ground), print = await this.#print(ground), d = this.#dice;
-    const source = print.tiles[Math.floor(d() * KINDS)]!.cards[0]!;
-    tile.card.removeFromParent();
+  #dress(tile: Tile, ground: ContentId): void {
+    const art = groundOf(ground), d = this.#dice, batch = this.#batch!, known = this.#tileKind.has(ground) ? ground : 'ground.open', flip = new Group(), card = new Group();
     tile.ground = ground;
-    tile.card = new Mesh(source.geometry, paper({ map: source.map }));
-    tile.card.receiveShadow = true;
-    const flip = new Group();
-    flip.rotation.x = -Math.PI / 2;
-    flip.add(tile.card);
-    tile.card.position.set(0, -100 / 215, 0);
+    flip.rotation.set(-Math.PI / 2, 0, (d() - 0.5) * 0.03);
     flip.scale.setScalar(2.1);
     flip.position.y = art.lift - 0.1;
-    flip.rotation.z = (d() - 0.5) * 0.03;
-    tile.group.add(flip);
-    tile.card.userData.flip = flip;
-    tile.props = art.props.flatMap((p, kind) => Array.from({ length: p.count }, (_, i) => this.#prop(art, print, tile, kind, i)));
+    card.position.y = -100 / 215;
+    flip.add(card); tile.group.add(flip);
+    tile.flip = flip;
+    tile.pieces = [batch.put(this.#tileKind.get(known)![Math.floor(d() * TILES)]!, card)];
+    tile.props = art.props.flatMap((p, kind) => Array.from({ length: p.count }, (_, i) => {
+      const spread = p.count === 1 ? (d() - 0.5) * p.spread : ((i + 0.5) / p.count - 0.5) * 2 * p.spread + (d() - 0.5) * 0.22, holder = new Group(), hinge = new Hinge(holder, -0.16);
+      tile.pieces.push(batch.put(this.#propKind.get(known)![kind]![Math.floor(d() * CUTS)]!, holder));
+      holder.scale.setScalar(p.size * (0.88 + d() * 0.24));
+      hinge.root.position.set(spread * 0.86, art.lift, p.behind ? -0.5 + Math.abs(spread) * 0.25 + d() * 0.1 : ground === 'ground.water' ? -0.42 + kind * 0.4 : 0.56 - Math.abs(spread) * 0.35 + d() * 0.1);
+      tile.group.add(hinge.root);
+      return hinge;
+    }));
   }
 
-  #prop(art: GroundArt, print: Print, tile: Tile, kind: number, i: number): Hinge {
-    const p = art.props[kind]!, d = this.#dice, picked = print.props[kind]![Math.floor(d() * 3)]!;
-    const { group, materials } = assemble(picked, { glow: p.glow ?? 0 });
-    const spread = p.count === 1 ? (d() - 0.5) * p.spread : ((i + 0.5) / p.count - 0.5) * 2 * p.spread + (d() - 0.5) * 0.22;
-    group.scale.setScalar(p.size * (0.88 + d() * 0.24));
-    const hinge = new Hinge(group, -0.16);
-    hinge.root.position.set(spread * 0.86, art.lift, p.behind ? -0.5 + Math.abs(spread) * 0.25 + d() * 0.1 : tile.ground === 'ground.water' ? -0.42 + kind * 0.4 : 0.56 - Math.abs(spread) * 0.35 + d() * 0.1);
-    tile.group.add(hinge.root);
-    const phase = tile.at.q * 1.3 + tile.at.r * 0.8 + i * 2.1;
-    if (p.sway) for (const material of materials) this.#swaying.push({ material, sway: p.sway, phase });
-    if (tile.ground === 'ground.water') this.#waves.push({ group, phase: phase + kind * 2 });
-    return hinge;
-  }
+  /** Pieces are only followed while something on the field moves. */
+  async #while<T>(work: Promise<T>): Promise<T> { this.#moving++; const done = await work; this.#moving--; if (!this.#moving) this.#batch?.settle(); return done; }
 
   open(): Promise<unknown> {
     const clock = this.#stage.clock;
-    return Promise.all([...this.#tiles.values()].map(async t => {
-      await clock.wait(140 + (Math.hypot(t.group.position.x, t.group.position.z) + 1) * 46);
-      await clock.tween(360, k => { t.group.scale.setScalar(Math.max(0.001, k)); t.group.position.y = (1 - k) * 0.9; }, ease.back);
-      await Promise.all(t.props.map((p, i) => p.rise(clock, 620, i * 50)));
-    }));
+    return this.#while(Promise.all([...this.#tiles.values()].map(async t => {
+      await clock.wait(100 + (Math.hypot(t.group.position.x, t.group.position.z) + 1) * 34);
+      await clock.tween(320, k => { t.group.scale.setScalar(Math.max(0.001, k)); t.group.position.y = (1 - k) * 0.9; }, ease.back);
+      await Promise.all(t.props.map((p, i) => p.rise(clock, 560, i * 40)));
+    })));
   }
 
   async change(at: Hex, ground: ContentId): Promise<void> {
     const tile = this.#tiles.get(hexKey(at));
-    if (!tile) return;
-    const clock = this.#stage.clock, old = tile.props;
-    for (const p of old) void p.fall(clock, 200).then(() => p.root.removeFromParent());
-    const flip = tile.card.userData.flip as Group;
-    await clock.tween(130, k => { tile.group.position.y = k * 0.55; flip.rotation.x = -Math.PI / 2 - (k * Math.PI) / 2; }, ease.out);
+    if (tile) await this.#while(this.#change(tile, ground));
+  }
+  async #change(tile: Tile, ground: ContentId): Promise<void> {
+    const clock = this.#stage.clock, { props, pieces, flip } = tile;
+    for (const p of pieces) p.awake = true;
+    for (const p of props) void p.fall(clock, 120);
+    await clock.tween(120, k => { tile.group.position.y = k * 0.55; flip.rotation.x = -Math.PI / 2 - (k * Math.PI) / 2; }, ease.out);
+    for (const p of pieces) p.remove();
+    for (const p of props) p.root.removeFromParent();
     flip.removeFromParent();
-    await this.#dress(tile, ground);
+    this.#dress(tile, ground);
     this.#kindle();
-    const fresh = tile.card.userData.flip as Group;
-    void Promise.all(tile.props.map((p, i) => p.rise(clock, 520, 90 + i * 45)));
-    await clock.tween(240, k => { tile.group.position.y = (1 - k) * 0.55; fresh.rotation.x = -Math.PI + (k * Math.PI) / 2; }, ease.out);
+    const fresh = tile.flip;
+    await Promise.all([clock.tween(210, k => { tile.group.position.y = (1 - k) * 0.55; fresh.rotation.x = -Math.PI + (k * Math.PI) / 2; }, ease.out), ...tile.props.map((p, i) => p.rise(clock, 460, 60 + i * 35))]);
   }
 
   /** Puts the few real lights where the fire is, and lets every burning hex give off sparks. */
@@ -161,47 +208,84 @@ export class Field implements GroundLayer {
     for (const t of this.#tiles.values()) this.#sparks?.smoulder(hexKey(t.at), groundOf(t.ground).light ? place(t.at, 0.3) : null);
     this.#fires.forEach((light, i) => {
       const group = burning.filter((_, j) => j % this.#fires.length === i);
-      light.userData.power = group.length ? 2.4 + group.length * 0.8 : 0;
+      light.userData.power = group.length ? 3.2 + Math.min(6, group.length) * 0.9 : 0;
       if (group.length) light.position.copy(group.reduce((sum, t) => sum.add(t.group.position), new Vector3()).divideScalar(group.length)).setY(1.1);
     });
   }
 
+  doom(hexes: readonly Hex[]): void { this.#marks.doom.set(hexes.map(h => new Matrix4().setPosition(place(h, 0.18)))); }
+
   mark(m: Marks): void {
     const flat = (h: Hex, y: number, scale = 1) => new Matrix4().compose(place(h, y), new Quaternion(), new Vector3(scale, 1, scale));
     const line = (h: Vector3, angle: number, scale = 1) => new Matrix4().compose(h, new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), angle), new Vector3(scale, 1, scale));
-    const inside = new Set(m.reach.map(hexKey)), edges: Matrix4[] = [];
+    const inside = new Set(m.reach.map(hexKey)), edges: Matrix4[] = [], k = this.#marks;
     for (const h of m.reach) [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].forEach(([q, r]) => {
       const beyond = { q: h.q + q!, r: h.r + r! };
       if (inside.has(hexKey(beyond)) || (m.active && sameHex(beyond, m.active))) return;
       const a = place(h), b = place(beyond), way = b.clone().sub(a);
       edges.push(line(a.add(way.clone().multiplyScalar(0.5)).setY(0.19), Math.atan2(-way.z, way.x) + Math.PI / 2));
     });
-    this.#marks.fill.set(m.reach.map(h => flat(h, 0.165)));
-    this.#marks.edge.set(edges);
-    this.#marks.target.set(m.targets.map(h => flat(h, 0.19)));
-    this.#marks.area.set(m.area.map(h => flat(h, 0.17)));
-    for (const s of [this.#marks.target, this.#marks.area, this.#marks.push]) (s.mesh.material as MeshBasicMaterial).color = new Color(m.ink).multiplyScalar(1.25);
-    const along = (path: readonly Hex[], step: number): Matrix4[] => path.slice(1).flatMap((h, i) => { const a = place(path[i]!, 0.215), b = place(h, 0.215), angle = Math.atan2(-(b.z - a.z), b.x - a.x); return Array.from({ length: step }, (_, k) => line(a.clone().lerp(b, (k + 0.6) / step), angle)); });
-    const tip = (path: readonly Hex[], scale: number) => { const a = place(path.at(-2)!, 0.225), b = place(path.at(-1)!, 0.225); return line(a.clone().lerp(b, 0.82), Math.atan2(-(b.z - a.z), b.x - a.x), scale); };
-    this.#marks.step.set(along(m.path, 3));
-    const real = m.arrows.filter(a => a.path.length > 1);
-    this.#marks.push.set(real.filter(a => !a.plan).map(a => tip(a.path, 1.9)));
-    this.#marks.plan.set(real.filter(a => a.plan).flatMap(a => along(a.path, 3)));
-    this.#marks.planEdge.set(real.filter(a => a.plan).map(a => tip(a.path, 1.3)));
+    k.fill.set(m.reach.map(h => flat(h, 0.165)));
+    k.edge.set(edges);
+    k.target.set(m.targets.map(h => flat(h, 0.19)));
+    k.area.set(m.area.map(h => flat(h, 0.17)));
+    k.change.set(m.grounds.map(g => flat(g.at, 0.2)), m.grounds.map(g => groundOf(g.ground).light?.colour ?? groundOf(g.ground).chip));
+    const ink = new Color(m.ink).multiplyScalar(1.25);
+    for (const s of [k.target, k.area, k.push, k.burst]) (s.mesh.material as MeshBasicMaterial).color = ink;
+    const along = (path: readonly Hex[], step: number, short = 0): Matrix4[] => path.slice(1).flatMap((h, i) => { const a = place(path[i]!, 0.215), b = place(h, 0.215), angle = Math.atan2(-(b.z - a.z), b.x - a.x), last = i === path.length - 2 ? 1 - short : 1, n = Math.max(1, Math.round((a.distanceTo(b) / 1.732) * step * last)); return Array.from({ length: n }, (_, j) => line(a.clone().lerp(b, ((j + 0.6) / n) * last), angle)); });
+    const tip = (path: readonly Hex[], scale: number, at = 0.82) => { const a = place(path.at(-2)!, 0.225), b = place(path.at(-1)!, 0.225); return line(a.clone().lerp(b, at), Math.atan2(-(b.z - a.z), b.x - a.x), scale); };
+    k.step.set(along(m.path, 3));
+    const thrown = m.throws.filter(t => t.path.length > 1);
+    k.push.set(thrown.map(t => tip(t.path, 1.9, 0.5)));
+    k.burst.set(m.throws.flatMap(t => (t.into ? [new Matrix4().setPosition(place(t.path.at(-1)!, 0.23).lerp(place(t.into, 0.23), 0.5))] : [])));
+    // A plan: dots along the walk, the walker's face where it stops, an arrow on to its target.
+    const plans = m.plans.map(p => ({ ...p, end: p.path.at(-1)! }));
+    // A guess is paler, with more paper between the dots.
+    const pale = `#${new Color(this.#theme.enemy).lerp(new Color(this.#theme.paperLight), 0.45).getHexString()}`, tone = (p: { sure: boolean }) => (p.sure ? this.#theme.enemy : pale);
+    const dots = plans.flatMap(p => [...along(p.path, p.sure ? 5 : 3), ...(p.target && !sameHex(p.target, p.end) ? along([p.end, p.target], p.sure ? 4 : 2.5, 0.3) : [])].map(at => ({ at, ink: tone(p) }))), aims = plans.filter(p => p.target && !sameHex(p.target, p.end));
+    k.plan.set(dots.map(d => d.at), dots.map(d => d.ink));
+    k.planEdge.set(aims.map(p => { const a = place(p.end, 0.225), b = place(p.target!, 0.225); return line(b.clone().lerp(a, 0.62 / a.distanceTo(b)), Math.atan2(-(b.z - a.z), b.x - a.x), 1.35); }), aims.map(tone));
+    this.#seals.set([...plans.filter(p => p.path.length > 1).map(p => ({ at: place(p.end, 0.24), kind: p.kind, side: 'enemy' as const, size: p.sure ? 1.15 : 0.9 })), ...thrown.map(t => ({ at: place(t.path.at(-1)!, 0.245), kind: t.kind, side: t.side, size: 1.3 }))], side => (side === 'enemy' ? this.#theme.enemy : this.#theme.warband));
+    this.#draw(m.shape, ink);
     this.#cursor.visible = !!m.cursor; this.#seat.visible = !!m.active;
     if (m.cursor) { const p = place(m.cursor, 0.24); if (!this.#cursor.userData.seen) this.#cursor.position.copy(p); this.#cursor.userData.seen = true; this.#want.copy(p); }
     if (m.active) this.#seat.position.copy(place(m.active, 0.2));
   }
 
+  /** The blow as one brush line on the page: straight, curved, jagged or wavy. */
+  #draw(shape: Marks['shape'], ink: Color): void {
+    this.#trace.visible = !!shape && shape.through.length > 0;
+    if (!shape || !shape.through.length) return;
+    const from = place(shape.from), points: Vector3[] = [], y = 0.235;
+    if (shape.kind === 'arc') {
+      const turn = (h: Hex) => { const p = place(h).sub(from); return Math.atan2(p.z, p.x); }, middle = turn(shape.through[0]!), off = (h: Hex) => { const d = turn(h) - middle; return Math.atan2(Math.sin(d), Math.cos(d)); };
+      const turns = shape.through.map(off), far = place(shape.through[0]!).distanceTo(from), a = Math.min(...turns) - 0.34, b = Math.max(...turns) + 0.34;
+      for (let i = 0; i <= 36; i++) { const t = middle + a + ((b - a) * i) / 36; points.push(new Vector3(from.x + Math.cos(t) * far, y, from.z + Math.sin(t) * far)); }
+    } else {
+      const stops = [from, ...shape.through.map(h => place(h))];
+      stops.slice(1).forEach((b, i) => { const a = stops[i]!, way = b.clone().sub(a), side = new Vector3(-way.z, 0, way.x).normalize(), n = shape.kind === 'line' ? 2 : 10; for (let j = i ? 1 : 0; j <= n; j++) { const t = (i || shape.kind === 'line' ? 0 : 0.16) + (j / n) * (i || shape.kind === 'line' ? 1 : 0.84); points.push(a.clone().addScaledVector(way, t).addScaledVector(side, shape.kind === 'chain' ? (j % 2 ? 0.17 : -0.17) * (j % n ? 1 : 0) : shape.kind === 'rope' ? Math.sin(t * 12) * 0.14 * Math.sin(t * Math.PI) : 0).setY(y)); } });
+    }
+    const wide = shape.kind === 'chain' ? 0.1 : shape.kind === 'rope' ? 0.09 : 0.2, at: number[] = [], index: number[] = [];
+    points.forEach((p, i) => { const a = points[Math.max(0, i - 1)]!, b = points[Math.min(points.length - 1, i + 1)]!, way = b.clone().sub(a).normalize(), k = shape.kind === 'chain' || shape.kind === 'rope' ? 1 : 0.25 + 0.75 * Math.min(1, (i / (points.length - 1)) * 2.2); at.push(p.x - way.z * wide * k, p.y, p.z + way.x * wide * k, p.x + way.z * wide * k, p.y, p.z - way.x * wide * k); if (i) index.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1); });
+    const end = points.at(-1)!, before = points.at(-2)!, way = end.clone().sub(before).normalize(), n = at.length / 3, tip = end.clone().addScaledVector(way, 0.42);
+    at.push(end.x - way.z * 0.36, y, end.z + way.x * 0.36, end.x + way.z * 0.36, y, end.z - way.x * 0.36, tip.x, y, tip.z);
+    index.push(n, n + 2, n + 1);
+    this.#trace.geometry.dispose();
+    this.#trace.geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3)).setIndex(index);
+    this.#trace.material.color = ink;
+    (this.#trace.material).side = 2;
+  }
+
   update(dt: number, now: number): void {
     const calm = this.#stage.clock.calm ? 0.2 : 1;
-    for (const s of this.#swaying) { s.material.paper.bow.value = Math.sin(now * (s.sway > 0.1 ? 7.3 : 1.5) + s.phase) * s.sway * calm; s.material.paper.bend.value = Math.sin(now * (s.sway > 0.1 ? 9.1 : 1.1) + s.phase * 2) * s.sway * 1.6 * calm; }
-    for (const w of this.#waves) { w.group.position.x = Math.sin(now * 1.1 + w.phase) * 0.07 * calm; w.group.position.y = Math.sin(now * 1.7 + w.phase) * 0.025 * calm; }
+    if (this.#moving) this.#batch?.update();
     for (const [i, l] of this.#fires.entries()) l.intensity = ((l.userData.power as number | undefined) ?? 0) * (0.86 + 0.1 * Math.sin(now * 11 + i * 2) + 0.07 * Math.sin(now * 27 + i));
     this.#cursor.position.lerp(this.#want, 1 - Math.exp(-dt * 26));
     const beat = 1 + Math.sin(now * 4.4) * 0.025 * calm;
     this.#cursor.scale.set(beat, 1, beat);
     this.#gold.emissiveIntensity = 0.72 + Math.sin(now * 2.6) * 0.14 * calm;
-    (this.#marks.area.mesh.material as MeshBasicMaterial).opacity = 0.5 + Math.sin(now * 5) * 0.12 * calm;
+    (this.#marks.area.mesh.material as MeshBasicMaterial).opacity = 0.46 + Math.sin(now * 5) * 0.12 * calm;
+    (this.#marks.doom.mesh.material as MeshBasicMaterial).color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
   }
+  dispose(): void { this.#batch?.dispose(); }
 }

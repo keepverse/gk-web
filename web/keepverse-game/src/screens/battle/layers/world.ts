@@ -1,29 +1,65 @@
-import { cloud, fern, keep, moon, pine, ridge } from '#art';
+import { pictureOf, placeOf } from '#art';
 import { chance } from '#kit';
-import { Tome, type Stage, type Stand } from '#stage';
+import type { BattleView } from '#port';
+import { compass, falls, Tome, Weather, type Stage } from '#stage';
 import type { WorldLayer } from '../layers.ts';
 
-/** The book and the land that stands up behind the field: far and pale to near and dark. */
+/** The book, and the land, hour and weather of this contract standing behind the field. The margins tell who is met here. */
 export class World extends Tome implements WorldLayer {
-  constructor(stage: Stage) { super(stage.clock); }
+  readonly #view: BattleView;
+  readonly #stage: Stage;
+  #weather: Weather | null = null;
+
+  constructor(stage: Stage, view: BattleView) { super(stage.clock); this.#stage = stage; this.#view = view; }
 
   async load(): Promise<void> {
-    const d = chance(41), wood = (fill: string, light: string, x: number, z: number, size: number, turn = 0): Stand => ({ picture: pine(d, fill, light), x, z, size: size * (0.9 + d() * 0.25), turn });
-    const stands: Stand[] = [
-      { picture: moon(), x: 5.8, z: -10.6, y: 5.2, size: 1.6, hang: true, glow: 0.7 },
-      { picture: cloud(d), x: -5.4, z: -9.9, y: 4.6, size: 1.5, hang: true },
-      { picture: cloud(d), x: 1.2, z: -10.4, y: 5.6, size: 1.1, hang: true },
-      { picture: cloud(d), x: 9.6, z: -9.6, y: 3.9, size: 1.2, hang: true },
-      { picture: ridge(d, '#b98aa6', '#e3b7b8', 250, 1), x: -4.6, z: -10.2, size: 3.1 },
-      { picture: ridge(d, '#b98aa6', '#e3b7b8', 230, 1), x: 7.4, z: -10.15, size: 2.9 },
-      { picture: ridge(d, '#6f6a9f', '#a59bc6', 210, 1), x: 2.4, z: -9.7, size: 3.2 },
-      { picture: keep('#433d70', '#8079ad', '#ffd27a'), x: -7.3, z: -9.35, size: 1.9, turn: 0.08 },
-      { picture: ridge(d, '#2f7472', '#72ac98', 150, 0), x: -5.6, z: -9.0, size: 2.7 },
-      { picture: ridge(d, '#2f7472', '#72ac98', 150, 0), x: 6, z: -9.05, size: 2.8 },
-    ];
-    for (const [x, z, size] of [[-11.2, -8.6, 1.6], [-9.7, -8.9, 1.35], [-8.2, -8.5, 1.2], [3.2, -8.7, 1.15], [4.5, -8.3, 1.35], [9, -8.6, 1.5], [10.4, -8.2, 1.7], [11.7, -8.6, 1.5]] as const) stands.push(wood('#1f5552', '#5d9a86', x, z, size));
-    for (const [x, z, size, turn] of [[-10.2, -6.6, 1.55, 0.25], [-11.6, -4.6, 1.5, 0.4], [10.9, -6.2, 1.6, -0.25], [11.8, -3.9, 1.5, -0.4], [-8.9, -7.5, 1.1, 0.1], [9.3, -7.3, 1.15, -0.1]] as const) stands.push(wood('#163f45', '#3f8379', x, z, size, turn));
-    for (const [x, z, size, turn] of [[-10.6, 7.2, 1.5, 0.3], [-8.4, 8.3, 1.15, 0.15], [10.7, 7, 1.55, -0.3], [8.6, 8.2, 1.2, -0.15], [-11.7, 1.8, 1.2, 0.5], [11.7, 2.2, 1.25, -0.5]] as const) stands.push({ picture: fern(d, '#153a41', '#3c8074'), x, z, size, turn });
-    await this.furnish(stands);
+    const { mood, sky, pieces } = placeOf(this.#view.title, chance);
+    this.#stage.mood(mood);
+    this.candle = mood.candle;
+    const fall = falls[sky];
+    if (fall) { this.#weather = new Weather(fall, this.#stage.clock.calm); this.root.add(this.#weather.root); }
+    await Promise.all([this.furnish(pieces), this.#margins()]);
+  }
+
+  override update(dt: number, now: number): void { super.update(dt, now); this.#weather?.update(dt, now); }
+  dispose(): void { this.#weather?.dispose(); }
+
+  /** Left page: the contract. Right page: a bestiary of those who wait here. */
+  async #margins(): Promise<void> {
+    const v = this.#view, kinds = new Map(v.actors.filter(a => a.side === 'enemy').map(a => [a.kind, a]));
+    const beasts = await Promise.all([...kinds.values()].slice(0, 4).map(async a => { const image = new Image(); image.src = pictureOf(a.kind, 'enemy'); await image.decode(); return { a, image }; }));
+    const ink = '#4a3550', red = '#9c2b45', gold = '#b98a33', column = 372;
+    this.write((c, side, box) => {
+      const x = side < 0 ? box.x + 8 : box.x + box.w - column - 8;
+      let y = box.y + 20;
+      const words = (text: string, font: string, colour: string, line: number, indent = 0, rows = 0) => {
+        c.font = font; c.fillStyle = colour; c.textAlign = 'left'; c.textBaseline = 'top';
+        let row = '', n = 0;
+        const put = (last: boolean) => { const shift = n < rows ? indent : 0, parts = row.split(' '), gaps = parts.length - 1, room = column - shift - c.measureText(row).width; c.wordSpacing = !last && gaps > 0 && room < 90 ? `${room / gaps}px` : '0px'; c.fillText(row, x + shift, y); c.wordSpacing = '0px'; y += line; n++; row = ''; };
+        for (const word of text.split(' ')) { const next = row ? `${row} ${word}` : word; if (c.measureText(next).width > column - (n < rows ? indent : 0)) put(false); row = row ? `${row} ${word}` : word; }
+        put(true);
+      };
+      const rule = (at: number) => { c.strokeStyle = gold; c.lineWidth = 3; c.beginPath(); c.moveTo(x, at); c.bezierCurveTo(x + 90, at - 12, x + column / 2 - 30, at + 12, x + column / 2, at); c.bezierCurveTo(x + column / 2 + 30, at - 12, x + column - 90, at + 12, x + column, at); c.stroke(); c.fillStyle = red; c.beginPath(); c.arc(x + column / 2, at, 8, 0, 7); c.fill(); };
+      if (side < 0) {
+        const first = v.title[0] ?? 'K';
+        c.fillStyle = red; c.fillRect(x, y, 148, 148); c.strokeStyle = '#e0aa45'; c.lineWidth = 6; c.strokeRect(x + 9, y + 9, 130, 130);
+        c.fillStyle = '#f8e7bd'; c.font = '700 138px "Grenze Gotisch"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(first, x + 74, y + 80);
+        y += 12; words(v.title.slice(1), '700 52px "Grenze Gotisch"', ink, 54, 162, 3); y = Math.max(y + 24, box.y + 200);
+        rule(y); y += 34;
+        for (const t of v.twists) { words(t.name, '700 44px "Grenze Gotisch"', red, 46); words(t.text, '500 31px "Alegreya Sans"', ink, 36); y += 22; }
+        compass(c, x + 168, box.y + box.h * 0.56, 168);
+        y = box.y + box.h * 0.72;
+        for (const a of v.actors.filter(a => a.side === 'warband')) { words(a.name, '700 44px "Grenze Gotisch"', ink, 46); const long = a.facts.filter(f => f.value.length > 24)[0]; if (long) words(long.value, '500 31px "Alegreya Sans"', ink, 36); y += 20; }
+      } else {
+        for (const { a, image } of beasts) {
+          const tall = Math.min(260, (box.h - 60) / beasts.length - 130);
+          c.save(); c.globalAlpha = 0.72; c.globalCompositeOperation = 'multiply'; c.filter = 'sepia(.7) saturate(.75)'; c.drawImage(image, x + column / 2 - tall / 2, y, tall, tall); c.restore();
+          y += tall + 4;
+          words(a.name, '700 46px "Grenze Gotisch"', red, 48);
+          for (const f of a.facts.filter(f => f.value.length > 24).slice(0, 1)) words(f.value, '500 31px "Alegreya Sans"', ink, 36);
+          y += 14; rule(y); y += 26;
+        }
+      }
+    });
   }
 }
