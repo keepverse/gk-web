@@ -79,6 +79,10 @@
     "./tree": {
       "types": "./dist/types/screens/tree/index.d.ts",
       "default": "./dist/lib/tree.js"
+    },
+    "./remote": {
+      "types": "./dist/types/remote/index.d.ts",
+      "default": "./dist/lib/remote.js"
     }
   }
 }

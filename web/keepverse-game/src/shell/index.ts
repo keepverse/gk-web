@@ -54,7 +54,7 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
     music.play(bedOf(place));
     if (old) {
       // A heavy page is drawn before it is uncovered, but nobody waits longer than a moment for it.
-      await Promise.race([ready, new Promise(done => setTimeout(done, place === 'battle' ? 350 : 1500))]);
+      await Promise.race([ready, new Promise(done => setTimeout(done, 2600))]);
       sound.play('page');
       await turnPage(book, old.page, all.reducedMotion, leave.signal);
       old.unmount(); old.page.remove();

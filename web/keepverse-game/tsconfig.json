@@ -1,8 +1,4 @@
 {
   "files": [],
-  "references": [
-    {
-      "path": "src/shell"
-    }
-  ]
+  "references": [{ "path": "src/shell" }, { "path": "embed" }]
 }

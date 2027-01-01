@@ -6,6 +6,6 @@ const screens = ['title', 'creation', 'camp', 'contracts', 'battle', 'drop', 'he
 export default defineConfig({
   build: {
     outDir: 'dist/lib', target: 'es2023',
-    lib: { formats: ['es'], entry: { ...Object.fromEntries(screens.map(s => [s, `src/screens/${s}/index.ts`])), game: 'src/shell/index.ts', kit: 'src/kit/index.ts', fixture: 'src/fixture/index.ts' } },
+    lib: { formats: ['es'], entry: { ...Object.fromEntries(screens.map(s => [s, `src/screens/${s}/index.ts`])), game: 'src/shell/index.ts', kit: 'src/kit/index.ts', fixture: 'src/fixture/index.ts', remote: 'src/remote/index.ts' } },
   },
 });
