@@ -1,24 +1,11 @@
 import { cuts, dot, flat, line, picture, shape } from './draw.ts';
+import type { AttributeArt } from './attributes.ts';
 import { nodeEmblem, type NodeRank } from './nodes.ts';
 
 type Dice = () => number;
 type Point = readonly [number, number];
 const r = (v: number) => Math.round(v * 10) / 10;
 const INK = '#1b1830', CREAM = '#fdf5e3';
-
-/** What grows on one arm of the tree: its inks, its wood, its leaf and its flower. */
-export interface ArmArt { ink: string; light: string; deep: string; wood: string; woodDeep: string; grain: string; grows: 'oak' | 'vine' | 'staff' | 'willow' | 'curl' | 'graft' }
-
-const arms: Record<string, ArmArt> = {
-  might: { ink: '#cf4a28', light: '#f6a04e', deep: '#74211a', wood: '#7b4630', woodDeep: '#43232a', grain: '#b87950', grows: 'oak' },
-  vigour: { ink: '#3f8f4d', light: '#a6cf62', deep: '#1c4a38', wood: '#86503a', woodDeep: '#4a2830', grain: '#c98c5c', grows: 'vine' },
-  command: { ink: '#2c74b5', light: '#8cc6e6', deep: '#183a68', wood: '#a47a48', woodDeep: '#5d3f31', grain: '#dcb777', grows: 'staff' },
-  finesse: { ink: '#dd9f22', light: '#ffe08a', deep: '#80500f', wood: '#8d6a45', woodDeep: '#4f3830', grain: '#c9a26a', grows: 'willow' },
-  wits: { ink: '#7c55dc', light: '#cdb4ff', deep: '#35216f', wood: '#5f4468', woodDeep: '#332445', grain: '#a184b4', grows: 'curl' },
-};
-/** What joins two arms, and everything this table does not know. */
-const graft: ArmArt = { ink: '#1f8f8a', light: '#8fe0cd', deep: '#0f4750', wood: '#6d4f45', woodDeep: '#3a2a35', grain: '#a98568', grows: 'graft' };
-export const armArtOf = (arm: string | null): ArmArt => (arm === null ? graft : (arms[arm] ?? graft));
 
 const join = (points: readonly Point[], soft: boolean): string => {
   if (!soft) return points.map(([x, y]) => `L${r(x)} ${r(y)}`).join('');
@@ -33,7 +20,7 @@ const join = (points: readonly Point[], soft: boolean): string => {
 export interface Bough { picture: string; /** The middle of the wood, from (0, 0) to (length, 0), y down. */ spine: Point[]; /** Where the start is in the picture. */ root: Point; width: number; height: number }
 
 /** One length of wood lying along x. `from` and `to` are its thickness at both ends. */
-export function bough(art: ArmArt, length: number, from: number, to: number, dice: Dice): Bough {
+export function bough(art: AttributeArt, length: number, from: number, to: number, dice: Dice): Bough {
   const pad = 60, height = 260, mid = height / 2, n = art.grows === 'oak' ? 9 : 16, side = dice() < 0.5 ? -1 : 1;
   const sweep = { oak: 7, vine: 12, staff: 2, willow: 16, curl: 20, graft: 15 }[art.grows];
   const spine: Point[] = [], up: Point[] = [], down: Point[] = [];
@@ -69,7 +56,7 @@ export function bough(art: ArmArt, length: number, from: number, to: number, dic
 }
 
 /** One leaf of an arm, its stalk at (0, 0) and its tip up. */
-function leaf(art: ArmArt, fill: string, vein: string, size: number): string {
+function leaf(art: AttributeArt, fill: string, vein: string, size: number): string {
   const s = (v: number) => r(v * size);
   const p = (...v: number[]) => v.map(s).join(' ');
   switch (art.grows) {
@@ -83,7 +70,7 @@ function leaf(art: ArmArt, fill: string, vein: string, size: number): string {
 }
 
 /** A fan of leaves, thrown outwards from the middle of the bottom edge. */
-export function spray(art: ArmArt, count: number, dice: Dice): string {
+export function spray(art: AttributeArt, count: number, dice: Dice): string {
   let out = '', stalks = '';
   for (let i = 0; i < count; i++) {
     const k = count === 1 ? 0.5 : i / (count - 1), a = -96 + k * 192 + (dice() - 0.5) * 16, far = 66 + dice() * 54 + (i % 2) * 26, rad = ((a - 90) * Math.PI) / 180;
@@ -101,7 +88,7 @@ const petals = (count: number, near: number, far: number, wide: number, fill: st
 }).join('');
 
 /** The flower that opens behind an owned node, back row and front row. Drawn 300 x 300 around its middle. */
-export function bloom(art: ArmArt, rank: NodeRank): readonly [back: string, front: string] {
+export function bloom(art: AttributeArt, rank: NodeRank): readonly [back: string, front: string] {
   if (rank === 'crown') return [picture(300, 300, petals(12, 60, 146, 24, art.deep, art.ink)), picture(300, 300, petals(12, 60, 124, 21, art.light, art.ink, 15))];
   if (rank === 'gift') return [picture(300, 300, petals(5, 40, 98, 24, art.deep, art.ink, 36)), picture(300, 300, petals(5, 40, 84, 22, art.ink, art.light))];
   return [picture(300, 300, petals(8, 50, 122, 26, art.deep, art.ink, 22.5)), picture(300, 300, petals(8, 50, 104, 24, art.light, art.ink))];
@@ -111,7 +98,7 @@ export const medalSize: Record<NodeRank, number> = { seed: 72, gift: 58, turn: 7
 export type NodeLook = 'closed' | 'open' | 'owned';
 
 /** The round piece that carries an emblem. Its edge says how much it changes: plain, scalloped or rayed. Drawn 300 x 300. */
-export function medal(id: string, rank: NodeRank, art: ArmArt, look: NodeLook): string {
+export function medal(id: string, rank: NodeRank, art: AttributeArt, look: NodeLook): string {
   const size = medalSize[rank], owned = look === 'owned', closed = look === 'closed';
   const face = owned ? art.ink : closed ? '#e6d8b8' : CREAM, rim = closed ? '#b9a47c' : '#e3a72c', rimDeep = closed ? '#7d6a52' : '#8f5b0e', ink = owned ? CREAM : closed ? '#54495c' : art.deep, cut = owned ? art.ink : face;
   const wave = (count: number, out: number, inn: number, sharp: boolean) => {

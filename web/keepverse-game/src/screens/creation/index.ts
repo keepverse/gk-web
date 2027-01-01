@@ -1,4 +1,4 @@
-import { attributeArtOf, blot, homeOf, iconOf, itemIconOf, numberIconOf, portraitOf, puff, star, weaponPictureOf } from '#art';
+import { attributeArtOf, blot, homeOf, iconOf, itemImage, numberIconOf, portraitOf, puff, star } from '#art';
 import { defineScreen, h, rim, sheet, svg } from '#kit';
 import { Refused, type ContentId, type HeroDraft, type NumberView } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -68,7 +68,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     // What is special about a weapon comes before its plain numbers.
     const lines = [...w.gifts].sort((a, b) => Number(a.op === 'flat') - Number(b.op === 'flat')).slice(0, 2);
     const b = h('button', { type: 'button', class: 'arm', role: 'radio', style: `--tilt:${[-1.4, 0.9, -0.7][i % 3]}deg` }, h('i', { class: 'under', style: `clip-path:${rim(i + 80, 'torn')}` }), h('i', { style: `clip-path:${rim(i + 30)}` }),
-      h('span', { class: 'arm-art' }, svg(weaponPictureOf(w.base) ?? itemIconOf(w.base))), h('span', { class: 'arm-on' }, h('b', null, w.name), ...lines.map(g => h('span', null, g.text))));
+      h('span', { class: 'arm-art' }, h('img', { src: itemImage(w), alt: '' })), h('span', { class: 'arm-on' }, h('b', null, w.name), ...lines.map(g => h('span', null, g.text))));
     weigh(b, () => (w.base === draft.weapon ? null : { ...draft, weapon: w.base }));
     b.addEventListener('click', () => change({ ...draft, weapon: w.base }), { signal });
     return b;

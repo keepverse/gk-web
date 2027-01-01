@@ -80,10 +80,10 @@ export const chest = (lining: string) => picture(420, 340,
 
 /** A stand for what the hero wears, with room for three cloths. */
 export const rack = () => picture(460, 520, shape('M218 40L242 40L248 500L212 500Z', wood), shape('M150 516L214 470L246 470L310 516L270 516L230 496L190 516Z', '#6d4128'), shape('M26 84L434 76L436 100L26 108Z', wood), cuts([222, 130, 220, 460], [236, 130, 240, 460], 3, 4, ink), cuts([50, 90, 190, 88], [260, 96, 420, 92], 3, 3, ink), dot(26, 96, 15, gold), dot(434, 88, 15, gold), shape('M230 6L246 30L230 50L214 30Z', gold, 5));
-/** A cloth with the emblem of an item; `mark` is its icon, drawn in the ink given. */
-export const cloth = (mark: string | null, fill: string, edge: string, inkHere: string) => picture(130, 210,
+/** A cloth with the picture of an item on it. */
+export const cloth = (item: string | null, fill: string, edge: string) => picture(130, 210,
   shape('M14 8L116 8L120 168L66 202L10 168Z', fill, 5), line('M24 20L106 20L109 162L66 188L21 162Z', edge, 4), ...[26, 62, 98].map(x => shape(`M${x - 7} -4L${x + 7} -4L${x + 7} 18L${x - 7} 18Z`, '#6d4128', 4)),
-  mark ? mark.replace('<svg', `<svg x="31" y="48" width="70" height="92" color="${inkHere}" style="--cut:${fill}"`).replaceAll('currentColor', inkHere).replaceAll('var(--cut, #fdf5e3)', fill) : cuts([44, 70, 44, 130], [88, 70, 88, 130], 4, 2.6, edge));
+  item ? item.replace(/<svg [^>]*>/, '<svg x="22" y="44" width="88" height="96" viewBox="-20 -40 400 400">').replace(/ data-part="[^"]*"/g, '') : cuts([44, 70, 44, 130], [88, 70, 88, 130], 4, 2.6, edge));
 
 export const logs = () => picture(360, 130, shape('M24 96L286 40L300 66L40 124Z', '#6d4128'), shape('M336 96L74 40L60 66L320 124Z', wood), cuts([70, 66, 180, 88], [66, 78, 176, 102], 3, 4, ink), cuts([180, 74, 290, 54], [190, 90, 292, 66], 3, 4, ink), `<ellipse cx="327" cy="110" rx="12" ry="17" fill="#d9a468" stroke="${ink}" stroke-width="5"/><ellipse cx="33" cy="110" rx="12" ry="17" fill="#d9a468" stroke="${ink}" stroke-width="5"/>`, line('M150 60L210 78M130 92L190 74', '#ff8a2b', 6));
 export const seat = () => picture(300, 110, shape('M30 20L262 14C286 18 290 92 264 98L32 104C8 92 8 30 30 20Z', bark), cuts([50, 34, 130, 32], [56, 88, 140, 86], 5, 4.5, ink), cuts([160, 32, 236, 30], [150, 86, 240, 84], 5, 4.5, ink), `<ellipse cx="264" cy="56" rx="22" ry="42" fill="#d9a468" stroke="${ink}" stroke-width="5"/><ellipse cx="264" cy="56" rx="11" ry="22" fill="none" stroke="${wood}" stroke-width="4"/>`);

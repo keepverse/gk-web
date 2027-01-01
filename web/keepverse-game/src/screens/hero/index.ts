@@ -1,12 +1,11 @@
-import { blot, dressedParts, emblemInk, emblemOf, iconOf, itemImage, measureOf, portraitOf, puff, satchel, star, type Outfit } from '#art';
-import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type Need } from '#kit';
+import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, numberIconOf, portraitOf, puff, satchel, star, type Outfit } from '#art';
+import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type Cue, type Need } from '#kit';
 import type { ChangeView, GiftView, HeroView, ItemSlot, ItemView, NumberView, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './hero.css?inline';
 import { Scene } from './scene.ts';
 
 const lock = '<svg viewBox="0 0 32 36"><path d="M7 15C4 -3 28 -3 25 15L30 16L29 35L3 35L2 16ZM11 15L21 15C22 4 10 4 11 15Z" fill="currentColor" fill-rule="evenodd"/></svg>';
-const leaf = '<svg viewBox="0 0 64 64"><path d="M6 60C4 24 22 4 60 4C62 40 42 60 14 54L40 24L10 50Z" fill="currentColor"/></svg>';
 const slots: readonly ItemSlot[] = ['Weapon', 'Armour', 'Charm'];
 
 /** What the pointer or the focus is on. */
@@ -22,7 +21,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const [first, camp, tree] = await Promise.all([client.read('hero'), optional(client.read('camp')), optional(client.read('tree'))]);
   if (signal.aborted) return;
   let view: HeroView = first, troop = camp?.troop ?? null, busy = true;
-  const isOf = (n: NumberView, s: SkillView) => n.name === s.name || n.name.startsWith(`${s.name} `), isTroop = (n: NumberView) => n.name.includes(': ');
+  // A number's id is a path: whose it is, the skill it belongs to, and what it measures.
+  const isTroop = (n: NumberView) => n.id.startsWith('troop/'), isOf = (n: NumberView, s: SkillView) => n.id.split('/').includes(s.id);
   const damageOf = (s: SkillView) => view.numbers.find(n => !isTroop(n) && isOf(n, s));
   const itemOf = (a: Aim): ItemView | null => a.on === 'slot' ? view.worn[a.slot] : a.on === 'bag' ? view.bag.find(b => b.id === a.item) ?? null : null;
   const start = view.skills.find(damageOf);
@@ -33,18 +33,19 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const face = (kind: string) => h('img', { src: portraitOf(kind, 'warband'), alt: '' });
   const skillDisc = (s: SkillView) => disc(elementOf(s.tags).ink, svg(iconOf(s.id, s.tags)));
   const thing = (i: ItemView, className = '') => h('img', { class: className, src: itemImage(i), alt: '' });
-  /** Who gave a gift, as a picture. The port says it by name. */
+  const attributeDisc = (id: string) => { const art = attributeArtOf(id); return disc(art.ink, svg(art.icon)); };
+  /** Who gave a gift, as a picture. */
   const giver = (g: GiftView): HTMLElement => {
-    const attribute = view.attributes.find(a => a.name === g.source);
-    if (attribute) return disc(emblemInk(attribute.id), svg(emblemOf(attribute.id) ?? leaf));
-    const worn = slots.map(s => view.worn[s]).find(i => i?.gifts.some(x => x.source === g.source && x.text === g.text)) ?? slots.map(s => view.worn[s]).find(i => i?.gifts.some(x => x.source === g.source));
+    if (view.attributes.some(a => a.id === g.from)) return attributeDisc(g.from);
+    const worn = slots.map(s => view.worn[s]).find(i => i?.gifts.some(x => x.from === g.from));
     if (worn) return h('i', { class: `disc gear ${worn.rarity}` }, thing(worn));
-    if (tree?.nodes.some(n => n.name === g.source)) return disc('#4a7a3a', svg(leaf));
-    return disc('#1b8577', face(troop && g.source === troop.name ? troop.kind : view.hero.species));
+    const node = tree?.nodes.find(n => n.id === g.from);
+    if (node) return disc(attributeArtOf(node.arm).ink, svg(nodeIconOf(node.id)));
+    return disc('#1b8577', face(troop && g.from === troop.kind ? troop.kind : view.hero.species));
   };
-  const needs = (list: readonly Need[], short = true) => list.map(n => needPips(n, emblemOf(n.score), emblemInk(n.score), short ? say('common.short', { n: n.minimum - n.have }) : null));
-  /** The needs of a closed skill come as words: "Might 3, Wits 3". */
-  const skillNeeds = (s: { needs: string }): Need[] => view.attributes.flatMap(a => { const m = new RegExp(`${a.name} (\\d+)`).exec(s.needs); return m ? [{ score: a.name, minimum: Number(m[1]), have: a.score }] : []; });
+  const needs = (list: readonly Need[], short = true) => list.map(n => needPips(n, attributeArtOf(n.score), short ? say('common.short', { n: n.minimum - n.have }) : null));
+  const scoreOf = (id: string) => view.attributes.find(a => a.id === id || a.name === id)?.score ?? 0;
+  const skillNeeds = (s: HeroView['skills'][number]): Need[] => s.missing.map(n => ({ score: n.score, minimum: n.minimum, have: scoreOf(n.score) }));
   const value = (n: NumberView) => h('span', { class: 'val', 'data-n': n.name }, h('b', null, n.value), h('em', null));
 
   // ---- the page
@@ -56,6 +57,10 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, ways));
   root.append(name, worn, vitals, crew, h('section', { class: 'bag' }, svg(satchel(false), 'bag-back'), bag, svg(satchel(true), 'bag-front')), page);
 
+  /** Anything above the one point everybody starts with can be taken back. */
+  const spent = () => view.attributes.some(a => a.score > 1), reset = h('button', { class: 'reset', type: 'button' }, say('hero.reset'));
+  reset.addEventListener('click', () => void again(() => client.send('attribute.reset', null), 'rustle'));
+
   const draw = () => {
     const held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-key');
     worn.replaceChildren(...slots.map((slot, i) => {
@@ -66,19 +71,19 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     }));
     bag.replaceChildren(...[...view.bag].reverse().map((item, i) => h('button', { class: `loose ${item.rarity}`, type: 'button', style: `--i:${i}`, 'data-key': `bag:${item.id}`, 'aria-label': item.name }, thing(item), item.gifts.some(g => g.needs.some(n => !n.met)) ? svg(lock, 'loose-lock') : null)), ...(view.bag.length ? [] : [h('p', null, say('hero.bagEmpty'))]));
     const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = view.numbers.filter(isTroop);
-    const sign = (n: NumberView, title: string) => h('button', { class: 'vital', type: 'button', 'data-key': `number:${n.id}`, title }, measureOf(n.id, n.name) ? svg(measureOf(n.id, n.name)!) : null, value(n), h('small', null, title));
+    const sign = (n: NumberView, title: string) => h('button', { class: 'vital', type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
     vitals.replaceChildren(...own.map(n => sign(n, n.name)));
     crew.hidden = !theirs.length;
     crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2)))] : []));
-    points.textContent = view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : '';
+    points.replaceChildren(h('span', null, view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : ''), ...(spent() ? [reset] : []));
     seals.replaceChildren(...view.attributes.map(a => {
       // What one more step, or a few, would open: the reason to branch out.
-      const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.name && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
-        ...view.locked.flatMap(g => g.needs.filter(n => !n.met && n.score === a.name).map(n => ({ at: n.minimum, picture: giver(g), key: `${g.source} ${n.minimum}` })))]
+      const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.id && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
+        ...view.locked.flatMap(g => g.needs.filter(n => !n.met && (n.score === a.id || n.score === a.name)).map(n => ({ at: n.minimum, picture: giver(g), key: `${g.from} ${n.minimum}` })))]
         .sort((x, y) => x.at - y.at).filter((x, i, all) => all.findIndex(y => y.key === x.key) === i).slice(0, 3);
       const can = view.hero.points > 0;
-      return h('button', { class: `seal${can ? ' can' : ''}`, type: 'button', 'data-key': `attribute:${a.id}`, style: `--at:${emblemInk(a.id)}`, 'aria-label': `${a.name} ${a.score}. ${a.gives}` },
-        h('span', { class: 'wax' }, h('i', null), svg(emblemOf(a.id) ?? leaf), can ? h('span', { class: 'plus' }, '+') : null), h('b', { class: 'score' }, a.score), h('span', { class: 'seal-name' }, a.name), h('span', { class: 'ahead' }, ...ahead.map(x => h('span', null, x.picture, h('small', null, x.at)))));
+      return h('button', { class: `seal${can ? ' can' : ''}`, type: 'button', 'data-key': `attribute:${a.id}`, style: `--at:${attributeArtOf(a.id).ink}`, 'aria-label': `${a.name} ${a.score}. ${a.gives}` },
+        h('span', { class: 'wax' }, h('i', null), svg(attributeArtOf(a.id).icon), can ? h('span', { class: 'plus' }, '+') : null), h('b', { class: 'score' }, a.score), h('span', { class: 'seal-name' }, a.name), h('span', { class: 'ahead' }, ...ahead.map(x => h('span', null, x.picture, h('small', null, x.at)))));
     }));
     skills.replaceChildren(...view.skills.map(s => {
       const n = damageOf(s);
@@ -96,12 +101,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   };
   const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn'); };
   const told = (changes: readonly ChangeView[]) => {
-    const groups = groupChanges(changes, view.skills);
+    const groups = groupChanges(changes, view.skills, troop?.name ?? null);
     return h('ul', { class: 'told' }, ...groups.map(g => {
       if (g.words) return h('li', { class: 'wide' }, ...g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); }));
       // A skill that opens or closes says only that: its numbers stand on its medal.
       const turned = g.skill ? g.lines.find(l => !l.label && !/\d/.test(l.before + l.after)) : undefined;
-      const picture = g.skill ? skillDisc(g.skill) : disc(g.title ? '#1b8577' : '#e3a72c', face(g.title && troop ? troop.kind : view.hero.species));
+      const picture = g.skill ? skillDisc(g.skill) : disc(g.troop ? '#1b8577' : '#e3a72c', face(g.troop && troop ? troop.kind : view.hero.species));
       return h('li', { class: turned ? 'wide opening' : '' }, picture, h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, turned ? `${g.title} ${say(turned.better ? 'hero.opens' : 'hero.closes')}` : g.title) : null, ...(turned ? [h('span', null, g.skill!.text)] : g.lines.map(changeLine))));
     }), groups.length ? null : h('li', { class: 'wide' }, say('hero.same')));
   };
@@ -131,7 +136,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       const key = n.dataset.key!, other = ofKey(key), skill = other.on === 'skill' ? view.skills.find(s => s.id === other.id) : undefined, thingHere = itemOf(other);
       n.classList.toggle('on', key === keyOf(a)); n.classList.toggle('pinned', key === keyOf(pinned));
       // The seal points at everything that waits for it.
-      n.classList.toggle('wanted', !!attribute && ((!!skill && !skill.open && skillNeeds(skill).some(x => x.score === attribute.name && x.have < x.minimum)) || !!thingHere?.gifts.some(g => g.needs.some(x => !x.met && x.score === attribute.name))));
+      n.classList.toggle('wanted', !!attribute && ((!!skill && !skill.open && skillNeeds(skill).some(x => x.score === attribute.id && x.have < x.minimum)) || !!thingHere?.gifts.some(g => g.needs.some(x => !x.met && (x.score === attribute.id || x.score === attribute.name)))));
     }
     compare([]);
     clearTimeout(trying);
@@ -141,8 +146,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       if (s) write(head(skillDisc(s), s.name, say(`hero.${s.slot}`), s.open ? null : h('span', { class: 'head-need' }, svg(lock), ...needs(skillNeeds(s).filter(x => x.have < x.minimum)))), h('p', { class: 'what' }, s.text), n ? sum(n) : null);
       return;
     }
-    if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(measureOf(n.id, n.name) ?? leaf)), n.name, null), sum(n)); return; }
-    const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? disc(emblemInk(attribute.id), svg(emblemOf(attribute.id) ?? leaf)) : disc('#8d7350', svg(lock));
+    if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
+    const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? attributeDisc(attribute.id) : disc('#8d7350', svg(lock));
     const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : a.on === 'slot' && a.slot === 'Weapon' ? item.name : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
     const top = () => head(mark, title, attribute && view.hero.points ? say('hero.forGood') : null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
     const answer = ask(a);
@@ -168,10 +173,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (busy) return;
     if (a.on === 'skill' || a.on === 'number') { pinned = a; sound.play('select'); show(); return; }
     if ((a.on === 'slot' && !view.worn[a.slot]) || (a.on === 'attribute' && !view.hero.points)) { sound.play('denied'); return; }
+    await again(() => a.on === 'slot' ? client.send('gear.remove', { slot: a.slot }) : a.on === 'bag' ? client.send('gear.wear', { item: a.item }) : client.send('attribute.raise', { attribute: a.id }), a.on === 'attribute' ? 'ward' : a.on === 'bag' ? 'unfold' : 'rustle', a);
+  };
+
+  /** Gives a command that answers with the hero anew, and shows what it changed. */
+  const again = async (send: () => Promise<HeroView>, cue: Cue, a: Aim | null = null): Promise<void> => {
+    if (busy) return;
     busy = true;
     const before = new Map(view.numbers.map(n => [n.name, n.value])), closed = new Set(view.skills.filter(s => !s.open).map(s => s.id));
     try {
-      view = await (a.on === 'slot' ? client.send('gear.remove', { slot: a.slot }) : a.on === 'bag' ? client.send('gear.wear', { item: a.item }) : client.send('attribute.raise', { attribute: a.id }));
+      view = await send();
     } catch (error) {
       busy = false;
       sound.play('denied');
@@ -179,16 +190,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return;
     }
     seen.clear();
-    sound.play(a.on === 'attribute' ? 'ward' : a.on === 'bag' ? 'unfold' : 'rustle');
+    sound.play(cue);
     draw();
-    busy = false; aimed = a.on === 'attribute' ? a : null;
+    busy = false; aimed = a?.on === 'attribute' ? a : null;
     show();
-    void world.cheer(a.on === 'attribute' ? emblemInk(a.id) : '#ffe08a', a.on === 'attribute');
+    if (a) void world.cheer(a.on === 'attribute' ? attributeArtOf(a.id).ink : '#ffe08a', a.on === 'attribute');
     for (const v of root.querySelectorAll<HTMLElement>('.val')) if (before.get(v.dataset.n!) !== view.numbers.find(n => n.name === v.dataset.n)?.value) v.classList.add('pop');
     const opened = view.skills.filter(s => s.open && closed.has(s.id));
     for (const s of opened) root.querySelector(`[data-key="skill:${CSS.escape(s.id)}"]`)?.classList.add('born');
     if (opened.length) sound.play('turn');
-    if (a.on === 'attribute') root.querySelector(`[data-key="${CSS.escape(keyOf(a))}"]`)?.classList.add('pressed');
+    if (a?.on === 'attribute') root.querySelector(`[data-key="${CSS.escape(keyOf(a))}"]`)?.classList.add('pressed');
     troop = (await optional(client.read('camp')))?.troop ?? troop;
     if (!signal.aborted && troop) void world.troop(troop.bodies);
   };

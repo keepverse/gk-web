@@ -51,7 +51,6 @@ const nodes: Record<string, { rank: NodeRank; draw: Emblem }> = {
 
 /** A node this table does not know yet: a plain leaf, drawn as loud as a new way to play. */
 const unknown: { rank: NodeRank; draw: Emblem } = { rank: 'turn', draw: (i, c) => flat('M32 60C8 50 6 24 32 2C58 24 56 50 32 60Z', i) + line('M32 14L32 58M32 30L22 22M32 30L42 22M32 44L20 34M32 44L44 34', c, 3) };
-export const nodeIds = Object.keys(nodes);
 export const nodeRankOf = (id: string): NodeRank => (nodes[id] ?? unknown).rank;
 /** The bare emblem for other drawings. */
 export const nodeEmblem = (id: string, ink: string, cut: string): string => (nodes[id] ?? unknown).draw(ink, cut);

@@ -48,7 +48,7 @@
 .arm[aria-checked=true] { translate: calc(var(--rem) * 1.1) 0; }
 .arm[aria-checked=true] > i.under { background: var(--grain), linear-gradient(var(--gold-light), var(--gold)); inset: calc(var(--rem) * 1.1 - 7px) -9px -9px -8px; }
 .arm-art { position: absolute; left: calc(var(--rem) * -1.3); top: 50%; width: calc(var(--rem) * 8.8); height: calc(var(--rem) * 8.8); margin-top: calc(var(--rem) * -4.3); transition: transform .35s cubic-bezier(.2,1.8,.4,1); filter: drop-shadow(1.5px 0 0 var(--paper-light)) drop-shadow(-1.5px 0 0 var(--paper-light)) drop-shadow(0 -1.5px 0 var(--paper-light)) drop-shadow(5px 6px 3px rgba(40,20,20,.4)); }
-.arm-art svg { width: 100%; height: 100%; overflow: visible; }
+.arm-art img { width: 100%; height: 100%; overflow: visible; }
 .arm:hover .arm-art, .arm:focus-visible .arm-art { transform: rotate(-9deg) scale(1.07); } .arm[aria-checked=true] .arm-art { transform: rotate(-10deg) scale(1.08); }
 .arm-on { position: relative; margin: calc(var(--rem) * 1.1) .5em 0 calc(var(--rem) * 7.9); padding: .5em 0 .6em; min-height: calc(var(--rem) * 7.9); display: flex; flex-direction: column; justify-content: center; gap: .25em; }
 .arm-on b { font: 700 calc(var(--rem) * 1.5)/1 var(--type-display); } .arm-on span { font-size: var(--type-small); line-height: 1.15; color: var(--ink-soft); } .arm-on span:first-of-type { color: var(--ink); font-weight: 700; }

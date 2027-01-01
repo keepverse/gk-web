@@ -2,7 +2,7 @@ import { cuts, dot, flat, line, shape, type Inks } from '../draw.ts';
 
 /** A weapon stands upright with its grip at 0,0, so the same drawing serves the hand and the shelf.
  *  Layers are listed back to front. */
-export type Layers = (c: Inks) => readonly string[];
+export type Layers = (c: Inks, /** Where a hand holds the string, for a bow. */ pull?: readonly [number, number]) => readonly string[];
 
 const wrap = (from: number, to: number, c: Inks) => {
   let d = '';
@@ -37,9 +37,9 @@ const limb = (way: 1 | -1, fill: string, c: Inks) => {
   return shape(`M-10 ${y(-4)}L13 ${y(-4)}L16 ${y(-52)}C26 ${y(-112)} 6 ${y(-176)} -40 ${y(-222)}C-50 ${y(-232)} -48 ${y(-246)} -30 ${y(-252)}C-46 ${y(-268)} -76 ${y(-256)} -72 ${y(-230)}C-70 ${y(-216)} -56 ${y(-206)} -46 ${y(-192)}C-16 ${y(-150)} -2 ${y(-106)} -12 ${y(-50)}Z`, fill)
     + cuts([4, y(-66), 2, y(-116)], [-4, y(-140), -36, y(-200)], 4, 4, c.ink, 2 * way) + cuts([12, y(-70), 12, y(-112)], [8, y(-136), -18, y(-184)], 3, 3, c.paper, 2 * way);
 };
-const string = (ink: string, c: Inks) => line('M-64 -232L-64 232', c.ink, 6) + line('M-64 -232L-64 232', ink, 2.6);
-export const longBow: Layers = c => [
-  string(c.paper, c),
+const string = (ink: string, c: Inks, pull: readonly [number, number] = [-64, 0]) => { const d = `M-64 -232L${pull[0]} ${pull[1]}L-64 232`; return line(d, c.ink, 6) + line(d, ink, 2.6); };
+export const longBow: Layers = (c, pull) => [
+  string(c.paper, c, pull),
   limb(1, c.wood, c) + limb(-1, c.wood, c) + shape('M-58 -204L-34 -222L-24 -208L-46 -190Z', c.gold, 4.5) + shape('M-58 204L-34 222L-24 208L-46 190Z', c.gold, 4.5)
     + shape('M-13 -46L15 -48L18 0L15 48L-13 46Z', '#5d3426', 5) + wrap(-42, 36, c) + shape('M-15 -60L19 -62L18 -46L-14 -44ZM-14 44L18 46L19 62L-15 60Z', c.gold, 4.5),
 ];
@@ -52,8 +52,8 @@ export const longQuarrelBolt = (c: Inks) => arrow('#7c55dc', '#ffe9a8', c, 1.28)
 /** Two crows with their beaks open, one at each end, and never a word of peace between them. */
 const crow = (way: 1 | -1, c: Inks) => `<g transform="translate(-58 ${-226 * way}) scale(1.06 ${1.06 * way}) rotate(-8)">${
   shape('M-30 40C-52 20 -56 -16 -34 -40C-30 -32 -22 -32 -16 -36C0 -56 36 -52 46 -24L96 -34C90 -12 74 -4 48 -2L86 20C66 28 46 24 32 16C26 30 10 34 2 30C0 42 -14 48 -30 40Z', '#2b2547')}${flat('M46 -24L96 -34C90 -12 74 -4 48 -2Z', c.gold)}${flat('M48 -2L86 20C66 28 46 24 32 16Z', '#b9791a')}${line('M46 -24L96 -34C90 -12 74 -4 48 -2L86 20C66 28 46 24 32 16', c.ink, 5)}${dot(18, -20, 9, '#fdf5e3')}${dot(21, -19, 4.5, c.accent)}${cuts([-40, -20, -26, 26], [-6, -36, -4, 20], 5, 3.4, '#8b7fd0')}</g>`;
-export const theLongQuarrel: Layers = c => [
-  string('#e5d4ff', c),
+export const theLongQuarrel: Layers = (c, pull) => [
+  string('#e5d4ff', c, pull),
   limb(1, '#efe3cf', c) + limb(-1, '#efe3cf', c) + shape('M-13 -46L15 -48L18 0L15 48L-13 46Z', '#7c55dc', 5) + wrap(-42, 36, c) + shape('M-16 -66L21 -69L19 -46L-14 -44ZM-14 44L19 46L21 69L-16 66Z', c.gold, 4.5)
     + line('M-8 -92L14 -98M-8 -108L14 -116M-10 -126L10 -134M-8 92L14 98M-8 108L14 116M-10 126L10 134', '#7c55dc', 7),
   crow(1, c) + crow(-1, c),

@@ -84,7 +84,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       h('span', { class: 'tale-window' }), h('span', { class: 'tale-bust' }, h('img', { src: portraitOf(hero.species, 'warband'), alt: '' })),
       h('span', { class: 'tale-on' }, h('strong', null, hero.name), h('span', null, note)),
       h('span', { class: 'seal', style: `--xp:${hero.xpToNext ? hero.xp / hero.xpToNext : 1}` }, h('b', null, hero.level)));
-    watch(b, () => void show([armed(hero.species)], alone));
+    watch(b, () => void show([armed(hero.species, hero.weapon)], alone));
     b.addEventListener('click', () => void leave(() => client.send('save.open', { save: save.id })), { signal });
     return b;
   });
@@ -112,7 +112,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       { picture: ridge(d, '#6f6a9f', '#a59bc6', 200, 1), x: 6, out: 2.3, size: 1.9, turn: 0.02 }, { picture: keep('#433d70', '#8079ad', '#ffd27a'), x: 2.2, out: 3.2, size: 1.7, turn: 0.1 },
       { picture: pine(d, '#1f5552', '#5d9a86'), x: 7.6, out: 3.3, size: 1.6, turn: -0.12 }, { picture: pine(d, '#163f45', '#3f8379'), x: 9.3, out: 2.8, size: 1.5, turn: -0.3 }, { picture: moon(), x: 4.9, out: 3.4, size: 1.4, turn: 0.1 },
     ]),
-    tales.length ? troupe([armed(view.saves[0]!.hero.species)], alone) : troupe(people, together),
+    tales.length ? troupe([armed(view.saves[0]!.hero.species, view.saves[0]!.hero.weapon)], alone) : troupe(people, together),
   ]);
   if (signal.aborted) return;
   stage.scene.add(things);
@@ -120,7 +120,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   root.classList.add('ready');
   await clock.wait(250);
   if (root.contains(buttons[0]!)) buttons[0]!.focus({ preventScroll: true });
-  void (tales.length ? show([armed(view.saves[0]!.hero.species)], alone) : showNobody());
+  void (tales.length ? show([armed(view.saves[0]!.hero.species, view.saves[0]!.hero.weapon)], alone) : showNobody());
   book.eager = 0;
 });
 export default mount;

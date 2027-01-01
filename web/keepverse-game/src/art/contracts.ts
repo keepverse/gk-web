@@ -32,7 +32,6 @@ const twists: Record<string, string> = {
   'twist.your-shadow': seal('#cdbfe0', '#33206e', hood(74, ink), flat('M78 38C82 42 82 48 77 52L72 46Z', '#ea4f24'), hood(46, '#1f8c7c'), flat('M50 34C56 38 56 46 50 51C44 46 44 38 50 34Z', '#f0cfa4'), cuts([38, 62, 36, 88], [50, 62, 50, 88], 3, 2, '#0e4c4b')),
 };
 export const twistArtOf = (id: string): string => twists[id] ?? seal(paper, red, line('M46 46C46 30 76 30 74 48C72 60 60 60 60 72', red, 8), dot(60, 88, 5, red));
-export const twistIds = Object.keys(twists);
 
 /** What holds a notice: a tack, a nail with a ribbon, a dagger. */
 export const tack = () => picture(60, 60, shape('M30 8C44 8 52 18 52 30C52 42 42 52 30 52C18 52 8 42 8 30C8 18 16 8 30 8Z', '#1f8c7c', 4), flat('M18 22C22 14 34 12 40 18C32 18 24 22 20 30Z', '#bfe8dc'), flat('M44 22C50 32 44 46 30 48C40 42 44 34 44 22Z', '#0e4c4b'));

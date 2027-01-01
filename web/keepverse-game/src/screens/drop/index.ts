@@ -1,4 +1,4 @@
-import { blot, dressedParts, emblemInk, emblemOf, iconOf, portraitOf, puff, star } from '#art';
+import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -13,25 +13,25 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troop.kind, () => null)]);
+  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troop, () => null)]);
   if (signal.aborted) return;
   const items = view.items.map(i => i.item);
 
   // ---- the page
   const card = ({ item, changes }: (typeof view.items)[number], i: number) => {
-    const groups = groupChanges(changes, hero.skills), told = groups.filter(g => g.words), counted = groups.filter(g => !g.words);
+    const groups = groupChanges(changes, hero.skills, troop?.name ?? null), told = groups.filter(g => g.words), counted = groups.filter(g => !g.words);
     const wear = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.wear')), keep = sheet({ tag: 'button', seed: i + 13, corner: 7, className: 'act quiet' }, say('drop.keep'));
     wear.addEventListener('click', e => { e.stopPropagation(); void take(i, true); }); keep.addEventListener('click', e => { e.stopPropagation(); void take(i, false); });
     const now = hero.worn[item.slot];
     const many = changes.length > 5;
-    const node = h('article', { class: `find ${item.rarity}${many ? ' many' : ''}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`drop.${item.rarity}`)}` },
-      h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`drop.${item.rarity}`)),
+    const node = h('article', { class: `find ${item.rarity}${many ? ' many' : ''}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`item.${item.rarity}`)}` },
+      h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`item.${item.rarity}`)),
       h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), now ? h('small', null, say('drop.instead', { name: now.name })) : null),
         ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
-        h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
-        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop)), say('drop.more', { n: counted.length - 3 })) : null,
+        h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop?.kind ?? null), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
+        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop?.kind ?? null)), say('drop.more', { n: counted.length - 3 })) : null,
         groups.length ? null : h('p', null, say('drop.same')),
-        ...waiting(item.gifts, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => needPips(n, emblemOf(n.score), emblemInk(n.score), say('common.short', { n: n.minimum - n.have })))))),
+        ...waiting(item.gifts, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => needPips(n, attributeArtOf(n.score), say('common.short', { n: n.minimum - n.have })))))),
         h('div', { class: 'choose' }, wear, keep)));
     node.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') choose(i); });
     node.addEventListener('focusin', () => choose(i));
@@ -172,5 +172,5 @@ export default mount;
 /** The picture of what a change is about. */
 function subject(g: ChangeGroup<SkillView>, hero: HeroView, troop: string | null): HTMLElement {
   if (g.skill) return h('i', { class: 'disc', style: `--el:${elementOf(g.skill.tags).ink}` }, svg(iconOf(g.skill.id, g.skill.tags)));
-  return h('i', { class: 'disc', style: `--el:${g.title ? '#1b8577' : '#e3a72c'}` }, h('img', { src: portraitOf(g.title && troop ? troop : hero.hero.species, 'warband'), alt: '' }));
+  return h('i', { class: 'disc', style: `--el:${g.troop ? '#1b8577' : '#e3a72c'}` }, h('img', { src: portraitOf(g.troop && troop ? troop : hero.hero.species, 'warband'), alt: '' }));
 }

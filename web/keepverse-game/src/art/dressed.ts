@@ -1,15 +1,13 @@
 import { cuts, dot, flat, line, part, plainInks, shape, type Inks } from './draw.ts';
-import { figureOf, type Grip } from './figures.ts';
-import { heldOf, lookOf, type Thing } from './items.ts';
+import { armed, figureOf } from './figures.ts';
+import { lookOf, type Thing } from './items.ts';
 
-/** What a hero has on. Anything with a base and a rarity will do. */
+/** What a hero has on. Anything with a base will do. */
 export interface Outfit { Weapon?: Thing | null; Armour?: Thing | null; Charm?: Thing | null }
 
 /** Steel goes over the body only; the widow's coat darkens everything. */
 const steel: Inks = { ...plainInks, cloth: plainInks.metal, deep: plainInks.metalDeep, paper: '#8d9aa8' };
 const mourning: Inks = { ...plainInks, cloth: '#4a3a72', deep: '#241d3d', gold: '#ea4f24', paper: '#d8cbe8' };
-
-const grips: Record<string, Grip> = { 'base.long-bow': 'bow', 'unique.the-long-quarrel': 'bow', 'base.ember-staff': 'staff' };
 
 type Worn = (c: Inks) => string;
 const pauldron: Worn = c => shape('M-52 20C-64 -28 -18 -58 24 -46C52 -38 62 -10 52 16C22 2 -18 4 -52 20Z', c.metal) + flat('M-52 20C-18 4 22 2 52 16L53 2C20 -12 -22 -10 -56 4Z', c.metalDeep)
@@ -34,15 +32,13 @@ const split = (picture: string): { head: string; parts: Part[] } => {
 /** The parts of a dressed hero as separate pictures with one frame. The stage cuts each once, whatever else changes. */
 export function dressedParts(species: string, outfit: Outfit): { name: string; picture: string }[] {
   const weapon = outfit.Weapon ? lookOf(outfit.Weapon) : null, armour = outfit.Armour ? lookOf(outfit.Armour) : null, charm = outfit.Charm ? lookOf(outfit.Charm) : null;
-  const art = figureOf(species), grip = grips[weapon ?? ''] ?? 'axe', inks = armour === 'unique.widows-kettle' ? mourning : plainInks;
-  const { head, parts } = split(art.draw(inks, grip));
-  const layers = outfit.Weapon ? heldOf(outfit.Weapon) : null, drawing = layers ? layers(plainInks).join('') : '';
-  const plated = armour === 'base.plate' ? split(art.draw(steel, grip)).parts : null;
+  const art = figureOf(armed(species, weapon)), inks = armour === 'unique.widows-kettle' ? mourning : plainInks;
+  const { head, parts } = split(art.draw(inks));
+  const plated = armour === 'base.plate' ? split(art.draw(steel)).parts : null;
   const at = (x: number, y: number, size: number, worn: Worn) => `<g transform="translate(${x} ${y}) scale(${size})">${worn(plainInks)}</g>`;
   for (const p of parts) {
     if (plated && p.name === 'body') p.body = plated.find(q => q.name === p.name)!.body;
-    p.body = p.body.replace(/<g data-held="">[^]*?<\/g><!--held-->/, `<g>${drawing}</g>`);
-    if (plated && p.name === 'arm') p.body += at(p.pin[0] - 8, p.pin[1] + 2, 0.86, pauldron);
+    if (plated && (p.name === 'arm' || p.name === 'bow')) p.body += at(p.pin[0] - 8, p.pin[1] + 2, 0.86, pauldron);
   }
   const [x, y] = parts.find(p => p.name === 'body')?.pin ?? [210, 350];
   const extra = (name: string, z: number, body: string) => parts.push({ name, pin: [x, y], z, body });

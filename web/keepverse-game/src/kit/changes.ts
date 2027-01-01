@@ -1,10 +1,10 @@
 import type { AttributeView, ChangeView, GiftView } from '#port';
 import { h, svg } from './dom.ts';
 
-/** One change with its subject taken off: "Cinder Sweep cooldown" belongs to Cinder Sweep and says "cooldown". */
+/** One change; `label` is its name without its subject, which stands beside it: "cooldown" under Cinder Sweep. */
 export interface ChangeLine extends ChangeView { label: string }
-/** Changes about one thing. `skill` is set when it is a skill; `words` when a rule is gained or lost, not a number. */
-export interface ChangeGroup<S> { title: string; skill: S | null; words: boolean; lines: ChangeLine[] }
+/** Changes about one thing. `skill` is set when it is a skill, `troop` when it is the troop; `words` when a rule is gained or lost, not a number. */
+export interface ChangeGroup<S> { title: string; skill: S | null; troop: boolean; words: boolean; lines: ChangeLine[] }
 
 const numberIn = (text: string) => { const m = /-?\d+(\.\d+)?/.exec(text.replace('\u2212', '-')); return m ? Number(m[0]) : null; };
 /** How much a player will notice a change, 0 to 1: something new or gone is 1, a number counts by its share. Only for what is shown first. */
@@ -16,16 +16,13 @@ export function loudness(c: ChangeView): number {
 const long = (c: ChangeView) => Math.max(c.before.length, c.after.length) > 26;
 
 /** Sorts a flat list of changes by what they are about, the loudest first. */
-export function groupChanges<S extends { name: string }>(changes: readonly ChangeView[], skills: readonly S[]): ChangeGroup<S>[] {
+export function groupChanges<S extends { id: string; name: string }>(changes: readonly ChangeView[], skills: readonly S[], troop: string | null): ChangeGroup<S>[] {
   const groups = new Map<string, ChangeGroup<S>>();
-  const into = (key: string, title: string, skill: S | null, words: boolean, line: ChangeLine) => { const g = groups.get(key); if (g) g.lines.push(line); else groups.set(key, { title, skill, words, lines: [line] }); };
-  const named = [...skills].sort((a, b) => b.name.length - a.name.length);
   for (const c of changes) {
-    const skill = named.find(s => c.name === s.name || c.name.startsWith(`${s.name} `)), colon = c.name.indexOf(': ');
-    if (long(c)) into(`words ${c.name}`, c.name, null, true, { ...c, label: '' });
-    else if (skill) into(`skill ${skill.name}`, skill.name, skill, false, { ...c, label: c.name.slice(skill.name.length + 1) });
-    else if (colon > 0) into(`of ${c.name.slice(0, colon)}`, c.name.slice(0, colon), null, false, { ...c, label: c.name.slice(colon + 2) });
-    else into('', '', null, false, { ...c, label: c.name });
+    const skill = skills.find(s => s.id === c.of) ?? null, others = !skill && c.of !== null, words = long(c), key = words ? `words ${c.name}` : (c.of ?? '');
+    const title = words ? c.name : skill ? skill.name : others ? (troop ?? c.name.split(':')[0]!) : '', own = skill ? skill.name : others ? `${c.name.split(':')[0]}:` : '';
+    const line: ChangeLine = { ...c, label: words ? '' : own && c.name.startsWith(own) ? c.name.slice(own.length).trim() : c.name }, had = groups.get(key);
+    if (had) had.lines.push(line); else groups.set(key, { title, skill, troop: others, words, lines: [line] });
   }
   const loud = (g: ChangeGroup<S>) => Math.max(...g.lines.map(loudness));
   for (const g of groups.values()) g.lines.sort((a, b) => loudness(b) - loudness(a));
@@ -41,7 +38,7 @@ export interface Need { score: string; minimum: number; have: number }
 export function waiting(gifts: readonly GiftView[], attributes: readonly AttributeView[]): { text: string; needs: Need[] }[] {
   const sets = new Map<string, { text: string; needs: Need[] }>();
   for (const g of gifts) {
-    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.name === n.score || a.id === n.score)?.score ?? 0 }));
+    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.id === n.score || a.name === n.score)?.score ?? 0 }));
     if (!needs.length) continue;
     const key = JSON.stringify(needs), known = sets.get(key);
     if (known) known.text += `, ${g.text}`; else sets.set(key, { text: g.text, needs });
@@ -49,5 +46,5 @@ export function waiting(gifts: readonly GiftView[], attributes: readonly Attribu
   return [...sets.values()];
 }
 /** A need as an emblem and pips, filled as far as the hero has come. */
-export const needPips = (n: Need, emblem: string | null, ink: string, short: string | null): HTMLElement =>
-  h('span', { class: 'need', style: `--at:${ink}`, title: `${n.score} ${n.minimum}` }, emblem ? svg(emblem) : n.score, h('span', { class: 'sr' }, `${n.score} ${n.minimum}`), ...Array.from({ length: n.minimum }, (_, i) => h('i', { class: i < n.have ? 'have' : '' })), short ? h('em', null, short) : null);
+export const needPips = (n: Need, { icon, ink }: { icon: string; ink: string }, short: string | null): HTMLElement =>
+  h('span', { class: 'need', style: `--at:${ink}`, title: `${n.score} ${n.minimum}` }, svg(icon), h('span', { class: 'sr' }, `${n.score} ${n.minimum}`), ...Array.from({ length: n.minimum }, (_, i) => h('i', { class: i < n.have ? 'have' : '' })), short ? h('em', null, short) : null);

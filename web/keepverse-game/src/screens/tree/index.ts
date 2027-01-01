@@ -1,4 +1,4 @@
-import { armArtOf, blot, nodeIconOf, nodeRankOf, puff, star } from '#art';
+import { attributeArtOf, blot, nodeIconOf, nodeRankOf, puff, star } from '#art';
 import { chance, defineScreen, h, rim, sheet, svg } from '#kit';
 import type { ChangeView, ContentId, TreeView } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -35,14 +35,14 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const field = h('div', { class: 'nodes', role: 'group', 'aria-label': say('tree.field') });
   const tags = new Map(view.nodes.map((n, i) => {
     const needs = h('small', null), step = h('b', { class: 'step', 'aria-hidden': 'true' }), name = h('span', { class: 'name' }, h('i', { style: `clip-path:${rim(i + 11)}` }), h('em', null, n.name), needs);
-    const button = h('button', { type: 'button', class: `node ${nodeRankOf(n.id)}`, 'data-node': n.id, tabindex: '-1', style: `--arm:${armArtOf(n.arm).ink};--deep:${armArtOf(n.arm).deep}` }, h('i', { class: 'hit' }), step, name);
+    const button = h('button', { type: 'button', class: `node ${nodeRankOf(n.id)}`, 'data-node': n.id, tabindex: '-1', style: `--arm:${attributeArtOf(n.arm).ink};--deep:${attributeArtOf(n.arm).deep}` }, h('i', { class: 'hit' }), step, name);
     field.append(button);
     return [n.id, { button, needs, step }] as const;
   }));
   const ends = self.attributes.flatMap(a => {
     const end = view.nodes.filter(n => n.arm === a.id).sort((p, q) => Math.hypot(q.x, q.y) - Math.hypot(p.x, p.y))[0];
     if (!end) return [];
-    const flag = h('div', { class: `flag${end.x < 0 ? ' left' : ''}`, style: `--arm:${armArtOf(a.id).ink};--deep:${armArtOf(a.id).deep}`, title: a.gives }, h('b', null, a.score), a.name);
+    const flag = h('div', { class: `flag${end.x < 0 ? ' left' : ''}`, style: `--arm:${attributeArtOf(a.id).ink};--deep:${attributeArtOf(a.id).deep}`, title: a.gives }, h('b', null, a.score), a.name);
     field.append(flag);
     return [{ id: end.id, flag, side: end.x < 0 ? -1 : 1 }];
   });
@@ -64,8 +64,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (!answer) seen.set(id, (answer = client.preview('tree.open', { node: id }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))));
     return answer;
   };
-  const mini = (id: ContentId, extra = '') => h('i', { class: `mini ${nodeRankOf(id)}${extra}`, style: `--arm:${armArtOf(paths.nodes.get(id)!.arm).ink}` }, svg(nodeIconOf(id)));
-  const scores = (needs: readonly Need[]) => h('ul', { class: 'needs' }, ...needs.map(n => h('li', { class: n.have >= n.need ? 'met' : '', style: `--arm:${armArtOf(n.id).ink}` },
+  const mini = (id: ContentId, extra = '') => h('i', { class: `mini ${nodeRankOf(id)}${extra}`, style: `--arm:${attributeArtOf(paths.nodes.get(id)!.arm).ink}` }, svg(nodeIconOf(id)));
+  const scores = (needs: readonly Need[]) => h('ul', { class: 'needs' }, ...needs.map(n => h('li', { class: n.have >= n.need ? 'met' : '', style: `--arm:${attributeArtOf(n.id).ink}` },
     h('b', null, n.name), h('span', { class: 'pips' }, ...Array.from({ length: n.need }, (_, i) => h('i', { class: i < n.have ? 'on' : '' }))), h('span', null, say('tree.score', { have: Math.min(n.have, n.need), need: n.need })))));
   const inHand = (have: number, need: number) => (have >= need ? ' enough' : '');
 
@@ -79,7 +79,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const go = n.state === 'owned' ? null : sheet({ tag: 'button', seed: 3, corner: 9, className: `act${n.state === 'open' && !refused ? '' : ' quiet'}` }, say(n.state === 'open' && !refused ? 'tree.open' : aimed ? 'tree.forget' : 'tree.aim'));
     go?.addEventListener('click', () => void choose(n.id));
     const paper = sheet({ seed: 21, kind: 'torn' },
-      h('header', null, mini(n.id, ` big ${n.state}`), h('div', null, h('h2', null, n.name), where.length ? h('p', { class: 'where' }, ...where.flatMap((w, i) => [i ? ' + ' : null, h('b', { style: `color:${armArtOf(arms(n)[i]!).deep}` }, w)])) : null)),
+      h('header', null, mini(n.id, ` big ${n.state}`), h('div', null, h('h2', null, n.name), where.length ? h('p', { class: 'where' }, ...where.flatMap((w, i) => [i ? ' + ' : null, h('b', { style: `color:${attributeArtOf(arms(n)[i]!).deep}` }, w)])) : null)),
       n.text ? h('p', { class: 'text' }, n.text) : null,
       shown.length ? h('dl', { class: 'changes' }, ...shown.flatMap(c => { const long = c.before.length + c.after.length > 14 ? ' long' : ''; return [h('dt', { class: long }, c.name), h('dd', { class: `${c.better === null ? '' : c.better ? 'good' : 'bad'}${long}` }, h('s', null, c.before), h('b', null, c.after))]; }), worth.length > shown.length ? h('dt', { class: 'rest' }, say('tree.more', { n: worth.length - shown.length })) : null) : null,
       Array.isArray(answer) && !answer.length ? h('p', { class: 'why' }, say('tree.same')) : null,
@@ -87,7 +87,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       needs.length && n.state === 'closed' ? scores(needs) : n.state === 'closed' && n.needs ? h('p', { class: 'why' }, say('common.need', { what: n.needs })) : null,
       refused ? h('p', { class: 'why' }, refused) : null,
       go ? h('div', { class: 'do' }, go) : null);
-    slip.style.setProperty('--arm', armArtOf(n.arm).ink);
+    slip.style.setProperty('--arm', attributeArtOf(n.arm).ink);
     slip.replaceChildren(paper);
     slip.classList.remove('aside');
     const box = slip.getBoundingClientRect(), page = root.getBoundingClientRect();
@@ -125,7 +125,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       const { button, needs } = tags.get(n.id)!, read = needsOf(n, self.attributes), short = read.filter(x => x.have < x.need);
       for (const state of ['owned', 'open', 'closed']) button.classList.toggle(state, n.state === state);
       // Only what is still missing is written under a name; the rest waits in the corner.
-      needs.replaceChildren(...(n.state !== 'closed' ? [] : read.length ? short.map(x => h('b', { style: `--arm:${armArtOf(x.id).ink}` }, `${x.name} ${x.need}`)) : n.needs ? [h('b', null, n.needs)] : []));
+      needs.replaceChildren(...(n.state !== 'closed' ? [] : read.length ? short.map(x => h('b', { style: `--arm:${attributeArtOf(x.id).ink}` }, `${x.name} ${x.need}`)) : n.needs ? [h('b', null, n.needs)] : []));
       button.setAttribute('aria-label', `${n.name}, ${say(n.state === 'owned' ? 'tree.stateOwned' : n.state === 'open' ? 'tree.stateOpen' : 'tree.stateClosed')}. ${n.text} ${n.needs ? say('common.need', { what: n.needs }) : ''}`);
       button.tabIndex = n.id === current ? 0 : -1;
       button.classList.toggle('here', n.id === current);

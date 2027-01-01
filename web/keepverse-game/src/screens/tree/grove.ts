@@ -1,4 +1,4 @@
-import { armArtOf, bloom, bough, cloud, crown, fern, medal, medalSize, moon, nightStar, nodeRankOf, pine, ridge, skyRing, spray, trunk, type ArmArt, type NodeLook } from '#art';
+import { attributeArtOf, bloom, bough, cloud, crown, fern, medal, medalSize, moon, nightStar, nodeRankOf, pine, ridge, skyRing, spray, trunk, type AttributeArt, type NodeLook } from '#art';
 import { chance, ease, Spring } from '#kit';
 import type { ContentId, TreeView } from '#port';
 import { assemble, cut, Hinge, SCALE, sketch, Tome, type Cutout, type Layer, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
@@ -61,7 +61,7 @@ interface Ribbon { mesh: Mesh<BufferGeometry, ShaderMaterial>; set: (values: { h
 interface Link { a: ContentId; b: ContentId; stage: number; holder: Group; turn: 1 | -1; wood: PaperMaterial[]; sap: Ribbon; thread: Ribbon; alive: boolean; colour: number }
 interface Leafage { root: Group; materials: PaperMaterial[]; angle: number; phase: number; size: number }
 interface Fruit {
-  node: TreeNode; art: ArmArt; holder: Group; flip: Group; faces: Partial<Record<NodeLook, Group>>; look: NodeLook; petals: readonly [Group, Group]; halo: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  node: TreeNode; art: AttributeArt; holder: Group; flip: Group; faces: Partial<Record<NodeLook, Group>>; look: NodeLook; petals: readonly [Group, Group]; halo: Mesh<PlaneGeometry, MeshBasicMaterial>;
   leaves: Leafage[]; lift: Spring; size: Spring; stir: number; reach: number; stage: number;
 }
 
@@ -110,7 +110,7 @@ export class Grove implements Layer {
 
     await Promise.all(view.links.map(async ([a, b]) => {
       const from = (steps.get(a) ?? 0) <= (steps.get(b) ?? 0) ? a : b, to = from === a ? b : a, p = nodes.get(from)!, q = nodes.get(to)!, deep = steps.get(to) ?? 1;
-      const arm = q.arm ?? null, art = armArtOf(arm), start = this.#spot(p.x, p.y), end = this.#spot(q.x, q.y), long = start.distanceTo(end);
+      const arm = q.arm ?? null, art = attributeArtOf(arm), start = this.#spot(p.x, p.y), end = this.#spot(q.x, q.y), long = start.distanceTo(end);
       const thick = arm === null ? [42, 32] as const : ([[128, 90], [88, 62], [62, 38]] as const)[Math.min(2, deep - 1)]!;
       const slim = art.grows === 'willow' ? 0.72 : art.grows === 'oak' ? 1.12 : 0.95;
       const wood = bough(art, long / SCALE, thick[0] * slim, thick[1] * slim, d), { group, materials } = assemble(await cut(wood.picture, { thick: 12, margin: 6, detail: 0.9 }));
@@ -129,16 +129,16 @@ export class Grove implements Layer {
     }));
 
     // Three cuts of leaves for each arm; a turn and a size make every fan its own.
-    const fans = new Map<ArmArt, string[]>(), fan = (art: ArmArt, i: number) => { if (!fans.has(art)) fans.set(art, [9, 11, 12].map(n => spray(art, n, d))); return fans.get(art)![i % 3]!; };
+    const fans = new Map<AttributeArt, string[]>(), fan = (art: AttributeArt, i: number) => { if (!fans.has(art)) fans.set(art, [9, 11, 12].map(n => spray(art, n, d))); return fans.get(art)![i % 3]!; };
     await Promise.all(view.nodes.map(async node => {
-      const rank = nodeRankOf(node.id), own = node.arm ?? this.#neighbour(view, node), art = armArtOf(node.arm), holder = new Group(), flip = new Group(), look = lookOf(node), stage = steps.get(node.id) ?? 1;
+      const rank = nodeRankOf(node.id), own = node.arm ?? this.#neighbour(view, node), art = attributeArtOf(node.arm), holder = new Group(), flip = new Group(), look = lookOf(node), stage = steps.get(node.id) ?? 1;
       holder.position.copy(this.#spot(node.x, node.y)).setZ(0.34);
       const shade = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: halo, color: '#ffffff', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
       const reach = (medalSize[rank] + 10) * SCALE * MEDAL;
       shade.scale.setScalar(reach * 3.7); shade.position.z = -0.1;
       const petals = await Promise.all(bloom(art, rank).map(async (picture, i) => { const g = this.#centred(await cut(picture, { thick: 5, margin: 5 }), 150); g.scale.setScalar(0.001); g.position.z = -0.14 + i * 0.07; return g; }));
       const leaves = node.x === 0 && node.y === 0 ? [] : await Promise.all(this.#fans(node, rank === 'gift' ? 2 : rank === 'crown' ? 4 : 3).map(async (angle, i) => {
-        const { group, materials } = assemble(await cut(fan(armArtOf(node.arm ?? (i % 2 ? own : null)), i + stage), { thick: 5, margin: 5, detail: 1 }));
+        const { group, materials } = assemble(await cut(fan(attributeArtOf(node.arm ?? (i % 2 ? own : null)), i + stage), { thick: 5, margin: 5, detail: 1 }));
         group.position.y = -40 * SCALE;
         const root = new Group(), size = rank === 'gift' ? 0.95 : rank === 'crown' ? 1.35 : 1.2;
         root.add(group); root.position.copy(holder.position).setZ(-0.3 - i * 0.09 - stage * 0.02); root.rotation.z = angle; root.scale.setScalar(0.001);

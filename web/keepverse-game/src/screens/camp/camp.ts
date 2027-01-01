@@ -1,4 +1,4 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dusk, fern, figureOf, groundOf, inksOf, itemIconOf, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent } from '#art';
+import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, figureOf, groundOf, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { CampView, ContractView, HeroView, ItemView, TreeView } from '#port';
 import { assemble, cut, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
@@ -67,7 +67,7 @@ export class Camp extends Tome {
     const { hero, troop } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(hero.species, troop, hero.points), this.#way()]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(dressed(hero.species, pages.hero.worn), hero.species, troop, hero.points), this.#way()]);
   }
 
   async #ground(): Promise<void> {
@@ -150,7 +150,7 @@ export class Camp extends Tome {
     const box = await this.#stand(chest(look.fill), at.x, at.z, 0.98, 330, 0.22), pole = await this.#stand(rack(), -6.6, 0.1, 1.24, 380, 0.24), materials = [...box.materials, ...pole.materials];
     if (rarity === 'fabled') this.#vfx.smoulder('chest', at.clone().add(new Vector3(0, 1.1, 0.1)), this.#theme.goldLight);
     await Promise.all((['Weapon', 'Armour', 'Charm'] as const).map(async (slot, i) => {
-      const item = view.worn[slot], { fill, edge, mark, glow } = this.#looks(item?.rarity ?? null), flag = assemble(await cut(cloth(item ? itemIconOf(item.base) : null, fill, edge, mark), { thick: 4, margin: 4, detail: 1.9 }), { glow }), pin = new Group();
+      const item = view.worn[slot], { fill, edge, glow } = this.#looks(item?.rarity ?? null), flag = assemble(await cut(cloth(item ? itemPicture(item) : null, fill, edge), { thick: 4, margin: 4, detail: 1.9 }), { glow }), pin = new Group();
       flag.group.position.y = -208 / 215; pin.add(flag.group); pin.position.set((i - 1) * 0.66, 2.02, 0.14); pin.scale.setScalar(0.98);
       pole.group.add(pin); materials.push(...flag.materials);
       this.#swing.push({ group: pin, seed: 4 + i * 1.3, much: 0.06 });
@@ -164,9 +164,9 @@ export class Camp extends Tome {
     const worn = Object.values(view.worn).map(i => i?.rarity);
     return { rarity: (['fabled', 'wrought', 'plain'] as const).find(r => worn.includes(r)) ?? null };
   }
-  #looks(rarity: ItemView['rarity'] | null): { fill: string; edge: string; mark: string; glow: number } {
+  #looks(rarity: ItemView['rarity'] | null): { fill: string; edge: string; glow: number } {
     const t = this.#theme;
-    return rarity === 'fabled' ? { fill: t.gold, edge: t.goldLight, mark: t.ink, glow: 0.45 } : rarity === 'wrought' ? { fill: t.warband, edge: t.goldLight, mark: t.paperLight, glow: 0.12 } : rarity === 'plain' ? { fill: t.paper, edge: t.paperDark, mark: t.ink, glow: 0.02 } : { fill: '#6b5a58', edge: '#8a7772', mark: t.ink, glow: 0 };
+    return rarity === 'fabled' ? { fill: t.gold, edge: t.goldLight, glow: 0.45 } : rarity === 'wrought' ? { fill: t.warband, edge: t.goldLight, glow: 0.12 } : rarity === 'plain' ? { fill: t.paper, edge: t.paperDark, glow: 0.02 } : { fill: '#6b5a58', edge: '#8a7772', glow: 0 };
   }
 
   async #oldTree(view: TreeView): Promise<void> {
@@ -204,21 +204,21 @@ export class Camp extends Tome {
     }
   }
 
-  async #band(species: string, troop: CampView['troop'], points: number): Promise<void> {
-    const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number) => {
-      const art = figureOf(kind), size = art.size * scale, puppet = new Puppet(await cut(art.draw(inksOf('warband')), { thick: 10 }), { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
+  async #band(hero: string, species: string, troop: CampView['troop'], points: number): Promise<void> {
+    const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number, picture = figureOf(kind).draw(inksOf('warband'))) => {
+      const art = figureOf(kind), size = art.size * scale, puppet = new Puppet(await cut(picture, { thick: 10 }), { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
       puppet.root.position.set(x, FLOOR, z); puppet.root.rotation.y = turn; puppet.stand(0);
       this.root.add(puppet.root); this.#folk.push(puppet);
       this.#cast(x, z, size * 1.1, 2.3 * size);
       return puppet.height;
     };
-    const tall = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1);
+    const tall = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1, hero);
     await Promise.all(spots.slice(0, troop.bodies).map(([x, z, turn], i) => body(troop.kind, x, z, turn, -1, 1.06, i * 3.1 + 2)));
     // The troop speaks from between the board and the tree; a hero alone speaks for himself.
     if (troop.bodies) this.voice.set(3, 2.3, 2); else this.voice.set(-2.3, tall + (points ? 1 : 0), 2.55);
     this.#troop = troop.bodies;
-    const hero = this.#folk[0]!;
-    this.things.set('self', { at: new Vector3(-2.45, 0, 2.55), wide: 1.9, tall: tall * 0.98, warm: on => hero.sheet('glow', on ? 0.22 : 0), hop: () => void hero.pose({ lean: 8, arm: 26, head: -4 }, 200).then(() => hero.pose({}, 420, ease.back)) });
+    const lead = this.#folk[0]!;
+    this.things.set('self', { at: new Vector3(-2.45, 0, 2.55), wide: 1.9, tall: tall * 0.98, warm: on => lead.sheet('glow', on ? 0.22 : 0), hop: () => void lead.pose({ lean: 8, arm: 26, head: -4 }, 200).then(() => lead.pose({}, 420, ease.back)) });
     // Points not yet spent turn slowly over the hero.
     const star = await cut(spark(), { thick: 7, margin: 4, detail: 1.6 });
     for (let i = 0; i < Math.min(points, 6); i++) {

@@ -181,17 +181,23 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 900);
   root.classList.add('ready');
-  audio.play('unfold');
-  void world.open();
-  await ground.open();
-  await figures.open();
-  overlay.open();
-  opened = true;
-  scene.focus({ preventScroll: true });
-  setPace();
-  if (arrived.opening) { await director.play({ events: arrived.opening.events, view: arrived }); view = arrived; }
-  busy = false; skipping = false;
-  setPace();
-  settle();
+  // The page is ready before it unfolds, so that a leaf turned over it uncovers the land standing up.
+  void unfold().catch(error => { console.error(error); emit({ type: 'failed', why: String(error) }); });
+
+  async function unfold(): Promise<void> {
+    await stage.clock.wait(260);
+    audio.play('unfold');
+    void world.open();
+    await ground.open();
+    await figures.open();
+    overlay.open();
+    opened = true;
+    scene.focus({ preventScroll: true });
+    setPace();
+    if (arrived.opening) { await director.play({ events: arrived.opening.events, view: arrived }); view = arrived; }
+    busy = false; skipping = false;
+    setPace();
+    settle();
+  }
 });
 export default mount;
