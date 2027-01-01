@@ -15,7 +15,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const [camp, contracts, hero, tree] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree')]);
   if (signal.aborted) return;
 
-  const stage = new Stage(scene, settings, { x: -0.15, y: 2.02, z: 0, near: 0.66, pitch: 0.215 });
+  // A narrow screen steps back, so that the whole camp stays in view.
+  const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));
+  const stage = new Stage(scene, settings, { x: -0.15, y: 2.02, z: 0, near, pitch: 0.215 });
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
@@ -30,7 +32,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     land.things.get(name)?.warm(on);
     if (name === 'hero') land.things.get('self')?.warm(on); else if (name === 'self') land.things.get('hero')?.warm(on);
     const t = land.things.get(name)!;
-    stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: 0.64 } : {});
+    stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
   };
   const go = async (name: ThingName, place: Place) => {
