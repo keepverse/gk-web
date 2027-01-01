@@ -1,6 +1,7 @@
 import { enemyInks, plainInks, rimmed, type Inks } from './draw.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
+import { brambleBoar } from './figures/bramble-boar.ts';
 import { cleric } from './figures/cleric.ts';
 import { fenner } from './figures/fenner.ts';
 import { gryphon } from './figures/gryphon.ts';
@@ -58,6 +59,10 @@ const figures: Record<string, FigureArt> = {
   'species.seraph': figure(seraph, 0.94, [130, 8, 200], {
     ready: { lean: 7, arm: 34, wing: -10, wing2: -7, cape: 6, reach: -0.14 }, strike: { lean: -13, arm: -74, wing: 16, wing2: 11, cape: -14, head: 6, reach: 0.42 }, cast: { lean: -4, arm: 22, wing: 12, wing2: 10, head: -4 }, guard: { arm: 10, wing: -8 },
   }, { hover: 0.3, sway: { wing: 3.5, wing2: 2.4, cape: 2.5, head: 1, arm: 2, lean: 1 } }),
+  'species.bramble-boar': figure(brambleBoar, 0.98, [268, 128, 280], {
+    // Low and back on its haunches, then everything forward at once.
+    ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
+  }, { sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 } }),
 };
 
 // ---- heroes: one body per species, one way to fight per weapon.

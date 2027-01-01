@@ -76,7 +76,8 @@
 .twists li span { display: none; font: 500 var(--type-small)/1.25 var(--type-text); color: var(--paper-light); max-width: 17em; } .twists li:hover span, .twists li:focus span { display: block; } .twists li:hover, .twists li:focus { clip-path: none; outline: none; }
 .choices { position: absolute; right: calc(var(--rem) * 1.2); bottom: calc(var(--rem) * 1.1); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--rem) * .55); }
 .choices .sheet-on { display: flex; align-items: center; gap: .5em; } .choices svg { width: 1.25em; height: 1.25em; --cut: var(--gold); }
-.choices .hold .sheet-on { padding: .5em 1em .55em; font-size: calc(var(--rem) * 1.1); }
+.choices .hold .sheet-on, .choices .flee .sheet-on { padding: .5em 1em .55em; font-size: calc(var(--rem) * 1.1); }
+.choices .flee .sheet-on { font-size: calc(var(--rem) * .98); padding: .4em .9em .45em; flex-wrap: wrap; justify-content: flex-end; max-width: calc(var(--rem) * 16); } .flee b { font: inherit; } .flee small { display: none; flex-basis: 100%; text-align: right; font: 700 var(--type-small)/1.2 var(--type-text); color: var(--enemy-deep); } .flee.asks small { display: block; } .flee[aria-disabled=true] b, .flee[aria-disabled=true] svg { opacity: .55; }
 
 /* ---------- the end */
 .over .card, .over .shelf, .over .choices, .over .line, .over .plaque { opacity: 0; transition: opacity .4s; pointer-events: none; }

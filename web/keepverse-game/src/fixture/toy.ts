@@ -221,6 +221,7 @@ class Run {
       this.s.held.push(who.id);
       this.s.queue.splice(this.s.turn, 1); this.s.queue.push(who.id); this.s.turn--; this.advance(); return;
     }
+    if (command.do === 'leave') throw new Refused('There is nowhere to go.');
     if (command.do === 'move') {
       const path = this.s.moved ? null : this.reach(who).get(hexKey(command.to));
       if (!path) throw new Refused('Out of reach.');
@@ -304,7 +305,7 @@ export class ToyBattle {
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {
-        actor: who.id, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
+        actor: who.id, canLeave: false, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
         skills: has.map((id): SkillChoice => { const s = skills[id]!, blocked = run.blocked(who, id); return { id, name: s.name, slot: s.slot, tags: run.tags(who, id), text: s.text, open: true, missing: [], ready: !blocked, blocked, cooldown: state.cooldown[`${who.id} ${id}`] ?? 0, targets: blocked ? [] : run.targets(who, id) }; }),
       } : null,
     };
@@ -317,8 +318,8 @@ export class ToyBattle {
     const plans = new Map<string, IntentView>();
     for (const e of run.log) {
       if (!('actor' in e)) continue;
-      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true });
-      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, marks: [], leaves: false });
+      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, marks: [], leaves: false }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
       if (e.type === 'Hit' && e.by && plans.has(e.by)) plans.set(e.by, { ...plans.get(e.by)!, amount: e.amount, target: e.actor });
     }
     return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy');

@@ -146,6 +146,16 @@ export class Cast implements FigureLayer {
     if (!left) t.holder.removeFromParent();
   }
 
+  async leave(actor: string): Promise<void> {
+    const t = this.#troupes.get(actor);
+    if (!t) return;
+    this.#sparks?.smoulder(`on ${actor}`, null);
+    await this.#clock.tween(360, k => { for (const b of t.bodies) b.stand(1 - k); for (const s of t.signs) s.group.scale.setScalar(Math.max(0.01, (s.group.userData.size as number) * (1 - k))); }, ease.in);
+    this.#troupes.delete(actor);
+    for (const s of t.signs) this.#drop(s.group);
+    t.holder.removeFromParent();
+  }
+
   rise(actor: string, bodies: number): void {
     const t = this.#troupes.get(actor);
     while (t && t.bodies.length < bodies) { const b = this.#body(t, t.bodies.length, bodies); void this.#clock.tween(700, k => b.stand(k), ease.spring); }

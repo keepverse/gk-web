@@ -1,7 +1,7 @@
 import { crest, elementArtOf, figureOf, groundOf, iconOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
 import { bodyOf, standing, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot } from '#board';
 import { chance, ease, elementOf, isCue, motion, type Theme } from '#kit';
-import type { ActorView, BattleStep, BattleView, Hex, StatusView } from '#port';
+import type { ActorView, BattleStep, BattleView, Hex, MarkView, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
 import type { AudioLayer, HudLayer } from './layers.ts';
@@ -39,7 +39,9 @@ export class Director {
 
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
-  #learn(view: BattleView): void { this.#view = view; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
+  #marks: readonly MarkView[] = [];
+
+  #learn(view: BattleView): void { this.#view = view; this.#marks = view.marks; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
   get #hurried(): boolean { return this.#c.stage.clock.rate > 4; }
 
   async play(step: BattleStep): Promise<void> {
@@ -139,6 +141,17 @@ export class Director {
       if (e.how === 'pushed') { vfx.dust(this.#spot(e.actor), 4, 1); await glide(110 + 70 * (points.length - 1), ease.out, k => Math.sin(k * Math.PI) * 0.12); vfx.dust(this.#spot(e.actor), 2, 0.8); return; }
       if (e.how === 'leap') { vfx.dust(first, 6, 1); audio.play('unfold'); await figures.fold(e.actor, () => { s.x = last.x; s.z = last.z; vfx.dust(last, 6, 1); }); return; }
       await figures.face(e.actor, last.x - first.x);
+      if (e.how === 'charge') {
+        this.#focus(first, last, 0.62);
+        void figures.pose(e.actor, 'strike', 90);
+        audio.play('swing', 1.2);
+        const puffs = clock.every(() => { if (this.#dice() < 0.4) vfx.dust(this.#spot(e.actor), 2, 1.1); });
+        await glide(110 + 62 * points.length, ease.in, k => Math.abs(Math.sin(k * Math.PI * (points.length - 1))) * 0.1);
+        puffs();
+        if (!this.#hurried) c.stage.kick(last.x - first.x > 0 ? 1 : -1, 0.3, 0.8);
+        this.#settling.push(clock.wait(260).then(() => figures.pose(e.actor, 'rest', 300)));
+        return;
+      }
       if (e.how === 'dash') {
         this.#focus(first, last, 0.56);
         void figures.pose(e.actor, 'ready', 110);
@@ -175,6 +188,9 @@ export class Director {
       const c = this.#c, { clock } = c.stage, art = skillArtOf(e.skill, e.tags), el = elementArtOf(e.tags), ink = elementOf(e.tags);
       const from = this.#spot(e.actor), to = place(e.at, FLOOR), target = this.#at(e.at), struck = [...new Set([e.at, ...e.area].map(h => this.#at(h)).filter((t): t is string => !!t && t !== e.actor))];
       this.#blow = { art, tags: e.tags, from, by: e.actor, source: e.source, last: null }; this.#named = null;
+      // What was marked comes true: the ground lets go of it, and the run itself is a move.
+      this.#marks = this.#marks.filter(m => m.actor !== e.actor); c.ground.doom(this.#marks);
+      if (art.form === 'rush') { this.#focus(from, place(e.area.at(-1) ?? e.at, FLOOR), 0.62); await c.figures.face(e.actor, to.x - from.x || 1); await c.figures.pose(e.actor, 'ready', 170); return; }
       if (art.form === 'leap') { void c.figures.pose(e.actor, art.before, 90); return; }
       const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
       this.#focus(from, to, calm ? 0.7 : 0.53);
@@ -200,6 +216,34 @@ export class Director {
       }
       if (art.form === 'shot') await this.#shoot(e.actor, target ? this.#chest(target) : to.clone().setY(1), e.tags);
       if (art.form === 'rope' && target) { await c.vfx.thread([chest, chest.clone().lerp(this.#chest(target), 0.5).add(new Vector3(0, 0.55, 0)), this.#chest(target)], '#3a2a3c', '#c9a36a', 0.055, 170, { hold: 620 }); }
+    },
+
+    Prepared: async e => {
+      const c = this.#c, art = skillArtOf(e.skill, e.tags), name = c.name(e.skill), from = this.#spot(e.actor), to = place(e.area.at(-1) ?? { q: 0, r: 0 }, FLOOR), a = this.#shown.get(e.actor);
+      this.#focus(from, to, 0.66);
+      await c.figures.face(e.actor, to.x - from.x || 1);
+      if (name) c.overlay.caption(e.actor, name, 'threat');
+      void c.figures.pose(e.actor, art.before, 260);
+      c.audio.play('stone', 0.5);
+      // The line runs out from it hex by hex, so that the eye learns which way it will come.
+      const mark = { actor: e.actor, skill: e.skill, from: art.form === 'rush' && a ? a.at : null };
+      for (let n = 1; n <= e.area.length; n++) { c.ground.doom([...this.#marks, { ...mark, hexes: e.area.slice(0, n) }]); c.vfx.dust(place(e.area[n - 1]!, FLOOR), 2, 0.7); await c.stage.clock.wait(55); }
+      this.#marks = [...this.#marks, { ...mark, hexes: e.area }];
+      await c.stage.clock.wait(260);
+    },
+
+    Left: async e => {
+      const c = this.#c, { clock } = c.stage, s = c.spots.get(e.actor), a = this.#shown.get(e.actor);
+      if (!s || !a) return;
+      const out = new Vector3(s.x, 0, s.z).normalize().multiplyScalar(2.1), from = { x: s.x, z: s.z }, name = c.name(e.source);
+      if (name) c.overlay.caption(e.actor, name);
+      this.#marks = this.#marks.filter(m => m.actor !== e.actor); c.ground.doom(this.#marks);
+      await c.figures.face(e.actor, out.x || 1);
+      c.audio.play('step');
+      this.#shown.delete(e.actor);
+      c.overlay.leave(e.actor);
+      await Promise.all([clock.tween(520, k => { s.x = from.x + out.x * k; s.z = from.z + out.z * k; s.y = FLOOR + Math.abs(Math.sin(k * Math.PI * 3)) * 0.16; }, ease.in), clock.wait(200).then(() => c.figures.leave(e.actor))]);
+      c.spots.delete(e.actor);
     },
 
     Hit: async (e, i) => {
