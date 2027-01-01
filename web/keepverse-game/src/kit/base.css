@@ -1,5 +1,5 @@
 :host { all: initial; display: block; width: 100%; height: 100%; container-type: size; overflow: hidden; position: relative; contain: strict; }
-.kv { --rem: calc((7px + 1.2cqh) * var(--text-scale, 1)); position: absolute; inset: 0; overflow: hidden; isolation: isolate;
+.kv { all: initial; display: block; --rem: calc((7px + 1.2cqh) * var(--text-scale, 1)); position: absolute; inset: 0; overflow: hidden; isolation: isolate;
   font: 500 var(--type-body)/1.35 var(--type-text); color: var(--ink); background: var(--night); -webkit-font-smoothing: antialiased; user-select: none; }
 .kv *, .kv *::before, .kv *::after { box-sizing: border-box; }
 .kv h1, .kv h2, .kv h3, .kv p, .kv ul, .kv ol { margin: 0; padding: 0; list-style: none; }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>A host with its own styles</title>
+    <!-- Hostile styles on purpose: none of them may reach the screen. -->
+    <style>* { font-family: monospace !important; letter-spacing: 2px } button { background: red; border: 9px dotted lime } body { margin: 24px; background: #dde } keepverse-hero { height: 80vh; border: 4px solid #446 }</style>
+  </head>
+  <body>
+    <h1>Some other game</h1>
+    <button>A host button</button>
+    <keepverse-hero></keepverse-hero>
+    <p id="log">Press "Back to camp": the host decides what it means.</p>
+    <script type="module">
+      import { defineElement } from '#kit';
+      import { mount } from '#screens/hero';
+      import { fixtureClient } from '#fixture';
+      defineElement('keepverse-hero', mount);
+      const hero = document.querySelector('keepverse-hero');
+      hero.addEventListener('keepverse', e => { document.querySelector('#log').textContent = `The screen says ${JSON.stringify(e.detail)}`; });
+      hero.client = fixtureClient();
+    </script>
+  </body>
+</html>

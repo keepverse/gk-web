@@ -3,6 +3,7 @@ import { Synth } from './audio.ts';
 import base from './base.css?inline';
 import { h } from './dom.ts';
 import { loadFonts } from './fonts.ts';
+import spread from './spread.css?inline';
 import { speaker, type Say } from './locale.ts';
 import { grainUrl } from './paper.ts';
 import { defaultSettings, type Settings } from './settings.ts';
@@ -45,7 +46,7 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
     const say = speaker(settings.locale);
     const host = h('div', { style: 'width:100%;height:100%' });
     const shade = host.attachShadow({ mode: 'open' });
-    const style = h('style', null, base, css);
+    const style = h('style', null, base, spread, css);
     element.append(host);
 
     let leave: AbortController;

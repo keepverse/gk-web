@@ -36,6 +36,17 @@ const byTag: Record<string, string> = { Fire: 'skill.cinder-sweep', Frost: 'skil
 export const iconOf = (id: string, tags: readonly string[] = []): string => icons[id] ?? icons[byTag[tags.find(t => byTag[t]) ?? ''] ?? 'skill.strike']!;
 export const iconIds = Object.keys(icons);
 
+const items: Record<string, string> = {
+  'base.hook-axe': icons['skill.strike']!, 'base.long-bow': icon(bar('M14 4C44 12 52 52 60 60', 7), line('M14 4L8 30L60 60', I, 2.5), bar('M4 58L44 20', 4), flat('M36 14L52 10L48 28Z', I)),
+  'base.ember-staff': icon(bar('M8 62L40 20', 6), flat('M46 2C40 10 30 12 32 22C34 32 50 34 56 24C60 16 54 14 54 6C50 8 48 10 48 12Z', I)),
+  'base.plate': icon(flat('M8 8L22 4C26 12 38 12 42 4L56 8L60 26L50 28L50 58C38 63 26 63 14 58L14 28L4 26Z', I), line('M32 16L32 58M18 34L46 34', P, 3)),
+  'base.coat': icon(flat('M20 4L32 10L44 4L60 18L52 30L48 26L52 62L34 58L32 30L30 58L12 62L16 26L12 30L4 18Z', I), cuts([20, 24, 18, 52], [44, 24, 46, 52], 4, 1.5, P)),
+  'base.drum': icon(flat('M6 16C6 4 58 4 58 16L54 50C50 62 14 62 10 50Z', I), flat('M12 16C14 10 50 10 52 16C50 22 14 22 12 16Z', P), line('M10 28L24 54L32 26L42 54L54 28', P, 3)),
+  'base.lens': icon(`<circle cx="28" cy="26" r="20" fill="none" stroke="${I}" stroke-width="7"/>`, bar('M44 42L60 60', 8), cuts([18, 18, 26, 12], [18, 28, 32, 14], 2, 2, I)),
+  'unique.widows-kettle': icon(flat('M10 26L54 26C60 44 50 60 32 60C14 60 4 44 10 26Z', I), bar('M14 24C14 4 50 4 50 24', 5), flat('M32 54C22 54 22 44 30 38C30 44 36 42 36 34C44 42 42 54 32 54Z', P)),
+};
+export const itemIconOf = (base: string): string => items[base] ?? items['base.hook-axe']!;
+
 /** Flat ink per status, for badges and words on the field. */
 const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';

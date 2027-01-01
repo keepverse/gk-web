@@ -30,4 +30,4 @@ export function fixtureClient(): GameClient {
     send: async (command, give) => copy(sends[command](give) as never),
   };
 }
-export { ToyBattle };
+export { demo } from './demo.ts';

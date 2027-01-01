@@ -29,5 +29,54 @@
     "#art": "./src/art/index.ts",
     "#fixture": "./src/fixture/index.ts",
     "#screens/*": "./src/screens/*/index.ts"
+  },
+  "exports": {
+    "./game": {
+      "types": "./dist/types/shell/index.d.ts",
+      "default": "./dist/lib/game.js"
+    },
+    "./kit": {
+      "types": "./dist/types/kit/index.d.ts",
+      "default": "./dist/lib/kit.js"
+    },
+    "./fixture": {
+      "types": "./dist/types/fixture/index.d.ts",
+      "default": "./dist/lib/fixture.js"
+    },
+    "./port": {
+      "types": "./dist/types/port/index.d.ts"
+    },
+    "./title": {
+      "types": "./dist/types/screens/title/index.d.ts",
+      "default": "./dist/lib/title.js"
+    },
+    "./creation": {
+      "types": "./dist/types/screens/creation/index.d.ts",
+      "default": "./dist/lib/creation.js"
+    },
+    "./camp": {
+      "types": "./dist/types/screens/camp/index.d.ts",
+      "default": "./dist/lib/camp.js"
+    },
+    "./contracts": {
+      "types": "./dist/types/screens/contracts/index.d.ts",
+      "default": "./dist/lib/contracts.js"
+    },
+    "./battle": {
+      "types": "./dist/types/screens/battle/index.d.ts",
+      "default": "./dist/lib/battle.js"
+    },
+    "./drop": {
+      "types": "./dist/types/screens/drop/index.d.ts",
+      "default": "./dist/lib/drop.js"
+    },
+    "./hero": {
+      "types": "./dist/types/screens/hero/index.d.ts",
+      "default": "./dist/lib/hero.js"
+    },
+    "./tree": {
+      "types": "./dist/types/screens/tree/index.d.ts",
+      "default": "./dist/lib/tree.js"
+    }
   }
 }

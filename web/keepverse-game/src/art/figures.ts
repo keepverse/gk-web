@@ -52,13 +52,15 @@ export const inksOf = (side: 'warband' | 'enemy'): Inks => (side === 'enemy' ? e
 export const figureKinds = Object.keys(figures);
 
 const portraits = new Map<string, string>();
+/** The whole figure as an image address. */
+export const pictureOf = (kind: string, side: 'warband' | 'enemy'): string => portraitOf(kind, side, [-30, -70, 580]);
 /** The face of a figure as an image address, for anything that is not the 3D scene. */
-export function portraitOf(kind: string, side: 'warband' | 'enemy'): string {
-  const key = `${side} ${kind}`;
+export function portraitOf(kind: string, side: 'warband' | 'enemy', box = figureOf(kind).face): string {
+  const key = `${side} ${kind} ${box}`;
   let url = portraits.get(key);
   if (!url) {
-    const art = figureOf(kind), [x, y, size] = art.face;
-    url = `data:image/svg+xml,${encodeURIComponent(art.draw(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="240" height="240"`))}`;
+    const art = figureOf(kind), [x, y, size] = box;
+    url = `data:image/svg+xml,${encodeURIComponent(art.draw(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`))}`;
     portraits.set(key, url);
   }
   return url;

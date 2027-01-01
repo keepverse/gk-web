@@ -109,6 +109,16 @@ export class Tome implements Layer {
     c.strokeStyle = '#b98a33'; c.lineWidth = 3; c.strokeRect(Math.min(outer, inner) + 16, 62, Math.abs(outer - inner) - 32, h - 124);
     c.lineCap = 'round';
     const left = Math.min(outer, inner) + 44, right = Math.max(outer, inner) - 44;
+    const star = (x: number, y: number, r: number) => {
+      c.save(); c.translate(x, y); c.lineWidth = 3;
+      for (const [k, ink] of [[1, '#9c2b45'], [0.93, '#b98a33'], [0.62, '#b98a33'], [0.3, '#9c2b45']] as const) { c.strokeStyle = ink; c.beginPath(); c.arc(0, 0, r * k, 0, 7); c.stroke(); }
+      for (let i = 0; i < 48; i++) { c.rotate(Math.PI / 24); c.beginPath(); c.moveTo(r * 0.93, 0); c.lineTo(r * (i % 2 ? 0.97 : 1), 0); c.stroke(); }
+      for (const [size, turn] of [[0.6, Math.PI / 4], [0.9, 0]] as const) for (let i = 0; i < 4; i++) {
+        c.rotate(Math.PI / 2 + (i ? 0 : turn));
+        for (const [side, fill] of [[1, '#3f5f66'], [-1, '#e7c883']] as const) { c.fillStyle = fill; c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.15, r * 0.15 * side); c.lineTo(r * size, 0); c.fill(); c.strokeStyle = '#56425a'; c.lineWidth = 2; c.stroke(); }
+      }
+      c.restore();
+    };
     // Two chapters, each opened by a big painted letter.
     for (const [from, to] of [[96, h * 0.47], [h * 0.53, h - 96]] as const) {
       c.fillStyle = '#9c2b45'; c.fillRect(left, from, 150, 150); c.strokeStyle = '#d9a23a'; c.lineWidth = 6; c.strokeRect(left + 9, from + 9, 132, 132);
@@ -117,6 +127,7 @@ export class Tome implements Layer {
       for (let y = from + 20, row = 0; y < to; y += 25, row++) {
         let x = row < 6 ? left + 172 : left;
         while (x < right - 20) {
+          if (Math.hypot(x - (left + right) / 2, y - h * 0.5) < 250) { x += 20; continue; }
           const word = Math.min(right - x, 16 + next() * 62);
           c.strokeStyle = next() < 0.03 ? '#9c2b45' : '#56425a'; c.globalAlpha = 0.5; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x, y);
           for (let k = 0; k < word; k += 6) { const tall = next() < 0.18 ? 15 : 6.5; c.lineTo(x + k + 2, y - tall * (0.6 + next() * 0.4)); c.lineTo(x + k + 4, y + (next() < 0.08 ? 7 : 0)); }
@@ -125,6 +136,7 @@ export class Tome implements Layer {
         }
       }
     }
+    star((left + right) / 2, h * 0.5, 215);
     return new MeshStandardMaterial({ map: paint(c.canvas), roughness: 0.96 });
   }
 

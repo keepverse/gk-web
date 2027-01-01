@@ -34,7 +34,7 @@ export class Director {
     await Promise.all(this.#settling.splice(0));
     this.#learn(step.view);
     for (const a of step.view.actors) this.#label(a.id);
-    this.#c.stage.look();
+    if (!step.view.result) this.#c.stage.look();
   }
 
   async #one(e: BattleEvent, i: number): Promise<void> {
@@ -227,7 +227,9 @@ export class Director {
     Ended: async e => {
       const c = this.#c;
       await Promise.all(this.#settling.splice(0));
-      c.stage.look({ near: 0.84, y: 0.6 });
+      // The camera leaves room for the words above those who are still standing.
+      const left = [...this.#shown.keys()].map(id => this.#spot(id)), middle = left.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(Math.max(1, left.length));
+      c.stage.look({ x: middle.x, z: middle.z, y: 2.1, near: 0.46 });
       c.audio.play(e.result);
       if (e.result === 'won') for (const a of this.#shown.values()) {
         const s = c.spots.get(a.id)!;
