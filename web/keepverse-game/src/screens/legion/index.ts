@@ -219,13 +219,14 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       return b;
     }))];
   };
+  const lastFight = (): HTMLElement[] => { const a = view.after, list = (people: readonly { name: string; bodies: number }[]) => both(people.map(p => `${p.bodies} ${p.name}`), say); return a && (a.fell.length || a.left.length) ? [h('div', { class: 'last-fight' }, h('h3', null, say('people.lastFight')), ...(a.fell.length ? [h('p', null, h('b', null, say('people.fell')), ` ${list(a.fell)}`)] : []), ...(a.left.length ? [h('p', null, h('b', null, say('people.left')), ` ${list(a.left)}`)] : []))] : []; };
   let of = '';
   const drawSide = (fresh: boolean) => {
     const s = chosen?.on === 'stack' ? find(chosen.id) : undefined, l = chosen?.on === 'tent' ? view.others.find(x => x.id === (chosen as { id: string }).id) : undefined, y = chosen?.on === 'asking' ? view.after?.yielded : undefined, key = s ? s.id : l ? l.id : y ? 'asking' : '';
     // The same stack keeps the number the player has set, as far as there are still so many.
     if (s) many.of(s.bodies, hand ? hand.bodies : key === of && !fresh ? many.value : s.bodies);
     const held = (root.getRootNode() as ShadowRoot).activeElement, was = held && side.contains(held) ? [...side.querySelectorAll('button, input')].indexOf(held) : -1;
-    side.replaceChildren(...(s ? sheetOf(s) : l ? tentSheet(l) : y ? [welcome(y, view, { say, signal, ask: n => ask({ do: 'legion.accept', give: { bodies: n } }), take: n => void give({ do: 'legion.accept', give: { bodies: n } }), would: v => { would = v; reflect(); } }).root] : [h('p', { class: 'hint' }, say(view.stacks.length ? 'legion.press' : 'legion.alone')), h('p', { class: 'hint' }, say('legion.first'))]));
+    side.replaceChildren(...(s ? sheetOf(s) : l ? tentSheet(l) : y ? [welcome(y, view, { say, signal, ask: n => ask({ do: 'legion.accept', give: { bodies: n } }), take: n => void give({ do: 'legion.accept', give: { bodies: n } }), would: v => { would = v; reflect(); } }).root] : [h('p', { class: 'hint' }, say(view.stacks.length ? 'legion.press' : 'legion.alone')), h('p', { class: 'hint' }, say('legion.first')), ...lastFight()]));
     if (was >= 0) [...side.querySelectorAll<HTMLElement>('button, input')][was]?.focus({ preventScroll: true });
     if (key !== of) { of = key; again(side, 'turned'); }
   };
