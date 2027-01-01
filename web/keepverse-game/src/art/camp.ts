@@ -93,3 +93,20 @@ export const pennon = (i: number) => { const [fill, dark] = [[teal, deep], [gold
 export const crow = () => picture(150, 120, part('tail', [60, 70], -1, shape('M70 66L6 92L14 106L40 102L84 84Z', ink, 4)), part('body', [80, 100], 0, shape('M40 78C52 40 86 26 112 32C134 38 138 56 124 76C106 98 62 102 40 78Z', '#2b2748', 5), cuts([58, 64, 92, 88], [84, 46, 116, 70], 4, 3, '#6a64a0'), line('M82 94L80 116M98 92L100 116', ink, 5)), part('head', [112, 40], 1, shape('M98 36C98 14 126 8 136 24L150 34L134 40C126 52 100 52 98 36Z', '#2b2748', 5), dot(124, 27, 4, gold)));
 /** A point not yet spent. */
 export const spark = () => picture(120, 120, shape('M60 4L74 46L116 60L74 74L60 116L46 74L4 60L46 46Z', '#ffe08a', 5, '#8f5b0e'), flat('M60 22L69 51L98 60L69 69L60 98Z', '#fffbe8'));
+
+/** The book of wild creatures, propped open on a stump at the edge of the camp, at the page of `kind`. */
+export function fieldBook(kind: string): string {
+  const beast = figureOf(kind).draw(inksOf('enemy')).replace(/data-part="[^"]*"/g, '').replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="-20 -40 600 570" x="58" y="58" width="122" height="116"');
+  return picture(380, 340,
+    part('stump', [190, 340], -1,
+      shape('M62 214C66 256 60 288 30 316C22 330 42 338 62 328C84 318 96 322 112 334C132 342 152 326 178 334C206 342 228 324 254 334C274 340 292 318 320 328C342 336 358 326 348 314C320 288 312 256 318 214Z', bark), flat('M212 216L318 214C312 256 320 288 348 314C358 326 342 336 320 328C292 318 274 340 254 334C240 328 228 328 216 332C226 290 222 250 212 216Z', '#3a2530'), cuts([82, 244, 72, 312], [176, 248, 176, 326], 6, 5, ink, 5), cuts([228, 248, 232, 322], [300, 244, 312, 306], 5, 5, '#7a5148', -4),
+      `<ellipse cx="190" cy="212" rx="132" ry="34" fill="#d9a468" stroke="${ink}" stroke-width="6"/><ellipse cx="190" cy="212" rx="96" ry="22" fill="none" stroke="${wood}" stroke-width="4"/><ellipse cx="190" cy="212" rx="54" ry="11" fill="none" stroke="${wood}" stroke-width="4"/>`, shape('M44 322C50 300 68 306 74 292C86 306 104 304 108 326ZM286 328C292 308 308 314 316 300C326 314 342 312 346 328Z', '#3f6a45', 5)),
+    part('book', [190, 216], 1,
+      shape('M190 46C156 24 96 22 34 38L22 204C90 190 152 196 190 222C228 196 290 190 358 204L346 38C284 22 224 24 190 46Z', '#5c1230'),
+      shape('M190 54C158 36 104 32 48 46L38 190C96 178 154 184 190 208Z', paper, 5), shape('M190 54C222 36 276 32 332 46L342 190C284 178 226 184 190 208Z', '#f0dfba', 5), flat('M190 54C178 48 166 44 154 42L152 190C166 194 180 200 190 208C200 200 214 194 228 190L226 42C214 44 202 48 190 54Z', 'rgba(90,50,40,.28)'), line('M190 54L190 208', ink, 5),
+      beast, line('M216 70C250 58 288 56 316 62', red, 9), line('M216 92C250 82 284 80 318 84M216 110C250 100 284 98 300 100', '#8a7a78', 6),
+      // A print of its foot, drawn from life.
+      flat('M250 168C244 146 250 128 262 120C270 134 270 156 264 170ZM290 168C296 146 290 128 278 120C270 134 270 156 276 170Z', '#5b3b33'), shape('M176 40L196 46L194 250L184 236L172 246Z', gold, 5)));
+}
+/** Cloven prints, passing by to the right. */
+export const tracks = () => picture(520, 220, ...[[30, 186, 58], [96, 150, 66], [168, 156, 60], [226, 112, 62], [300, 116, 56], [356, 74, 58], [430, 72, 52], [480, 30, 54]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${1 - i * 0.03})">${flat('M-3 16C-16 14 -18 -6 -5 -20C1 -10 1 4 -3 16ZM5 16C18 14 20 -6 7 -20C1 -10 1 4 5 16Z', '#2c2130')}</g>`));

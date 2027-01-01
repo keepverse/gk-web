@@ -4,6 +4,7 @@
     { "path": "src/shell" }, { "path": "embed" },
     { "path": "src/screens/battle" },
     { "path": "src/screens/camp" },
+    { "path": "src/screens/compendium" },
     { "path": "src/screens/contracts" },
     { "path": "src/screens/creation" },
     { "path": "src/screens/drop" },

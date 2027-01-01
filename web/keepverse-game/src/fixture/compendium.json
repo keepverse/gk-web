@@ -24,7 +24,7 @@
   {
    "kind": "species.bramble-boar",
    "name": "Bramble Boars",
-   "text": "Lower their heads along a line, then run down all of it. Hard to push. Those who are badly hurt leave.",
+   "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
    "habit": "They sleep in brush and drink every third day. They fear nothing that stands still.",
    "skills": [
     {
@@ -50,7 +50,7 @@
       "Melee",
       "Travel"
      ],
-     "text": "Lowers its head along a line. When it acts again it runs down all of it: whoever still stands there is struck and pushed along. Stone ends the run.",
+     "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run.",
      "open": true,
      "needs": "",
      "missing": []
@@ -78,13 +78,13 @@
     {
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
-     "text": "Breaks when its owner is thrown or runs into something. Fire does it no harm.",
+     "text": "Breaks when its owner dies against stone or a body. Fire does it no harm.",
      "have": 7
     },
     {
      "id": "good.boar-hide",
      "name": "Bramble Hide",
-     "text": "The hedge has grown into it. Fire leaves nothing of it.",
+     "text": "The hedge has grown into it. Nothing is left of it when fire kills its owner.",
      "have": 4
     }
    ],
@@ -94,6 +94,7 @@
      "strength": "Safe",
      "level": 1,
      "bodies": 3,
+     "full": 5,
      "met": 0,
      "grounds": [
       "ground.brush",
@@ -125,6 +126,7 @@
      "strength": "Even",
      "level": 1,
      "bodies": 2,
+     "full": 2,
      "met": 1,
      "grounds": [
       "ground.brush",
@@ -156,6 +158,7 @@
      "strength": "Bold",
      "level": 2,
      "bodies": 7,
+     "full": 7,
      "met": 0,
      "grounds": [
       "ground.brush",
@@ -197,7 +200,7 @@
        {
         "from": "base.tusk-ram",
         "source": "Tusk Ram",
-        "text": "You learn the Boar's Run.",
+        "text": "You learn the Boar's Run: down a whole line, when you act again.",
         "op": "action",
         "tags": [],
         "needs": []
@@ -214,7 +217,7 @@
       }
      ],
      "ready": true,
-     "worn": false,
+     "owned": null,
      "changes": [
       {
        "name": "Boar's Run damage",
@@ -288,7 +291,7 @@
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "Whoever steps next to you bleeds.",
+        "text": "Whoever comes next to you bleeds.",
         "op": "trigger",
         "tags": [],
         "needs": []
@@ -305,7 +308,7 @@
       }
      ],
      "ready": false,
-     "worn": false,
+     "owned": null,
      "changes": [
       {
        "name": "Armour",
@@ -324,7 +327,7 @@
       {
        "name": "Bramble Coat",
        "before": "none",
-       "after": "Whoever steps next to you bleeds.",
+       "after": "Whoever comes next to you bleeds.",
        "better": null,
        "of": null
       }
