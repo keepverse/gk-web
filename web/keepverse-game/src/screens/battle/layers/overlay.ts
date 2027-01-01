@@ -85,9 +85,10 @@ export class Overlay implements OverlayLayer {
     const word = h('div', { class: `float ${tone}`, style: `--big:${strength}` }, text, why ? h('small', null, why) : null), from = new Vector3(s.x, s.tall * 0.72, s.z);
     this.#page.append(word);
     const w = word.offsetWidth || 60, high = word.offsetHeight || 50, base = this.#stage.project(from);
-    // The first free place near the hit: over it, beside it, then higher.
+    // The first free place near the hit: over it, beside it, then higher. Captions take their place first.
+    const page = this.#page.getBoundingClientRect(), said = [...this.#page.querySelectorAll('.caption')].map(c => { const b = c.getBoundingClientRect(); return { x: b.left + b.width / 2 - page.left, y: b.top + b.height / 2 - page.top, w: b.width, h: b.height }; });
     const spot = [[0, -70], [-w, -52], [w, -52], [0, -70 - high], [-w, -60 - high], [w, -60 - high], [0, -76 - high * 2], [-w, -66 - high * 2]].map(([dx, dy]) => ({ x: base.x + dx!, y: base.y + dy!, w, h: high, dx: dx!, dy: dy! }))
-      .find(p => ![...this.#flying].some(f => Math.abs(f.x - p.x) < (f.w + w) / 2 && Math.abs(f.y - p.y) < (f.h + high) / 2)) ?? { x: base.x, y: base.y - 70 - high * 3, w, h: high, dx: 0, dy: -70 - high * 3 };
+      .find(p => ![...this.#flying, ...said].some(f => Math.abs(f.x - p.x) < (f.w + w) / 2 && Math.abs(f.y - p.y) < (f.h + high) / 2)) ?? { x: base.x, y: base.y - 70 - high * 3, w, h: high, dx: 0, dy: -70 - high * 3 };
     this.#flying.add(spot);
     const tilt = (this.#dice() - 0.5) * 12;
     void this.#stage.clock.tween(900, k => {

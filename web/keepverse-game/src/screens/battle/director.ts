@@ -31,8 +31,9 @@ export class Director {
   #settling: Promise<unknown>[] = [];
   #said = new Set<string>();
   #swing = 0;
-  /** Who was named as the cause of what comes next. */
+  /** Who was named as the cause of what comes next, and the name that was said. */
   #cause: string | null = null;
+  #named: string | null = null;
 
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
@@ -57,7 +58,7 @@ export class Director {
   #chest(id: string): Vector3 { return this.#spot(id).add(new Vector3(0, (this.#c.spots.get(id)?.tall ?? 2) * 0.5, 0.35)); }
   #label(id: string): void { const a = this.#shown.get(id); if (!a) return; this.#c.overlay.set(id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses.filter(s => s.id !== 'status.ward') }); this.#c.figures.wear(id, a.statuses, a.ward); }
   #at(h: Hex): string | null { const p = place(h); for (const [id, s] of this.#c.spots) if (this.#shown.has(id) && Math.hypot(s.x - p.x, s.z - p.z) < 0.6) return id; return null; }
-  #why(ids: readonly string[]): string | undefined { return [...new Set(ids.map(b => this.#c.name(b)).filter(Boolean))].join(', ') || undefined; }
+  #why(ids: readonly string[]): string | undefined { return [...new Set(ids.map(b => this.#c.name(b)).filter(n => n && n !== this.#named))].join(', ') || undefined; }
 
   /** Brings the camera to two places and turns it until one no longer stands before the other. */
   #focus(a: Vector3, b: Vector3, near: number): void {
@@ -160,7 +161,7 @@ export class Director {
     Acted: async e => {
       const c = this.#c, { clock } = c.stage, art = skillArtOf(e.skill, e.tags), el = elementArtOf(e.tags), ink = elementOf(e.tags);
       const from = this.#spot(e.actor), to = place(e.at, FLOOR), target = this.#at(e.at), struck = [...new Set([e.at, ...e.area].map(h => this.#at(h)).filter((t): t is string => !!t && t !== e.actor))];
-      this.#blow = { art, tags: e.tags, from, by: e.actor, source: e.source, last: null };
+      this.#blow = { art, tags: e.tags, from, by: e.actor, source: e.source, last: null }; this.#named = null;
       if (art.form === 'leap') { void c.figures.pose(e.actor, art.before, 90); return; }
       const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
       this.#focus(from, to, calm ? 0.7 : 0.53);
@@ -284,7 +285,7 @@ export class Director {
     Triggered: async e => {
       const c = this.#c;
       c.overlay.caption(e.actor, e.name);
-      this.#cause = e.actor;
+      this.#cause = e.actor; this.#named = e.name;
       await this.#once(`${e.actor} ${e.name}`, () => { c.audio.play('select'); return c.stage.clock.wait(190); });
     },
 
