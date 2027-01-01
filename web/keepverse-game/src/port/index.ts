@@ -10,19 +10,24 @@ export type Place = 'title' | 'creation' | 'camp' | 'contracts' | 'battle' | 'dr
 
 // ---------------------------------------------------------------- shared pieces
 
+/** A score an actor must reach, by attribute id. */
+export interface NeedView { score: ContentId; minimum: number; met: boolean }
+
 /** One gift an actor carries, as the actor platform reports it: who gave it, what it does, what it needs. */
 export interface GiftView {
+  /** Id of the record that gives it. */
+  from: ContentId;
   source: string;
   text: string;
   op: 'flat' | 'increased' | 'more' | 'action' | 'trigger' | 'tag';
   tags: readonly string[];
-  needs: readonly { score: string; minimum: number; met: boolean }[];
+  needs: readonly NeedView[];
 }
 
-export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[] }
+export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's unit, or null for the hero. */ of?: ContentId | null }
 
 /** What a choice would change, already computed by the rules. */
-export interface ChangeView { name: string; before: string; after: string; better: boolean | null }
+export interface ChangeView { name: string; before: string; after: string; better: boolean | null; /** What it is about: a skill, the troop's unit, or null for the hero. */ of: ContentId | null }
 
 export type ItemSlot = 'Weapon' | 'Armour' | 'Charm';
 
@@ -34,6 +39,8 @@ export interface ItemView {
   rarity: 'plain' | 'wrought' | 'fabled';
   level: number;
   gifts: readonly GiftView[];
+  /** Id of the named item it is, for a fabled one. */
+  fabled: ContentId | null;
 }
 
 export interface AttributeView { id: ContentId; name: string; score: number; gives: string }
@@ -88,6 +95,8 @@ export interface SkillChoice extends SkillView {
   ready: boolean;
   /** Learnt: its need is met. */
   open: boolean;
+  /** Every need, met or not. */
+  missing: readonly NeedView[];
   /** Why it cannot be used now; null when ready. */
   blocked: string | null;
   cooldown: number;
@@ -198,6 +207,8 @@ export interface CampView {
   troop: { kind: ContentId; name: string; bodies: number };
   /** What the camp wants to say today, one line each. */
   notes: readonly string[];
+  /** How the last contract ended, until the next one is taken. */
+  news: { won: boolean; xp: number; levelled: boolean } | null;
 }
 
 export interface ContractView {
@@ -205,11 +216,15 @@ export interface ContractView {
   offer: 'Safe' | 'Even' | 'Bold';
   level: number;
   title: string;
-  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean }[];
+  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null }[];
   grounds: readonly ContentId[];
   twists: readonly { id: ContentId; name: string; text: string }[];
   promised: ItemView;
   xp: number;
+  /** For its grounds. */
+  words: Readonly<Record<ContentId, Word>>;
+  /** What wearing the promised item would change now. */
+  changes: readonly ChangeView[];
 }
 
 export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean }
@@ -218,7 +233,7 @@ export interface HeroView {
   hero: HeroBrief;
   attributes: readonly AttributeView[];
   numbers: readonly NumberView[];
-  skills: readonly (SkillView & { open: boolean; needs: string })[];
+  skills: readonly (SkillView & { open: boolean; needs: string; missing: readonly NeedView[] })[];
   worn: Readonly<Record<ItemSlot, ItemView | null>>;
   bag: readonly ItemView[];
   /** Gifts carried but not in force yet. */
@@ -227,7 +242,7 @@ export interface HeroView {
 
 export interface TreeView {
   points: number;
-  nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; arm: ContentId | null }[];
+  nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; missing?: readonly NeedView[]; arm: ContentId | null }[];
   links: readonly (readonly [ContentId, ContentId])[];
 }
 
@@ -254,6 +269,8 @@ export interface Commands {
   'drop.take': { give: { item: string }; preview: readonly ChangeView[]; result: Arrival };
   'gear.wear': { give: { item: string }; preview: readonly ChangeView[]; result: HeroView };
   'gear.remove': { give: { slot: ItemSlot }; preview: readonly ChangeView[]; result: HeroView };
+  /** Takes every attribute point back, free, at camp. */
+  'attribute.reset': { give: null; preview: null; result: HeroView };
   'attribute.raise': { give: { attribute: ContentId }; preview: readonly ChangeView[]; result: HeroView };
   'tree.open': { give: { node: ContentId }; preview: readonly ChangeView[]; result: TreeView };
   'tree.reset': { give: null; preview: null; result: TreeView };

@@ -3,7 +3,7 @@ import * as pages from './pages.ts';
 import { ToyBattle } from './toy.ts';
 import { ToyTree } from './tree.ts';
 
-/** A whole game behind the port, inside the browser: canned pages and one playable toy fight. */
+/** A whole game behind the port, inside the browser: recorded pages, one playable toy fight and a toy tree. */
 export function fixtureClient(): GameClient {
   let battle = new ToyBattle();
   let won = false;
@@ -15,7 +15,7 @@ export function fixtureClient(): GameClient {
     'hero.create': pages.born,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
-    'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true }],
+    'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true, of: 'skill.strike' }],
     'tree.open': ({ node }) => tree.preview(node),
   };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
@@ -24,7 +24,7 @@ export function fixtureClient(): GameClient {
     'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }),
-    'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
+    'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
   };
   return {
     read: async <P extends keyof Views>(page: P) => { const r: unknown = read[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },

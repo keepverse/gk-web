@@ -6,7 +6,8 @@
     "tsBuildInfoFile": "../../dist/types/fixture.tsbuildinfo"
   },
   "include": [
-    "."
+    ".",
+    "./recorded.json"
   ],
   "references": [
     {

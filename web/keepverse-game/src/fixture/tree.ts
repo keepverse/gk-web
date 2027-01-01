@@ -40,14 +40,14 @@ export class ToyTree {
   view(): TreeView {
     return {
       points: this.#points, links,
-      nodes: [{ id: 'centre', name: 'You', text: '', x: 0, y: 0, state: 'owned', needs: '', arm: null }, ...rows.map(([node, name, text, x, y, arm, needs]) => ({
-        id: node, name, text, x, y, arm, needs: needs.map(n => n.join(' ')).join(', '), state: this.#owned.has(node) ? 'owned' as const : this.#reached(node) && this.#met(needs) ? 'open' as const : 'closed' as const,
+      nodes: [{ id: 'centre', name: 'You', text: '', x: 0, y: 0, state: 'owned', needs: '', missing: [], arm: null }, ...rows.map(([node, name, text, x, y, arm, needs]) => ({
+        id: node, name, text, x, y, arm, needs: needs.map(n => n.join(' ')).join(', '), missing: needs.map(([name, minimum]) => ({ score: name.toLowerCase(), minimum, met: this.#met([[name, minimum]]) })), state: this.#owned.has(node) ? 'owned' as const : this.#reached(node) && this.#met(needs) ? 'open' as const : 'closed' as const,
       }))],
     };
   }
   preview(node: string): ChangeView[] {
     const row = this.#may(node), change = row[7];
-    return change ? [{ name: change[0], before: change[1], after: change[2], better: /^\d/.test(change[1]) ? true : null }] : row[6].length ? [{ name: row[1], before: 'none', after: row[2], better: null }] : [];
+    return change ? [{ name: change[0], before: change[1], after: change[2], better: /^\d/.test(change[1]) ? true : null, of: null }] : row[6].length ? [{ name: row[1], before: 'none', after: row[2], better: null, of: null }] : [];
   }
   open(node: string): TreeView { this.#may(node); this.#owned.add(node); this.#points--; return this.view(); }
   reset(): TreeView { this.#points += this.#owned.size - 1; this.#owned.clear(); this.#owned.add('centre'); return this.view(); }
