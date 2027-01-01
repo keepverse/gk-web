@@ -1,7 +1,7 @@
 import { cuts, dot, flat, line, part, picture, shape, type Inks } from '../draw.ts';
 
 /** One long feather from a root, at an angle in degrees, with a quill and barbs. */
-function feather(x: number, y: number, angle: number, length: number, width: number, fill: string, ink: string): string {
+export function feather(x: number, y: number, angle: number, length: number, width: number, fill: string, ink: string): string {
   const w = width, l = length;
   return `<g transform="translate(${x} ${y}) rotate(${angle})">${shape(`M0 ${-w * 0.35}C${l * 0.3} ${-w} ${l * 0.8} ${-w} ${l} ${-w * 0.1}C${l * 0.9} ${w * 0.7} ${l * 0.4} ${w * 0.8} 0 ${w * 0.35}Z`, fill, 5)}${cuts([l * 0.25, 0, l * 0.45, -w * 0.6], [l * 0.8, 0, l * 0.93, -w * 0.4], 4, 2, ink)}${line(`M${l * 0.1} 0L${l * 0.9} 0`, ink, 3)}</g>`;
 }

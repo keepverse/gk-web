@@ -1,8 +1,11 @@
 import { enemyInks, plainInks, type Inks } from './draw.ts';
 import { bowman } from './figures/bowman.ts';
+import { cleric } from './figures/cleric.ts';
 import { gryphon } from './figures/gryphon.ts';
 import { hero } from './figures/hero.ts';
+import { lancer } from './figures/lancer.ts';
 import { reedWitch } from './figures/reed-witch.ts';
+import { seraph } from './figures/seraph.ts';
 import { spearman } from './figures/spearman.ts';
 import { swordsman } from './figures/swordsman.ts';
 
@@ -41,6 +44,15 @@ const figures: Record<string, FigureArt> = {
     ready: { lean: 16, wing: -24, wing2: -18, head: 8, reach: -0.24 }, strike: { lean: -20, wing: 46, wing2: 34, head: -16, reach: 0.5 },
   }, { hover: 0.34, sway: { wing: 15, wing2: 13, tail: 10, head: 2.5, lean: 2, legs: 4 } }),
   'unit.reed-witch': figure(reedWitch, 0.86, [84, -30, 260], { ready: { lean: 8, arm: 16 }, cast: { lean: -9, arm: -22, head: 6, reach: 0.08 }, strike: { lean: -12, arm: -32, reach: 0.2 } }),
+  'unit.lancer': figure(lancer, 0.94, [126, 0, 200], {
+    ready: { lean: 9, arm: 16, head: 10, tail: 14, reach: -0.3 }, strike: { lean: -7, arm: -58, head: -12, rider: -8, tail: -30, reach: 0.5 }, guard: { lean: 4, head: 6, arm: -8 },
+  }, { sway: { tail: 9, head: 2.5, rider: 1.2, arm: 1.6, lean: 0.6 } }),
+  'unit.cleric': figure(cleric, 0.84, [110, 14, 210], {
+    ready: { lean: 5, arm: 10, head: 6 }, cast: { lean: -5, arm: -16, tail: 26, head: -6, reach: 0.06 }, strike: { lean: -12, arm: -34, tail: -20, reach: 0.22 }, guard: { lean: -3, arm: -8 },
+  }, { sway: { tail: 11, arm: 2, head: 1.5, lean: 1 } }),
+  'unit.seraph': figure(seraph, 0.94, [130, 8, 200], {
+    ready: { lean: 7, arm: 34, wing: -10, wing2: -7, cape: 6, reach: -0.14 }, strike: { lean: -13, arm: -74, wing: 16, wing2: 11, cape: -14, head: 6, reach: 0.42 }, cast: { lean: -4, arm: 22, wing: 12, wing2: 10, head: -4 }, guard: { arm: 10, wing: -8 },
+  }, { hover: 0.3, sway: { wing: 3.5, wing2: 2.4, cape: 2.5, head: 1, arm: 2, lean: 1 } }),
   hero: figure(hero, 0.98, [124, -6, 226], {
     ready: { lean: 17, arm: 72, cape: -14, head: -8, reach: -0.26 }, strike: { lean: -21, arm: -54, cape: 26, head: 9, reach: 0.44 }, cast: { lean: -12, arm: -36, cape: 20, head: 4, reach: 0.12 }, guard: { lean: -6, arm: 20, cape: -6 },
   }),

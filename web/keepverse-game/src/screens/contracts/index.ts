@@ -1,22 +1,72 @@
-import { itemIconOf, pictureOf } from '#art';
-import { defineScreen, h, sheet, svg } from '#kit';
+import { dusk, eave, fern, lantern, pine, planks, ridge } from '#art';
+import { chance, defineScreen, h, sheet } from '#kit';
+import css from './contracts.css?inline';
+import { makeNotice } from './notice.ts';
+import { putBack, takeDown } from './taking.ts';
 
-/** Stub: three posters, one button each. To finish: ground and twist previews, the promised item in full, the elite wearing it. */
-export const mount = defineScreen(`
-.posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw; padding: 0 4.4cqw; align-items: center; } .posters > * { --turn: -1.5deg; transform: rotate(var(--turn)); } .posters > :nth-child(2) { --turn: .6deg; } .posters > :nth-child(3) { --turn: 1.9deg; }
-.posters .sheet:not(.act) > .sheet-on { padding: 1.3em 1.1em 1.5em; text-align: center; display: grid; gap: .55em; justify-items: center; }
-.foes { display: flex; justify-content: center; height: 27cqh; width: 100%; overflow: hidden; background: linear-gradient(#d4a17e, #8c5470); box-shadow: inset 0 0 0 4px var(--ink); } .foes .stand { flex: 1; margin: 0 -1.2cqw; align-self: end; transform: scaleX(-1); } .foes .elite { flex: 1.5; }
-.promise { display: flex; align-items: center; gap: .6em; font-weight: 800; } .promise svg { width: 2.2em; height: 2.2em; } .Bold h3 { color: var(--enemy); } .twist { font-weight: 800; color: var(--enemy); }
-`, async ({ root, client, emit, say, sound }) => {
-  const view = await client.read('contracts');
-  root.append(h('main', { class: 'spread' }, h('i', { class: 'leaf' }), h('header', null, h('h1', null, say('contracts.title'))),
-    h('div', { class: 'posters' }, ...view.map((c, i) => {
-      const take = sheet({ tag: 'button', seed: i + 2, corner: 9, className: 'act' }, say('contracts.take'));
-      take.addEventListener('click', () => { sound.play('select'); void client.send('contract.take', { contract: c.id }).then(a => emit({ type: 'go', place: a.place })); });
-      return sheet({ seed: i + 40, kind: 'torn', className: `${c.offer} ` }, h('h3', null, c.offer), h('h2', null, c.title),
-        h('div', { class: 'foes' }, ...c.foes.map((f, k) => h('div', { class: `stand${f.elite ? ' elite' : ''}`, style: `--wait:${200 + (i * 3 + k) * 80}ms` }, h('img', { src: pictureOf(f.kind, 'enemy'), alt: f.name })))),
-        h('p', null, c.foes.map(f => (f.bodies > 1 ? `${f.bodies} ${f.name}` : f.name)).join(', ')), ...c.twists.map(t => h('p', { class: 'twist' }, `${t.name}. ${t.text}`)),
-        h('p', { class: 'promise' }, svg(itemIconOf(c.promised.base)), `${say('contracts.promise')}: ${c.promised.name}`), take);
-    })), h('footer', null)));
+const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+/** Three notices on the board by the fire. Everything that weighs in the choice is on the paper; one press tears it off. */
+export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal }) => {
+  const [offers, hero] = await Promise.all([client.read('contracts'), client.read('hero')]);
+  if (signal.aborted) return;
+  const d = chance(61), seals = { Safe: [theme.warband, theme.warbandDeep], Even: [theme.gold, theme.goldDeep], Bold: [theme.enemy, theme.enemyDeep] } as const;
+  const layer = (name: string, near: number, ...content: HTMLElement[]) => h('div', { class: `layer ${name}`, style: `--near:${near}`, 'aria-hidden': 'true' }, ...content);
+  const pic = (name: string, svg: string, style = '') => h('img', { class: name, src: url(svg), alt: '', draggable: 'false', style });
+
+  let busy = false;
+  const take = async (i: number) => {
+    if (busy) return;
+    busy = true;
+    const c = offers[i]!, answer = client.send('contract.take', { contract: c.id });
+    answer.catch(() => undefined);
+    try {
+      await takeDown(room, notices[i]!.root, seals[c.offer], sound, settings.reducedMotion);
+      emit({ type: 'go', place: (await answer).place });
+    } catch (error) {
+      putBack(room); busy = false; sound.play('denied');
+      note.textContent = error instanceof Error ? error.message : String(error); note.classList.add('on');
+      setTimeout(() => note.classList.remove('on'), 3200);
+    }
+  };
+  const notices = offers.map((c, i) => makeNotice(c, i, hero, say, () => void take(i)));
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))) as HTMLButtonElement;
+  const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: 'camp' }); };
+  back.addEventListener('click', leave);
+  const note = h('p', { class: 'note', role: 'alert' });
+  const wall = h('div', { class: 'wall' }, ...notices.map(n => n.root));
+  const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('contracts.title') },
+    layer('far', 0.15, pic('dusk', dusk(d)), pic('hills', ridge(d, '#4b3d6e', '#7a6792', 220, 1)), ...[2, 9, 91, 98].map((x, i) => pic('pine', pine(d, '#1f4152', '#477c80'), `left:${x}%;height:${74 + (i % 2) * 12}%`))),
+    layer('board', 0.4, pic('planks', planks(d)), h('i', { class: 'lit' })),
+    wall,
+    layer('roof', 0.9, pic('eave', eave(d))),
+    layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', lantern(true))))),
+    layer('near', 2.2, pic('fern', fern(d, '#12283a', '#2b5a62'), 'left:-5%'), pic('fern', fern(d, '#12283a', '#2b5a62'), 'right:-5%')),
+    h('header', { class: 'eaves' }, back, h('h1', null, say('contracts.title')), h('p', { class: 'you' }, say('contracts.you', { name: hero.hero.name, n: hero.hero.level }))), note);
+  root.append(room);
+
+  // ---- light and depth follow the pointer
+  let px = 0, py = 0, tx = 0, ty = 0;
+  const ease = () => { if (signal.aborted) return; if (Math.abs(tx - px) + Math.abs(ty - py) > 0.004) { px += (tx - px) * 0.1; py += (ty - py) * 0.1; room.style.setProperty('--px', px.toFixed(3)); room.style.setProperty('--py', py.toFixed(3)); } requestAnimationFrame(ease); };
+  if (!settings.reducedMotion) { ease(); room.addEventListener('pointermove', e => { const b = room.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width) * 2 - 1; ty = ((e.clientY - b.top) / b.height) * 2 - 1; }, { signal }); }
+  notices.forEach((n, i) => {
+    const on = () => { if (!busy) { sound.play('rustle'); room.dataset.look = String(i); } };
+    n.root.addEventListener('pointerenter', on, { signal }); n.root.addEventListener('focusin', on, { signal });
+    n.root.addEventListener('pointerleave', () => { delete room.dataset.look; }, { signal }); n.root.addEventListener('focusout', () => { delete room.dataset.look; }, { signal });
+  });
+  root.addEventListener('keydown', e => {
+    if (busy) return;
+    const list = notices.map(n => n.take), now = list.indexOf((root.getRootNode() as ShadowRoot).activeElement as HTMLButtonElement), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, typed = Number(e.key);
+    if (step) list[now < 0 ? (step > 0 ? 0 : list.length - 1) : (now + step + list.length) % list.length]?.focus();
+    else if (typed && list[typed - 1]) list[typed - 1]!.focus();
+    else if (e.key === 'Escape') leave();
+    else return;
+    e.preventDefault();
+  }, { signal });
+  await Promise.all([...room.querySelectorAll('img')].map(i => i.decode().catch(() => undefined)));
+  if (signal.aborted) return;
+  root.classList.add('ready');
+  sound.play('unfold');
+  room.focus({ preventScroll: true });
 });
 export default mount;
