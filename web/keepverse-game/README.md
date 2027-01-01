@@ -11,7 +11,7 @@ npm run build    # type check, dist/app (the game), dist/lib (one file per scree
 ```
 
 `?page=battle` opens one screen. `?off=vfx,hud` leaves layers out (`world ground figures vfx hud overlay tooltip audio`).
-`?calm` and `?text=1.3` try reduced motion and larger text. `/embed/<screen>.html` is that screen alone in an empty page;
+`?calm` and `?text=1.3` try reduced motion and larger text. `/embed/alone.html?page=camp` is that screen alone in an empty page;
 `/embed/element.html` is one as a custom element inside a host with hostile styles. In the built app `?fixture` needs no server.
 `tools/record.py URL SAVE` records the fixture anew from a real game.
 
@@ -38,8 +38,9 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 ## Add
 
 - **A screen:** copy a small one in `src/screens`, export `mount = defineScreen(css, run)`. Read with `client.read`, leave
-  with `emit({ type: 'go', place })`, register cleaning with `onLeave` or `signal`. Add it to `src/shell/index.ts` and
-  `vite.lib.config.ts`.
+  with `emit({ type: 'go', place })`, register cleaning with `onLeave` or `signal`, and say last whether it is the `cover`, a page
+  of the `camp` or a `land`. The folder's name is its place: shell and builds find it. Only the type check wants a line, in
+  `tsconfig.json`. Its page and commands join `Views` and `Commands` from a file of their own in `src/port`.
 - **A figure:** one file in `src/art/figures` and one line in `figures.ts`. Group the drawing with `part(name, pin, z)`: each
   part becomes a card with thickness, turning at its pin. Draw it looking right, feet at y = 495 of 520.
 - **A rim, blur or shadow on a picture:** `rimmed`, `blurred` or `shaded` from `art/draw.ts`. A CSS filter around anything that

@@ -1,6 +1,7 @@
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
-const screens = ['title', 'creation', 'camp', 'contracts', 'battle', 'drop', 'hero', 'tree'];
+const screens = readdirSync('src/screens');
 
 /** One file per screen for a foreign host, plus the shell, the kit and the fixture. Shared code is split out. */
 export default defineConfig({

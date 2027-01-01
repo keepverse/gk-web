@@ -22,8 +22,12 @@ export interface MountOptions {
   settings?: Partial<Settings> | undefined;
 }
 
+/** What a page is to the book: its cover, a page of the camp, or a land opened across both pages. It chooses the music,
+ *  and between pages of the camp the leaf only flicks. */
+export type Leaf = 'cover' | 'camp' | 'land';
+
 /** The whole contract between a screen and any page: put it in an element, call the result to take it out. */
-export type Mount = (element: HTMLElement, options: MountOptions) => () => void;
+export interface Mount { (element: HTMLElement, options: MountOptions): () => void; readonly leaf: Leaf }
 
 export interface ScreenContext {
   /** Inside a shadow root, so host styles and screen styles never touch. */
@@ -39,8 +43,8 @@ export interface ScreenContext {
   onLeave: (clean: () => void) => void;
 }
 
-export function defineScreen(css: string, run: (screen: ScreenContext) => void | Promise<void>): Mount {
-  return (element, options) => {
+export function defineScreen(css: string, run: (screen: ScreenContext) => void | Promise<void>, leaf: Leaf = 'camp'): Mount {
+  const mount = (element: HTMLElement, options: MountOptions) => {
     const settings: Settings = { ...defaultSettings(), ...options.settings };
     const theme: Theme = { ...colour, ...options.theme };
     const say = speaker(settings.locale);
@@ -75,6 +79,7 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
     open();
     return () => { leave.abort(); host.remove(); };
   };
+  return Object.assign(mount, { leaf });
 }
 
 /** Holds a mounted screen for its last moments: nothing in it moves while the next page is laid, and nothing in it is

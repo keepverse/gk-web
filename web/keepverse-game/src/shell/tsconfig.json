@@ -23,30 +23,6 @@
     },
     {
       "path": "../../src/remote"
-    },
-    {
-      "path": "../../src/screens/title"
-    },
-    {
-      "path": "../../src/screens/creation"
-    },
-    {
-      "path": "../../src/screens/camp"
-    },
-    {
-      "path": "../../src/screens/contracts"
-    },
-    {
-      "path": "../../src/screens/battle"
-    },
-    {
-      "path": "../../src/screens/drop"
-    },
-    {
-      "path": "../../src/screens/hero"
-    },
-    {
-      "path": "../../src/screens/tree"
     }
   ]
 }

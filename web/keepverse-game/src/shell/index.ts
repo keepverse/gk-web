@@ -1,17 +1,12 @@
-import { defaultSettings, h, hold, motion, Music, onVolume, speaker, Synth, type Bed, type Mount, type Settings, type Theme } from '#kit';
+import { defaultSettings, h, hold, motion, Music, onVolume, speaker, Synth, type Bed, type Leaf, type Mount, type Settings, type Theme } from '#kit';
 import type { GameClient, Place } from '#port';
 import { sheetOfBook, turnPage } from './leaf.ts';
 import { Navigator } from './navigator.ts';
 import { ribbon } from './ribbon.ts';
 
-/** Every page of the book, loaded when it is first opened. Only the shell knows more than one screen. */
-const pages: Record<Place, () => Promise<{ mount: Mount }>> = {
-  title: () => import('#screens/title'), creation: () => import('#screens/creation'), camp: () => import('#screens/camp'), contracts: () => import('#screens/contracts'),
-  battle: () => import('#screens/battle'), drop: () => import('#screens/drop'), hero: () => import('#screens/hero'), tree: () => import('#screens/tree'),
-};
-
-/** Three beds of music: the cover, the camp with everything in it, and the fight. */
-const bedOf = (place: Place): Bed => (place === 'battle' ? 'battle' : place === 'title' || place === 'creation' ? 'title' : 'camp');
+/** Every folder of `screens` is a page of the book, loaded when it is first opened. */
+const pages = new Map(Object.entries(import.meta.glob<{ mount: Mount }>('../screens/*/index.ts')).map(([path, load]) => [path.split('/').at(-2) as Place, load]));
+const beds: Record<Leaf, Bed> = { cover: 'title', camp: 'camp', land: 'battle' };
 /** Whether the player wants music is remembered on this machine, where the browser allows it. */
 const wish = { key: 'keepverse.music', read: (): boolean => { try { return localStorage.getItem(wish.key) !== 'off'; } catch { return true; } }, write: (on: boolean): void => { try { localStorage.setItem(wish.key, on ? 'on' : 'off'); } catch { /* then it holds for this visit */ } } };
 
@@ -41,24 +36,26 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
     open: async (place, ask, old) => {
       // What never stops moving on the old page would take the time the new one needs.
       if (old) hold(old.screen);
-      const { mount } = await pages[place](), { page, screen } = sheetOfBook();
+      const load = pages.get(place);
+      if (!load) throw new Error(`There is no screen for '${place}'.`);
+      const { mount } = await load(), { page, screen } = sheetOfBook();
       page.style.zIndex = old ? '1' : '2';
       // The bookmark stays last, so a keyboard reaches the page first.
       book.insertBefore(page, mark?.root ?? null);
       let unmount = () => {};
       const ready = new Promise<void>(done => { unmount = mount(screen, { client, settings: all, theme, onEvent: e => { if (e.type === 'go') ask(e.place); else done(); } }); });
       onPlace?.(place);
-      music.play(bedOf(place));
+      music.play(beds[mount.leaf]);
       // A heavy page is drawn before it is uncovered, but nobody waits long for it: it has a cover of its own.
-      if (old) await Promise.race([ready, new Promise(done => setTimeout(done, near(old.place, place) ? 900 : 2600))]);
-      return { place, page, screen, unmount };
+      if (old) await Promise.race([ready, new Promise(done => setTimeout(done, near(old, mount) ? 900 : 2600))]);
+      return { place, leaf: mount.leaf, page, screen, unmount };
     },
     turn: async (old, fresh) => {
       if (!old) return;
       old.page.style.zIndex = '2';
       hold(old.screen, true);
       sound.play('page');
-      await turnPage(book, old.page, near(old.place, fresh.place) ? motion.pageFlick : motion.pageTurn, all.reducedMotion, leave.signal);
+      await turnPage(book, old.page, near(old, fresh) ? motion.pageFlick : motion.pageTurn, all.reducedMotion, leave.signal);
       fresh.page.style.zIndex = '2';
     },
     close: leaf => { leaf.unmount(); leaf.page.remove(); },
@@ -74,7 +71,6 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
   return () => { leave.abort(); nav.close(); music.stop(); sound.sleep(); book.remove(); };
 }
 
-interface Page { place: Place; page: HTMLElement; screen: HTMLElement; unmount: () => void }
-/** The pages of the evening in camp. Between them the player goes back and forth, so the leaf only flicks. */
-const evening: ReadonlySet<Place> = new Set(['camp', 'hero', 'tree', 'contracts']);
-const near = (a: Place, b: Place): boolean => evening.has(a) && evening.has(b);
+interface Page { place: Place; leaf: Leaf; page: HTMLElement; screen: HTMLElement; unmount: () => void }
+/** Between the pages of the camp the player goes back and forth, so the leaf only flicks. */
+const near = (a: { leaf: Leaf }, b: { leaf: Leaf }): boolean => a.leaf === 'camp' && b.leaf === 'camp';
