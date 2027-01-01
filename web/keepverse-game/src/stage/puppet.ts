@@ -28,6 +28,9 @@ function join(cutout: Cutout): Joined {
   return result;
 }
 
+/** Frees the sheet of a figure that no puppet wears any more. */
+export function release(cutout: Cutout): void { const j = joined.get(cutout); if (j) { j.geometry.dispose(); j.map.dispose(); joined.delete(cutout); } }
+
 /** A paper figure: cards joined at pins, standing in the page. It poses, flinches, turns, tears and burns.
  *  The whole figure is one draw call. */
 export class Puppet {

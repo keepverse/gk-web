@@ -1,7 +1,7 @@
 import { Group } from 'three';
 import { ease, type Clock, type Ease } from '#kit';
 import { cut, type CutStyle, type Cutout } from './cutout.ts';
-import { Puppet, type Joints, type PuppetStyle } from './puppet.ts';
+import { Puppet, release, type Joints, type PuppetStyle } from './puppet.ts';
 import type { Layer } from './stage.ts';
 
 /** A figure that changes clothes. Each part is its own picture, so only what changed is cut again. */
@@ -11,6 +11,7 @@ export class Mannequin implements Layer {
   readonly #style: PuppetStyle;
   readonly #detail: Partial<CutStyle>;
   #puppet: Puppet | null = null;
+  #cutout: Cutout | null = null;
   #worn = '';
   #asked = 0;
   #pose: Joints = {};
@@ -34,6 +35,8 @@ export class Mannequin implements Layer {
     if (old && turn) await this.#clock.tween(85, k => { this.root.rotation.y = (k * Math.PI) / 2; }, ease.in);
     if (ask !== this.#asked) return;
     old?.dispose();
+    if (this.#cutout) release(this.#cutout);
+    this.#cutout = whole;
     this.#puppet = new Puppet(whole, this.#style, this.#clock);
     void this.#puppet.pose(this.#pose, 1);
     this.root.add(this.#puppet.root);
@@ -52,5 +55,5 @@ export class Mannequin implements Layer {
     this.#puppet?.sheet('glow', this.#glow * (0.2 + Math.sin(now * 5) * 0.05));
   }
 
-  dispose(): void { this.#asked++; this.#puppet?.dispose(); }
+  dispose(): void { this.#asked++; this.#puppet?.dispose(); if (this.#cutout) release(this.#cutout); }
 }
