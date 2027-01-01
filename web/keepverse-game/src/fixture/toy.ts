@@ -39,11 +39,11 @@ export function opening(): State {
     round: 0, tiles, queue: [], turn: 0, moved: false, main: false, quick: false, held: [], cooldown: {}, result: null,
     actors: [
       fighter('hero', 'species.fenner', 'Maren Vale', 'warband', 'hero', -2, 2, 68, 1, { power: 26, armour: 2, move: 4, speed: 13, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '4' }, { name: 'Hook-axe', value: 'every Strike shoves' }] }),
-      fighter('troop', 'unit.spearman', 'Marsh Spears', 'warband', 'troop', -2, 1, 32, 3, { armour: 2, speed: 9, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '3' }, { name: 'Brace', value: 'strikes the first who comes near' }] }),
-      fighter('sword', 'unit.swordsman', 'Toll Guard', 'enemy', 'troop', 1, 0, 30, 2, { armour: 4, move: 2, speed: 6, facts: [{ name: 'Armour', value: '4' }, { name: 'Move', value: '2' }, { name: 'Shield wall', value: 'friends beside it take less' }] }),
-      fighter('bow', 'unit.bowman', 'Crow Archers', 'enemy', 'troop', 2, -4, 20, 2, { power: 11, speed: 12, range: 4, facts: [{ name: 'Armour', value: '0' }, { name: 'Range', value: '4' }] }),
-      fighter('gryphon', 'unit.gryphon', 'Ford Gryphon', 'enemy', 'troop', 2, 1, 30, 1, { armour: 1, move: 5, speed: 7, flies: true, facts: [{ name: 'Flying', value: 'ignores ground it passes' }, { name: 'Move', value: '5' }] }),
-      fighter('witch', 'unit.reed-witch', 'Reed Witch', 'enemy', 'troop', 4, -3, 26, 1, { power: 9, speed: 10, range: 3, facts: [{ name: 'Range', value: '3' }, { name: 'Frost', value: 'slows what it hits' }] }),
+      fighter('troop', 'species.spearman', 'Marsh Spears', 'warband', 'troop', -2, 1, 32, 3, { armour: 2, speed: 9, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '3' }, { name: 'Brace', value: 'strikes the first who comes near' }] }),
+      fighter('sword', 'species.swordsman', 'Toll Guard', 'enemy', 'troop', 1, 0, 30, 2, { armour: 4, move: 2, speed: 6, facts: [{ name: 'Armour', value: '4' }, { name: 'Move', value: '2' }, { name: 'Shield wall', value: 'friends beside it take less' }] }),
+      fighter('bow', 'species.bowman', 'Crow Archers', 'enemy', 'troop', 2, -4, 20, 2, { power: 11, speed: 12, range: 4, facts: [{ name: 'Armour', value: '0' }, { name: 'Range', value: '4' }] }),
+      fighter('gryphon', 'species.gryphon', 'Ford Gryphon', 'enemy', 'troop', 2, 1, 30, 1, { armour: 1, move: 5, speed: 7, flies: true, facts: [{ name: 'Flying', value: 'ignores ground it passes' }, { name: 'Move', value: '5' }] }),
+      fighter('witch', 'species.reed-witch', 'Reed Witch', 'enemy', 'troop', 4, -3, 26, 1, { power: 9, speed: 10, range: 3, facts: [{ name: 'Range', value: '3' }, { name: 'Frost', value: 'slows what it hits' }] }),
     ],
   };
   new Run(state).round();
@@ -237,7 +237,7 @@ class Run {
     this.use(who, command.skill, command.at);
   }
 
-  tags(who: Body, id: ContentId): readonly string[] { return id === 'skill.strike' ? ['Strike', who.range > 1 ? 'Ranged' : 'Melee', who.kind === 'unit.reed-witch' ? 'Frost' : 'Iron'] : skills[id]!.tags; }
+  tags(who: Body, id: ContentId): readonly string[] { return id === 'skill.strike' ? ['Strike', who.range > 1 ? 'Ranged' : 'Melee', who.kind === 'species.reed-witch' ? 'Frost' : 'Iron'] : skills[id]!.tags; }
 
   use(who: Body, id: ContentId, at: Hex): void {
     const skill = skills[id]!, tags = this.tags(who, id), area = this.area(who, id, at);

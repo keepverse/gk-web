@@ -25,6 +25,7 @@ export const en = {
   'creation.leave': 'Close the book',
   'creation.ideas': 'Ideas to start from',
   'creation.people': 'People',
+  'creation.stack': 'Marching along',
   'creation.weapon': 'In hand',
   'creation.left': '{n} to place',
   'creation.placed': 'All placed',

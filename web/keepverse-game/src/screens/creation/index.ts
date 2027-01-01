@@ -2,7 +2,7 @@ import { attributeArtOf, blot, homeOf, iconOf, itemImage, numberIconOf, portrait
 import { defineScreen, h, rim, sheet, svg } from '#kit';
 import { Refused, type ContentId, type HeroDraft, type NumberView } from '#port';
 import { Stage, Vfx } from '#stage';
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import css from './creation.css?inline';
 import { Volvelle } from './volvelle.ts';
 
@@ -18,32 +18,34 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   if (signal.aborted) return;
   // ---- the draft. Scores the page starts with are given; everything above them is a point.
   const least = new Map(view.attributes.map(a => [a.id, a.score])), worn = (d: HeroDraft) => view.attributes.reduce((sum, a) => sum + (d.attributes[a.id] ?? a.score) - a.score, 0);
-  let draft: HeroDraft = { name: '', species: view.species[0]!.id, weapon: view.weapons[0]!.base, attributes: Object.fromEntries(least) };
-  const people = () => view.species.find(s => s.id === draft.species)!, same = (a: HeroDraft, b: HeroDraft) => a.species === b.species && a.weapon === b.weapon && view.attributes.every(x => a.attributes[x.id] === b.attributes[x.id]);
+  let draft: HeroDraft = { name: '', species: view.species[0]!.id, stack: view.stacks[0]!.kind, weapon: view.weapons[0]!.base, attributes: Object.fromEntries(least) };
+  const same = (a: HeroDraft, b: HeroDraft) => a.species === b.species && a.stack === b.stack && a.weapon === b.weapon && view.attributes.every(x => a.attributes[x.id] === b.attributes[x.id]);
   let maybe: HeroDraft | null = null, shown: readonly NumberView[] = [], asked = 0, done = false;
   const known = new Map<string, Promise<readonly NumberView[] | null>>();
   const ask = (d: HeroDraft) => {
-    const key = JSON.stringify([d.species, d.weapon, view.attributes.map(a => d.attributes[a.id])]);
+    const key = JSON.stringify([d.species, d.stack, d.weapon, view.attributes.map(a => d.attributes[a.id])]);
     let answer = known.get(key);
     if (!answer) known.set(key, (answer = client.preview('hero.create', d).catch((error: unknown) => { if (!(error instanceof Refused)) known.delete(key); return null; })));
     return answer;
   };
 
-  // ---- the page. The scene aims at the middle of what the two sides leave free.
-  const NEAR = 0.74, main = h('main', { class: `make${settings.textScale > 1.12 ? ' large' : ''}` });
+  // ---- the page. The scene aims at the middle of what the two sides, the ideas and the plinth leave free.
+  const NEAR = 0.74, PITCH = 0.5, main = h('main', { class: `make${settings.textScale > 1.12 ? ' large' : ''}` });
   root.append(main);
   const free = () => {
-    const ruler = h('i', { style: 'position:absolute;left:var(--mid);width:calc(100cqw - var(--arms) - var(--side))' });
+    const ruler = h('i', { style: 'position:absolute;left:var(--mid);width:calc(100cqw - var(--arms) - var(--side));height:var(--rem)' });
     main.append(ruler);
-    const wide = root.clientWidth, shape = wide / Math.max(1, root.clientHeight), middle = ruler.offsetLeft / wide, room = ruler.offsetWidth / wide;
+    // With little room between the sides the plinth puts one thing under the other, and only the name one looks at is shown.
+    main.classList.toggle('tight', ruler.offsetWidth < ruler.getBoundingClientRect().height * 32);
+    const wide = root.clientWidth, high = Math.max(1, root.clientHeight), shape = wide / high, middle = ruler.offsetLeft / wide, room = ruler.offsetWidth / wide;
     ruler.remove();
-    const world = 2 * 30.5 * NEAR * Math.max(1, 1.62 / shape) * Math.tan((13 * Math.PI) / 180) * shape;
-    return { x: (0.5 - middle) * world, spread: Math.max(0.62, Math.min(1, ((room * world) / 2 - 1.2) / 3.72)) };
+    // What must be seen, from the heads at the back to the feet in front, takes seven tenths of the page; with less room the eye steps back.
+    const top = (hanging.offsetTop + hanging.offsetHeight) / high, foot = plinth.offsetTop / high - 0.012, near = NEAR * Math.max(1, Math.min(1.5, 0.64 / Math.max(0.1, foot - top)));
+    const away = 30.5 * near * Math.max(1, 1.62 / shape), world = 2 * away * Math.tan(MathUtils.degToRad(13)) * shape, at = Volvelle.stand;
+    // The feet of the chosen one stand on the plinth: the camera looks as far past them as that takes.
+    const down = Math.atan((foot - 0.5) * 2 * Math.tan(MathUtils.degToRad(13))), y = 1.5, rise = y - at.y, back = away * Math.cos(PITCH), up = away * Math.sin(PITCH) + rise, z = at.z + up / Math.tan(PITCH + down) - back;
+    return { look: { x: (0.5 - middle) * world, y, z, near }, spread: Math.max(0.56, Math.min(1, ((room * world) / 2 - 0.9) / 4.3)) };
   };
-  const stage = new Stage(scene, settings, { x: free().x, y: 1.5, z: 0.5, near: NEAR, pitch: 0.5 });
-  onLeave(() => stage.dispose());
-  (root as HTMLElement & { stage?: Stage }).stage = stage;
-  const volvelle = stage.add(new Volvelle(stage)), vfx = stage.add(new Vfx(stage.clock, { blot, star, puff }));
   /** Shows what a choice would do while it is only looked at. */
   const weigh = (node: HTMLElement, change: () => HeroDraft | null) => {
     for (const on of ['pointerenter', 'focus']) node.addEventListener(on, () => { if (on === 'focus' && !node.matches(':focus-visible')) return; maybe = change(); void count(); }, { signal });
@@ -63,7 +65,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     weigh(b, () => p.draft);
     b.addEventListener('click', () => change({ ...p.draft, name: draft.name || p.draft.name }), { signal });
     return b;
-  });
+  }), hanging = h('div', { class: 'ideas', role: 'group', 'aria-label': say('creation.ideas') }, ...ideas, h('small', { 'aria-hidden': 'true' }, say('creation.ideas')));
   const arms = view.weapons.map((w, i) => {
     // What is special about a weapon comes before its plain numbers.
     const lines = [...w.gifts].sort((a, b) => Number(a.op === 'flat') - Number(b.op === 'flat')).slice(0, 2);
@@ -73,15 +75,33 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     b.addEventListener('click', () => change({ ...draft, weapon: w.base }), { signal });
     return b;
   });
-  const persons = view.species.map((s, i) => {
-    const b = h('button', { type: 'button', class: 'person', role: 'radio', style: `--home-pale:${homeOf(s.id).pale}` }, h('i', { style: `clip-path:${rim(i + 110, 'torn')}` }), h('em', null, s.name), h('span', { class: 'tip' }, s.gift));
+  const persons = view.species.map(s => {
+    const b = h('button', { type: 'button', class: 'person', role: 'radio', style: `--home-pale:${homeOf(s.id).pale}` }, h('i', { style: `clip-path:${rim(s.name.length + 110, 'torn')}` }), h('em', null, s.name), h('span', { class: 'tip' }, s.gift));
     weigh(b, () => (s.id === draft.species ? null : { ...draft, species: s.id }));
+    for (const on of ['pointerenter', 'focus']) b.addEventListener(on, () => { volvelle.eager = s.id; }, { signal });
+    for (const off of ['pointerleave', 'blur']) b.addEventListener(off, () => { if (volvelle.eager === s.id) volvelle.eager = null; }, { signal });
     b.addEventListener('click', () => change({ ...draft, species: s.id }), { signal });
     return b;
   });
+  /** One step along the wheel. */
+  const step = (by: number) => { const all = view.species; change({ ...draft, species: all[(all.findIndex(s => s.id === draft.species) + by + all.length) % all.length]!.id }); };
+  // The same as the arrow keys, for a hand without a keyboard.
+  const turns = ([[-1, 'mark.left'], [1, 'mark.right']] as const).map(([by, icon]) => h('button', { type: 'button', class: `round-act turn${by > 0 ? ' on' : ''}`, tabindex: '-1', 'aria-hidden': 'true', onclick: () => step(by) }, svg(iconOf(icon))));
 
-  const gift = h('p', { class: 'gift' }), troopFace = h('img', { alt: '' }), troopName = h('b', null), troopNumbers = h('div', { class: 'troop-numbers' });
-  const plinth = paper('plinth', 21, gift, h('div', { class: 'troop' }, h('span', { class: 'troop-face' }, troopFace), troopName, troopNumbers));
+  // ---- who marches along: the same page tells of the chosen people and of the stack
+  const mates = view.stacks.map((s, i) => {
+    const b = h('button', { type: 'button', class: 'mate', role: 'radio', 'aria-label': `${view.bodies} ${s.name}. ${s.text}` }, h('span', { class: 'mate-face', style: `clip-path:${rim(i + 130, 'cut', 9)}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' })), h('b', null, s.name));
+    weigh(b, () => (s.kind === draft.stack ? null : { ...draft, stack: s.kind }));
+    for (const on of ['pointerenter', 'focus']) b.addEventListener(on, () => { told(s.kind); }, { signal });
+    for (const off of ['pointerleave', 'blur']) b.addEventListener(off, () => { told(draft.stack); }, { signal });
+    b.addEventListener('click', () => change({ ...draft, stack: s.kind }), { signal });
+    return b;
+  });
+  // Every text lies in the same place and only one can be seen, so the page never grows or shrinks.
+  const gifts = view.species.map(s => h('p', null, s.gift)), words = view.stacks.map(s => h('p', null, h('b', null, `${view.bodies} ${s.name}`), ` ${s.text}`)), troopNumbers = h('div', { class: 'troop-numbers' });
+  const told = (kind: ContentId) => words.forEach((w, i) => w.classList.toggle('told', view.stacks[i]!.kind === kind));
+  const plinth = paper('plinth', 21, h('div', { class: 'gift' }, ...gifts),
+    h('div', { class: 'troop' }, h('div', { class: 'mates', role: 'radiogroup', 'aria-label': say('creation.stack'), onkeydown: group('Left Right', () => mates) }, ...mates), h('div', { class: 'troop-on' }, h('div', { class: 'words' }, ...words), troopNumbers)));
   plinth.setAttribute('aria-live', 'polite');
 
   // ---- points
@@ -132,14 +152,39 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   begin.addEventListener('click', () => void finish(), { signal });
   const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say('creation.leave'), onclick: () => { sound.play('select'); emit({ type: 'go', place: 'title' }); } }, svg(iconOf('mark.left')));
 
+  // ---- the wheel turns under a hand: drag it, roll it, or press who stands on it
+  const reel = h('div', { class: 'reel' }), crowd = h('div', { class: 'people', role: 'radiogroup', 'aria-label': say('creation.people'), onkeydown: group('Left Right', () => persons) }, ...persons);
+  let held: { at: number; id: number } | null = null, rolled = 0, dragged = false;
+  for (const at of [reel, crowd]) {
+    at.addEventListener('pointerdown', e => { if (!done && e.isPrimary && e.button === 0) { held = { at: e.clientX, id: e.pointerId }; dragged = false; } }, { signal });
+    at.addEventListener('wheel', e => { e.preventDefault(); rolled += e.deltaY + e.deltaX; if (Math.abs(rolled) > 50) { step(Math.sign(rolled)); rolled = 0; } }, { signal, passive: false });
+  }
+  root.addEventListener('pointermove', e => {
+    if (!held || e.pointerId !== held.id) return;
+    const far = e.clientX - held.at;
+    if (!dragged && Math.abs(far) < 9) return;
+    if (!dragged) { dragged = true; reel.setPointerCapture(held.id); reel.classList.add('held'); }
+    held.at = e.clientX;
+    volvelle.spin(-far / (root.clientWidth * 0.085));
+    if (volvelle.front !== draft.species) change({ ...draft, species: volvelle.front }, undefined, true);
+  }, { signal });
+  for (const end of ['pointerup', 'pointercancel'] as const) root.addEventListener(end, e => { if (held?.id !== e.pointerId) return; held = null; reel.classList.remove('held'); if (dragged) volvelle.choose(draft.species); }, { signal });
+  // A drag that ends over someone is not a press on them.
+  crowd.addEventListener('click', e => { if (dragged) { e.stopPropagation(); dragged = false; } }, { signal, capture: true });
+
+  plinth.append(...turns);
   main.append(
-    h('header', { class: 'head' }, back, h('h1', null, say('creation.title'))),
-    h('div', { class: 'people', role: 'radiogroup', 'aria-label': say('creation.people'), onkeydown: group('Left Right', () => persons) }, ...persons),
-    h('div', { class: 'ideas', role: 'group', 'aria-label': say('creation.ideas') }, ...ideas, h('small', { 'aria-hidden': 'true' }, say('creation.ideas'))),
+    reel, h('header', { class: 'head' }, back, h('h1', null, say('creation.title'))),
+    crowd,
+    hanging,
     h('div', { class: 'arms', role: 'radiogroup', 'aria-label': say('creation.weapon'), onkeydown: group('Up Down', () => arms) }, ...arms),
     plinth, paper('points', 33, h('div', { class: 'pool' }, left, coins), ...rows.map(r => r.node), heroNumbers),
     h('div', { class: 'sign' }, h('label', null, h('i', { style: `clip-path:${rim(71, 'torn')}` }), h('span', null, say('creation.name')), name), begin, word));
-  const fit = () => { const f = free(); volvelle.spread = f.spread; if (!done) stage.look({ x: f.x }); }, watch = new ResizeObserver(fit);
+  const first = free(), stage = new Stage(scene, settings, { ...first.look, pitch: PITCH });
+  onLeave(() => stage.dispose());
+  (root as HTMLElement & { stage?: Stage }).stage = stage;
+  const volvelle = stage.add(new Volvelle(stage)), vfx = stage.add(new Vfx(stage.clock, { blot, star, puff }));
+  const fit = () => { const f = free(); volvelle.spread = f.spread; if (!done) stage.look(f.look); }, watch = new ResizeObserver(fit);
   watch.observe(root);
   onLeave(() => watch.disconnect());
 
@@ -188,12 +233,13 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
 
   const show = (before: HeroDraft | null) => {
-    const used = worn(draft), rest = view.points - used, s = people(), home = homeOf(s.id);
+    const used = worn(draft), rest = view.points - used;
     ideas.forEach((b, i) => b.setAttribute('aria-pressed', String(same(draft, view.presets[i]!.draft))));
     arms.forEach((b, i) => { const on = view.weapons[i]!.base === draft.weapon; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
     persons.forEach((b, i) => { const on = view.species[i]!.id === draft.species; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    plinth.style.setProperty('--home-deep', home.deep);
-    gift.textContent = s.gift; troopName.textContent = s.troop.name; troopFace.src = portraitOf(s.troop.kind, 'warband');
+    mates.forEach((b, i) => { const on = view.stacks[i]!.kind === draft.stack; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    gifts.forEach((g, i) => g.classList.toggle('told', view.species[i]!.id === draft.species)); told(draft.stack);
+    plinth.style.setProperty('--home-deep', homeOf(draft.species).deep);
     left.textContent = rest ? say('creation.left', { n: rest }) : say('creation.placed');
     coins.classList.toggle('spent', !rest);
     [...coins.children].forEach((c, i) => c.classList.toggle('gone', i >= rest));
@@ -211,14 +257,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
 
   /** Every choice goes through here, a preset or a single point alike. */
-  function change(next: HeroDraft, point?: { id: ContentId; up: boolean }): void {
+  function change(next: HeroDraft, point?: { id: ContentId; up: boolean }, byHand = false): void {
     if (done) return;
     const before = draft;
     draft = next; maybe = null; word.textContent = '';
     if (name.value !== next.name) name.value = next.name;
     show(before);
     void count();
-    if (next.species !== before.species) { volvelle.choose(next.species); sound.play('unfold'); void stage.clock.wait(330).then(() => vfx.dust(volvelle.feet(draft.species)!.setY(0.2), 5, 1.1)); } 
+    if (next.species !== before.species && byHand) { volvelle.turned(next.species); sound.play('hover'); }
+    else if (next.species !== before.species) { volvelle.choose(next.species); sound.play('unfold'); void stage.clock.wait(330).then(() => vfx.dust(volvelle.feet(draft.species)!.setY(0.2), 5, 1.1)); } 
+    if (next.stack !== before.stack) { void volvelle.muster(next.stack, view.bodies); sound.play('rustle'); }
     if (next.weapon !== before.weapon) { void volvelle.arm(next.weapon); sound.play('swing', 0.7); }
     if (point) {
       const r = rows.find(x => x.a.id === point.id)!;
@@ -231,7 +279,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
         vfx.scraps(at, [r.art.ink, theme.goldLight, theme.paperLight], 20, 0.7); vfx.light(at, r.art.ink, 9, 500);
         stage.kick(0.04, 0.05, 0.5);
       }
-    } else if (next.species === before.species && next.weapon === before.weapon) sound.play('select');
+    } else if (next.species === before.species && next.stack === before.stack && next.weapon === before.weapon) sound.play('select');
   }
 
   const finish = async (): Promise<void> => {
@@ -265,26 +313,35 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
 
   // ---- names ride on the wheel
-  const box = () => root.getBoundingClientRect(), rides = persons.map(() => ({ k: 0 }));
+  const box = () => root.getBoundingClientRect(), rides = persons.map(() => ({ k: 0, lift: 0, tall: 0 }));
   stage.add({ update: dt => {
-    // The chosen name settles on the edge of the plinth; the others stay at their feet.
-    const edge = plinth.offsetTop, middle = plinth.offsetLeft;
-    persons.forEach((b, i) => {
-      const id = view.species[i]!.id, at = volvelle.feet(id);
-      if (!at) return;
-      const front = id === draft.species, ride = rides[i]!, foot = stage.project(at.clone().add(new Vector3(0, 0.02, 0.5))), top = stage.project(at.clone().add(new Vector3(0, 2.7, 0)));
-      ride.k += ((front ? 1 : 0) - ride.k) * Math.min(1, settings.reducedMotion ? 1 : dt * 7);
-      b.style.transform = `translate(-50%, -50%) translate(${(foot.x + (middle - foot.x) * ride.k).toFixed(1)}px, ${(foot.y + (edge - foot.y) * ride.k).toFixed(1)}px)`;
-      b.style.setProperty('--tall', `${Math.round(Math.abs(foot.y - top.y))}px`);
+    // The chosen name settles on the edge of the plinth; the others stay over their heads, and none lies on another.
+    const edge = plinth.offsetTop, middle = plinth.offsetLeft, soon = settings.reducedMotion ? 1 : Math.min(1, dt * 7);
+    const tags = persons.flatMap((b, i) => {
+      const id = view.species[i]!.id, feet = volvelle.feet(id), head = volvelle.head(id);
+      if (!feet || !head) return [];
+      const top = stage.project(head), high = b.offsetHeight;
+      return [{ b, ride: rides[i]!, front: id === draft.species, x: top.x, y: top.y - high * 0.45, wide: b.offsetWidth * 0.94, high: high * 0.94, tall: Math.round(stage.project(feet).y - top.y) }];
     });
+    const laid: { x: number; y: number; wide: number; high: number }[] = [];
+    for (const t of tags.filter(t => !t.front).sort((p, q) => q.y - p.y)) {
+      let y = t.y;
+      for (const o of laid) if (Math.abs(o.x - t.x) < (o.wide + t.wide) / 2 && Math.abs(o.y - y) < (o.high + t.high) / 2) y = o.y - (o.high + t.high) / 2;
+      laid.push({ ...t, y });
+      t.ride.lift += (y - t.y - t.ride.lift) * soon;
+    }
+    for (const { b, ride, front, x, y, tall } of tags) {
+      ride.k += ((front ? 1 : 0) - ride.k) * soon;
+      b.style.transform = `translate(-50%, -50%) translate(${(x + (middle - x) * ride.k).toFixed(1)}px, ${(y + ride.lift + (edge - y - ride.lift) * ride.k).toFixed(1)}px)`;
+      if (Math.abs(ride.tall - tall) > 2) { ride.tall = tall; b.style.setProperty('--tall', `${tall}px`); }
+    }
   } });
   root.addEventListener('pointermove', e => { const b = box(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }, { signal });
 
   // ---- the page opens
   show(null);
-  await Promise.all([volvelle.load(view.species.map(s => ({ id: s.id, troop: s.troop.kind })), draft.weapon), vfx.load(), count()]);
+  await Promise.all([volvelle.load(view.species.map(s => s.id), draft.species, draft.weapon, draft.stack, view.bodies), vfx.load(), count()]);
   if (signal.aborted) return;
-  volvelle.choose(draft.species);
   stage.start();
   root.classList.add('ready');
   sound.play('unfold');
