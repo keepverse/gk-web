@@ -17,7 +17,7 @@ export interface HerdView {
 }
 
 /** Something only this creature gives. One fallen body gives one, unless its last blow spoiled it; `text` says how. */
-export interface GoodView { id: ContentId; name: string; text: string; have: number }
+export interface GoodView { id: ContentId; name: string; text: string; have: number; /** The names of what it goes into, also of what cannot be made yet. */ uses: readonly string[] }
 
 export interface RecipeView {
   id: ContentId;

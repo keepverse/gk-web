@@ -82,6 +82,7 @@ export const en = {
   'compendium.go': 'Go after them',
   'compendium.parts': 'What their dead give',
   'compendium.recipes': 'What you can make of it',
+  'compendium.uses': 'For the {name}',
   'compendium.have': '{n} {name}',
   'compendium.gained': '+{n}',
   'compendium.missing': '{n} more {name}',
