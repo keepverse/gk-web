@@ -1,4 +1,5 @@
-import type { ChangeView } from '#port';
+import type { AttributeView, ChangeView, GiftView } from '#port';
+import { h, svg } from './dom.ts';
 
 /** One change with its subject taken off: "Cinder Sweep cooldown" belongs to Cinder Sweep and says "cooldown". */
 export interface ChangeLine extends ChangeView { label: string }
@@ -30,3 +31,23 @@ export function groupChanges<S extends { name: string }>(changes: readonly Chang
   for (const g of groups.values()) g.lines.sort((a, b) => loudness(b) - loudness(a));
   return [...groups.values()].sort((a, b) => loud(b) - loud(a));
 }
+
+const arrow = '<svg viewBox="0 0 12 12"><path d="M6 0L12 11L6 8.5L0 11Z" fill="currentColor"/></svg>';
+/** "damage 23.8 > 33", green or red. */
+export const changeLine = (l: ChangeLine): HTMLElement => h('span', { class: `chg ${l.better === null ? 'same' : l.better ? 'better' : 'worse'}` }, `${l.label} `, h('span', { class: 'was' }, l.before), svg(arrow), h('b', null, l.after));
+
+export interface Need { score: string; minimum: number; have: number }
+/** What is still missing, told together for gifts that wait for the same thing. */
+export function waiting(gifts: readonly GiftView[], attributes: readonly AttributeView[]): { text: string; needs: Need[] }[] {
+  const sets = new Map<string, { text: string; needs: Need[] }>();
+  for (const g of gifts) {
+    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.name === n.score || a.id === n.score)?.score ?? 0 }));
+    if (!needs.length) continue;
+    const key = JSON.stringify(needs), known = sets.get(key);
+    if (known) known.text += `, ${g.text}`; else sets.set(key, { text: g.text, needs });
+  }
+  return [...sets.values()];
+}
+/** A need as an emblem and pips, filled as far as the hero has come. */
+export const needPips = (n: Need, emblem: string | null, ink: string, short: string | null): HTMLElement =>
+  h('span', { class: 'need', style: `--at:${ink}`, title: `${n.score} ${n.minimum}` }, emblem ? svg(emblem) : n.score, h('span', { class: 'sr' }, `${n.score} ${n.minimum}`), ...Array.from({ length: n.minimum }, (_, i) => h('i', { class: i < n.have ? 'have' : '' })), short ? h('em', null, short) : null);

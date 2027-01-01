@@ -1,11 +1,10 @@
 import { blot, dressedParts, emblemInk, emblemOf, iconOf, portraitOf, puff, star } from '#art';
-import { defineScreen, elementOf, groupChanges, h, rim, sheet, svg, type ChangeGroup } from '#kit';
-import type { AttributeView, GiftView, HeroView, SkillView } from '#port';
+import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
+import type { HeroView, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
 
-const arrow = '<svg viewBox="0 0 12 12"><path d="M6 0L12 11L6 8.5L0 11Z" fill="currentColor"/></svg>';
 const lock = '<svg viewBox="0 0 32 36"><path d="M7 15C4 -3 28 -3 25 15L30 16L29 35L3 35L2 16ZM11 15L21 15C22 4 10 4 11 15Z" fill="currentColor" fill-rule="evenodd"/></svg>';
 const order = { plain: 0, wrought: 1, fabled: 2 } as const;
 
@@ -23,16 +22,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const groups = groupChanges(changes, hero.skills), told = groups.filter(g => g.words), counted = groups.filter(g => !g.words);
     const wear = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.wear')), keep = sheet({ tag: 'button', seed: i + 13, corner: 7, className: 'act quiet' }, say('drop.keep'));
     wear.addEventListener('click', e => { e.stopPropagation(); void take(i, true); }); keep.addEventListener('click', e => { e.stopPropagation(); void take(i, false); });
-    const now = hero.worn[item.slot], shut = item.gifts.filter(g => g.needs.some(n => !n.met));
+    const now = hero.worn[item.slot];
     const many = changes.length > 5;
     const node = h('article', { class: `find ${item.rarity}${many ? ' many' : ''}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`drop.${item.rarity}`)}` },
       h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`drop.${item.rarity}`)),
       h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), now ? h('small', null, say('drop.instead', { name: now.name })) : null),
         ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
-        h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop), h('div', { class: 'lines' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => h('span', { class: `line ${l.better === null ? 'same' : l.better ? 'better' : 'worse'}` }, `${l.label} `, h('span', { class: 'was' }, l.before), svg(arrow), h('b', null, l.after))))))),
+        h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
         many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop)), say('drop.more', { n: counted.length - 3 })) : null,
         groups.length ? null : h('p', null, say('drop.same')),
-        ...lockedOf(shut, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => need(n, say('common.short', { n: n.minimum - n.have })))))),
+        ...waiting(item.gifts, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => needPips(n, emblemOf(n.score), emblemInk(n.score), say('common.short', { n: n.minimum - n.have })))))),
         h('div', { class: 'choose' }, wear, keep)));
     node.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') choose(i); });
     node.addEventListener('focusin', () => choose(i));
@@ -172,21 +171,6 @@ export default mount;
 
 /** The picture of what a change is about. */
 function subject(g: ChangeGroup<SkillView>, hero: HeroView, troop: string | null): HTMLElement {
-  if (g.skill) return h('i', { class: 'pic', style: `--el:${elementOf(g.skill.tags).ink}` }, svg(iconOf(g.skill.id, g.skill.tags)));
-  return h('i', { class: 'pic', style: `--el:${g.title ? '#1b8577' : '#e3a72c'}` }, h('img', { src: portraitOf(g.title && troop ? troop : hero.hero.species, 'warband'), alt: '' }));
-}
-
-interface Need { score: string; minimum: number; have: number }
-/** Closed gifts that wait for the same thing are told together. */
-function lockedOf(gifts: readonly GiftView[], attributes: readonly AttributeView[]): { text: string; needs: Need[] }[] {
-  const sets = new Map<string, { text: string; needs: Need[] }>();
-  for (const g of gifts) {
-    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.name === n.score || a.id === n.score)?.score ?? 0 })), key = JSON.stringify(needs), known = sets.get(key);
-    if (known) known.text += `, ${g.text}`; else sets.set(key, { text: g.text, needs });
-  }
-  return [...sets.values()];
-}
-
-function need(n: Need, short: string): HTMLElement {
-  return h('span', { class: 'need', style: `--at:${emblemInk(n.score)}`, title: `${n.score} ${n.minimum}` }, emblemOf(n.score) ? svg(emblemOf(n.score)!) : n.score, ...Array.from({ length: n.minimum }, (_, i) => h('i', { class: i < n.have ? 'have' : '' })), h('em', null, short));
+  if (g.skill) return h('i', { class: 'disc', style: `--el:${elementOf(g.skill.tags).ink}` }, svg(iconOf(g.skill.id, g.skill.tags)));
+  return h('i', { class: 'disc', style: `--el:${g.title ? '#1b8577' : '#e3a72c'}` }, h('img', { src: portraitOf(g.title && troop ? troop : hero.hero.species, 'warband'), alt: '' }));
 }

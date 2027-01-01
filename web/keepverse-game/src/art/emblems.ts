@@ -32,3 +32,19 @@ const known = (id: string) => emblems[id.replace(/^attribute\./, '').toLowerCase
 export const emblemOf = (id: string): string | null => known(id)?.picture ?? null;
 export const emblemInk = (id: string): string => known(id)?.ink ?? '#564d63';
 export const attributeIds = Object.keys(emblems);
+
+/** What a number is about, found by the last word of its id or name. */
+const measures: Record<string, string> = {
+  health: emblem(flat('M32 18C27 4 4 4 3 24C2 40 18 52 32 63C46 52 62 40 61 24C60 4 37 4 32 18Z', I), cuts([10, 18, 12, 34], [20, 12, 20, 28], 3, 2, P)),
+  armour: emblem(flat('M8 7C24 10 40 10 56 7C58 32 52 52 32 63C12 52 6 32 8 7Z', I), flat('M32 15C39 15 45 15 50 14C50 34 45 46 32 54Z', P)),
+  move: emblem(flat('M16 2L36 2C36 18 40 27 54 32C62 36 62 46 60 51L12 51ZM10 55L60 55L60 62L10 62Z', I), cuts([22, 10, 21, 42], [31, 10, 33, 42], 3, 2, P), line('M2 18L10 18M1 28L9 28M2 38L8 38', I, 4)),
+  speed: emblem(flat('M10 2L54 2L54 10L50 10C50 26 40 28 36 32C40 36 50 38 50 54L54 54L54 62L10 62L10 54L14 54C14 38 24 36 28 32C24 28 14 26 14 10L10 10Z', I), flat('M22 14L42 14C40 22 34 24 32 28C30 24 24 22 22 14ZM22 54C24 46 32 44 32 38C32 44 40 46 42 54Z', P)),
+  bodies: emblem(flat('M22 4C31 4 34 12 32 19C31 24 28 26 28 28C38 31 42 38 42 52L42 60L2 60L2 52C2 38 6 31 16 28C16 26 13 24 12 19C10 12 13 4 22 4Z', I), flat('M44 8C52 8 55 15 53 21C52 25 50 27 50 29C58 32 62 38 62 50L62 60L47 60C48 44 46 34 38 27C36 20 35 9 44 8Z', I)),
+  damage: emblem(flat('M58 2L62 6L58 24L28 50L14 36L40 6ZM8 34L30 56L24 62L16 54L8 62L2 56L10 48L2 40Z', I), line('M52 12L24 40', P, 3)),
+};
+const meanings: Record<string, string> = { hp: 'health' };
+/** The sign of a number such as health, armour or damage; null when it has none. */
+export const measureOf = (...words: string[]): string | null => {
+  for (const w of words) { const last = w.toLowerCase().split(/[^a-z]+/).filter(Boolean).pop() ?? '', key = meanings[last] ?? last; if (measures[key]) return measures[key]; }
+  return null;
+};
