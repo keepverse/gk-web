@@ -39,7 +39,7 @@ export class Director {
 
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
-  #marks: readonly MarkView[] = [];
+  #marks: readonly Omit<MarkView, 'harms'>[] = [];
 
   #learn(view: BattleView): void { this.#view = view; this.#marks = view.marks; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
   get #hurried(): boolean { return this.#c.stage.clock.rate > 4; }

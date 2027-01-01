@@ -99,7 +99,8 @@ export interface TileView { at: Hex; ground: ContentId }
 export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
 
 /** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** Hexes it will mark for a blow that lands when it acts again. */ marks: readonly Hex[]; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null }
+/** A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
 export interface QuickIntent { skill: ContentId; target: string | null; hexes: readonly Hex[]; first: boolean }
 
@@ -155,7 +156,8 @@ export interface BattleView {
 }
 
 /** `from` is where a charge down these hexes begins; null for a blow that falls on them. */
-export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null }
+/** `harms`: what it would do as everybody stands now, also to its owner. */
+export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null; harms: readonly { actor: string; amount: number }[] }
 
 export type BattleCommand =
   | { do: 'move'; to: Hex }
