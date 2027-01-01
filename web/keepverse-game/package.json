@@ -1,0 +1,33 @@
+{
+  "name": "keepverse-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "Keepverse in a pop-up book: a standalone game client with one port to any server.",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc -b",
+    "test": "vitest run",
+    "build": "tsc -b && vite build && vite build -c vite.lib.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "6.0.3",
+    "@fontsource/grenze-gotisch": "6.0.3",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "imports": {
+    "#port": "./src/port/index.ts",
+    "#kit": "./src/kit/index.ts",
+    "#stage": "./src/stage/index.ts",
+    "#art": "./src/art/index.ts",
+    "#fixture": "./src/fixture/index.ts",
+    "#screens/*": "./src/screens/*/index.ts"
+  }
+}

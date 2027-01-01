@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../../src",
+    "outDir": "../../../dist/types",
+    "tsBuildInfoFile": "../../../dist/types/screens-drop.tsbuildinfo"
+  },
+  "include": [
+    "."
+  ],
+  "references": [
+    {
+      "path": "../../../src/port"
+    },
+    {
+      "path": "../../../src/kit"
+    },
+    {
+      "path": "../../../src/art"
+    }
+  ]
+}
