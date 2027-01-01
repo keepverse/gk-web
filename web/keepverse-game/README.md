@@ -5,6 +5,7 @@ Keepverse as a pop-up book: a standalone browser game with one port to whoever r
 ```bash
 npm ci
 npm run dev      # http://localhost:5173 plays on the built-in fixture, no server
+npm run play     # the same page on a running Keepverse.Server (KEEPVERSE_URL, default http://127.0.0.1:5090)
 npm test         # a few seconds
 npm run build    # type check, dist/app (the game), dist/lib (one file per screen)
 ```
@@ -22,7 +23,7 @@ npm run build    # type check, dist/app (the game), dist/lib (one file per scree
 | `src/stage` | three.js: cut-outs, puppets, book, camera, effects | kit, port |
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/screens/*` | one screen each | port, kit, stage, art. **Never another screen** |
-| `src/fixture` | canned pages and a toy fight | port |
+| `src/fixture`, `src/remote` | the two clients: canned pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
 
 Each folder is a TypeScript project, so a forbidden import does not compile.

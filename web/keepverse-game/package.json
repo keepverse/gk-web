@@ -6,7 +6,8 @@
   "license": "AGPL-3.0-or-later",
   "description": "Keepverse in a pop-up book: a standalone game client with one port to any server.",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode fixture",
+    "play": "vite",
     "check": "tsc -b",
     "test": "vitest run",
     "build": "tsc -b && vite build && vite build -c vite.lib.config.ts"
@@ -28,6 +29,7 @@
     "#stage": "./src/stage/index.ts",
     "#art": "./src/art/index.ts",
     "#fixture": "./src/fixture/index.ts",
+    "#remote": "./src/remote/index.ts",
     "#screens/*": "./src/screens/*/index.ts"
   },
   "exports": {

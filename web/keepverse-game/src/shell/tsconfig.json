@@ -19,6 +19,9 @@
       "path": "../../src/fixture"
     },
     {
+      "path": "../../src/remote"
+    },
+    {
       "path": "../../src/screens/title"
     },
     {
