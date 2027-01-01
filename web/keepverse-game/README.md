@@ -36,6 +36,7 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
   `vite.lib.config.ts`.
 - **A figure:** one file in `src/art/figures` and one line in `figures.ts`. Group the drawing with `part(name, pin, z)`: each
   part becomes a card with thickness, turning at its pin. Draw it looking right, feet at y = 495 of 520.
+- **A tree node:** an emblem and its rank in `nodes.ts`; an arm's wood, leaf and inks in `tree.ts`. Without them it is a plain leaf.
 - **A ground, status or element:** an entry in `grounds.ts`, `icons.ts` or `effects.ts` (ink in `kit/tokens.ts`).
 - **A skill:** an icon in `icons.ts` and how it is performed in `skills.ts`. Without them it follows its tags.
 - **An effect:** a method in `stage/vfx.ts`, called from `screens/battle/director.ts`, which has one entry per port event.

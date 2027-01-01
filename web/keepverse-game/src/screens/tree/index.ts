@@ -55,6 +55,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   root.append(h('div', { class: 'page' }, field, plaque, plan, slip, foot, live));
 
   let current: ContentId = view.nodes.find(n => n.state === 'open')?.id ?? view.nodes[0]!.id, busy = false, asked = 0;
+  /** The upper left corner of the sheet about a node, where it lies by itself. */
+  let corner = { x: Infinity, y: Infinity };
   const seen = new Map<ContentId, Promise<readonly ChangeView[] | string>>();
   /** What the port says would change; a refusal comes back as its words. */
   const ask = (id: ContentId) => {
@@ -88,7 +90,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     slip.style.setProperty('--arm', armArtOf(n.arm).ink);
     slip.replaceChildren(paper);
     slip.classList.remove('aside');
-    const box = slip.getBoundingClientRect(), spot = tags.get(n.id)!.button.querySelector('.hit')!.getBoundingClientRect();
+    const box = slip.getBoundingClientRect(), page = root.getBoundingClientRect();
+    corner = { x: box.left - page.left, y: box.top - page.top };
+    const spot = tags.get(n.id)!.button.querySelector('.hit')!.getBoundingClientRect();
     if (spot.right > box.left && spot.bottom > box.top) { slip.style.setProperty('--foot', `${foot.offsetHeight}px`); slip.classList.add('aside'); }
   };
 
@@ -198,7 +202,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const follow = () => {
     const spots = [...tags].map(([id, tag]) => { const at = grove.at(id), p = stage.project(at), q = stage.project(at.clone().add(new Vector3(grove.reach(id), 0, 0))); return { id, tag, x: p.x, y: p.y, r: Math.max(22, q.x - p.x) }; });
     for (const { tag, id, x, y, r } of spots) { const s = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (tag.button.style.transform !== s) { tag.button.style.transform = s; tag.button.style.setProperty('--r', `${r.toFixed(1)}px`); tag.button.style.setProperty('--tilt', `${shake.get(id)!.toFixed(1)}deg`); } }
-    for (const { id, flag, side } of ends) { const s = spots.find(p => p.id === id)!; flag.style.transform = `translate(${(s.x + side * (s.r + 10)).toFixed(1)}px,${s.y.toFixed(1)}px) translate(${side < 0 ? -100 : 0}%,-50%)`; }
+    for (const { id, flag, side } of ends) { const s = spots.find(p => p.id === id)!, tight = side > 0 && s.y > corner.y - 30 && s.x + s.r + 10 + flag.offsetWidth > corner.x; flag.style.transform = tight ? `translate(${s.x.toFixed(1)}px,${(s.y + s.r * 2.2).toFixed(1)}px) translate(-50%,0)` : `translate(${(s.x + side * (s.r + 10)).toFixed(1)}px,${s.y.toFixed(1)}px) translate(${side < 0 ? -100 : 0}%,-50%)`; }
   };
   onLeave(stage.clock.every(follow));
 
