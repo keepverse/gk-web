@@ -25,8 +25,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       emit({ type: 'go', place: (await answer).place });
     } catch (error) {
       putBack(room); busy = false; sound.play('denied');
-      note.textContent = error instanceof Error ? error.message : String(error); note.classList.add('on');
-      setTimeout(() => note.classList.remove('on'), 3200);
+      note.textContent = error instanceof Error ? error.message : String(error); note.classList.add('said');
+      setTimeout(() => note.classList.remove('said'), 3200);
     }
   };
   const notices = offers.map((c, i) => makeNotice(c, i, hero, say, () => void take(i)));
