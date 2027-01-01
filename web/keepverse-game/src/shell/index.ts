@@ -29,7 +29,12 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
   if (all.music > 0) {
     const made = (mark = ribbon(speaker(all.locale)('common.music'), music.on, on => { wish.write(on); music.level = on ? all.music : 0; }));
     book.append(made.root);
-    book.addEventListener('keydown', e => { const at = e.composedPath()[0]; if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !(at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement)) made.toggle(); }, { signal: leave.signal });
+    // After a page turn nothing holds the focus, so the key is also heard when it belongs to nobody.
+    document.addEventListener('keydown', e => {
+      const path = e.composedPath(), at = path[0];
+      if (at !== document.body && !path.includes(book)) return;
+      if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement)) made.toggle();
+    }, { signal: leave.signal });
   }
   let now: { page: HTMLElement; unmount: () => void } | null = null, turning = false;
 

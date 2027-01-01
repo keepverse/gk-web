@@ -81,7 +81,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const paper = sheet({ seed: 21, kind: 'torn' },
       h('header', null, mini(n.id, ` big ${n.state}`), h('div', null, h('h2', null, n.name), where.length ? h('p', { class: 'where' }, ...where.flatMap((w, i) => [i ? ' + ' : null, h('b', { style: `color:${armArtOf(arms(n)[i]!).deep}` }, w)])) : null)),
       n.text ? h('p', { class: 'text' }, n.text) : null,
-      shown.length ? h('dl', { class: 'changes' }, ...shown.flatMap(c => [h('dt', null, c.name), h('dd', { class: c.better === null ? '' : c.better ? 'good' : 'bad' }, h('s', null, c.before), h('b', null, c.after))]), worth.length > shown.length ? h('dt', { class: 'rest' }, say('tree.more', { n: worth.length - shown.length })) : null) : null,
+      shown.length ? h('dl', { class: 'changes' }, ...shown.flatMap(c => { const long = c.before.length + c.after.length > 14 ? ' long' : ''; return [h('dt', { class: long }, c.name), h('dd', { class: `${c.better === null ? '' : c.better ? 'good' : 'bad'}${long}` }, h('s', null, c.before), h('b', null, c.after))]; }), worth.length > shown.length ? h('dt', { class: 'rest' }, say('tree.more', { n: worth.length - shown.length })) : null) : null,
       Array.isArray(answer) && !answer.length ? h('p', { class: 'why' }, say('tree.same')) : null,
       n.state === 'closed' && way.length > 1 ? h('div', { class: 'way' }, h('span', null, say('tree.far', { n: way.length })), h('div', null, ...way.map(id => mini(id)))) : null,
       needs.length && n.state === 'closed' ? scores(needs) : n.state === 'closed' && n.needs ? h('p', { class: 'why' }, say('common.need', { what: n.needs })) : null,
