@@ -30,10 +30,11 @@ export const partsOf = (c: CreatureView, last: Last | null, say: Say): HTMLEleme
   h('section', { class: 'dead', 'aria-labelledby': 'dead' }, h('h2', { id: 'dead' }, say('compendium.parts')), h('ul', { class: 'parts' }, ...c.parts.map((g, i) => part(g, last?.parts[g.id] ?? 0, say, i))));
 
 /** What it would do for this hero: first its own rule, then a few numbers. */
-function effects({ makes: item, changes }: RecipeView, c: CreatureView, say: Say): HTMLElement[] {
+function effects({ makes: item, changes, from }: RecipeView, c: CreatureView, say: Say): HTMLElement[] {
   const groups = groupChanges(changes, c.skills, null).filter(g => !g.words), learnt = groups.find(g => g.skill && g.lines.every(l => l.before === 'none')), rules = item.gifts.filter(g => ['tag', 'trigger', 'action'].includes(g.op));
   // A skill that is new has no numbers to compare with, so they stand alone; what is long is told by the skill itself.
-  const fresh = learnt?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, 4);
+  // Who makes more of a thing knows its skill already.
+  const fresh = (from ? null : learnt)?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, 4);
   return [
     ...rules.map(g => h('p', { class: 'rule' }, learnt?.skill && g.op === 'action' ? h('i', { class: 'disc', style: `--el:${elementOf(learnt.skill.tags).ink}` }, svg(iconOf(learnt.skill.id, learnt.skill.tags))) : null, h('span', null, g.text,
       ...g.needs.filter(n => !n.met).map(n => h('em', null, svg(attributeArtOf(n.score).icon), say('common.need', { what: n.minimum })))))),
@@ -56,7 +57,7 @@ function recipe(r: RecipeView, c: CreatureView, i: number, say: Say, { make, her
     h('i', { class: 'under', style: `clip-path:${rim(i + 210)}` }), h('i', { class: 'face', style: `clip-path:${rim(i + 220)}` }),
     h('div', { class: 'on' },
       h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),
-      h('div', { class: 'what' }, h('small', null, `${say(rarities[item.rarity])} `, h('span', null, say(slots[item.slot])), own ? h('span', null, say('common.level', { n: item.level })) : null), h('h3', null, item.name), ...effects(r, c, say), own ? h('p', { class: 'yours' }, say('compendium.owned', { n: r.owned! })) : null),
+      h('div', { class: 'what' }, h('small', null, `${say(rarities[item.rarity])} `, h('span', null, say(slots[item.slot])), own ? h('span', null, say('common.level', { n: item.level })) : null), h('h3', null, item.name), ...effects(r, c, say), own || r.from ? h('p', { class: 'yours' }, r.from ? say('compendium.from', { name: r.from }) : say('compendium.owned', { n: r.owned! })) : null),
       h('div', { class: 'cost' }, h('div', { class: 'asks', style: `--n:${r.needs.reduce((a, n) => a + (n.needs <= MOST ? n.needs : 3), 0)}` }, ...r.needs.map(n => asks(n, say))), press ?? h('p', { class: 'missing' }, ...missing.map(n => h('span', null, say('compendium.missing', { n: n.needs - n.have, name: n.name })))))));
   press?.addEventListener('click', () => (r.ready ? make(r, card) : hero()));
   if (press) press.setAttribute('aria-label', `${press.textContent}: ${item.name}`);
@@ -71,6 +72,6 @@ export function feast(r: RecipeView, c: CreatureView, say: Say, hero: () => void
   first.addEventListener('click', hero); second.addEventListener('click', stay);
   const root = h('div', { class: `feast ${r.makes.rarity}`, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'feast', 'aria-describedby': 'feast-in' }, h('i', { class: 'veil' }),
     h('div', { class: 'glory', 'aria-hidden': 'true' }, h('i', { class: 'rays' }), ...r.needs.flatMap(n => Array.from({ length: Math.min(n.needs, MOST) }, (_, k, a = ((k + 0.5) / Math.min(n.needs, MOST)) * 360) => good(n.good, 'flung', `--a:${a}deg;--k:${k}`))), h('img', { class: 'thing', src: itemImage(r.makes, r.makes.rarity), alt: '' })),
-    h('div', { class: 'scroll' }, h('i', { class: 'under', style: `clip-path:${rim(401, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(402, 'torn')}` }), h('small', null, say('compendium.made')), h('h2', { id: 'feast' }, r.makes.name), ...effects(r, c, say), h('p', { class: 'in', id: 'feast-in' }, say('compendium.inBag')), h('div', { class: 'choose' }, first, second)));
+    h('div', { class: 'scroll' }, h('i', { class: 'under', style: `clip-path:${rim(401, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(402, 'torn')}` }), h('small', null, say('compendium.made')), h('h2', { id: 'feast' }, r.makes.name), ...effects(r, c, say), h('p', { class: 'in', id: 'feast-in' }, say(r.from || r.owned !== null ? 'compendium.inPlace' : 'compendium.inBag')), h('div', { class: 'choose' }, first, second)));
   return { root, first };
 }

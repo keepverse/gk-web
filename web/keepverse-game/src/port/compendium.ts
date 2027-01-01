@@ -27,6 +27,8 @@ export interface RecipeView {
   ready: boolean;
   /** The level of the one the hero has already. Making it anew at a higher level takes its place. */
   owned: number | null;
+  /** The name of a thing of the hero's that is used up in it, and whose place it takes. */
+  from: string | null;
   /** What wearing it would change now. */
   changes: readonly ChangeView[];
 }
