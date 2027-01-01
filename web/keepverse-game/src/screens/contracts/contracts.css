@@ -9,7 +9,7 @@
 .lit::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 26% 46% at 3% 24%, rgba(255,176,80,.42), transparent), radial-gradient(ellipse 26% 46% at 97% 24%, rgba(255,176,80,.42), transparent); animation: flicker 2.9s ease-in-out infinite alternate; }
 @keyframes flicker { 0%, 40% { opacity: .9; } 55% { opacity: .74; } 70%, 100% { opacity: 1; } }
 .roof { inset: -1.4cqh -2cqw auto; height: 11cqh; filter: drop-shadow(0 12px 9px rgba(8,3,18,.62)); } .eave { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.near { z-index: 6; } .fern { bottom: -9cqh; width: 21cqw; filter: blur(2.5px); }
+.near { z-index: 6; } .fern { bottom: -12cqh; width: 15cqw; filter: blur(2.5px); }
 .lamps { z-index: 5; } .lamp { position: absolute; top: 5cqh; width: 4.6cqw; margin-left: -2.3cqw; transform-origin: 50% 0; animation: swing 4.3s ease-in-out infinite alternate; animation-delay: var(--wait); } .lamp img { width: 100%; position: relative; filter: drop-shadow(0 0 1px var(--paper-light)) drop-shadow(0 0 1px var(--paper-light)); } .lamp i { position: absolute; left: 50%; top: 52%; width: 24cqw; height: 24cqw; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,214,130,.62), rgba(255,170,80,.2) 42%, transparent); mix-blend-mode: screen; }
 @keyframes swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
 
