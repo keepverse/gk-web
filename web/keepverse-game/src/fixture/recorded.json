@@ -613,7 +613,8 @@
    }
   ],
   "xp": 100,
-  "levelled": true
+  "levelled": true,
+  "cost": null
  },
  "hero": {
   "hero": {

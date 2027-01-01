@@ -4,7 +4,7 @@ import type { ActorView, BattleView, Choices, ContentId, SkillChoice, TurnView }
 import { bodyOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
-export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
+export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
 
 /** What lies on the edge of the book: the line of turns, one actor's card, the skills as bookmarks. */
 export class Hud implements HudLayer {
@@ -20,6 +20,7 @@ export class Hud implements HudLayer {
   readonly #speed: HTMLButtonElement;
   readonly #end: HTMLButtonElement;
   readonly #hold: HTMLButtonElement;
+  readonly #back: HTMLButtonElement;
   readonly #flee: HTMLButtonElement;
   #sure = 0;
   #view: BattleView | null = null;
@@ -33,6 +34,9 @@ export class Hud implements HudLayer {
     this.#end = sheet({ tag: 'button', seed: 12, corner: 9, className: 'act end' }, svg(iconOf('mark.end')), say('battle.end')) as HTMLButtonElement;
     this.#hold = sheet({ tag: 'button', seed: 15, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.hold')), say('battle.hold')) as HTMLButtonElement;
     this.#hold.title = say('battle.holdHint');
+    this.#back = sheet({ tag: 'button', seed: 19, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.back')), say('battle.back')) as HTMLButtonElement;
+    this.#back.title = say('battle.backHint'); this.#back.hidden = true;
+    this.#back.addEventListener('click', () => this.#do.back());
     this.#flee = sheet({ tag: 'button', seed: 31, corner: 6, className: 'act quiet flee' }, svg(iconOf('mark.leave')), h('b', null, say('battle.leave')), h('small', { role: 'status' })) as HTMLButtonElement;
     this.#flee.addEventListener('click', () => this.#leaves());
     this.#flee.addEventListener('blur', () => this.#calm());
@@ -48,7 +52,7 @@ export class Hud implements HudLayer {
     this.#page = h('div', { class: 'hud' },
       h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, this.#title, this.#round), this.#twists),
       h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), this.#card,
-      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
+      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#back, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
   }
 
@@ -77,12 +81,12 @@ export class Hud implements HudLayer {
 
   choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void {
     this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
-    this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold;
+    this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold; this.#back.hidden = !choices?.canTakeBack;
     this.#flee.disabled = !choices; this.#flee.setAttribute('aria-disabled', String(!choices?.canLeave)); if (!choices) this.#calm();
     this.#page.classList.toggle('waiting', !choices);
     if (!choices) { for (const b of this.#marks.values()) b.disabled = true; return; }
     // A bookmark is made anew only when the skill itself has changed, so a press is never cut in half by a redraw.
-    const key = JSON.stringify(choices.skills.map(s => [s.id, s.ready, s.blocked, s.cooldown, s.open, s.tags]));
+    const key = JSON.stringify(choices.skills.map(s => [s.id, s.ready, s.blocked, s.cooldown, s.open, s.reach, s.tags]));
     if (key !== this.#handKey) {
       this.#handKey = key;
       this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
@@ -103,12 +107,12 @@ export class Hud implements HudLayer {
   #calm(): void { clearTimeout(this.#sure); this.#sure = 0; this.#flee.classList.remove('asks'); }
 
   #mark(s: SkillChoice, i: number): HTMLButtonElement {
-    const el = elementOf(s.tags);
-    const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
+    const el = elementOf(s.tags), reach = s.reach ? this.#say(s.reach === 1 ? 'battle.reachOne' : 'battle.reach', { n: s.reach }) : '';
+    const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-label': `${s.name}. ${s.text} ${reach && `${reach}. `}${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
       h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
-      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1),
+      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1), s.reach ? h('span', { class: 'mark-reach', 'aria-hidden': 'true' }, svg(iconOf('mark.reach')), s.reach) : null,
       s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,
-      h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
+      h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), reach ? h('span', { class: 'mark-far' }, reach) : null, s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
     button.addEventListener('click', () => this.#do.choose(s.id));
     return button;
   }

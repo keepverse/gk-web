@@ -2,7 +2,7 @@ import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
-import { onPage, place, Stage, Vfx } from '#stage';
+import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
 import { Guide } from './guide.ts';
@@ -41,7 +41,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots)) : absent<OverlayLayer>();
   const tooltip: TooltipLayer = on('tooltip') ? stage.add(new Tooltip(root, stage, spots, say)) : absent<TooltipLayer>();
   // What lies over the board: the plaque and the line of turns above, the hand below, a card and the buttons in the corners.
-  const framing = stage.add(new Framing(stage, spots, () => ({ window: { left: 0.03, right: 0.97, top: 0.115, bottom: 0.86 }, taken: [{ left: 0, right: 0.26, top: 0.78, bottom: 1 }, { left: 0.86, right: 1, top: 0.82, bottom: 1 }] })));
+  const framing = stage.add(new Framing(stage, spots, () => ({ window: { left: 0.03, right: 0.97, top: 0.115, bottom: 0.86 }, taken: [{ left: 0, right: 0.265, top: 0.7, bottom: 1 }, { left: 0.87, right: 1, top: 0.69, bottom: 1 }] })));
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => { if (!skipping) sound.play(cue, strength); } } : absent<AudioLayer>();
 
   // ---- time: the player sets the pace of the fight and may skip what is being shown.
@@ -53,7 +53,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
+    back: () => takeBack(), hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
@@ -138,9 +138,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const act = async (command: BattleCommand): Promise<void> => {
     if (busy || !view.choices) return;
-    own = command.do === 'move' || command.do === 'skill';
+    own = command.do === 'move' || command.do === 'skill' || command.do === 'back';
     wishes.watch(own ? view.choices.actor : null);
-    busy = true; hand.cursor = null; chosen = null;
+    busy = true; hand.cursor = null; chosen = null; warned = null;
     audio.play('select');
     guide.did();
     refresh(); setPace();
@@ -182,16 +182,31 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     refresh();
   };
 
+  /** A walk that kills whoever walks is done only when it is pressed twice. */
+  let warned: string | null = null;
+  const walk = async (command: Extract<BattleCommand, { do: 'move' }>): Promise<void> => {
+    const key = JSON.stringify(command), { preview } = await ask(command);
+    if (busy) return;
+    if (warned !== key && preview?.outcomes.some(o => o.actor === view.choices?.actor && o.falls)) { warned = key; audio.play('denied'); explain(command.to, say('battle.deadly')); return; }
+    await act(command);
+  };
+  const takeBack = () => { if (!busy && view.choices?.canTakeBack) void act({ do: 'back' }); };
+
   const press = (at: Hex) => {
     const command = meaning(at), vain = command ? null : attempt(at);
-    if (command) { void act(command); return; }
+    if (command) { void (command.do === 'move' ? walk(command) : act(command)); return; }
     // The skill stays in hand: the player sees why this target will not do and can take another.
     audio.play('denied');
     if (vain) void ask(vain).then(a => { if (a.why && !busy) explain(at, a.why); });
   };
   const hand = new Pointing(stage, scene, {
     has: at => onPage(at, view.radius), from: () => view.actors.find(a => a.id === view.choices?.actor)?.at ?? null, free: () => !busy, press, later: at => wish('field', () => press(at)),
-    who: (x, y) => { const id = overlay.at(x, y) ?? figures.at(x, y), a = typeof id === 'string' ? here().find(a => a.id === id) : undefined; return a?.at ?? null; },
+    who: (x, y) => {
+      const id = overlay.at(x, y) ?? figures.at(x, y), a = typeof id === 'string' ? here().find(a => a.id === id) : undefined;
+      // A friend is no aim while no skill is in hand, so it does not stand in the way of a hex one could walk to. An enemy always counts.
+      if (a?.side === 'warband' && !chosen) { const p = stage.pick(x, y, 0.1), at = p && hexAt(p.x, p.z); if (at && view.choices?.move.some(m => sameHex(m, at))) return null; }
+      return a?.at ?? null;
+    },
     over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => { hud.clear(x, y); const b = scene.getBoundingClientRect(); framing.turn(x - b.left, y - b.top); },
   }, signal);
 
@@ -202,6 +217,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     const c = view.choices, typed = e.key === '0' ? 10 : Number(e.key), skill = typed ? c?.skills[typed - 1] : undefined;
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
+    if (e.key === 'z' || e.key === 'Backspace') { takeBack(); e.preventDefault(); return; }
     if (e.key === 'h' && (busy || c?.canHold)) { wish('hold', () => void act({ do: 'hold' })); e.preventDefault(); return; }
     if (busy) return;
     if (hand.key(e.key, e.target === scene)) { /* The board took it. */ }

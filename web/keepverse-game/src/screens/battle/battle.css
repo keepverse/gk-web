@@ -59,6 +59,7 @@
 .mark-disc svg { width: 62%; height: 62%; }
 .mark-name { position: absolute; left: 2px; right: 2px; top: calc(var(--rem) * 4.7); font: 700 calc(var(--rem) * 1.02)/1 var(--type-display); } .mark.quick .mark-name { top: calc(var(--rem) * 4.05); }
 .mark kbd { position: absolute; left: 7px; top: 5px; font: 800 calc(var(--rem) * .82)/1 var(--type-text); color: var(--ink-soft); }
+.mark-reach { position: absolute; right: 5px; top: 4px; display: flex; align-items: center; gap: 2px; font: 800 calc(var(--rem) * .95)/1 var(--type-text); color: var(--ink); } .mark-reach svg { width: 1.15em; height: 1.15em; color: var(--ink-soft); } .mark.shut .mark-reach { display: none; } .mark-tip .mark-far { color: var(--gold-light); font-weight: 800; }
 .mark[aria-disabled=true] .mark-disc { filter: saturate(.55) brightness(.82); opacity: .8; } .mark[aria-disabled=true] .mark-name { color: #6b6072; } .mark.resting .mark-disc { filter: grayscale(1) brightness(.6); } .mark[aria-disabled=true]:hover { transform: translateY(calc(var(--rem) * .8)); }
 .mark.shut { order: 1; width: calc(var(--rem) * 2.5); height: calc(var(--rem) * 4.4); margin-left: calc(var(--rem) * -.2); } .mark.shut .mark-name, .mark.shut kbd { display: none; } .mark.shut .mark-disc { width: calc(var(--rem) * 2); height: calc(var(--rem) * 2); max-width: none; top: calc(var(--rem) * .5); filter: grayscale(.9) brightness(.9); opacity: .55; }
 .mark.kept .mark-back, .act.kept .sheet-under { background: var(--gold-light); } .kept { animation: kept .5s ease-in-out infinite alternate; } @keyframes kept { to { filter: drop-shadow(0 0 10px var(--gold-light)); } }
@@ -75,7 +76,7 @@
 .twists { position: relative; display: grid; gap: 4px; padding: 2px 0 0 1em; justify-items: start; } .twists li { position: relative; padding: .15em .9em .25em; font: 700 calc(var(--rem) * 1.15)/1.1 var(--type-display); color: var(--gold-light); background: var(--enemy-deep); clip-path: polygon(0 0, 100% 6%, 95% 50%, 100% 96%, 0 100%); pointer-events: auto; }
 .twists li span { display: none; font: 500 var(--type-small)/1.25 var(--type-text); color: var(--paper-light); max-width: 17em; } .twists li:hover span, .twists li:focus span { display: block; } .twists li:hover, .twists li:focus { clip-path: none; outline: none; }
 .choices { position: absolute; right: calc(var(--rem) * 1.2); bottom: calc(var(--rem) * 1.1); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--rem) * .55); }
-.choices .sheet-on { display: flex; align-items: center; gap: .5em; } .choices svg { width: 1.25em; height: 1.25em; --cut: var(--gold); }
+.choices [hidden] { display: none; } .choices .sheet-on { display: flex; align-items: center; gap: .5em; } .choices svg { width: 1.25em; height: 1.25em; --cut: var(--gold); }
 .choices .hold .sheet-on, .choices .flee .sheet-on { padding: .5em 1em .55em; font-size: calc(var(--rem) * 1.1); }
 .choices .flee .sheet-on { font-size: calc(var(--rem) * .98); padding: .4em .9em .45em; flex-wrap: wrap; justify-content: flex-end; max-width: calc(var(--rem) * 16); } .flee b { font: inherit; } .flee small { display: none; flex-basis: 100%; text-align: right; font: 700 var(--type-small)/1.2 var(--type-text); color: var(--enemy-deep); } .flee.asks small { display: block; } .flee[aria-disabled=true] b, .flee[aria-disabled=true] svg { opacity: .55; }
 

@@ -54,7 +54,8 @@ export class Overlay implements OverlayLayer {
     for (const [id, t] of this.#tags) {
       const plan = list.find(i => i.actor === id), strikes = plan?.skill && (plan.target || plan.marks.length > 0);
       // Whom it is aimed at is drawn on the page; here stands only what it will do.
-      t.plan.replaceChildren(...(strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
+      const main = strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : ''] : plan && (plan.leaves || plan.path.length || !plan.quick) ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = plan?.quick ? [svg(iconOf(plan.quick.skill))] : [];
+      t.plan.replaceChildren(...(plan?.quick?.first ? [...quick, ...main] : [...main, ...quick]));
       t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
     }
   }
@@ -116,9 +117,9 @@ export class Overlay implements OverlayLayer {
   hint(text: string | null, beside: string | null): void {
     this.#beside = beside;
     this.#hint.classList.toggle('on', !!text);
-    if (text) { this.#hint.replaceChildren(h('i', { style: `clip-path:${rim(text.length, 'torn')}` }), h('span', null, text)); this.#hint.dataset.at = beside ?? ''; this.#hintSize = { w: this.#hint.offsetWidth, h: this.#hint.offsetHeight }; this.#hintAt = 0; }
-    // Beside a button it has a place of its own; beside somebody one is looked for first.
-    this.#hint.style.visibility = beside === 'end' ? 'visible' : 'hidden';
+    if (text) { this.#hint.replaceChildren(h('i', { style: `clip-path:${rim(text.length, 'torn')}` }), h('span', null, text)); this.#hintSize = { w: this.#hint.offsetWidth, h: this.#hint.offsetHeight }; this.#hintAt = 0; }
+    // A place for it is looked for first.
+    this.#hint.style.visibility = 'hidden';
   }
 
   update(dt: number): void {
@@ -137,6 +138,8 @@ export class Overlay implements OverlayLayer {
       people.push({ x: foot.x, y: head.y, w: wide * 0.8, h: foot.y - head.y });
       if (this.#beside === id) beside = { x: foot.x, y: foot.y, wide, top: head.y };
     }
+    // About the buttons: above them, at the edge.
+    if (this.#beside === 'end') { const high = s.canvas.clientHeight; beside = { x: width - this.#hintSize.w / 2 - 12, y: high * 0.57, wide: 60, top: high * 0.57 }; }
     if (beside) this.#lay(beside, labels, people, width);
     // Only words over the heads can be longer than a hex; they make room for one another.
     const follow = 1 - Math.exp(-Math.max(dt, 0.001) * 16);

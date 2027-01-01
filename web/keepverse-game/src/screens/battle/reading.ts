@@ -22,8 +22,10 @@ export function marksOf(view: BattleView, chosen: SkillChoice | null, cursor: He
 
 function planOf(i: IntentView, actors: readonly ActorView[], me: string, moving: Hex | null): Plan[] {
   const who = actors.find(a => a.id === i.actor), target = actors.find(a => a.id === i.target);
-  if (!who || (!i.path.length && !target)) return [];
-  return [{ actor: i.actor, kind: bodyOf(who), path: [who.at, ...i.path], target: target ? (target.id === me && moving ? moving : target.at) : null, sure: i.sure }];
+  // A quick skill that carries its owner is a part of the way; the port gives its steps apart.
+  const steps = i.quick && ['go', 'leap'].includes(skillArtOf(i.quick.skill, []).form) ? i.quick.hexes : [], path = i.quick?.first ? [...steps, ...i.path] : [...i.path, ...steps];
+  if (!who || (!path.length && !target)) return [];
+  return [{ actor: i.actor, kind: bodyOf(who), path: [who.at, ...path], target: target ? (target.id === me && moving ? moving : target.at) : null, sure: i.sure }];
 }
 
 function blowOf(command: Extract<BattleCommand, { do: 'skill' }>, me: ActorView, actors: readonly ActorView[], skill: SkillChoice | null, preview: BattlePreview): Partial<Marks> {

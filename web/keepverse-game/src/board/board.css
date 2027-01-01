@@ -38,7 +38,6 @@
 
 .hint { position: absolute; left: 0; top: 0; width: max-content; max-width: calc(var(--rem) * 19); padding: .5em 1.1em .65em; font-weight: 800; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .25s; z-index: 940; filter: drop-shadow(0 2px 0 var(--gold-deep)) drop-shadow(0 7px 9px rgba(10,6,20,.5)); }
 .hint.on { opacity: 1; } .hint i { position: absolute; inset: 0; background: var(--grain), var(--paper-light); } .hint span { position: relative; }
-.hint[data-at=end] { left: auto; top: auto; right: calc(var(--rem) * 1.4); bottom: calc(var(--rem) * 8.4); transform: none !important; }
 
 .slip { position: absolute; left: 0; top: 0; filter: drop-shadow(0 2px 0 var(--paper-dark)) drop-shadow(0 8px 10px rgba(10,6,20,.5)); animation: slip .16s ease-out; }
 .slip > i { position: absolute; inset: 0; background: var(--grain), var(--paper-light); }
