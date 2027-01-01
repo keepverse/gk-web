@@ -56,6 +56,15 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
+  // The whole field lies between the line of turns and the cards, whatever its size and that of the letters.
+  const ruler = h('i', { style: 'position:absolute;height:var(--rem)' });
+  root.append(ruler);
+  const fit = () => {
+    const rem = ruler.getBoundingClientRect().height, high = Math.max(1, root.clientHeight), line = rem * 5.1, hand = high - rem * 7.1, half = 1.5 * view.radius + 1;
+    overlay.under(line); stage.frame({ far: -half, near: half, top: line / high, bottom: hand / high }, 0.95);
+  }, watch = new ResizeObserver(fit);
+  watch.observe(root);
+  onLeave(() => watch.disconnect());
 
   // ---- the player's choice
   let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
