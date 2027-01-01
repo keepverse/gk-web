@@ -75,6 +75,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     crew.hidden = !theirs.length;
     crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2)))] : []));
     points.replaceChildren(h('span', null, view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : ''), ...(spent() ? [reset] : []));
+    points.classList.toggle('still', !view.hero.points);
     seals.replaceChildren(...view.attributes.map(a => {
       // What one more step, or a few, would open: the reason to branch out.
       const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.id && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
@@ -148,7 +149,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
     const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? attributeDisc(attribute.id) : disc('#8d7350', svg(lock));
     const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : a.on === 'slot' && a.slot === 'Weapon' ? item.name : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
-    const top = () => head(mark, title, attribute && view.hero.points ? say('hero.forGood') : null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
+    const top = () => head(mark, title, null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
     const answer = ask(a);
     if (!answer) { write(top(), ...under); return; }
     void answer.then(c => {

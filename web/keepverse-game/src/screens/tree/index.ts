@@ -69,6 +69,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     h('b', null, n.name), h('span', { class: 'pips' }, ...Array.from({ length: n.need }, (_, i) => h('i', { class: i < n.have ? 'on' : '' }))), h('span', null, say('tree.score', { have: Math.min(n.have, n.need), need: n.need })))));
   const inHand = (have: number, need: number) => (have >= need ? ' enough' : '');
 
+  /** Reached, needs met, and a node in hand. Anything else can only be planned. */
+  const mayOpen = (n: TreeNode) => n.state === 'open' && view.points > 0;
   /** Everything about the pointed node, in the same corner every time. */
   const tell = async (): Promise<void> => {
     const n = paths.nodes.get(current)!, turn = ++asked, answer = n.state === 'owned' ? null : await ask(n.id);
@@ -76,7 +78,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const where = arms(n).map(nameOf).filter(Boolean), way = n.state === 'owned' ? [] : paths.way(n.id), needs = needsOfAll(way.map(id => paths.nodes.get(id)!), self.attributes), aimed = goals.includes(n.id);
     const changes = Array.isArray(answer) ? (answer as readonly ChangeView[]) : [], worth = changes.filter(c => c.after !== n.text), refused = typeof answer === 'string' ? answer : null;
     const shown = worth.slice(0, 4);
-    const go = n.state === 'owned' ? null : sheet({ tag: 'button', seed: 3, corner: 9, className: `act${n.state === 'open' && !refused ? '' : ' quiet'}` }, say(n.state === 'open' && !refused ? 'tree.open' : aimed ? 'tree.forget' : 'tree.aim'));
+    const go = n.state === 'owned' ? null : sheet({ tag: 'button', seed: 3, corner: 9, className: `act${mayOpen(n) ? '' : ' quiet'}` }, say(mayOpen(n) ? 'tree.open' : aimed ? 'tree.forget' : 'tree.aim'));
     go?.addEventListener('click', () => void choose(n.id));
     const paper = sheet({ seed: 21, kind: 'torn' },
       h('header', null, mini(n.id, ` big ${n.state}`), h('div', null, h('h2', null, n.name), where.length ? h('p', { class: 'where' }, ...where.flatMap((w, i) => [i ? ' + ' : null, h('b', { style: `color:${attributeArtOf(arms(n)[i]!).deep}` }, w)])) : null)),
@@ -146,7 +148,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (busy) return;
     const n = paths.nodes.get(id)!;
     if (n.state === 'owned') { sound.play('hover'); return; }
-    if (n.state === 'closed' || typeof (await ask(id)) === 'string') {
+    if (!mayOpen(n)) {
       const at = goals.indexOf(id);
       if (at < 0) { goals.push(id); sound.play('thread'); } else { goals.splice(at, 1); sound.play('rustle'); }
       refresh();

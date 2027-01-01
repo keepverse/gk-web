@@ -111,7 +111,6 @@ export const en = {
   'hero.wear': 'Wear {name}',
   'hero.takeOff': 'Take off {name}',
   'hero.raise': 'Raise {name} to {n}',
-  'hero.forGood': 'for good',
   'hero.reset': 'Take the points back',
   'hero.same': 'Changes nothing for you now',
   'hero.opens': 'opens',
