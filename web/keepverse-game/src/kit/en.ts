@@ -15,9 +15,14 @@ export const en = {
   'creation.title': 'Who takes the contract?',
   'creation.begin': 'Sign the book',
 
-  'camp.contracts': 'Read the contracts',
-  'camp.hero': 'Look at your hero',
-  'camp.tree': 'Look at the tree',
+  'camp.contracts': 'Contracts',
+  'camp.hero': 'Hero and gear',
+  'camp.tree': 'The tree',
+  'camp.title': 'Close the book',
+  'camp.scene': 'The camp. Arrow keys look around, Enter goes there.',
+  'camp.points': '{n} to spend',
+  'camp.nodes': '{n} to open',
+  'camp.xp': '{now} of {next} experience',
 
   'contracts.title': 'Three contracts',
   'contracts.take': 'Take this contract',

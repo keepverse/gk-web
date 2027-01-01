@@ -16,6 +16,9 @@
       "path": "../../../src/kit"
     },
     {
+      "path": "../../../src/stage"
+    },
+    {
       "path": "../../../src/art"
     }
   ]

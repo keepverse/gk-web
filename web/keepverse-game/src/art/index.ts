@@ -1,3 +1,4 @@
+export * from './camp.ts';
 export * from './draw.ts';
 export * from './effects.ts';
 export * from './figures.ts';

@@ -1,4 +1,4 @@
-import { cuts, dot, flat, line, part, picture, shape, type Inks } from '../draw.ts';
+import { cuts, flat, line, part, picture, shape, type Inks } from '../draw.ts';
 
 const ray = (i: number, of: number, r1: number, r2: number, w: number) => { const a = (i / of) * 6.283, p = (q: number, r: number) => `${Math.round(200 + Math.cos(q) * r)} ${Math.round(116 + Math.sin(q) * r)}`; return `M${p(a - w, r1)}L${p(a, r2)}L${p(a + w, r1)}Z`; };
 

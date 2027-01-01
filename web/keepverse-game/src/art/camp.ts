@@ -1,0 +1,95 @@
+import { cuts, dot, flat, line, part, picture, shape } from './draw.ts';
+import { figureOf, inksOf } from './figures.ts';
+
+/** Everything that stands in the camp. Each function is one picture; the camp screen says where it goes. */
+type Dice = () => number;
+const ink = '#1b1830', paper = '#fbf1da', wood = '#8a5a32', bark = '#5b3b33', gold = '#e6ab2f', teal = '#1f8c7c', deep = '#0e4c4b', red = '#b22f4d';
+const r = Math.round;
+
+/** The evening behind the camp: an arched sheet, last light low, first stars high. */
+export function dusk(dice: Dice): string {
+  const stars = Array.from({ length: 46 }, () => { const y = 16 + dice() * dice() * 190; return dot(r(20 + dice() * 760), r(y), +(0.7 + dice() * 1.5).toFixed(1), '#fff3cf'); }).join('');
+  const bands = ['#26255a', '#3a3272', '#5b4184', '#8a4f88', '#c0637c', '#e88a62', '#ffbe6e'];
+  let out = '<defs><clipPath id="arch"><path d="M10 360L10 92C110 30 250 8 400 8C550 8 690 30 790 92L790 360Z"/></clipPath></defs><g clip-path="url(#arch)">' + flat('M0 0L800 0L800 360L0 360Z', bands[0]!);
+  bands.slice(1).forEach((b, i) => { const y = 92 + i * 34; out += flat(`M0 ${y}C130 ${y - 24} 220 ${y + 18} 380 ${y}S660 ${y - 20} 800 ${y + 6}L800 360L0 360Z`, b) + cuts([30 + i * 9, y + 6, 120, y + 2], [690, y + 4, 780, y + 8], 6, 1.7, bands[i]!, 3); });
+  return picture(800, 360, `${out + stars}</g>`, line('M10 360L10 92C110 30 250 8 400 8C550 8 690 30 790 92L790 360', gold, 4));
+}
+
+/** Grass as one big sheet lying on the page, with the trodden place around the fire cut out of lighter paper. */
+export function meadow(dice: Dice): string {
+  const n = 46, rim = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = 1 - dice() * 0.05 - (i % 2) * 0.02; return `${i ? 'L' : 'M'}${r(500 + Math.cos(a) * 490 * k)} ${r(310 + Math.sin(a) * 300 * k)}`; }).join('') + 'Z';
+  let tufts = '';
+  for (let i = 0; i < 150; i++) { const a = dice() * 6.283, k = 0.42 + dice() * 0.52, x = 500 + Math.cos(a) * 470 * k, y = 310 + Math.sin(a) * 285 * k; tufts += cuts([x - 8, y - 8, x - 2, y + 4], [x + 8, y - 9, x + 2, y + 4], 3, 1.9, dice() < 0.5 ? '#3f6a45' : '#86a25a'); }
+  return picture(1000, 620, shape(rim, '#5c8250', 5, '#2f4d3a'), tufts);
+}
+export function clearing(dice: Dice): string {
+  const n = 30, rim = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = 1 - dice() * 0.1; return `${i ? 'L' : 'M'}${r(400 + Math.cos(a) * 390 * k)} ${r(210 + Math.sin(a) * 200 * k)}`; }).join('') + 'Z';
+  let marks = '';
+  for (let i = 0; i < 34; i++) { const a = dice() * 6.283, k = Math.sqrt(dice()) * 0.86, x = r(400 + Math.cos(a) * 370 * k), y = r(210 + Math.sin(a) * 185 * k); marks += i % 3 ? line(`M${x} ${y}q12 -5 26 0`, '#a47c50', 3) : shape(`M${x - 7} ${y}C${x - 6} ${y - 7} ${x + 6} ${y - 8} ${x + 9} ${y}C${x + 6} ${y + 4} ${x - 4} ${y + 4} ${x - 7} ${y}Z`, '#b9a98c', 2.5, '#6b5643'); }
+  return picture(800, 420, shape(rim, '#d0a873', 5, '#7d5b3c'), marks, `<ellipse cx="400" cy="226" rx="104" ry="52" fill="#3a2530"/>`);
+}
+
+export const tent = () => picture(640, 560,
+  part('back', [320, 560], -2, shape('M316 54L330 54L330 30L316 30Z', wood, 5), shape('M328 26C360 10 384 40 424 20L408 46L426 70C388 78 364 54 328 66Z', red, 5), cuts([340, 34, 400, 40], [342, 54, 396, 62], 2, 3, '#5c1230')),
+  part('inside', [320, 560], -1, flat('M320 70L470 556L170 556Z', '#ffb65a'), flat('M320 190L404 556L236 556Z', '#ffe0a0'), cuts([250, 330, 220, 540], [390, 330, 420, 540], 6, 6, '#e58a3a'), shape('M262 548C262 516 288 502 322 502C356 502 380 516 380 548Z', '#7a3a3a', 5), line('M276 528C300 516 340 516 368 528', '#c98a5a', 5)),
+  part('front', [320, 560], 1,
+    shape('M322 48C280 190 150 420 20 540L60 556L226 556C250 400 288 220 322 48Z', paper), flat('M322 48C300 160 236 340 168 556L226 556C250 400 288 220 322 48Z', teal), flat('M322 48C272 196 160 400 60 556L20 540C150 420 280 190 322 48Z', teal), flat('M322 48C280 190 170 398 84 520L108 556L128 556C200 400 290 190 322 48Z', paper),
+    shape('M322 48C364 190 494 420 620 540L580 556L414 556C392 400 356 220 322 48Z', '#cfc4b8'), flat('M322 48C344 160 408 340 474 556L414 556C392 400 356 220 322 48Z', deep), flat('M322 48C372 196 482 400 580 556L620 540C494 420 364 190 322 48Z', deep),
+    line('M322 48C280 190 150 420 20 540L60 556L226 556C250 400 288 220 322 48C364 190 494 420 620 540L580 556L414 556C392 400 356 220 322 48', ink, 6),
+    cuts([276, 200, 92, 500], [300, 220, 200, 540], 6, 4.5, ink, 8), cuts([344, 220, 440, 540], [368, 200, 556, 506], 6, 4.5, ink, -8),
+    shape('M226 556C250 400 288 220 322 48C312 250 300 400 262 470C252 500 246 530 226 556Z', '#e9d6b0', 5), shape('M226 420L262 452L256 474L220 440Z', gold, 4), shape('M52 530L24 560M600 530L628 560', wood, 8)));
+
+/** An old tree with a wide crown. Its lights are separate, so that they can be lit one by one. */
+export function oldTree(dice: Dice): string {
+  const mass = (x: number, y: number, rx: number, ry: number, fill: string, light: string) => {
+    const n = 15, at = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = 0.9 + dice() * 0.16; return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k] as const; });
+    let d = `M${r(at[0]![0])} ${r(at[0]![1])}`;
+    at.forEach(([px, py], i) => { const [qx, qy] = at[(i + 1) % n]!, mx = (px + qx) / 2 - x, my = (py + qy) / 2 - y; d += `Q${r(x + mx * 1.28)} ${r(y + my * 1.28)} ${r(qx)} ${r(qy)}`; });
+    return shape(`${d}Z`, fill, 5) + cuts([x - rx * 0.6, y - ry * 0.5, x - rx * 0.8, y + ry * 0.3], [x + rx * 0.3, y - ry * 0.75, x + rx * 0.1, y - ry * 0.1], 7, 4.5, light, 12);
+  };
+  return picture(800, 900,
+    part('far', [400, 900], -3, mass(210, 360, 180, 150, '#1e4f55', '#3f8277'), mass(600, 350, 180, 150, '#1e4f55', '#3f8277'), mass(400, 200, 220, 160, '#1e4f55', '#3f8277')),
+    part('trunk', [400, 900], 0,
+      shape('M300 896C350 850 356 760 340 660C320 580 250 540 190 480L214 460C280 500 340 520 366 560C372 500 350 430 352 380L392 376C394 440 404 500 418 548C446 500 520 470 580 420L604 444C550 500 480 560 458 640C440 740 450 840 520 896C480 884 452 880 430 896C400 876 372 884 350 898C332 888 316 890 300 896Z', bark),
+      flat('M418 548C446 500 520 470 580 420L604 444C550 500 480 560 458 640C440 740 450 840 520 896C480 884 452 880 430 896C410 800 414 640 418 548Z', '#3a2530'), cuts([364, 600, 352, 860], [410, 590, 410, 870], 4, 5, ink, 8), cuts([212, 478, 330, 600], [230, 474, 350, 580], 2, 4, ink),
+      shape('M378 690C366 712 372 744 392 752C410 742 414 708 402 690C394 682 384 682 378 690Z', ink, 4)),
+    part('near', [400, 900], 2, mass(160, 300, 130, 96, '#2f7467', '#7cb58d'), mass(640, 290, 132, 98, '#286259', '#62a184'), mass(330, 150, 170, 104, '#348070', '#8cc294'), mass(520, 170, 130, 92, '#2c6b60', '#6fae8a')));
+}
+
+/** One light in the tree: `lit` for a path taken, otherwise a closed bud. */
+export const lantern = (lit: boolean) => lit
+  ? picture(90, 130, line('M45 2L45 22', ink, 5), shape('M28 20L62 20L68 34L22 34Z', '#7a4a2a', 5), shape('M20 34L70 34L78 96L12 96Z', '#ffcf5e', 5), flat('M45 42C58 62 60 78 45 92C30 78 34 62 45 42Z', '#fff8dc'), line('M34 36L30 94M56 36L60 94', '#b06a1c', 4), shape('M8 94L82 94L74 108L16 108Z', '#7a4a2a', 5), line('M45 108L45 124', red, 6))
+  : picture(90, 130, line('M45 2L45 26', ink, 5), shape('M45 24C70 42 72 78 45 104C18 78 20 42 45 24Z', '#6f9c7c', 6), cuts([38, 44, 36, 86], [54, 44, 54, 86], 3, 3, '#2c5f55'));
+
+/** The notice board. Notices are pinned to it as cards of their own. */
+export const board = () => picture(620, 640,
+  part('posts', [310, 640], -1, shape('M84 60L120 60L124 636L78 636Z', wood), shape('M500 60L536 60L542 636L496 636Z', wood), cuts([92, 470, 90, 620], [110, 470, 112, 624], 3, 4, ink), cuts([508, 470, 506, 620], [528, 470, 530, 624], 3, 4, ink), shape('M60 636C66 606 90 612 98 596C112 612 138 608 144 636ZM476 636C484 604 506 614 516 598C532 612 556 610 562 636Z', '#3f6a45', 5)),
+  part('planks', [310, 640], 0, ...[0, 1, 2, 3].map(i => shape(`M${44 + (i % 2) * 8} ${118 + i * 86}L${574 - (i % 2) * 6} ${114 + i * 86}L${578 - (i % 3) * 7} ${198 + i * 86}L${40 + (i % 3) * 7} ${202 + i * 86}Z`, ['#a8713f', '#96623a', '#a26c3d', '#8b5934'][i]!, 5) + cuts([70, 136 + i * 86, 250, 136 + i * 86], [330, 180 + i * 86, 540, 178 + i * 86], 4, 3, '#5e3a25', 4)), ...[0, 1, 2, 3].map(i => dot(62, 158 + i * 86, 6, ink) + dot(556, 156 + i * 86, 6, ink))),
+  part('roof', [310, 640], 3, shape('M310 6L612 104L596 132L310 52L24 132L8 104Z', red), flat('M310 6L612 104L596 132L310 52Z', '#7c1f3c'), ...[0, 1, 2, 3, 4].map(i => line(`M${60 + i * 50} ${92 - i * 16}L${70 + i * 48} ${116 - i * 14}M${560 - i * 50} ${92 - i * 16}L${550 - i * 48} ${116 - i * 14}`, ink, 4)), line('M8 104L310 6L612 104L596 132L310 52L24 132Z', ink, 6), shape('M310 -14L326 14L310 40L294 14Z', gold, 5)));
+
+/** A notice small enough for the board, with the first foe on it and a seal in the ink of its offer. */
+export function notice(kind: string, seal: string, seed: number): string {
+  const who = figureOf(kind).draw(inksOf('enemy')).replace(/data-part="[^"]*"/g, '').replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="-30 -40 480 470" x="16" y="44" width="128" height="124"'), k = seed * 3;
+  return picture(160, 220, shape(`M6 ${8 + k}L60 4L112 9L154 5L157 120L152 214L${96 - k} 209L40 217L5 211L9 100Z`, paper, 4), flat('M16 44L144 44L144 168L16 168Z', '#d8a07c'), flat('M16 128L144 120L144 168L16 168Z', '#8a5b6e'), who, line('M30 24L130 24', ink, 7), line('M30 184L100 184M30 198L84 198', '#8a7a78', 5), shape('M108 176C118 166 140 168 146 180C152 196 142 210 128 210C112 210 102 192 108 176Z', seal, 4), shape('M80 -6L90 4L82 18L72 8Z', '#c3ccd2', 4));
+}
+
+export const chest = (lining: string) => picture(420, 340,
+  part('lid', [210, 170], -2, shape('M44 176C40 90 60 34 84 20L336 20C362 34 382 90 376 176Z', '#6d4128'), shape('M70 164C68 100 82 56 100 44L320 44C340 56 354 100 350 164Z', lining, 5), cuts([110, 60, 92, 150], [310, 60, 328, 150], 9, 5, ink, 0), line('M210 20L210 46', gold, 16)),
+  part('goods', [210, 200], -1, shape('M70 196C86 150 120 166 138 140C160 116 190 150 212 128C240 104 262 150 290 138C316 130 344 158 352 198Z', gold, 5), dot(132, 168, 15, '#ffe08a'), dot(250, 156, 17, '#ffe08a'), dot(306, 174, 13, '#ffe08a'), shape('M168 190L176 92L190 78L202 94L204 190Z', '#c3ccd2', 5), shape('M156 142L216 138L218 152L158 156Z', wood, 5)),
+  part('box', [210, 330], 1, shape('M30 176L390 176L376 330L44 330Z', wood), flat('M210 176L390 176L376 330L210 330Z', '#6d4128'), cuts([60, 200, 64, 316], [360, 200, 352, 316], 11, 4.5, ink), shape('M30 168L390 168L388 196L32 196Z', gold, 5), shape('M80 196L112 196L116 330L88 330ZM308 196L340 196L332 330L304 330Z', gold, 5), shape('M182 180L238 180L234 236L210 252L186 236Z', '#c3ccd2', 5), flat('M204 202C204 194 216 194 216 202L220 224L200 224Z', ink)));
+
+/** A stand for what the hero wears, with room for three cloths. */
+export const rack = () => picture(460, 520, shape('M218 40L242 40L248 500L212 500Z', wood), shape('M150 516L214 470L246 470L310 516L270 516L230 496L190 516Z', '#6d4128'), shape('M26 84L434 76L436 100L26 108Z', wood), cuts([222, 130, 220, 460], [236, 130, 240, 460], 3, 4, ink), cuts([50, 90, 190, 88], [260, 96, 420, 92], 3, 3, ink), dot(26, 96, 15, gold), dot(434, 88, 15, gold), shape('M230 6L246 30L230 50L214 30Z', gold, 5));
+/** A cloth with the emblem of an item; `mark` is its icon, drawn in the ink given. */
+export const cloth = (mark: string | null, fill: string, edge: string, inkHere: string) => picture(130, 210,
+  shape('M14 8L116 8L120 168L66 202L10 168Z', fill, 5), line('M24 20L106 20L109 162L66 188L21 162Z', edge, 4), ...[26, 62, 98].map(x => shape(`M${x - 7} -4L${x + 7} -4L${x + 7} 18L${x - 7} 18Z`, '#6d4128', 4)),
+  mark ? mark.replace('<svg', `<svg x="31" y="48" width="70" height="92" color="${inkHere}" style="--cut:${fill}"`).replaceAll('currentColor', inkHere).replaceAll('var(--cut, #fdf5e3)', fill) : cuts([44, 70, 44, 130], [88, 70, 88, 130], 4, 2.6, edge));
+
+export const logs = () => picture(360, 130, shape('M24 96L286 40L300 66L40 124Z', '#6d4128'), shape('M336 96L74 40L60 66L320 124Z', wood), cuts([70, 66, 180, 88], [66, 78, 176, 102], 3, 4, ink), cuts([180, 74, 290, 54], [190, 90, 292, 66], 3, 4, ink), `<ellipse cx="327" cy="110" rx="12" ry="17" fill="#d9a468" stroke="${ink}" stroke-width="5"/><ellipse cx="33" cy="110" rx="12" ry="17" fill="#d9a468" stroke="${ink}" stroke-width="5"/>`, line('M150 60L210 78M130 92L190 74', '#ff8a2b', 6));
+export const seat = () => picture(300, 110, shape('M30 20L262 14C286 18 290 92 264 98L32 104C8 92 8 30 30 20Z', bark), cuts([50, 34, 130, 32], [56, 88, 140, 86], 5, 4.5, ink), cuts([160, 32, 236, 30], [150, 86, 240, 84], 5, 4.5, ink), `<ellipse cx="264" cy="56" rx="22" ry="42" fill="#d9a468" stroke="${ink}" stroke-width="5"/><ellipse cx="264" cy="56" rx="11" ry="22" fill="none" stroke="${wood}" stroke-width="4"/>`);
+export const boulder = (dice: Dice) => { const k = dice() * 16; return picture(200, 120, shape(`M8 118L22 ${60 - k / 2}L64 ${22 + k}L126 14L176 56L194 118Z`, '#7f8396', 6), flat(`M126 14L176 56L194 118L116 118L130 66Z`, '#4f546a'), cuts([40, 66, 40, 112], [104, 44, 104, 110], 5, 3.5, ink)); };
+export const signpost = () => picture(330, 430, shape('M132 20L160 20L166 424L126 424Z', wood), cuts([138, 190, 136, 410], [152, 190, 156, 410], 3, 4, ink), shape('M52 66L246 54L312 96L250 146L56 150L74 108Z', paper), flat('M68 132L250 128L292 102L250 146L56 150Z', '#cfb78c'), line('M104 102L222 98M196 78L228 98L200 120', red, 11), shape('M110 426C112 396 134 404 144 386C158 402 186 398 190 426Z', '#3f6a45', 5), shape('M146 -4L160 14L146 30L132 14Z', gold, 5));
+export const pennon = (i: number) => { const [fill, dark] = [[teal, deep], [gold, '#8f5b0e'], [red, '#5c1230'], [paper, '#b99c62']][i % 4]!; return picture(90, 120, shape('M8 6L82 6L74 64L45 114L16 64Z', fill!, 5), flat('M45 6L82 6L74 64L45 114Z', dark!), cuts([22, 20, 30, 74], [38, 20, 40, 92], 3, 2.6, dark!)); };
+export const crow = () => picture(150, 120, part('tail', [60, 70], -1, shape('M70 66L6 92L14 106L40 102L84 84Z', ink, 4)), part('body', [80, 100], 0, shape('M40 78C52 40 86 26 112 32C134 38 138 56 124 76C106 98 62 102 40 78Z', '#2b2748', 5), cuts([58, 64, 92, 88], [84, 46, 116, 70], 4, 3, '#6a64a0'), line('M82 94L80 116M98 92L100 116', ink, 5)), part('head', [112, 40], 1, shape('M98 36C98 14 126 8 136 24L150 34L134 40C126 52 100 52 98 36Z', '#2b2748', 5), dot(124, 27, 4, gold)));
+/** A point not yet spent. */
+export const spark = () => picture(120, 120, shape('M60 4L74 46L116 60L74 74L60 116L46 74L4 60L46 46Z', '#ffe08a', 5, '#8f5b0e'), flat('M60 22L69 51L98 60L69 69L60 98Z', '#fffbe8'));
