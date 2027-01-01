@@ -1,7 +1,12 @@
-import { cuts, dot, flat, line, part, picture, shape, type Inks } from '../draw.ts';
+import { cuts, dot, flat, inHand, line, part, picture, shape, type Inks } from '../draw.ts';
+import type { Grip } from '../figures.ts';
+import { hookAxe } from '../items/weapons.ts';
 
-/** The player's hero: a hooded warden with a hook-axe and a long cloak. */
-export const hero = (c: Inks) => picture(420, 520,
+/** How each kind of weapon leans in the fist. */
+const lean: Record<Grip, string> = { axe: 'rotate(33) scale(.95)', staff: 'rotate(13) scale(.9)', bow: 'translate(8 2) rotate(15) scale(.84)' };
+
+/** The player's hero: a hooded warden with a long cloak. */
+export const hero = (c: Inks, grip: Grip = 'axe') => picture(420, 520,
   part('cape', [214, 170], -2,
     shape('M206 140C158 148 122 196 106 262C92 326 62 372 18 408C52 404 70 418 78 446C100 428 122 438 134 474C156 450 184 452 200 484C214 462 230 458 246 466C262 380 262 250 242 150Z', c.cloth),
     flat('M18 408C52 404 70 418 78 446C100 428 122 438 134 474C156 450 184 452 200 484C214 462 230 458 246 466L249 442C230 436 214 440 202 458C184 428 158 428 138 446C124 414 102 406 84 420C74 398 58 392 38 392Z', c.gold),
@@ -30,12 +35,7 @@ export const hero = (c: Inks) => picture(420, 520,
     line('M232 78C226 90 222 104 224 120C226 146 238 166 254 176', c.gold, 8),
     cuts([196, 62, 180, 160], [222, 50, 212, 178], 5, 4.5, c.deep, 16), cuts([150, 34, 214, 26], [158, 42, 206, 38], 2, 3, c.paper),
     shape('M178 168C206 188 246 190 276 170L284 192C252 214 200 212 172 192Z', c.gold, 5), cuts([190, 184, 196, 200], [264, 184, 262, 198], 7, 2, c.ink)),
-  part('arm', [240, 208], 2, '<g transform="translate(8 6) rotate(15 296 256)">',
-    shape('M226 400L238 404L366 92L352 86Z', c.wood), line('M244 366L256 370M258 332L270 336M314 198L326 202', c.gold, 7),
-    shape('M334 96C352 44 404 40 418 100C424 138 408 176 384 194C388 158 374 134 340 132Z', c.metal),
-    flat('M384 194C388 158 374 134 340 132L346 118C388 116 406 148 402 178C398 184 392 190 384 194Z', c.metalDeep),
-    shape('M344 102C308 82 278 96 268 136C292 118 314 122 332 132Z', c.metal), cuts([366, 62, 372, 112], [404, 84, 392, 130], 4, 3, c.metalDeep),
-    dot(350, 112, 7, c.gold), '</g>',
+  part('arm', [240, 208], 2, `<g transform="translate(296 256) ${lean[grip]}">${inHand(hookAxe(c).join(''))}</g>`,
     shape('M216 192C232 176 262 182 268 206L306 248C318 262 308 284 290 280L236 250C216 238 208 212 216 192Z', c.cloth),
     cuts([232, 200, 276, 250], [224, 216, 262, 256], 3, 4, c.deep),
     shape('M268 236L300 226L322 250C326 274 306 292 286 286L264 268Z', c.wood, 5), cuts([276, 246, 306, 242], [280, 272, 312, 264], 3, 2.5, c.ink)),

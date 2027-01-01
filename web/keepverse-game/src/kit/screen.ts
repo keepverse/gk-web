@@ -1,6 +1,7 @@
 import type { GameClient, Place } from '#port';
 import { Synth } from './audio.ts';
 import base from './base.css?inline';
+import changes from './changes.css?inline';
 import { h } from './dom.ts';
 import { loadFonts } from './fonts.ts';
 import spread from './spread.css?inline';
@@ -46,7 +47,7 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
     const say = speaker(settings.locale);
     const host = h('div', { style: 'width:100%;height:100%' });
     const shade = host.attachShadow({ mode: 'open' });
-    const style = h('style', null, base, spread, css);
+    const style = h('style', null, base, spread, changes, css);
     element.append(host);
 
     let leave: AbortController;
