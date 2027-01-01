@@ -64,13 +64,13 @@ const mounted: People['fights'] = {
   staff: { ready: { lean: 8, arm: 24, head: 9, tail: 12, reach: -0.24 }, aim: { lean: 6, arm: 18, head: 7, tail: 10, reach: -0.14 }, loose: { lean: -5, arm: -60, head: -8, rider: -5, tail: -20, reach: 0.18 }, strike: { lean: -7, arm: -68, head: -12, rider: -7, tail: -28, reach: 0.46 }, cast: { lean: -4, arm: -44, head: -6, rider: -4, tail: -12, reach: 0.1 }, guard: { lean: 4, head: 6, arm: -5 } },
 };
 /** One body for each people. `draw` takes the weapon in hand, `null` for empty hands, and nothing at all for the weapon a
- *  people is born with; one that has none holds its `usual` one. `own` is how it fights with what it was born with. */
-interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; usual?: string; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number }
+ *  people is born with. `own` is how it fights with that; one that has none fights with its fists. */
+interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number }
 const peoples: Record<string, People> = {
-  'species.korrin': { draw: w => korrin(w ?? null), size: 1.06, face: [148, 72, 220], usual: 'base.hook-axe', sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
-  'species.ashling': { draw: w => ashling(w ?? null), size: 0.94, face: [92, -22, 236], usual: 'base.ember-staff', sway: { cape: 4.5, hair: 3.4, head: 1.4, arm: 1.8, arm2: 1.5, lean: 1.3 } },
-  'species.fenner': { draw: w => fenner(w ?? null), size: 1, face: [112, 46, 256], usual: 'base.long-bow', sway: { tail: 5, gill: 4, head: 2, arm: 2, arm2: 2, lean: 1.2 } },
-  'species.spearman': { draw: spearman, size: 0.98, face: [96, 46, 220], sway: { ...sway, slung: 1.4, arm2: 1.5 }, wears: { pot: [182, 338, 0.72, 0.6], drum: [66, 300, 0.96, -2.6] }, own: { size: 0.8, poses: {
+  'species.korrin': { draw: w => korrin(w ?? null), size: 1.06, face: [148, 72, 220], sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
+  'species.ashling': { draw: w => ashling(w ?? null), size: 0.94, face: [92, -22, 236], sway: { cape: 4.5, hair: 3.4, head: 1.4, arm: 1.8, arm2: 1.5, lean: 1.3 } },
+  'species.fenner': { draw: w => fenner(w ?? null), size: 1, face: [112, 46, 256], sway: { tail: 5, gill: 4, head: 2, arm: 2, arm2: 2, lean: 1.2 } },
+  'species.spearman': { draw: spearman, size: 0.98, face: [96, 46, 220], sway: { ...sway, slung: 1.4, arm2: 1.5 }, wears: { pot: [182, 338, 0.72, 0.6], lens: [164, 386, 0.8, 0.8], drum: [66, 300, 0.96, -2.6] }, own: { size: 0.8, poses: {
     ready: { lean: 9, arm: 22, shield: 8, head: -6, reach: -0.16 }, strike: { lean: -16, arm: -66, shield: 14, head: 10, reach: 0.34 }, guard: { lean: -8, shield: -6 },
   } } },
   'species.bowman': { draw: bowman, size: 0.98, face: [92, 36, 230], sway: { ...sway, arm2: 1.5 }, wears: { pot: [180, 322, 0.72, 0.6] }, own: { size: 0.8, poses: {
@@ -103,7 +103,7 @@ export function figureOf(kind: string): FigureArt {
   if (!art) {
     const [who = '', weapon] = kind.split('+'), p = peoples[who];
     if (!p) throw new Error(`There is no figure for '${kind}'.`);
-    const held = heldOf(weapon ?? p.usual ?? ''), { own, hover = 0, wears = {} } = p, size = weapon === undefined && own ? own.size : p.size, more = { hover, sway: p.sway, wears };
+    const held = heldOf(weapon ?? ''), { own, hover = 0, wears = {} } = p, size = weapon === undefined && own ? own.size : p.size, more = { hover, sway: p.sway, wears };
     const way = held?.way ?? 'axe', poses = Object.fromEntries(Object.entries({ ...fights[way], ...p.fights?.[way] }).map(([name, pose]) => [name, p.leans ? { ...pose, lean: (pose.lean ?? 0) * p.leans } : pose]));
     art = held || !own ? figure(p.draw(held), size, p.face, poses, { ...more, bare: p.draw(null) }) : figure(p.draw(), size, p.face, own.poses, more);
     made.set(kind, art);
@@ -115,14 +115,18 @@ export const inksOf = (side: 'warband' | 'enemy'): Inks => (side === 'enemy' ? e
 const portraits = new Map<string, string>();
 /** The whole figure as an image address. */
 export const pictureOf = (kind: string, side: 'warband' | 'enemy'): string => portraitOf(kind, side, [-30, -70, 580]);
+/** A square out of a drawing, cut out with a rim, as an image address. */
+export function framed(drawing: string, [x, y, size]: readonly [number, number, number], rim: 'paper' | 'gold' | null = 'paper'): string {
+  const wide = size > 300 ? 560 : 240, seen = drawing.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${wide}" height="${wide}"`);
+  return `data:image/svg+xml,${encodeURIComponent(rim ? rimmed(seen, rim === 'gold' ? '#ffe08a' : '#fdf5e3', size > 300 ? 8 : 4, rim === 'gold' ? '#ffbe50' : undefined) : seen)}`;
+}
 /** The face of a figure as an image address, for anything that is not the 3D scene. */
 export function portraitOf(kind: string, side: 'warband' | 'enemy', box = figureOf(kind).face, rim: 'paper' | 'gold' | null = 'paper'): string {
   const key = `${side} ${kind} ${box} ${rim}`;
   let url = portraits.get(key);
   if (!url) {
-    const art = figureOf(kind), [x, y, size] = box;
-    const drawing = (box === art.face && art.bare ? art.bare : art.draw)(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`);
-    url = `data:image/svg+xml,${encodeURIComponent(rim ? rimmed(drawing, rim === 'gold' ? '#ffe08a' : '#fdf5e3', size > 300 ? 8 : 4, rim === 'gold' ? '#ffbe50' : undefined) : drawing)}`;
+    const art = figureOf(kind);
+    url = framed((box === art.face && art.bare ? art.bare : art.draw)(inksOf(side)), box, rim);
     portraits.set(key, url);
   }
   return url;

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Records the pages of a real server as the fixture, so that the client is always drawn with true content.
 
-    record.py URL SAVE            SAVE must stand before its rewards: a won contract whose find is not chosen yet.
+    record.py URL SAVE            SAVE must stand before its rewards: a won contract whose find is not chosen yet,
+                                  at level 3 or more, so that captains are on the board.
 
 It reads every page, takes the first find, and reads what follows. The result is src/fixture/recorded.json."""
 import json

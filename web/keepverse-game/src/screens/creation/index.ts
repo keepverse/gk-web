@@ -1,5 +1,5 @@
-import { attributeArtOf, blot, homeOf, iconOf, itemImage, numberIconOf, portraitOf, puff, star } from '#art';
-import { defineScreen, h, rim, sheet, svg } from '#kit';
+import { armed, attributeArtOf, blot, homeOf, iconOf, itemImage, numberIconOf, pictureOf, portraitOf, puff, star } from '#art';
+import { defineScreen, elementOf, h, rim, sheet, svg } from '#kit';
 import { Refused, type ContentId, type HeroDraft, type NumberView } from '#port';
 import { Stage, Vfx } from '#stage';
 import { MathUtils, Vector3 } from 'three';
@@ -77,8 +77,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     b.addEventListener('click', () => change({ ...draft, weapon: w.base }), { signal });
     return b;
   });
-  const persons = view.species.map(s => {
-    const b = h('button', { type: 'button', class: 'person', role: 'radio', style: `--home-pale:${homeOf(s.id).pale}` }, h('i', { style: `clip-path:${rim(s.name.length + 110, 'torn')}` }), h('em', null, s.name), h('span', { class: 'tip' }, s.gift));
+  // The fourth choice is none: then it fights with what its people is born with, which the card shows.
+  const born = h('img', { alt: '' }), blow = h('span', null), blowKind = h('span', null), bare = h('button', { type: 'button', class: 'arm bare', role: 'radio', style: '--tilt:1.1deg' }, h('i', { class: 'under', style: `clip-path:${rim(83, 'torn')}` }), h('i', { style: `clip-path:${rim(33)}` }),
+    h('span', { class: 'arm-art' }, born), h('span', { class: 'arm-on' }, h('b', null, say('creation.bare')), blow, blowKind));
+  weigh(bare, () => (draft.weapon === null ? null : { ...draft, weapon: null }));
+  bare.addEventListener('click', () => change({ ...draft, weapon: null }), { signal });
+  arms.push(bare);
+  const weaponOf = (i: number) => view.weapons[i]?.base ?? null, people = (id: ContentId) => view.species.find(s => s.id === id)!, strong = (d: HeroDraft, stack = d.stack) => people(d.species).bodies[stack] ?? 0;
+  const brings = view.species.map(() => h('b', null));
+  const persons = view.species.map((s, i) => {
+    const b = h('button', { type: 'button', class: 'person', role: 'radio', style: `--home-pale:${homeOf(s.id).pale}` }, h('i', { style: `clip-path:${rim(s.name.length + 110, 'torn')}` }), h('em', null, s.name), h('span', { class: 'tip' }, s.gift, brings[i]!));
     weigh(b, () => (s.id === draft.species ? null : { ...draft, species: s.id }));
     for (const on of ['pointerenter', 'focus']) b.addEventListener(on, () => { volvelle.eager = s.id; }, { signal });
     for (const off of ['pointerleave', 'blur']) b.addEventListener(off, () => { if (volvelle.eager === s.id) volvelle.eager = null; }, { signal });
@@ -92,7 +100,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
 
   // ---- who marches along: the same page tells of the chosen people and of the stack
   const mates = view.stacks.map((s, i) => {
-    const b = h('button', { type: 'button', class: 'mate', role: 'radio', 'aria-label': `${view.bodies} ${s.name}. ${s.text}` }, h('span', { class: 'mate-face', style: `clip-path:${rim(i + 130, 'cut', 9)}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' })), h('b', null, s.name));
+    const b = h('button', { type: 'button', class: 'mate', role: 'radio' }, h('span', { class: 'mate-face', style: `clip-path:${rim(i + 130, 'cut', 9)}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' })), h('u', null), h('b', null, s.name));
     weigh(b, () => (s.kind === draft.stack ? null : { ...draft, stack: s.kind }));
     for (const on of ['pointerenter', 'focus']) b.addEventListener(on, () => { told(s.kind); }, { signal });
     for (const off of ['pointerleave', 'blur']) b.addEventListener(off, () => { told(draft.stack); }, { signal });
@@ -100,7 +108,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     return b;
   });
   // Every text lies in the same place and only one can be seen, so the page never grows or shrinks.
-  const gifts = view.species.map(s => h('p', null, s.gift)), words = view.stacks.map(s => h('p', null, h('b', null, `${view.bodies} ${s.name}`), ` ${s.text}`)), troopNumbers = h('div', { class: 'troop-numbers' });
+  const gifts = view.species.map(s => h('p', null, s.gift)), words = view.stacks.map(s => h('p', null, h('b', null), ` ${s.text}`)), troopNumbers = h('div', { class: 'troop-numbers' });
   const told = (kind: ContentId) => words.forEach((w, i) => w.classList.toggle('told', view.stacks[i]!.kind === kind));
   const plinth = paper('plinth', 21, h('div', { class: 'gift' }, ...gifts),
     h('div', { class: 'troop' }, h('div', { class: 'mates', role: 'radiogroup', 'aria-label': say('creation.stack'), onkeydown: group('Left Right', () => mates) }, ...mates), h('div', { class: 'troop-on' }, h('div', { class: 'words' }, ...words), troopNumbers)));
@@ -224,7 +232,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
   /** What just changed rises from whom it changed. */
   const lift = (before: ReadonlyMap<string, NumberView>, now: readonly NumberView[]) => {
-    const moved = now.filter(n => before.get(n.id)?.value !== n.value).slice(0, 4), used = { hero: 0, troop: 0 };
+    const moved = now.filter(n => before.get(n.id)?.value !== n.value).sort((a, b) => Number(b.id === 'troop/bodies') - Number(a.id === 'troop/bodies')).slice(0, 4), used = { hero: 0, troop: 0 };
     for (const n of moved) {
       const who = n.id.startsWith('troop') ? 'troop' : 'hero', old = before.get(n.id), by = old ? Math.round((value(n) - value(old)) * 10) / 10 : value(n), i = used[who]++;
       const p = stage.project(volvelle.crown(who)), f = h('div', { class: `float${by < 0 ? ' down' : ''}` }, old ? `${by < 0 ? '\u2212' : '+'}${Math.abs(by)}` : '', h('small', null, old ? n.name.replace(/^.*: /, '') : `${n.name} ${say('creation.opens')}`));
@@ -237,10 +245,22 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const show = (before: HeroDraft | null) => {
     const used = worn(draft), rest = view.points - used;
     ideas.forEach((b, i) => b.setAttribute('aria-pressed', String(same(draft, view.presets[i]!.draft))));
-    arms.forEach((b, i) => { const on = view.weapons[i]!.base === draft.weapon; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    arms.forEach((b, i) => { const on = weaponOf(i) === draft.weapon; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
     persons.forEach((b, i) => { const on = view.species[i]!.id === draft.species; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
     mates.forEach((b, i) => { const on = view.stacks[i]!.kind === draft.stack; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
     gifts.forEach((g, i) => g.classList.toggle('told', view.species[i]!.id === draft.species)); told(draft.stack);
+    // Every warband is worth the same, so another hero brings other numbers.
+    const own = people(draft.species);
+    view.stacks.forEach((s, i) => {
+      const n = strong(draft, s.kind), count = mates[i]!.querySelector('u')!, was = count.textContent;
+      count.textContent = String(n); if (was && was !== String(n)) again(count, 'bump');
+      words[i]!.firstElementChild!.textContent = `${n} ${s.name}`; mates[i]!.setAttribute('aria-label', `${n} ${s.name}. ${s.text}`);
+    });
+    const marching = view.stacks.find(s => s.kind === draft.stack)!;
+    view.species.forEach((s, i) => { brings[i]!.textContent = say('creation.brings', { n: s.bodies[draft.stack] ?? 0, name: marching.name }); });
+    born.src = pictureOf(armed(own.id), 'warband');
+    blow.textContent = say(own.blow.range > 1 ? 'creation.blowFar' : 'creation.blowNear', { power: own.blow.power, range: own.blow.range });
+    blowKind.textContent = own.blow.tags.join(', '); blowKind.style.color = elementOf(own.blow.tags).deep;
     plinth.style.setProperty('--home-deep', homeOf(draft.species).deep);
     left.textContent = rest ? say('creation.left', { n: rest }) : say('creation.placed');
     coins.classList.toggle('spent', !rest);
@@ -268,7 +288,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     void count();
     if (next.species !== before.species && byHand) { volvelle.turned(next.species); sound.play('hover'); }
     else if (next.species !== before.species) { volvelle.choose(next.species); sound.play('unfold'); void stage.clock.wait(330).then(() => vfx.dust(volvelle.feet(draft.species)!.setY(0.2), 5, 1.1)); }
-    if (next.stack !== before.stack) { void volvelle.muster(next.stack, view.bodies); sound.play('rustle'); }
+    if (next.stack !== before.stack) { void volvelle.muster(next.stack); sound.play('rustle'); }
+    if (strong(next) !== strong(before)) { const more = strong(next) > strong(before); void stage.clock.wait(next.stack !== before.stack || byHand ? 0 : 420).then(() => { void volvelle.headcount(strong(draft)); sound.play(more ? 'select' : 'rustle'); }); }
     if (next.weapon !== before.weapon) { void volvelle.arm(next.weapon); sound.play('swing', 0.7); }
     if (point) {
       const r = rows.find(x => x.a.id === point.id)!;
@@ -345,7 +366,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
 
   // ---- the page opens
   show(null);
-  await Promise.all([volvelle.load(view.species.map(s => s.id), draft.species, draft.weapon, draft.stack, view.bodies), vfx.load(), count()]);
+  await Promise.all([volvelle.load(view.species.map(s => s.id), draft.species, draft.weapon, draft.stack, strong(draft)), vfx.load(), count()]);
   if (signal.aborted) return;
   stage.start();
   root.classList.add('ready');

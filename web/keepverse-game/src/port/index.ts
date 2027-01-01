@@ -200,10 +200,15 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
 export interface CreationView {
-  species: readonly { id: ContentId; name: string; gift: string }[];
-  /** Whose bodies may march along, and how many of them. */
+  species: readonly {
+    id: ContentId; name: string; gift: string;
+    /** What it hits with when it takes no weapon. */
+    blow: { power: number; range: number; tags: readonly string[] };
+    /** How many bodies of each stack would march with it: every warband is worth the same. */
+    bodies: Readonly<Record<ContentId, number>>;
+  }[];
+  /** Whose bodies may march along. */
   stacks: readonly { kind: ContentId; name: string; text: string }[];
-  bodies: number;
   attributes: readonly AttributeView[];
   points: number;
   maximum: number;
@@ -211,7 +216,7 @@ export interface CreationView {
   presets: readonly { id: ContentId; name: string; text: string; draft: HeroDraft }[];
 }
 
-export interface HeroDraft { name: string; species: ContentId; /** The species whose bodies march along. */ stack: ContentId; weapon: ContentId; attributes: Readonly<Record<ContentId, number>> }
+export interface HeroDraft { name: string; species: ContentId; /** The species whose bodies march along. */ stack: ContentId; /** Null to fight with what the species is born with. */ weapon: ContentId | null; attributes: Readonly<Record<ContentId, number>> }
 
 export interface CampView {
   hero: HeroBrief;
@@ -227,7 +232,7 @@ export interface ContractView {
   offer: 'Safe' | 'Even' | 'Bold';
   level: number;
   title: string;
-  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null }[];
+  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null; /** What a captain is beyond its species. It wears and uses the promised item. */ facts: readonly { name: string; value: string }[] }[];
   grounds: readonly ContentId[];
   twists: readonly { id: ContentId; name: string; text: string }[];
   /** How the two sides will stand when it begins. */

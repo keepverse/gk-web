@@ -15,12 +15,12 @@ const bodies: Record<string, readonly [health: number, armour: number, move: num
 };
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, stack, weapon, attributes: a }: HeroDraft): NumberView[] {
-  const at = (id: string) => a[id] ?? 1, near = weapon === 'base.hook-axe', one = (id: string, name: string, value: number): NumberView => ({ id, name, value: String(Math.round(value * 10) / 10), gifts: [], of: id.startsWith('troop/') ? stack : id.split('/').find(p => p.startsWith('skill.')) ?? null });
-  const own = bodies[species]!, each = bodies[stack]!;
+  const at = (id: string) => a[id] ?? 1, blow = creation.species.find(s => s.id === species)!.blow, near = weapon ? weapon === 'base.hook-axe' : blow.range < 2, one = (id: string, name: string, value: number): NumberView => ({ id, name, value: String(Math.round(value * 10) / 10), gifts: [], of: id.startsWith('troop/') ? stack : id.split('/').find(p => p.startsWith('skill.')) ?? null });
+  const own = bodies[species]!, each = bodies[stack]!, count = creation.species.find(s => s.id === species)!.bodies[stack]!;
   return [
     one('hero/health', 'Health', Math.floor(own[0] * (1 + at('vigour') * 0.08))), one('hero/armour', 'Armour', own[1] + 2), one('hero/move', 'Move', own[2] + 1), one('hero/speed', 'Speed', own[3] + at('finesse')),
-    one('hero/skill.strike/damage', 'Strike damage', (near ? 15 : 12) * (1 + at(near ? 'might' : 'finesse') * 0.06)),
+    one('hero/skill.strike/damage', 'Strike damage', (weapon ? near ? 15 : 12 : blow.power) * (1 + at(near ? 'might' : 'finesse') * 0.06)),
     ...(at('might') >= 3 && at('wits') >= 3 ? [one('hero/skill.cinder-sweep/damage', 'Cinder Sweep damage', 10 + at('might') + at('wits'))] : []), ...(at('might') >= 3 || species === 'species.lancer' ? [one('hero/skill.shoulder-charge/damage', 'Shoulder Charge damage', 8 + at('might'))] : []),
-    one('troop/bodies', 'Troops: Bodies', creation.bodies), one('troop/health', 'Troops: Health', creation.bodies * Math.floor(each[0] * (1 + at('command') * 0.04))), one('troop/armour', 'Troops: Armour', each[1]), one('troop/move', 'Troops: Move', each[2]), one('troop/speed', 'Troops: Speed', each[3]), one('troop/skill.strike/damage', 'Troops: Strike damage', 24 * (1 + at('command') * 0.04)),
+    one('troop/bodies', 'Troops: Bodies', count), one('troop/health', 'Troops: Health', count * Math.floor(each[0] * (1 + at('command') * 0.04))), one('troop/armour', 'Troops: Armour', each[1]), one('troop/move', 'Troops: Move', each[2]), one('troop/speed', 'Troops: Speed', each[3]), one('troop/skill.strike/damage', 'Troops: Strike damage', 8 * count * (1 + at('command') * 0.04)),
   ];
 }

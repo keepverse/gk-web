@@ -23,7 +23,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the book, and who stands on it
   stage.add(new Tome(clock, false));
   const book = stage.add(new Shut(clock, { name: say('title.game'), line: say('title.line') })), d = chance(12);
-  const people = (await client.read('creation').catch(() => null))?.species.map((s): Known => ({ kind: s.id, weapon: null })) ?? [];
+  const people = (await client.read('creation').catch(() => null))?.presets.map(({ draft }): Known => ({ kind: draft.species, weapon: draft.weapon })) ?? [];
   const troupes = new Map<string, Promise<Puppet[]>>(), standing = new Set<Puppet>();
   /** The figures of one line of the list: one hero, or all the peoples when nobody is written yet. */
   const troupe = (kinds: readonly Known[], spots: readonly (readonly [number, number, number])[]) => {

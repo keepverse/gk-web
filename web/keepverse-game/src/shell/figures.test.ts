@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { armed, dressedParts, figureOf, heldOf, homeOf, plainInks } from '#art';
+import { armed, dressed, dressedParts, figureOf, heldOf, homeOf, plainInks } from '#art';
 import { fixtureClient } from '#fixture';
 import { PARTS } from '#stage';
 
@@ -13,11 +13,12 @@ test('everyone the recorded game names has a figure of its own, and nobody else 
   for (const kind of ['species.nobody', 'unit.spearman', '', 'species.nobody+base.hook-axe']) expect(() => figureOf(kind)).toThrow('no figure');
 });
 
-test('a hero can be made of every people with every stack', async () => {
+test('a hero can be made of every people with every stack, with a weapon or none', async () => {
   const client = fixtureClient(), { species, stacks, weapons, attributes } = await client.read('creation'), scores = Object.fromEntries(attributes.map(a => [a.id, a.score]));
-  for (const s of species) for (const k of stacks) {
-    const numbers = await client.preview('hero.create', { name: '', species: s.id, stack: k.kind, weapon: weapons[0]!.base, attributes: scores });
+  for (const s of species) for (const k of stacks) for (const weapon of [null, ...weapons.map(w => w.base)]) {
+    const numbers = await client.preview('hero.create', { name: '', species: s.id, stack: k.kind, weapon, attributes: scores });
     expect(numbers.filter(n => n.of === k.kind).length).toBeGreaterThan(3);
+    expect(Number(numbers.find(n => n.id === 'troop/bodies')!.value)).toBe(s.bodies[k.kind]);
     for (const n of numbers) expect(Number.isFinite(Number(n.value))).toBe(true);
   }
 });
@@ -34,5 +35,17 @@ test('everyone holds what it was given, in all it may wear, and a body of a stac
       expect(names).toEqual(expect.arrayContaining(['body', ...(way === 'bow' ? ['bow', 'draw'] : way ? ['arm'] : []), ...(c ? ['charm'] : [])]));
       for (const p of parts) expect(p.picture).not.toMatch(/NaN|undefined/);
     }
+  }
+});
+
+test('the recorded board has captains, and each is drawn in its own colours with what it will hit you with', async () => {
+  const captains = (await fixtureClient().read('contracts')).flatMap(c => c.foes.filter(f => f.elite).map(f => ({ ...f, item: c.promised })));
+  expect(captains.length).toBeGreaterThan(0);
+  for (const { kind, item, facts } of captains) {
+    expect(facts.map(f => f.name)).toEqual(expect.arrayContaining(['Trait', 'Points', 'Wears']));
+    const foe = dressed(kind, { [item.slot]: item }, 'enemy');
+    expect(foe).not.toBe(dressed(kind, {}, 'enemy'));
+    expect(foe).not.toBe(dressed(kind, { [item.slot]: item }));
+    expect(foe).not.toContain(plainInks.cloth);
   }
 });

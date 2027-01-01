@@ -13,11 +13,11 @@ const TALL = 1.66, FAR = 0.74;
 const OPEN = 1.74;
 /** The most room a figure may fill at size 1, in world units. */
 const ROOM = { wide: 2.4, tall: 2.66 } as const;
-/** Where the stack stands around its hero. */
-const ranks = [[-1.2, -0.34], [1.3, -0.5], [-1.72, -1.12], [1.85, -1.3], [-0.5, -1.4], [0.6, -1.5]] as const;
+/** Where the stack stands around its hero, in the order in which bodies step in. */
+const ranks = [[-1.16, -0.2], [1.24, -0.34], [-1.62, -0.84], [1.72, -0.98], [-1.06, -1.5], [1.16, -1.6]] as const;
 
 /** One people on its land. `up` is how far it stands, `out` how far its land has popped up, `warm` how much it is looked at. */
-interface Party { id: ContentId; group: Group; spin: Group; hero: Puppet | null; held: string; /** From its feet to the top of its head, at the size it has. */ tall: number; props: Hinge[]; up: Spring; out: Spring; warm: number }
+interface Party { id: ContentId; group: Group; spin: Group; hero: Puppet | null; held: ContentId | null | undefined; /** From its feet to the top of its head, at the size it has. */ tall: number; props: Hinge[]; up: Spring; out: Spring; warm: number }
 const springy = () => new Spring(0, 105, 11.5);
 
 /** All lands in one sheet of slices that open and fold like a fan. Each is seen through its slice, so no drawing is ever stretched. */
@@ -74,13 +74,15 @@ export class Volvelle extends Tome {
   readonly #dusk = new Color('#57457a');
   /** The stack that marches along. */
   readonly #march = new Group();
-  readonly #fallIn = springy();
   #stack: ContentId = '';
-  #bodies: Puppet[] = [];
+  #bodies: { puppet: Puppet; in: Spring }[] = [];
+  /** How many of them are called, and how many have been told so far. */
+  #called = 0;
+  #told = 0;
   #ready = false;
   #lands: Lands | null = null;
   #laid = NaN;
-  #weapon: ContentId = '';
+  #weapon: ContentId | null = null;
   /** How far apart the peoples may stand, 1 is the whole wheel. */
   spread = 0.93;
   /** Who is looked at, to step out of the dusk. */
@@ -96,13 +98,13 @@ export class Volvelle extends Tome {
   constructor(stage: Stage) { super(stage.clock); this.#stage = stage; }
 
   /** Lays the wheel with the chosen one and the stack on it. The others follow one by one. */
-  async load(peoples: readonly ContentId[], chosen: ContentId, weapon: ContentId, stack: ContentId, bodies: number): Promise<void> {
+  async load(peoples: readonly ContentId[], chosen: ContentId, weapon: ContentId | null, stack: ContentId, bodies: number): Promise<void> {
     const d = chance(61), half = Math.sin(Math.min(Math.PI, this.#first(peoples.length)) / 2);
-    this.#weapon = weapon;
+    this.#weapon = weapon; this.#called = this.#told = bodies;
     for (const id of peoples) {
       const group = new Group(), spin = new Group();
       group.add(spin); this.root.add(group);
-      this.#parties.push({ id, group, spin, hero: null, held: '', tall: 2.2, props: [], up: springy(), out: springy(), warm: 0 });
+      this.#parties.push({ id, group, spin, hero: null, held: undefined, tall: 2.2, props: [], up: springy(), out: springy(), warm: 0 });
     }
     this.choose(chosen); this.#turn.value = this.#turn.target;
     const [sheets, rim, hub, edge] = await Promise.all([Promise.all(peoples.map(id => print(landSheet(d, homeOf(id), WHEEL.land * half), 1.15))), ...[wheelRim(), wheelHub(), wheelEdge()].map(p => cut(p, { thick: 16, margin: 3, detail: 1.1 }))]);
@@ -114,14 +116,14 @@ export class Volvelle extends Tome {
     for (const _ of peoples) { const g = new Group(), e = layFlat(edge!, FLOOR - 0.06, SIZE); e.position.z = LAND; g.add(e); wheel.add(g); this.#edges.push(g); }
     this.root.add(wheel, this.#march);
     this.#light.position.set(0, 2.2, MIDDLE + NEAR + 1.5); this.root.add(this.#light);
-    await Promise.all([this.#land(), ...this.#parties.map(p => this.#grow(p, chance(peoples.indexOf(p.id) + 5))), this.#dress(this.#chosen), this.muster(stack, bodies)]);
+    await Promise.all([this.#land(), ...this.#parties.map(p => this.#grow(p, chance(peoples.indexOf(p.id) + 5))), this.#dress(this.#chosen), this.muster(stack)]);
     this.update(0, 0);
   }
 
   /** What stands on a land. It lies flat until the land is at the front. */
   async #grow(party: Party, d: () => number): Promise<void> {
     await Promise.all(homeOf(party.id).grounds.flatMap((id, g) => groundOf(id).props.slice(0, 2).map(async (prop, n) => {
-      for (const [x, z] of ([[[2.05, -0.95]], [[-1.5, 0.45], [1.6, 0.4]]] as const)[n]!) {
+      for (const [x, z] of ([[[2.3, -1.5]], [[-1.6, 0.5], [1.7, 0.45]]] as const)[n]!) {
         if (g && (x > 0) === (n > 0)) continue;
         const { group: piece } = assemble(await cut(prop.draw(d), { margin: prop.margin ?? 6, thick: 8, paper: groundOf(id).paper ?? '#fdf6e4' }), { glow: prop.glow ?? 0 });
         const hinge = new Hinge(piece, -0.14);
@@ -195,28 +197,35 @@ export class Volvelle extends Tome {
   /** Turns the wheel by hand, so many steps. */
   spin(steps: number): void { this.#turn.target += steps; this.#turn.value = this.#turn.target; this.#turn.speed = 0; }
 
-  async arm(weapon: ContentId): Promise<void> { this.#weapon = weapon; await this.#dress(this.#chosen); await this.#others(); }
+  async arm(weapon: ContentId | null): Promise<void> { this.#weapon = weapon; await this.#dress(this.#chosen); await this.#others(); }
 
   /** Another stack falls in, when the one before has lain down. */
-  async muster(kind: ContentId, count: number): Promise<void> {
+  async muster(kind: ContentId): Promise<void> {
     if (kind === this.#stack) return;
     this.#stack = kind; this.#ready = false;
     const art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10 });
     if (this.#standing) await this.#stage.clock.wait(190);
     if (kind !== this.#stack || this.#ready) return;
-    for (const b of this.#bodies) b.dispose();
-    this.#bodies = ranks.slice(0, count).map(([x, z], i) => {
-      const puppet = new Puppet(cutout, { size: art.size * 0.66, hover: art.hover, sway: art.sway, seed: i * 2.9, facing: 1 }, this.#stage.clock);
-      puppet.root.position.set(x, 0, z); puppet.root.userData.ground = 0; puppet.stand(0); this.#march.add(puppet.root);
-      return puppet;
+    for (const b of this.#bodies) b.puppet.dispose();
+    this.#bodies = ranks.map((_, i) => {
+      const puppet = new Puppet(cutout, { size: art.size * 0.64, hover: art.hover, sway: art.sway, seed: i * 2.9, facing: 1 }, this.#stage.clock);
+      puppet.root.userData.ground = 0; puppet.stand(0); this.#march.add(puppet.root);
+      return { puppet, in: springy() };
     });
     this.#ready = true;
+  }
+  /** So many march along now: they step in, or step out, one after the other. */
+  async headcount(count: number): Promise<void> {
+    const going = this.#told !== this.#called;
+    this.#called = Math.min(ranks.length, count);
+    if (going) return;
+    while (this.#told !== this.#called) { this.#told += Math.sign(this.#called - this.#told); await this.#stage.clock.wait(130); }
   }
 
   /** The hero, or the stack, shows what a point means. */
   async perform(who: 'hero' | 'troop', pose: PoseName): Promise<void> {
     const p = this.#chosen, { clock } = this.#stage, art = figureOf(who === 'hero' ? armed(p.id, p.held) : this.#stack), to = art.poses[pose] ?? art.poses.strike ?? {};
-    await Promise.all((who === 'hero' ? [p.hero] : this.#bodies).map(async (b, i) => {
+    await Promise.all((who === 'hero' ? [p.hero] : this.#bodies.slice(0, this.#told).map(b => b.puppet)).map(async (b, i) => {
       await clock.wait(i * 55);
       await b?.pose(art.poses.ready ?? {}, 110);
       await b?.pose(to, 120, ease.in);
@@ -286,14 +295,18 @@ export class Volvelle extends Tome {
     if (this.#parties.length) {
       const g = this.#chosen.group;
       this.#march.position.set(0, FLOOR, MIDDLE + NEAR); this.#march.scale.setScalar(Math.min(TALL, g.scale.y));
-      this.#fallIn.target = this.#standing && !this.#last && this.#ready && Math.abs(this.#steps(this.#front)) < 0.3 ? 1 : 0;
-      const k = follow(this.#fallIn);
-      for (const b of this.#bodies) { b.stand(k); b.update(now); }
+      this.#bodies.forEach(({ puppet, in: here }, i) => {
+        here.target = this.#standing && !this.#last && this.#ready && i < this.#told ? 1 : 0;
+        // Whoever is called comes in from the side with a hop, and leaves the same way.
+        const k = follow(here), [x, z] = ranks[i]!, away = 1 - Math.min(1, k);
+        puppet.root.position.set(x + Math.sign(x) * away * 1.1, Math.sin(away * Math.PI) * 0.35, z);
+        puppet.stand(k); puppet.update(now);
+      });
     }
     const colour = homeOf(this.#chosen?.id ?? '').pale;
     this.#light.color.lerp(new Color(colour), Math.min(1, dt * 4));
     this.#light.intensity = 6 + this.#alone * 7 + Math.sin(now * 7) * 0.5;
   }
 
-  dispose(): void { this.#busy++; this.#lands?.dispose(); for (const p of this.#parties) p.hero?.dispose(); for (const b of this.#bodies) b.dispose(); }
+  dispose(): void { this.#busy++; this.#lands?.dispose(); for (const p of this.#parties) p.hero?.dispose(); for (const b of this.#bodies) b.puppet.dispose(); }
 }
