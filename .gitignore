@@ -158,3 +158,4 @@ web/fusion-rpg-web/e2e/.artifacts/
 
 # Browsers of tools/play.py: pictures and profiles
 play/
+__pycache__/
