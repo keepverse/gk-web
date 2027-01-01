@@ -23,7 +23,7 @@ export function fixtureClient(): GameClient {
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
-    'drop.take': () => ({ place: 'camp' }),
+    'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
   };
   return {

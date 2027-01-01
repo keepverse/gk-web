@@ -51,7 +51,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), faster, skip,
+    hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
@@ -126,7 +126,8 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     tooltip.explain(null, []);
     if (!at) return;
     const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground, spot = () => stage.project(place(at, 0.1).setZ(place(at).z + 1.05));
-    const words = [...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])].map(id => view.words[id]).filter(w => w !== undefined);
+    const doomed = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => m.skill);
+    const words = [...new Set([...doomed, ...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined);
     if (why) { tooltip.explain(spot(), [], why); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
@@ -170,7 +171,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   /** The board is at rest: show it, and either ask for the next choice or close the fight. */
   const settle = () => {
     hud.show(view);
-    ground.doom(view.marks.flatMap(m => m.hexes));
+    ground.doom(view.marks);
     if (view.result) { busy = true; hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
     wishes.grant(view.choices?.actor ?? null, () => !busy);
     refresh();
@@ -204,7 +205,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   }, { signal });
 
   // ---- the page opens
-  hud.show(view); hud.choose(null, null, false, []); hud.pace(pace, false);
+  hud.show(view); hud.choose(null, null, false, []); hud.pace(pace, false); ground.doom(view.marks);
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 900);

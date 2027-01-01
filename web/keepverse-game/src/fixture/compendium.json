@@ -1,0 +1,349 @@
+{
+ "hero": {
+  "name": "Maren Vale",
+  "species": "species.ashling",
+  "level": 2,
+  "xp": 50,
+  "xpToNext": 175,
+  "points": 2,
+  "nodes": 1,
+  "worn": {
+   "Weapon": {
+    "base": "base.ember-staff",
+    "fabled": null
+   },
+   "Armour": {
+    "base": "base.coat",
+    "fabled": null
+   },
+   "Charm": null
+  },
+  "save": "d36a89cfa6a8467db070a1884183eef9"
+ },
+ "creatures": [
+  {
+   "kind": "species.bramble-boar",
+   "name": "Bramble Boars",
+   "text": "Lower their heads along a line, then run down all of it. Hard to push. Those who are badly hurt leave.",
+   "habit": "They sleep in brush and drink every third day. They fear nothing that stands still.",
+   "skills": [
+    {
+     "id": "skill.strike",
+     "name": "Strike",
+     "slot": "Main",
+     "tags": [
+      "Iron",
+      "Melee",
+      "Strike"
+     ],
+     "text": "Hit one target with your weapon.",
+     "open": true,
+     "needs": "",
+     "missing": []
+    },
+    {
+     "id": "skill.boars-run",
+     "name": "Boar's Run",
+     "slot": "Main",
+     "tags": [
+      "Iron",
+      "Melee",
+      "Travel"
+     ],
+     "text": "Lowers its head along a line. When it acts again it runs down all of it: whoever still stands there is struck and pushed along. Stone ends the run.",
+     "open": true,
+     "needs": "",
+     "missing": []
+    }
+   ],
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "1.3"
+    },
+    {
+     "name": "Move",
+     "value": "4"
+    },
+    {
+     "name": "Speed",
+     "value": "9"
+    },
+    {
+     "name": "Strike",
+     "value": "13 at range 1"
+    }
+   ],
+   "parts": [
+    {
+     "id": "good.boar-tusk",
+     "name": "Boar Tusk",
+     "text": "Breaks when its owner is thrown or runs into something. Fire does it no harm.",
+     "have": 7
+    },
+    {
+     "id": "good.boar-hide",
+     "name": "Bramble Hide",
+     "text": "The hedge has grown into it. Fire leaves nothing of it.",
+     "have": 4
+    }
+   ],
+   "herds": [
+    {
+     "id": "herd-4",
+     "strength": "Safe",
+     "level": 1,
+     "bodies": 3,
+     "met": 0,
+     "grounds": [
+      "ground.brush",
+      "ground.stone",
+      "ground.water"
+     ],
+     "opening": {
+      "id": "opening.dug-in",
+      "name": "Dug In",
+      "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
+     },
+     "words": {
+      "ground.brush": {
+       "name": "Brush",
+       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+      },
+      "ground.stone": {
+       "name": "Stone",
+       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+      },
+      "ground.water": {
+       "name": "Water",
+       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
+      }
+     }
+    },
+    {
+     "id": "herd-2",
+     "strength": "Even",
+     "level": 1,
+     "bodies": 2,
+     "met": 1,
+     "grounds": [
+      "ground.brush",
+      "ground.stone",
+      "ground.water"
+     ],
+     "opening": {
+      "id": "opening.head-on",
+      "name": "Head On",
+      "text": "They come straight for you. The fast ones wait for the rest before they strike."
+     },
+     "words": {
+      "ground.brush": {
+       "name": "Brush",
+       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+      },
+      "ground.stone": {
+       "name": "Stone",
+       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+      },
+      "ground.water": {
+       "name": "Water",
+       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
+      }
+     }
+    },
+    {
+     "id": "herd-3",
+     "strength": "Bold",
+     "level": 2,
+     "bodies": 7,
+     "met": 0,
+     "grounds": [
+      "ground.brush",
+      "ground.stone",
+      "ground.water"
+     ],
+     "opening": {
+      "id": "opening.dug-in",
+      "name": "Dug In",
+      "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
+     },
+     "words": {
+      "ground.brush": {
+       "name": "Brush",
+       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+      },
+      "ground.stone": {
+       "name": "Stone",
+       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+      },
+      "ground.water": {
+       "name": "Water",
+       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
+      }
+     }
+    }
+   ],
+   "recipes": [
+    {
+     "id": "recipe.tusk-ram",
+     "makes": {
+      "id": "made-recipe.tusk-ram",
+      "base": "base.tusk-ram",
+      "name": "Tusk Ram",
+      "slot": "Charm",
+      "rarity": "wrought",
+      "level": 2,
+      "gifts": [
+       {
+        "from": "base.tusk-ram",
+        "source": "Tusk Ram",
+        "text": "You learn the Boar's Run.",
+        "op": "action",
+        "tags": [],
+        "needs": []
+       }
+      ],
+      "fabled": null
+     },
+     "needs": [
+      {
+       "good": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "needs": 6,
+       "have": 7
+      }
+     ],
+     "ready": true,
+     "worn": false,
+     "changes": [
+      {
+       "name": "Boar's Run damage",
+       "before": "none",
+       "after": "26.9",
+       "better": true,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run range",
+       "before": "none",
+       "after": "5",
+       "better": true,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run push",
+       "before": "none",
+       "after": "2",
+       "better": true,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run cooldown",
+       "before": "none",
+       "after": "3",
+       "better": false,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run: damage for each hex a wall or body cuts short",
+       "before": "none",
+       "after": "5.1",
+       "better": true,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run counts as",
+       "before": "none",
+       "after": "Iron Melee Travel",
+       "better": null,
+       "of": "skill.boars-run"
+      },
+      {
+       "name": "Boar's Run",
+       "before": "none",
+       "after": "open",
+       "better": true,
+       "of": "skill.boars-run"
+      }
+     ]
+    },
+    {
+     "id": "recipe.bramble-coat",
+     "makes": {
+      "id": "made-recipe.bramble-coat",
+      "base": "base.bramble-coat",
+      "name": "Bramble Coat",
+      "slot": "Armour",
+      "rarity": "wrought",
+      "level": 2,
+      "gifts": [
+       {
+        "from": "base.bramble-coat",
+        "source": "Bramble Coat",
+        "text": "+3.6 armour",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       },
+       {
+        "from": "base.bramble-coat",
+        "source": "Bramble Coat",
+        "text": "Whoever steps next to you bleeds.",
+        "op": "trigger",
+        "tags": [],
+        "needs": []
+       }
+      ],
+      "fabled": null
+     },
+     "needs": [
+      {
+       "good": "good.boar-hide",
+       "name": "Bramble Hide",
+       "needs": 6,
+       "have": 4
+      }
+     ],
+     "ready": false,
+     "worn": false,
+     "changes": [
+      {
+       "name": "Armour",
+       "before": "2",
+       "after": "3.6",
+       "better": true,
+       "of": null
+      },
+      {
+       "name": "Move",
+       "before": "4",
+       "after": "3",
+       "better": false,
+       "of": null
+      },
+      {
+       "name": "Bramble Coat",
+       "before": "none",
+       "after": "Whoever steps next to you bleeds.",
+       "better": null,
+       "of": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "last": {
+  "won": true,
+  "fell": 2,
+  "escaped": 2,
+  "lost": 0,
+  "dodged": 2,
+  "walled": 0,
+  "notable": [],
+  "parts": {
+   "good.boar-hide": 2,
+   "good.boar-tusk": 2
+  }
+ }
+}

@@ -30,8 +30,8 @@ export const noMarks: Marks = { reach: [], targets: [], ink: '#ffffff', cursor: 
 // Each layer is one of these. Nothing below knows another layer; only a screen holds them all.
 export interface GroundLayer extends Layer {
   lay(tiles: readonly TileView[]): Promise<unknown>; open(): Promise<unknown>; change(at: Hex, ground: ContentId): Promise<unknown>; mark(marks: Marks): void;
-  /** Ground already doomed to be struck. */
-  doom(hexes: readonly Hex[]): void;
+  /** Ground already doomed to be struck. A charge comes from somewhere, so its hexes point the way. */
+  doom(marks: readonly { hexes: readonly Hex[]; from: Hex | null }[]): void;
 }
 export interface FigureLayer extends Layer {
   enter(actors: readonly ActorView[]): Promise<unknown>;
@@ -46,6 +46,8 @@ export interface FigureLayer extends Layer {
   wear(actor: string, statuses: readonly StatusView[], ward: number): void;
   /** Folds into the page, runs `between`, and stands up again. */
   fold(actor: string, between: () => void): Promise<unknown>;
+  /** Walks out of the page: it is gone, and not dead. */
+  leave(actor: string): Promise<unknown>;
   /** Light on those who are pointed at. */
   warm(actors: readonly string[]): void;
 }
