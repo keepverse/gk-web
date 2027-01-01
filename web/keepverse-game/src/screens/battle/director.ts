@@ -306,7 +306,7 @@ export class Director {
       const c = this.#c, { clock } = c.stage;
       await Promise.all(this.#settling.splice(0));
       clock.rate = 1;
-      c.overlay.point(null, []);
+      c.overlay.close();
       // The camera leaves room for the words above those who are still standing.
       const left = [...this.#shown.keys()].map(id => this.#spot(id)), middle = left.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(Math.max(1, left.length)), wide = Math.max(0, ...left.map(p => p.distanceTo(middle)));
       c.stage.look({ x: middle.x, z: middle.z, y: 2.1, near: Math.min(0.9, 0.46 + wide * 0.055) });

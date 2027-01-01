@@ -60,6 +60,8 @@ export class Hud implements HudLayer {
     }));
   }
 
+  clear(x: number, y: number): void { const b = this.#card.getBoundingClientRect(); this.#card.classList.toggle('aside', x > b.left && x < b.right && y > b.top && y < b.bottom); }
+
   pace(speed: number, watching: boolean): void {
     this.#speed.replaceChildren(...Array.from({ length: speed }, () => svg(iconOf('mark.play'))));
     this.#speed.setAttribute('aria-label', this.#say('battle.speed', { n: speed }));
@@ -90,7 +92,7 @@ export class Hud implements HudLayer {
     const key = JSON.stringify(a);
     if (key === this.#cardKey) return;
     this.#cardKey = key;
-    this.#card.className = `card ${a.side}`;
+    this.#card.className = `card ${a.side}${this.#card.classList.contains('aside') ? ' aside' : ''}`;
     this.#card.replaceChildren(
       h('i', { class: 'card-back', style: `clip-path:${rim(a.id.length + 60, 'torn')}` }), h('i', { class: 'card-face', style: `clip-path:${rim(a.id.length + 20, 'cut', 14)}` }),
       h('div', { class: 'card-bust' }, h('img', { src: portraitOf(bodyOf(a), a.side), alt: '' })),
@@ -98,7 +100,7 @@ export class Hud implements HudLayer {
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
         h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
         h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(f => h('li', null, f.value.length < 24 ? h('b', null, `${f.name}: `) : null, f.value))),
-        a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}`, title: `${view?.words[s.id]?.name ?? ''}. ${view?.words[s.id]?.text ?? ''}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
+        a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
   }
 
   end(result: 'won' | 'lost'): void {

@@ -26,7 +26,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   // Enemies may have acted before the first choice: the page opens on what was, and plays what happened since.
   let view: BattleView = arrived.opening?.from ?? arrived;
 
-  const stage = new Stage(scene, settings, { z: 0.25, y: 0.3, near: 0.9 });
+  const stage = new Stage(scene, settings, { z: 1.15, y: 0.3, near: 0.93 });
   onLeave(() => stage.dispose());
   // For tools that film or test the scene; the game never reads it.
   (root as HTMLElement & { stage?: Stage }).stage = stage;
@@ -106,13 +106,15 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     if (command) void ask(command).then(p => { if (turn === asked && !busy) draw(p); });
   };
 
-  /** What a ground does, after the pointer has rested on it. */
+  /** What the statuses of an actor, or the ground, mean: told after the pointer has rested there. */
   let resting = 0;
   const explain = (at: Hex | null) => {
     clearTimeout(resting);
-    tooltip.explain(null, '', '');
-    const ground = at && view.tiles.find(t => sameHex(t.at, at))?.ground, word = ground ? view.words[ground] : undefined;
-    if (at && word && groundOf(ground!) !== groundOf('ground.open')) resting = window.setTimeout(() => { const p = stage.project(place(at, 0.1).setZ(place(at).z + 0.9)); tooltip.explain(p, word.name, word.text); }, 420);
+    tooltip.explain(null, []);
+    if (!at) return;
+    const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground;
+    const words = [...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])].map(id => view.words[id]).filter(w => w !== undefined);
+    if (words.length) resting = window.setTimeout(() => tooltip.explain(stage.project(place(at, 0.1).setZ(place(at).z + 0.9)), words), 420);
   };
   onLeave(() => clearTimeout(resting));
 
@@ -150,7 +152,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     // A free hex the actor can walk to wins over a body that could not be struck anyway.
     return hit && (!exact || !meaning(exact) || meaning(hit.at)) ? hit.at : exact;
   };
-  scene.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); if (e.pointerType !== 'touch') aim(under(e)); }, { signal });
+  scene.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); hud.clear(e.clientX, e.clientY); if (e.pointerType !== 'touch') aim(under(e)); }, { signal });
   scene.addEventListener('pointerleave', () => aim(null), { signal });
   // Touch has no hover: the first tap shows the result, the second does it.
   scene.addEventListener('pointerdown', e => { // What is lit is what is meant, even if the page has drifted under a resting pointer.

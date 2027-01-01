@@ -1,6 +1,6 @@
 import { iconOf, inkOf } from '#art';
 import { h, rim, svg, type Say } from '#kit';
-import type { BattlePreview } from '#port';
+import type { BattlePreview, Word } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
 import type { Spot, TooltipLayer } from '../layers.ts';
@@ -36,11 +36,11 @@ export class Tooltip implements TooltipLayer {
     this.update();
   }
 
-  explain(at: { x: number; y: number } | null, name: string, text: string): void {
+  explain(at: { x: number; y: number } | null, words: readonly Word[]): void {
     this.#word.classList.toggle('on', !!at);
     if (!at) return;
-    this.#word.replaceChildren(h('b', null, name), h('span', null, text));
-    this.#word.style.transform = `translate(${Math.max(140, Math.min(this.#page.clientWidth - 140, at.x))}px, ${at.y}px) translate(-50%, 0)`;
+    this.#word.replaceChildren(...words.flatMap(w => [h('b', null, w.name), h('span', null, w.text)]));
+    this.#word.style.transform = `translate(${Math.max(140, Math.min(this.#page.clientWidth - 140, at.x))}px, ${Math.min(at.y, this.#page.clientHeight - this.#word.offsetHeight - 110)}px) translate(-50%, 0)`;
   }
 
   update(): void {

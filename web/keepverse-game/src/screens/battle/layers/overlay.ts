@@ -34,6 +34,7 @@ export class Overlay implements OverlayLayer {
     }
   }
   open(): void { this.#page.classList.add('open'); }
+  close(): void { this.#page.classList.remove('open'); }
 
   set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[] }): void {
     const t = this.#tags.get(actor);

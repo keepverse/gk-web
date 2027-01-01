@@ -65,7 +65,8 @@
 /* ---------- the edge of the book */
 .hud { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; transition: opacity .4s; opacity: 0; }
 .ready .hud { opacity: 1; }
-.hud button, .card { pointer-events: auto; }
+.hud button { pointer-events: auto; }
+.card { transition: opacity .2s; } .card.aside { opacity: .14; }
 .plaque { position: absolute; left: calc(var(--rem) * 1.2); top: calc(var(--rem) * 1); filter: drop-shadow(0 5px 7px rgba(8,4,16,.55)); transform: rotate(-.8deg); }
 .plaque > i { position: absolute; inset: 0; background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper-shade)); }
 .plaque > div { position: relative; padding: .6em 1.5em .75em 1.2em; }

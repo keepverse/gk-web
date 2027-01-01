@@ -1,4 +1,4 @@
-import type { ActorView, BattlePreview, BattleView, Choices, ContentId, Hex, IntentView, StatusView, TileView, TurnView } from '#port';
+import type { ActorView, BattlePreview, BattleView, Choices, ContentId, Hex, IntentView, StatusView, TileView, TurnView, Word } from '#port';
 import type { Cue } from '#kit';
 import type { Layer } from '#stage';
 
@@ -58,10 +58,14 @@ export interface HudLayer extends Layer {
   inspect(actor: ActorView | null): void;
   end(result: 'won' | 'lost'): void;
   pace(speed: number, watching: boolean): void;
+  /** The pointer is here: whatever lies over the field at this place steps aside. */
+  clear(x: number, y: number): void;
 }
 export interface OverlayLayer extends Layer {
   enter(actors: readonly ActorView[]): void;
   open(): void;
+  /** The fight is over: the labels go. */
+  close(): void;
   set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[] }): void;
   float(actor: string, text: string, tone: string, strength: number, why?: string): void;
   /** Names the reason something happens, over the one who causes it. */
@@ -73,7 +77,7 @@ export interface OverlayLayer extends Layer {
   /** One short piece of advice beside a part of the scene. */
   hint(text: string | null, beside: string | null): void;
 }
-export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, name: string, text: string): void }
+export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[]): void }
 export interface AudioLayer extends Layer { play(cue: Cue, strength?: number): void }
 
 /** A layer that was switched off: it accepts every call and does nothing. */
