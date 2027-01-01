@@ -7,24 +7,29 @@ import { bodyOf, pictureOfBody } from './body.ts';
 import type { FigureLayer, Spot } from './layers.ts';
 import { Stamp } from './stamp.ts';
 
-/** The room one actor may take, in world units; a hex is 1.73 wide. Nobody reaches into the hex beside it, and
- *  nobody is so tall that it hides more than the feet of whoever stands behind. */
-const ROOM = { hero: { wide: 1.72, tall: 2.3 }, elite: { wide: 1.74, tall: 2.3 }, troop: { wide: 1.64, tall: 1.98 } } as const;
+/** The room one actor may take, in world units; a hex is 1.73 wide and the next row stands 1.5 behind. Nobody reaches
+ *  into the hex beside it, and nobody hides more than the feet of whoever stands behind: see `PITCH`. */
+const ROOM = { hero: { wide: 1.62, tall: 1.68 }, elite: { wide: 1.62, tall: 1.68 }, troop: { wide: 1.5, tall: 1.5 } } as const;
+/** Head and weapon tell who it is, so a figure is drawn larger than its room and stands in the page up to its knees, at most
+ *  this share of it. */
+const SUNK = 0.27;
 /** How far figures lean back, to face a camera that looks down on the field. */
-const LEAN = 0.4;
+const LEAN = 0.62;
+/** The edge around everyone, in the colour of its side. */
+const EDGE = { warband: '#2fe0b8', enemy: '#ff3f5f' } as const;
 
-/** Where the bodies of a stack stand inside one hex, by how many there are, and how wide one body may be. */
-const ranks: readonly { wide: number; at: readonly (readonly [number, number])[] }[] = [
-  { wide: 1, at: [] }, { wide: 1.64, at: [[0, 0.1]] }, { wide: 1.14, at: [[-0.26, 0.2], [0.27, -0.12]] }, { wide: 1.06, at: [[-0.3, -0.1], [0.3, -0.14], [0, 0.26]] },
-  { wide: 1, at: [[-0.32, 0.22], [0.14, 0.3], [0.34, -0.1], [-0.12, -0.18]] }, { wide: 0.94, at: [[-0.36, 0.2], [0, 0.3], [0.36, 0.18], [0.2, -0.2], [-0.2, -0.2]] },
-];
+const DEEP = { warband: '#15806f', enemy: '#a3213f' } as const;
+/** A stack is one figure with its fellows close behind it, like cards in a hand, in the colour of their side: whoever they
+ *  are is told by the first. More than three are only counted; the label says how many. */
+const files: readonly (readonly [number, number])[] = [[-0.09, 0.3], [0.06, 0.13], [0.21, -0.04]];
 
 interface Sign { group: Group; spin: boolean; bob: number }
-interface Troupe { view: ActorView; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number }
+interface Troupe { view: ActorView; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number }
 
 /** Every actor as paper figures, one per body. They stand where the director puts their spot. */
 export class Cast implements FigureLayer {
   readonly root = new Group();
+  readonly #stage: Stage;
   readonly #clock: Clock;
   readonly #spots: ReadonlyMap<string, Spot>;
   readonly #sparks: Vfx | null;
@@ -37,23 +42,23 @@ export class Cast implements FigureLayer {
   #warm = new Set<string>();
 
   constructor(stage: Stage, spots: ReadonlyMap<string, Spot>, sparks: Vfx | null, theme: Theme) {
-    this.#clock = stage.clock; this.#spots = spots; this.#sparks = sparks;
+    this.#stage = stage; this.#clock = stage.clock; this.#spots = spots; this.#sparks = sparks;
     const c = sketch(64, 64), g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
     g.addColorStop(0, 'rgba(24,12,34,.85)'); g.addColorStop(0.5, 'rgba(24,12,34,.4)'); g.addColorStop(1, 'rgba(24,12,34,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);
     this.#under = new Stamp(new PlaneGeometry(1.25, 0.66).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: new CanvasTexture(c.canvas), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 6);
     this.#inks = { warband: new Color(theme.warband), enemy: new Color(theme.enemy) };
-    this.#sides = new Stamp(hexShape(0.95), new MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), 1);
+    this.#sides = new Stamp(hexShape(0.95), new MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), 1);
     this.root.add(this.#under.mesh, this.#sides.mesh);
   }
 
   async enter(actors: readonly ActorView[]): Promise<void> {
     await Promise.all(actors.map(async view => {
-      const art = figureOf(bodyOf(view)), cutout = await cut(pictureOfBody(view), { thick: 10 }), holder = new Group();
+      const art = figureOf(bodyOf(view)), cutout = await cut(pictureOfBody(view), { thick: 10, margin: 7, band: { ink: EDGE[view.side], wide: 11 } }), holder = new Group();
       const troupe: Troupe = { view, art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, ...this.#measure(view, art, cutout) };
       const spot = this.#spots.get(view.id);
-      if (spot) spot.tall = extent(cutout).top * troupe.size + art.hover * 0.6;
-      for (let i = 0; i < view.bodies.now; i++) this.#body(troupe, i, view.bodies.now);
+      if (spot) spot.tall = extent(cutout).top * troupe.size - troupe.sink + art.hover * 0.3;
+      for (let i = 0; i < Math.min(files.length, view.bodies.now); i++) this.#body(troupe, i);
       for (const b of troupe.bodies) b.stand(0);
       this.#troupes.set(view.id, troupe);
       this.root.add(holder);
@@ -62,16 +67,17 @@ export class Cast implements FigureLayer {
   }
 
   /** The largest size at which the figure stays inside its room, and where its middle is. */
-  #measure(view: ActorView, art: FigureArt, cutout: Cutout): { size: number; middle: number } {
-    const e = extent(cutout), room = ROOM[view.rank], of = Math.min(5, view.bodies.max), wide = of > 1 ? ranks[of]!.wide : room.wide;
-    return { size: Math.min(art.size * (view.rank === 'troop' ? 0.94 : 1.1), wide / (e.right - e.left), room.tall / e.top), middle: (e.left + e.right) / 2 };
+  #measure(view: ActorView, art: FigureArt, cutout: Cutout): { size: number; middle: number; sink: number } {
+    const e = extent(cutout), room = ROOM[view.rank], tall = room.tall - art.hover * 0.3, size = Math.min((room.wide - (view.bodies.max > 1 ? 0.3 : 0)) / (e.right - e.left), tall / (1 - SUNK) / e.top);
+    return { size, middle: (e.left + e.right) / 2, sink: Math.max(0, e.top * size - tall) };
   }
 
-  #body(t: Troupe, i: number, of: number): Puppet {
-    const [x, z] = (ranks[Math.min(5, of)] ?? ranks[5]!).at[i % 5]!;
-    const puppet = new Puppet(t.cutout, { size: t.size, middle: t.middle, lean: LEAN, hover: t.art.hover * 0.6, sway: t.art.sway, seed: i * 3.7 + t.view.id.length, facing: this.#spots.get(t.view.id)?.facing ?? 1 }, this.#clock);
+  #body(t: Troupe, i: number): Puppet {
+    const [x, z] = files[i]!;
+    const puppet = new Puppet(t.cutout, { size: t.size, middle: t.middle, lean: LEAN, sink: t.sink, hover: t.art.hover * 0.3, sway: t.art.sway, seed: i * 3.7 + t.view.id.length, facing: this.#spots.get(t.view.id)?.facing ?? 1 }, this.#clock);
     puppet.root.position.set(x, 0, z);
-    puppet.root.rotation.y = (chance(i + 3)() - 0.5) * 0.16;
+    puppet.root.rotation.y = (chance(i + 3)() - 0.5) * 0.1;
+    if (i) puppet.dye(DEEP[t.view.side], 0.92);
     puppet.root.userData.shade = t.size * (t.art.hover ? 1.35 : 1);
     t.holder.add(puppet.root);
     t.bodies.push(puppet);
@@ -106,7 +112,8 @@ export class Cast implements FigureLayer {
     const old = t.signs.splice(0);
     void this.#clock.tween(160, k => old.forEach(s => s.group.scale.setScalar((s.group.userData.size as number) * Math.max(0.01, 1 - k)))).then(() => old.forEach(s => this.#drop(s.group)));
     const dyes = all.map(s => ({ dye: statusArtOf(s.id).dye, stacks: s.stacks })).filter(d => d.dye).sort((a, b) => b.dye![1] * b.stacks - a.dye![1] * a.stacks)[0];
-    for (const b of t.bodies) b.dye(dyes?.dye?.[0] ?? '#ffffff', dyes ? Math.min(0.62, dyes.dye![1] * dyes.stacks) : 0);
+    // Only a breath of it: the colour of its side has to stay.
+    t.bodies[0]?.dye(dyes?.dye?.[0] ?? '#ffffff', dyes ? Math.min(0.28, dyes.dye![1] * dyes.stacks) : 0);
     const spark = all.map(s => statusArtOf(s.id).sparks).find(Boolean), spot = this.#spots.get(actor);
     this.#sparks?.smoulder(`on ${actor}`, spark && spot ? spot : null, spark);
     const head = (t.bodies[0]?.height ?? 2) * 0.98, dice = chance(actor.length);
@@ -141,6 +148,8 @@ export class Cast implements FigureLayer {
     const t = this.#troupes.get(actor);
     if (!t) return;
     const gone = t.bodies.splice(left);
+    // One of those who are only counted: it is seen for the moment in which it falls.
+    if (left && !gone.length) { const b = this.#body(t, 1); t.bodies.pop(); gone.push(b); }
     if (!left) { this.#troupes.delete(actor); for (const s of t.signs) this.#drop(s.group); this.#sparks?.smoulder(`on ${actor}`, null); }
     await Promise.all(gone.map(b => { b.update(0); b.sheet('glow', 0); return how === 'burn' ? b.burn() : b.tear(away); }));
     if (!left) t.holder.removeFromParent();
@@ -148,7 +157,7 @@ export class Cast implements FigureLayer {
 
   rise(actor: string, bodies: number): void {
     const t = this.#troupes.get(actor);
-    while (t && t.bodies.length < bodies) { const b = this.#body(t, t.bodies.length, bodies); void this.#clock.tween(700, k => b.stand(k), ease.spring); }
+    while (t && t.bodies.length < Math.min(files.length, bodies)) { const b = this.#body(t, t.bodies.length); void this.#clock.tween(700, k => b.stand(k), ease.spring); }
   }
 
   async fold(actor: string, between: () => void): Promise<void> {
@@ -156,6 +165,13 @@ export class Cast implements FigureLayer {
     if (!t) { between(); return; }
     let once = false;
     await Promise.all(t.bodies.map(b => b.fold(170, () => { if (!once) { once = true; between(); } })));
+  }
+
+  at(clientX: number, clientY: number): string | null {
+    const ray = this.#stage.ray(clientX, clientY);
+    let who: string | null = null, near = Infinity;
+    for (const [id, t] of this.#troupes) for (const b of t.bodies) { const far = b.hit(ray); if (far !== null && far < near) { near = far; who = id; } }
+    return who;
   }
 
   warm(actors: readonly string[]): void { this.#warm = new Set(actors); }

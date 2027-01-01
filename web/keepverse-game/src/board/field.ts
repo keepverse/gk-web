@@ -8,7 +8,7 @@ import {
 import type { GroundLayer, Marks } from './layers.ts';
 import { Stamp } from './stamp.ts';
 
-const TILES = 3, CUTS = 2;
+const TILES = 3, CUTS = 2, LOW = 0.74;
 interface Tile { at: Hex; ground: ContentId; group: Group; flip: Group; pieces: Piece[]; props: Hinge[] }
 
 /** Faces printed on the page: one sheet of portraits, one draw call. */
@@ -139,9 +139,10 @@ export class Field implements GroundLayer {
     tile.flip = flip;
     tile.pieces = [batch.put(this.#tileKind.get(known)![Math.floor(d() * TILES)]!, card)];
     tile.props = art.props.flatMap((p, kind) => Array.from({ length: p.count }, (_, i) => {
-      const spread = p.count === 1 ? (d() - 0.5) * p.spread : ((i + 0.5) / p.count - 0.5) * 2 * p.spread + (d() - 0.5) * 0.22, holder = new Group(), hinge = new Hinge(holder, -0.16);
+      const spread = p.count === 1 ? (d() - 0.5) * p.spread : ((i + 0.5) / p.count - 0.5) * 2 * p.spread + (d() - 0.5) * 0.22, holder = new Group(), hinge = new Hinge(holder, -0.5);
       tile.pieces.push(batch.put(this.#propKind.get(known)![kind]![Math.floor(d() * CUTS)]!, holder));
-      holder.scale.setScalar(p.size * (0.88 + d() * 0.24));
+      // Nothing on a hex stands higher than somebody in front of it could.
+      holder.scale.setScalar(p.size * (0.88 + d() * 0.24) * LOW);
       hinge.root.position.set(spread * 0.86, art.lift, p.behind ? -0.5 + Math.abs(spread) * 0.25 + d() * 0.1 : ground === 'ground.water' ? -0.42 + kind * 0.4 : 0.56 - Math.abs(spread) * 0.35 + d() * 0.1);
       tile.group.add(hinge.root);
       return hinge;

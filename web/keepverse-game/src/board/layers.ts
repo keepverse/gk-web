@@ -48,6 +48,8 @@ export interface FigureLayer extends Layer {
   fold(actor: string, between: () => void): Promise<unknown>;
   /** Light on those who are pointed at. */
   warm(actors: readonly string[]): void;
+  /** Whose figure is seen at a place of the window; the one in front counts. */
+  at(clientX: number, clientY: number): string | null;
 }
 export interface OverlayLayer extends Layer {
   enter(actors: readonly ActorView[]): void;
@@ -64,6 +66,8 @@ export interface OverlayLayer extends Layer {
   intents(list: readonly IntentView[]): void;
   /** Who acts now and who is aimed at. */
   point(active: string | null, targets: readonly string[]): void;
+  /** Whose label lies at a place of the window. */
+  at(clientX: number, clientY: number): string | null;
   /** One short piece of advice beside a part of the scene. */
   hint(text: string | null, beside: string | null): void;
 }

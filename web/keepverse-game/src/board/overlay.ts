@@ -9,8 +9,9 @@ import { part } from './boxes.ts';
 interface Tag { root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
 interface Flying { x: number; y: number; w: number; h: number }
 
-/** Paper labels and the words that fly off a hit. A label lies on the front edge of its own hex and is narrower than
- *  it, and one actor stands on one hex: so no label can ever meet another. */
+/** Paper labels and the words that fly off a hit. A label lies on the front corner of its own hex, before the feet of its
+ *  owner, and is so narrow that the heads of the next row come up between two of them. One actor stands on one hex: so no
+ *  label can ever meet another. */
 export class Overlay implements OverlayLayer {
   readonly #page = h('div', { class: 'overlay' });
   readonly #stage: Stage;
@@ -26,7 +27,7 @@ export class Overlay implements OverlayLayer {
   enter(actors: readonly ActorView[]): void {
     for (const a of actors) {
       const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), count = a.bodies.max > 1 ? h('em', { class: 'tag-count' }) : null, badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
-      const root = h('div', { class: `tag ${a.side} ${a.rank}` }, h('div', { class: 'tag-strip' }, count, h('div', { class: 'tag-track' }, loss, bar, number), plan), badges);
+      const root = h('div', { class: `tag ${a.side} ${a.rank}` }, h('div', { class: 'tag-over' }, plan, badges), h('div', { class: 'tag-strip' }, count, h('div', { class: 'tag-track' }, loss, bar, number)));
       const head = h('div', { class: `head ${a.side}` }, words, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
       this.#tags.set(a.id, { root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0 });
       this.#page.append(root, head);
@@ -56,6 +57,11 @@ export class Overlay implements OverlayLayer {
   }
 
   point(active: string | null, targets: readonly string[]): void { for (const [id, t] of this.#tags) for (const e of [t.root, t.head]) { e.classList.toggle('active', id === active); e.classList.toggle('aimed', targets.includes(id)); } }
+
+  at(clientX: number, clientY: number): string | null {
+    for (const [id, t] of this.#tags) { const b = t.root.getBoundingClientRect(); if (clientX >= b.left && clientX <= b.right && clientY >= b.top && clientY <= b.bottom) return id; }
+    return null;
+  }
 
   leave(actor: string): void {
     const t = this.#tags.get(actor);
@@ -115,9 +121,9 @@ export class Overlay implements OverlayLayer {
     for (const [id, t] of this.#tags) {
       const spot = this.#spots.get(id);
       if (!spot) continue;
-      const foot = s.project(new Vector3(spot.x, 0.12, spot.z + 0.6)), wide = s.project(new Vector3(spot.x + 0.866, 0.12, spot.z + 0.5)).x - s.project(new Vector3(spot.x - 0.866, 0.12, spot.z + 0.5)).x;
+      const foot = s.project(new Vector3(spot.x, 0.12, spot.z + 0.98)), wide = s.project(new Vector3(spot.x + 0.866, 0.12, spot.z + 0.5)).x - s.project(new Vector3(spot.x - 0.866, 0.12, spot.z + 0.5)).x;
       if (Math.abs(wide - t.wide) > 0.6) { t.wide = wide; t.root.style.setProperty('--hex', `${wide.toFixed(1)}px`); }
-      t.root.style.transform = `translate(${foot.x.toFixed(1)}px, ${foot.y.toFixed(1)}px) translate(-50%, 0)`;
+      t.root.style.transform = `translate(${foot.x.toFixed(1)}px, ${foot.y.toFixed(1)}px) translate(-50%, -100%)`;
       t.size ??= { w: t.head.offsetWidth, h: t.head.offsetHeight };
       const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
       heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });

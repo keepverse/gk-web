@@ -1,4 +1,5 @@
 import { BufferGeometry, CanvasTexture, ExtrudeGeometry, LinearMipmapLinearFilter, Path, Shape, SRGBColorSpace, Vector2, type Texture } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { trace } from './trace.ts';
 
 /** World units per drawing unit. A 500-unit figure stands about 2.3 high; a hex is 2 tall. */
@@ -16,8 +17,13 @@ export interface CutStyle {
   paper: string;
   /** Pixels per drawing unit. */
   detail: number;
+  /** A second, coloured edge outside the paper one. It lies behind all cards, so it runs around the whole figure and
+   *  never across it. */
+  band: { ink: string; wide: number } | null;
 }
-const plain: CutStyle = { margin: 6, thick: 9, paper: '#fdf6e4', detail: 1.3 };
+const plain: CutStyle = { margin: 6, thick: 9, paper: '#fdf6e4', detail: 1.3, band: null };
+/** World units between two cards whose `z` differs by one. */
+export const STEP = 0.062;
 
 const made = new Map<string, Promise<Cutout>>();
 
@@ -25,7 +31,7 @@ const made = new Map<string, Promise<Cutout>>();
  *  The origin is the bottom centre of the picture's box. Results are shared, so never dispose them. */
 export function cut(picture: string, style: Partial<CutStyle> = {}): Promise<Cutout> {
   const s = { ...plain, ...style };
-  const key = `${s.margin}|${s.thick}|${s.paper}|${s.detail}|${picture}`;
+  const key = `${s.margin}|${s.thick}|${s.paper}|${s.detail}|${s.band?.ink}${s.band?.wide}|${picture}`;
   let result = made.get(key);
   if (!result) made.set(key, (result = make(picture, s)));
   return result;
@@ -40,56 +46,70 @@ async function make(picture: string, style: CutStyle): Promise<Cutout> {
   const sources = parts.length
     ? parts.map(p => ({ name: p.getAttribute('data-part')!, z: Number(p.getAttribute('data-z')), pin: p.getAttribute('data-pin')!.split(',').map(Number) as [number, number], body: defs + write.serializeToString(p) }))
     : [{ name: 'body', z: 0, pin: [width / 2, height] as [number, number], body: root.innerHTML }];
+  const back = Math.min(...sources.map(s => s.z)) - 0.35;
   const cards = await Promise.all(sources.map(async source => {
-    const { canvas, left, top } = await raster(source.body, width, height, style);
-    return { name: source.name, z: source.z, pin: [(source.pin[0] - width / 2) * SCALE, (height - source.pin[1]) * SCALE] as const, ...card(canvas, left, top, width, height, style) };
+    const { canvas, outer, left, top } = await raster(source.body, width, height, style);
+    return { name: source.name, z: source.z, pin: [(source.pin[0] - width / 2) * SCALE, (height - source.pin[1]) * SCALE] as const, ...card(canvas, outer, left, top, width, height, style, (back - source.z) * STEP) };
   }));
   return { width: width * SCALE, height: height * SCALE, cards };
 }
 
 /** Draws one part with its paper edge, cropped to what is there. `left` and `top` are in drawing units. */
-async function raster(body: string, width: number, height: number, { margin, paper, detail }: CutStyle) {
+async function raster(body: string, width: number, height: number, { margin, paper, detail, band }: CutStyle) {
   const pad = Math.max(30, Math.max(width, height) * 0.5), w = width + pad * 2, h = height + pad * 2;
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${w} ${h}" width="${Math.round(w * detail)}" height="${Math.round(h * detail)}">${body}</svg>`)}`;
   await image.decode();
   const whole = sketch(image.width, image.height);
   whole.drawImage(image, 0, 0);
-  const box = bounds(whole.getImageData(0, 0, image.width, image.height), Math.ceil(margin * detail) + 4);
+  const box = bounds(whole.getImageData(0, 0, image.width, image.height), Math.ceil((margin + (band?.wide ?? 0)) * detail) + 4);
   // Stamp the drawing around itself and fill the result: an even paper edge.
-  const edge = sketch(box.width, box.height);
-  const stamp = (dx: number, dy: number) => edge.drawImage(whole.canvas, box.x, box.y, box.width, box.height, dx, dy, box.width, box.height);
-  for (let i = 0; i < 24; i++) stamp(Math.cos((i / 24) * Math.PI * 2) * margin * detail, Math.sin((i / 24) * Math.PI * 2) * margin * detail);
-  edge.globalCompositeOperation = 'source-in';
-  edge.fillStyle = paper;
-  edge.fillRect(0, 0, box.width, box.height);
-  edge.globalCompositeOperation = 'source-over';
+  const around = (wide: number, ink: string) => {
+    const edge = sketch(box.width, box.height), stamp = (dx: number, dy: number) => edge.drawImage(whole.canvas, box.x, box.y, box.width, box.height, dx, dy, box.width, box.height);
+    for (let i = 0; i < 24; i++) stamp(Math.cos((i / 24) * Math.PI * 2) * wide * detail, Math.sin((i / 24) * Math.PI * 2) * wide * detail);
+    edge.globalCompositeOperation = 'source-in';
+    edge.fillStyle = ink;
+    edge.fillRect(0, 0, box.width, box.height);
+    edge.globalCompositeOperation = 'source-over';
+    return { edge, stamp };
+  };
+  const { edge, stamp } = around(margin, paper);
   stamp(0, 0);
-  return { canvas: edge.canvas, left: box.x / detail - pad, top: box.y / detail - pad };
+  return { canvas: edge.canvas, outer: band ? around(margin + band.wide, band.ink).edge.canvas : null, left: box.x / detail - pad, top: box.y / detail - pad };
 }
 
-function card(canvas: HTMLCanvasElement, left: number, top: number, width: number, height: number, { thick, detail, paper }: CutStyle) {
-  const cw = canvas.width, ch = canvas.height;
-  // Outlines are traced at half size: smooth enough, four times cheaper.
-  const half = sketch(Math.ceil(cw / 2), Math.ceil(ch / 2));
-  half.drawImage(canvas, 0, 0, half.canvas.width, half.canvas.height);
-  const pixels = half.getImageData(0, 0, half.canvas.width, half.canvas.height);
-  const alpha = new Uint8Array(pixels.width * pixels.height), { data } = pixels;
-  for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3]!;
-  const place = ([x, y]: readonly [number, number]) => new Vector2((((x + 0.5) * 2) / detail + left - width / 2) * SCALE, (height - top - ((y + 0.5) * 2) / detail) * SCALE);
-  const shapes = trace(alpha, pixels.width, pixels.height).map(({ rim, holes }) => {
-    const s = new Shape(rim.map(place));
-    s.holes.push(...holes.map(h => new Path(h.map(place))));
-    return s;
-  });
-  const bevel = 1.6 * SCALE;
-  const geometry = new ExtrudeGeometry(shapes, { depth: thick * SCALE - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelOffset: -bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 1 });
-  geometry.translate(0, 0, -(thick * SCALE) / 2 + bevel);
-  geometry.clearGroups();
+function card(canvas: HTMLCanvasElement, outer: HTMLCanvasElement | null, left: number, top: number, width: number, height: number, { thick, detail, paper, band }: CutStyle, behind: number) {
+  const solid = (from: HTMLCanvasElement, deep: number) => {
+    // Outlines are traced at half size: smooth enough, four times cheaper.
+    const half = sketch(Math.ceil(from.width / 2), Math.ceil(from.height / 2));
+    half.drawImage(from, 0, 0, half.canvas.width, half.canvas.height);
+    const pixels = half.getImageData(0, 0, half.canvas.width, half.canvas.height);
+    const alpha = new Uint8Array(pixels.width * pixels.height), { data } = pixels;
+    for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3]!;
+    const place = ([x, y]: readonly [number, number]) => new Vector2((((x + 0.5) * 2) / detail + left - width / 2) * SCALE, (height - top - ((y + 0.5) * 2) / detail) * SCALE);
+    const shapes = trace(alpha, pixels.width, pixels.height).map(({ rim, holes }) => {
+      const s = new Shape(rim.map(place));
+      s.holes.push(...holes.map(h => new Path(h.map(place))));
+      return s;
+    });
+    const bevel = 1.6 * SCALE;
+    const geometry = new ExtrudeGeometry(shapes, { depth: deep * SCALE - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelOffset: -bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 1 });
+    geometry.translate(0, 0, -(deep * SCALE) / 2 + bevel);
+    geometry.clearGroups();
+    return geometry;
+  };
+  // The colour of the band has a strip of its own beside the drawing, so a card stays one shape with one sheet.
+  const strip = outer ? 12 : 0, sheet = strip ? sketch(canvas.width + strip, canvas.height) : null, cw = canvas.width + strip, ch = canvas.height;
+  const face = solid(canvas, thick), at = face.getAttribute('position'), uv = face.getAttribute('uv');
   // The drawing is projected straight through. Its outermost ring is bare paper, so the cut edge is paper too.
-  const at = geometry.getAttribute('position'), uv = geometry.getAttribute('uv');
   for (let i = 0; i < at.count; i++) uv.setXY(i, ((at.getX(i) / SCALE + width / 2 - left) * detail) / cw, 1 - ((height - at.getY(i) / SCALE - top) * detail) / ch);
-  return { geometry, map: paint(canvas, paper) };
+  if (!sheet || !outer) return { geometry: face, map: paint(canvas, paper) };
+  sheet.drawImage(canvas, 0, 0);
+  sheet.fillStyle = paper; sheet.globalCompositeOperation = 'destination-over'; sheet.fillRect(0, 0, canvas.width, ch);
+  sheet.globalCompositeOperation = 'source-over'; sheet.fillStyle = band!.ink; sheet.fillRect(canvas.width, 0, strip, ch);
+  const edge = solid(outer, 5).translate(0, 0, behind), on = edge.getAttribute('uv');
+  for (let i = 0; i < on.count; i++) on.setXY(i, (canvas.width + strip * 0.6) / cw, 0.5);
+  return { geometry: mergeGeometries([face, edge])! as BufferGeometry, map: paint(sheet.canvas, paper) };
 }
 
 /** The room a figure takes in its drawing, in world units at size 1: from its middle line to both sides, and up. */

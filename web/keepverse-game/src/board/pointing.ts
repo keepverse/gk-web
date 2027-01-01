@@ -14,6 +14,9 @@ export interface Hand {
   press(at: Hex): void;
   /** Pressed while not free. */
   later(at: Hex): void;
+  /** Where somebody stands whose figure or label is seen at this place of the window. They are meant, whatever hex lies
+   *  behind them. */
+  who?(clientX: number, clientY: number): Hex | null;
   /** The pointer moved over the scene, whatever lies under it. */
   moved?(x: number, y: number): void;
 }
@@ -21,7 +24,7 @@ export interface Hand {
 const ways: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const around: readonly Hex[] = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].map(([q, r]) => ({ q: q!, r: r! }));
 
-/** Points at hexes with mouse, touch or keys. Only the page counts, never what is drawn over it. */
+/** Points at hexes with mouse, touch or keys. Somebody who is seen under the pointer is pointed at; else the page is. */
 export class Pointing {
   cursor: Hex | null = null;
   readonly #stage: Stage;
@@ -82,7 +85,7 @@ export class Pointing {
   }
 
   #under(e: { clientX: number; clientY: number }): Hex | null {
-    const p = this.#stage.pick(e.clientX, e.clientY, 0.1), at = p && hexAt(p.x, p.z);
+    const p = this.#stage.pick(e.clientX, e.clientY, 0.1), at = this.#hand.who?.(e.clientX, e.clientY) ?? (p && hexAt(p.x, p.z));
     return at && this.#hand.has(at) ? at : null;
   }
 }
