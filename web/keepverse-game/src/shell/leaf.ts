@@ -1,17 +1,25 @@
-import { chance, ease, grainUrl, h, motion } from '#kit';
+import { chance, ease, grainUrl, h } from '#kit';
 
 const ROWS = 22, SLICES = 72;
 /** Light comes from the upper left, as everywhere in the book. */
 const LIGHT = { x: -0.56, z: 0.83 };
 
+/** A page as the book holds it: a frame that can slide, and in it the place for a screen. */
+export function sheetOfBook(): { page: HTMLElement; screen: HTMLElement } {
+  const screen = h('div', { style: 'position:absolute;inset:0' });
+  return { page: h('div', { style: 'position:absolute;inset:0;overflow:hidden' }, screen), screen };
+}
+
 /** Turns the page: the old screen is peeled from right to left and the new one lies under it.
  *  It works on any two elements, whatever draws them, because only their visible part changes.
  *  The leaf itself is a sheet rolled over a slanted cone: every slice of it is lit by the way it leans. */
-export function turnPage(holder: HTMLElement, old: HTMLElement, calm: boolean, signal: AbortSignal): Promise<void> {
-  const ms = calm ? 160 : motion.pageTurn;
+export function turnPage(holder: HTMLElement, old: HTMLElement, length: number, calm: boolean, signal: AbortSignal): Promise<void> {
+  const ms = calm ? 160 : length;
   if (calm) { old.style.transition = `opacity ${ms}ms`; old.style.opacity = '0'; return new Promise(done => setTimeout(done, ms)); }
-  // Its own layer, so that peeling it does not draw it again.
-  old.style.willChange = 'clip-path, transform';
+  const frame = old, inner = old.firstElementChild as HTMLElement;
+  for (const e of [frame, inner]) { e.style.transformOrigin = '0 0'; e.style.willChange = 'transform'; }
+  // A page on its way out holds still.
+  old.inert = true;
   const canvas = h('canvas', { style: 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3' });
   const wide = holder.clientWidth, high = holder.clientHeight, ratio = Math.min(devicePixelRatio, 1.5);
   canvas.width = wide * ratio; canvas.height = high * ratio;
@@ -45,8 +53,11 @@ export function turnPage(holder: HTMLElement, old: HTMLElement, calm: boolean, s
     };
     const length = (v: number) => row(v).over, crest = (v: number) => Math.min(row(v).round * Math.PI * 0.5, length(v));
 
-    // The old screen ends under the roll.
-    old.style.clipPath = `polygon(0 0,${Array.from({ length: ROWS + 1 }, (_, i) => { const v = i / ROWS, r = row(v); return `${(r.fold + r.round * 0.3).toFixed(1)}px ${(v * high).toFixed(1)}px`; }).join(',')},0 100%)`;
+    // The old screen ends under the roll. It is not cut to a new shape in every frame, which would have it painted
+    // again: a frame with a slanted edge slides over it, while the screen itself keeps still inside.
+    const slide = Math.min(0, middle + lead * 0.5 + thick * 0.3 - wide), slant = Math.atan2(-lead, high);
+    frame.style.transform = `translateX(${slide.toFixed(1)}px) skewX(${slant.toFixed(5)}rad)`;
+    inner.style.transform = `skewX(${(-slant).toFixed(5)}rad) translateX(${(-slide).toFixed(1)}px)`;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.clearRect(0, 0, wide, high);
 

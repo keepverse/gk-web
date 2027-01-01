@@ -35,20 +35,19 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
   };
-  const go = async (name: ThingName, place: Place) => {
+  const go = (name: ThingName, place: Place): void => {
     if (leaving) return;
     leaving = true;
     sound.play('select');
     root.classList.add('leaving');
     const t = land.things.get(name)!;
     t.hop();
-    // The camera walks there while the page is already turning.
+    // The camera walks there while the next page is being laid under this one.
     stage.look({ x: t.at.x, y: Math.min(2.4, t.tall * 0.5), z: t.at.z, near: 0.4 });
-    await stage.clock.wait(settings.reducedMotion ? 1 : 260);
     emit({ type: 'go', place });
   };
   const exit = (name: ThingName, place: Place, text: string, news: string | null): Exit => {
-    const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => void go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
+    const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
       sheet({ seed: text.length, corner: 7, className: 'way-name' }, h('b', null, text), news ? h('em', null, news) : null));
     return { name, place, button };
   };

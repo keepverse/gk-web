@@ -30,3 +30,5 @@
 .stuck { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--rem); text-align: center; color: var(--paper-light); z-index: 50; background: rgba(16,14,32,.86); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .calm *, .calm *::before, .calm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+.held-still *, .held-still *::before, .held-still *::after { animation-play-state: paused !important; }
+.turned *, .turned *::before, .turned *::after { transition: none !important; filter: none !important; will-change: auto !important; }

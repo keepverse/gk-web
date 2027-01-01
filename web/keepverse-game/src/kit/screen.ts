@@ -77,6 +77,10 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
   };
 }
 
+/** Holds a mounted screen for its last moments: nothing in it moves while the next page is laid, and nothing in it is
+ *  painted again while its own page is `turned`. Small movements that never end would take the time the next page needs. */
+export function hold(element: HTMLElement, turned = false): void { element.firstElementChild?.shadowRoot?.querySelector('.kv')?.classList.add(turned ? 'turned' : 'held-still'); }
+
 /** The same screen as a custom element. Set `client` from code; events arrive as `keepverse` events. */
 export function defineElement(tag: string, mount: Mount): void {
   if (customElements.get(tag)) return;

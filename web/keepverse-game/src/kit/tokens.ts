@@ -28,7 +28,7 @@ export const depth = { scene: 0, hud: 10, overlay: 20, tooltip: 30, leaf: 40 } a
 
 /** Milliseconds. */
 export const motion = {
-  tick: 90, quick: 160, step: 210, turn: 420, unfold: 900, pageTurn: 1150, hitStop: 95, heavyStop: 150, linger: 420,
+  tick: 90, quick: 160, step: 210, turn: 420, unfold: 900, pageTurn: 950, pageFlick: 430, hitStop: 95, heavyStop: 150, linger: 420,
 } as const;
 
 export const type = {
