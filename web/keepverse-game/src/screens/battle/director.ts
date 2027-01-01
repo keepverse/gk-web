@@ -111,7 +111,6 @@ export class Director {
 
     Moved: async e => {
       const c = this.#c, { clock } = c.stage, { figures, audio, vfx } = c;
-      if (!this.#shown.has(e.actor)) await this.#arrive(e.actor, e.path.at(-1)!, e.source);
       const s = c.spots.get(e.actor), a = this.#shown.get(e.actor);
       if (!s || !a) return;
       const points = e.path.map(h => place(h, FLOOR)), first = points[0]!, last = points.at(-1)!;
@@ -327,7 +326,7 @@ export class Director {
   /** Cards of an element spring up over the hexes, one after another. */
   async #sweep(area: readonly Hex[], el: ReturnType<typeof elementArtOf>, light: string, gap: number): Promise<void> {
     const c = this.#c;
-    c.vfx.light(place(area[0] ?? { q: 0, r: 0 }), light, 20, 800);
+    c.vfx.light(place(area[0] ?? { q: 0, r: 0 }), light, 11, 700);
     await Promise.all(area.map(async (h, i) => {
       await c.stage.clock.wait(i * gap);
       const p = place(h, FLOOR), few = area.length > 5;

@@ -108,7 +108,7 @@ export class Overlay implements OverlayLayer {
       const spot = this.#spots.get(id);
       if (!spot) continue;
       t.size ??= { w: t.root.offsetWidth + t.badges.offsetWidth * 2, h: t.root.offsetHeight, hw: t.head.offsetWidth, hh: t.head.offsetHeight };
-      const foot = s.project(new Vector3(spot.x, 0.1, spot.z + 0.52)), head = s.project(new Vector3(spot.x, spot.tall + 0.12, spot.z));
+      const foot = s.project(new Vector3(spot.x, 0.1, spot.z + 0.52)), head = s.project(new Vector3(spot.x, spot.tall + 0.34, spot.z));
       feet.push({ x: foot.x, y: foot.y, w: t.size.w, h: t.size.h, t });
       heads.push({ x: Math.max(t.size.hw / 2 + 4, Math.min(width - t.size.hw / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.hh, w: t.size.hw, h: t.size.hh, t });
       if (this.#beside === id) this.#hint.style.transform = `translate(${Math.max(150, Math.min(width - 150, foot.x)).toFixed(1)}px, ${(foot.y + 46).toFixed(1)}px) translate(-50%, 0)`;

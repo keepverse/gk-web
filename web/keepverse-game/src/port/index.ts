@@ -82,12 +82,12 @@ export interface TileView { at: Hex; ground: ContentId }
 export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
 
 /** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure?: boolean }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean }
 
 export interface SkillChoice extends SkillView {
   ready: boolean;
-  /** Learnt: its need is met. Left out while the server does not say. */
-  open?: boolean;
+  /** Learnt: its need is met. */
+  open: boolean;
   /** Why it cannot be used now; null when ready. */
   blocked: string | null;
   cooldown: number;
@@ -122,7 +122,7 @@ export interface BattleView {
   words: Readonly<Record<ContentId, Word>>;
   contract: { level: number; offer: string } | null;
   /** What happened before the player's first choice. Show `from`, play `events`, and this view is reached. */
-  opening?: { from: BattleView; events: readonly BattleEvent[] } | null;
+  opening: { from: BattleView; events: readonly BattleEvent[] } | null;
 }
 
 export type BattleCommand =

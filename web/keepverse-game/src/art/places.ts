@@ -33,7 +33,7 @@ export interface PlaceMood { name: string; sun: string; power: number; from: rea
 
 /** Light by the hour. `far` colours the land from the horizon to the trees. */
 const hours: readonly PlaceMood[] = [
-  { name: 'dawn', sun: '#ffdcc0', power: 3.3, from: [-12, 10, 6], sky: '#b4b6f2', ground: '#7d5560', fill: 1.15, rim: '#ff9fb0', shade: '#4b2c5e', candle: 0.7, far: ['#e0a0a4', '#9a7fb0', '#3d7f80', '#22565a'], heaven: ['#7c6cb8', '#ffc39a'], window: '#ffe08a' },
+  { name: 'dawn', sun: '#ffe9d2', power: 3.3, from: [-12, 10, 6], sky: '#aeb8fa', ground: '#665a80', fill: 1.15, rim: '#ff9fb0', shade: '#4b2c5e', candle: 0.7, far: ['#e0a0a4', '#9a7fb0', '#3d7f80', '#22565a'], heaven: ['#7c6cb8', '#ffc39a'], window: '#ffe08a' },
   { name: 'day', sun: '#fff0d0', power: 3.5, from: [-8, 16, 8], sky: '#c3d8ff', ground: '#8d7148', fill: 1.3, rim: '#a8c4ff', shade: '#3c3b66', candle: 0.35, far: ['#a9c3c9', '#7d9fa8', '#5b9a5c', '#2c6b4c'], heaven: ['#5fa6d6', '#e9f0dc'], window: '#3f3a5c' },
   { name: 'dusk', sun: '#ffdcae', power: 3.5, from: [-11, 12.5, 7], sky: '#9fb2ee', ground: '#7a4a34', fill: 1.15, rim: '#86a4ff', shade: '#37305f', candle: 1, far: ['#b98aa6', '#6f6a9f', '#2f7472', '#1f5552'], heaven: ['#3f3a78', '#f0a070'], window: '#ffd27a' },
   { name: 'night', sun: '#c4d2ff', power: 2.7, from: [7, 14, 8], sky: '#7285dc', ground: '#4a3350', fill: 1.25, rim: '#7c9bff', shade: '#1b1a46', candle: 1.9, far: ['#4c5590', '#39406f', '#234f66', '#173a4c'], heaven: ['#141a45', '#3f5599'], window: '#ffcf6b' },

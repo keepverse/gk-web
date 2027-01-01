@@ -71,7 +71,7 @@ export class Cast implements FigureLayer {
       if (spot) t.holder.position.set(spot.x, spot.y, spot.z);
       const follow = 1 - Math.exp(-dt * 14);
       t.glow += ((this.#warm.has(id) ? 0.17 + Math.sin(now * 6) * 0.05 : 0) - t.glow) * follow;
-      t.veil += ((this.#veiled.has(id) ? 0.72 : 0) - t.veil) * follow;
+      t.veil += ((this.#veiled.has(id) ? 0.56 : 0) - t.veil) * follow;
       for (const b of t.bodies) {
         b.update(now); b.sheet('glow', t.glow); b.sheet('veil', t.veil < 0.03 ? 0 : t.veil);
         if (b.root.visible && n < 64) this.#under.setMatrixAt(n++, m.compose(p.set(t.holder.position.x + b.root.position.x + 0.02, 0.17, t.holder.position.z + b.root.position.z + 0.04), q, s.setScalar(b.root.userData.shade as number)));

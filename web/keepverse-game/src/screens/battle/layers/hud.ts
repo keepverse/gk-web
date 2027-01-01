@@ -69,10 +69,10 @@ export class Hud implements HudLayer {
     this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold;
     this.#page.classList.toggle('waiting', !choices);
     if (!choices) { for (const b of this.#hand.querySelectorAll('button')) b.disabled = true; return; }
-    this.#hand.style.setProperty('--count', String(choices.skills.length));
+    this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
     this.#hand.replaceChildren(...choices.skills.map((s, i) => {
       const el = elementOf(s.tags), picked = s.id === chosen;
-      const button = h('button', { type: 'button', class: `mark ${s.open === false ? 'shut ' : ''}${s.slot.toLowerCase()}${picked ? ' picked' : ''}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-pressed': String(picked), 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
+      const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${picked ? ' picked' : ''}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-pressed': String(picked), 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
         h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
         h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1),
         s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,

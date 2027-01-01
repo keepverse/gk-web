@@ -90,7 +90,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       const touched = blow ? (p?.outcomes ?? []).map(o => o.actor).filter(id => id !== c?.actor) : [], aimed = touched.length ? touched : over && over.id !== c?.actor ? [over.id] : [];
       ground.mark(c ? marksOf(view, skill, cursor, command, p) : noMarks);
       tooltip.preview(blow ? p : null);
-      figures.warm(aimed, blockers(spots, aimed).filter(id => !aimed.includes(id)));
+      // Whoever stands before the one who acts, or before a target, is printed thin.
+      figures.warm(aimed, c ? [...blockers(spots, [c.actor]).filter(id => !aimed.includes(id)), ...blockers(spots, aimed)] : []);
       overlay.point(c?.actor ?? null, blow ? aimed : []);
       overlay.intents(c && !blow ? facesOf(view, p?.intents.length ? p.intents : view.intents) : []);
       const advice = c ? guide.advise(view, blow ? p : null) : null;
@@ -145,13 +146,15 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const under = (e: PointerEvent): Hex | null => {
     const box = stage.canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, flat = stage.pick(e.clientX, e.clientY, 0.1), at = flat && hexAt(flat.x, flat.z), exact = at && onPage(at, view.radius) ? at : null;
     if (exact && (here().some(a => sameHex(a.at, exact)) || (chosen && meaning(exact)))) return exact;
-    const hit = here().map(a => { const s = spots.get(a.id), p = place(a.at); if (!s) return null; const foot = stage.project(p.clone().setY(0.1)), head = stage.project(p.clone().setY(s.tall * 0.86)); return y < foot.y + 6 && y > head.y && Math.abs(x - foot.x) < Math.abs(foot.y - head.y) * 0.3 ? { at: a.at, z: p.z } : null; }).filter(v => v !== null).sort((a, b) => b.z - a.z)[0];
-    return hit ? hit.at : exact;
+    const hit = here().map(a => { const s = spots.get(a.id), p = place(a.at); if (!s) return null; const foot = stage.project(p.clone().setY(0.1)), head = stage.project(p.clone().setY(s.tall * 0.86)); return y < foot.y + 6 && y > head.y && Math.abs(x - foot.x) < Math.abs(foot.y - head.y) * 0.24 ? { at: a.at, z: p.z } : null; }).filter(v => v !== null).sort((a, b) => b.z - a.z)[0];
+    // A free hex the actor can walk to wins over a body that could not be struck anyway.
+    return hit && (!exact || !meaning(exact) || meaning(hit.at)) ? hit.at : exact;
   };
   scene.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); if (e.pointerType !== 'touch') aim(under(e)); }, { signal });
   scene.addEventListener('pointerleave', () => aim(null), { signal });
   // Touch has no hover: the first tap shows the result, the second does it.
-  scene.addEventListener('pointerdown', e => { const at = under(e); if (!at || busy) return; if (e.pointerType === 'touch' && !(cursor && sameHex(cursor, at))) { aim(at); return; } press(at); }, { signal });
+  scene.addEventListener('pointerdown', e => { // What is lit is what is meant, even if the page has drifted under a resting pointer.
+    const at = (e.pointerType !== 'touch' ? cursor : null) ?? under(e); if (!at || busy) return; if (e.pointerType === 'touch' && !(cursor && sameHex(cursor, at))) { aim(at); return; } press(at); }, { signal });
 
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
