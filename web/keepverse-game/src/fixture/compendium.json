@@ -50,7 +50,7 @@
       "Melee",
       "Travel"
      ],
-     "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
+     "text": "Lowers its head at someone two hexes off or more. When it acts again it runs down the whole line. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
      "open": true,
      "needs": "",
      "missing": []
