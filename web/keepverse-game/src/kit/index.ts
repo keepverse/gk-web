@@ -3,6 +3,7 @@ export * from './changes.ts';
 export * from './dom.ts';
 export * from './locale.ts';
 export * from './motion.ts';
+export * from './music.ts';
 export * from './paper.ts';
 export * from './screen.ts';
 export * from './settings.ts';

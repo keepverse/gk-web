@@ -9,6 +9,7 @@ export const en = {
   'common.short': '{n} more',
   'common.you': 'You',
   'common.none': 'none',
+  'common.music': 'Music (M)',
 
   'title.game': 'Keepverse',
   'title.line': 'Take the next contract',
@@ -130,5 +131,25 @@ export const en = {
 
   'tree.title': 'The tree',
   'tree.points': '{n} nodes to open',
+  'tree.point': 'One node to open',
+  'tree.none': 'No node to open yet',
+  'tree.field': 'The tree. Arrow keys walk along the branches, Enter opens a node or plans the way to it.',
+  'tree.open': 'Open it',
+  'tree.aim': 'Plan the way here',
+  'tree.forget': 'Forget this goal',
+  'tree.same': 'Nothing changes on this hero yet.',
+  'tree.more': 'and {n} more',
+  'tree.far': '{n} nodes away',
+  'tree.score': '{have} of {need}',
+  'tree.plan': 'Your plan',
+  'tree.planEmpty': 'Dream ahead: choose any far node and the way to it lights up.',
+  'tree.planNodes': '{n} nodes, {have} in hand',
+  'tree.planPoints': '{n} points to raise, {have} in hand',
+  'tree.clear': 'Forget the plan',
+  'tree.reset': 'Fold the leaves back',
+  'tree.resetHint': 'Free. Every node returns to your hand.',
+  'tree.stateOwned': 'yours',
+  'tree.stateOpen': 'can be opened',
+  'tree.stateClosed': 'closed',
 } as const;
 export type Text = keyof typeof en;

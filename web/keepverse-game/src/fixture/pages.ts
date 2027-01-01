@@ -1,4 +1,4 @@
-import type { AttributeView, CampView, ContractView, CreationView, DropView, GiftView, HeroBrief, HeroDraft, HeroView, ItemView, NumberView, TitleView, TreeView } from '#port';
+import type { AttributeView, CampView, ContractView, CreationView, DropView, GiftView, HeroBrief, HeroDraft, HeroView, ItemView, NumberView, TitleView } from '#port';
 
 /** Canned pages: enough to draw every screen with believable content. */
 
@@ -78,14 +78,4 @@ export const hero: HeroView = {
     { id: 'skill.hookline', name: 'Hookline', slot: 'Quick', tags: ['Iron', 'Ranged'], text: 'Drag an enemy to you.', open: false, needs: 'Finesse 3' }, { id: 'skill.slipstep', name: 'Slipstep', slot: 'Quick', tags: ['Travel'], text: 'Leap to a free hex.', open: false, needs: 'Finesse 5' }, { id: 'skill.rally', name: 'Rally', slot: 'Quick', tags: ['Order'], text: 'Your troops strike now.', open: false, needs: 'Command 3' }, { id: 'skill.red-thread', name: 'Red Thread', slot: 'Main', tags: ['Guard'], text: 'Heal and cleanse.', open: false, needs: 'Vigour 4' },
   ],
   locked: [gift("Captain's Drum", '10% more troop damage', 'increased', [], ['Command', 3, false])],
-};
-
-const arms: [string, string, [string, string][]][] = [
-  ['might', 'Might 4', [['Heavy Hands', '20% more melee damage'], ['Follow Through', '+1 push on melee skills'], ['Ram the Wall', 'Impacts let you Strike again']]], ['vigour', 'Vigour 4', [['Thick Blood', '20% more health'], ['Answer Back', 'Strike back once a round'], ['Bone to Blade', 'Strike grows with your health']]],
-  ['command', 'Command 4', [['Drilled', '15% more troop damage'], ['Quick March', 'Troops move one further'], ['One Will', 'Troops strike what you hit']]], ['finesse', 'Finesse 4', [['True Aim', '20% more ranged damage'], ['Soft Step', '+1 move, no parting blows'], ['Open Season', 'A ranged kill gives your Main back']]], ['wits', 'Wits 4', [['Kindling Mind', '25% stronger statuses'], ['Wide Weather', 'Areas grow by one'], ['Flashpoint', 'Blows set off all burning at once']]],
-];
-export const tree: TreeView = {
-  points: 1,
-  nodes: [{ id: 'node.centre', name: 'You', text: 'Where every path begins.', x: 0, y: 0, state: 'owned', needs: '', arm: null }, ...arms.flatMap(([arm, need, nodes], a) => nodes.map(([name, text], i) => ({ id: `node.${arm}.${i}`, name, text, x: Math.round(Math.sin((a * Math.PI * 2) / 5) * 100 * (i + 1)), y: Math.round(-Math.cos((a * Math.PI * 2) / 5) * 100 * (i + 1)), state: i === 0 ? (a === 0 ? 'owned' as const : 'open' as const) : i === 1 && a === 0 ? 'open' as const : 'closed' as const, needs: i ? need : '', arm })))],
-  links: arms.flatMap(([arm]) => [['node.centre', `node.${arm}.0`], [`node.${arm}.0`, `node.${arm}.1`], [`node.${arm}.1`, `node.${arm}.2`]] as [string, string][]),
 };

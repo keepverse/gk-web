@@ -74,8 +74,8 @@ function card(canvas: HTMLCanvasElement, left: number, top: number, width: numbe
   const half = sketch(Math.ceil(cw / 2), Math.ceil(ch / 2));
   half.drawImage(canvas, 0, 0, half.canvas.width, half.canvas.height);
   const pixels = half.getImageData(0, 0, half.canvas.width, half.canvas.height);
-  const alpha = new Uint8Array(pixels.width * pixels.height);
-  for (let i = 0; i < alpha.length; i++) alpha[i] = pixels.data[i * 4 + 3]!;
+  const alpha = new Uint8Array(pixels.width * pixels.height), { data } = pixels;
+  for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3]!;
   const place = ([x, y]: readonly [number, number]) => new Vector2((((x + 0.5) * 2) / detail + left - width / 2) * SCALE, (height - top - ((y + 0.5) * 2) / detail) * SCALE);
   const shapes = trace(alpha, pixels.width, pixels.height).map(({ rim, holes }) => {
     const s = new Shape(rim.map(place));
@@ -111,12 +111,16 @@ export function sketch(width: number, height: number): CanvasRenderingContext2D 
   return Object.assign(document.createElement('canvas'), { width: Math.max(1, width), height: Math.max(1, height) }).getContext('2d', { willReadFrequently: true })!;
 }
 
-function bounds(image: ImageData, room: number) {
-  let x1 = image.width, y1 = image.height, x2 = 0, y2 = 0;
-  for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
-    if (image.data[(y * image.width + x) * 4 + 3]! < 8) continue;
-    if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y;
-  }
+function bounds({ data, width, height }: ImageData, room: number) {
+  // From the outside in, so a small drawing on a large sheet costs only its empty margin.
+  const inRow = (y: number) => { for (let i = y * width * 4 + 3, end = i + width * 4; i < end; i += 4) if (data[i]! >= 8) return true; return false; };
+  let y1 = 0, y2 = height - 1;
+  while (y1 < y2 && !inRow(y1)) y1++;
+  while (y2 > y1 && !inRow(y2)) y2--;
+  const inColumn = (x: number) => { for (let i = (y1 * width + x) * 4 + 3, end = (y2 * width + x) * 4 + 3; i <= end; i += width * 4) if (data[i]! >= 8) return true; return false; };
+  let x1 = 0, x2 = width - 1;
+  while (x1 < x2 && !inColumn(x1)) x1++;
+  while (x2 > x1 && !inColumn(x2)) x2--;
   x1 = Math.max(0, x1 - room); y1 = Math.max(0, y1 - room);
-  return { x: x1, y: y1, width: Math.max(1, Math.min(image.width, x2 + room) - x1), height: Math.max(1, Math.min(image.height, y2 + room) - y1) };
+  return { x: x1, y: y1, width: Math.max(1, Math.min(width, x2 + room) - x1), height: Math.max(1, Math.min(height, y2 + room) - y1) };
 }

@@ -33,11 +33,21 @@ const cues = {
   heal: (k, t) => [392, 494, 587, 784].forEach((f, i) => k.tone(t + i * 0.08, { length: 0.6, from: f, gain: 0.1, attack: 0.04, wave: 'triangle' })),
   turn: (k, t) => { k.tone(t, { length: 0.5, from: 587, gain: 0.09, wave: 'triangle' }); k.tone(t + 0.09, { length: 0.7, from: 880, gain: 0.09, wave: 'triangle' }); },
   page: (k, t) => { k.noise(t, { length: 0.9, from: 700, to: 3800, gain: 0.34, attack: 0.35, flutter: 19 }); k.noise(t + 0.86, { length: 0.14, from: 480, gain: 0.5, type: 'lowpass' }); },
+  sap: (k, t) => { k.tone(t, { length: 0.55, from: 196, to: 523, gain: 0.07, attack: 0.1, wave: 'triangle' }); k.noise(t, { length: 0.5, from: 500, to: 2400, gain: 0.09, attack: 0.2, flutter: 27 }); },
+  bloom: (k, t) => [392, 494, 587, 784, 988].forEach((f, i) => { k.tone(t + i * 0.055, { length: 1.1, from: f, gain: 0.1, attack: 0.008, wave: 'triangle' }); k.tone(t + i * 0.055, { length: 0.4, from: f * 2.01, gain: 0.03 }); }),
+  crown: (k, t) => { k.tone(t, { length: 1.8, from: 98, gain: 0.28, attack: 0.02 }); [392, 494, 587, 784, 988, 1175, 1568].forEach((f, i) => { k.tone(t + i * 0.075, { length: 2, from: f, gain: 0.11, attack: 0.008, wave: 'triangle' }); k.tone(t + i * 0.075, { length: 1.1, from: f / 2, gain: 0.07 }); }); },
+  wake: (k, t) => [1175, 1568].forEach((f, i) => k.tone(t + i * 0.09, { length: 0.5, from: f, gain: 0.045, attack: 0.01 })),
+  thread: (k, t) => { k.noise(t, { length: 0.14, from: 3200, to: 5400, gain: 0.08, attack: 0.05 }); [587, 740, 880].forEach((f, i) => k.tone(t + i * 0.07, { length: 0.45, from: f, gain: 0.06, attack: 0.006, wave: 'triangle' })); },
+  fall: (k, t) => { [784, 587, 494, 392, 294].forEach((f, i) => k.tone(t + i * 0.12, { length: 0.7, from: f, gain: 0.06, attack: 0.02, wave: 'triangle' })); for (let i = 0; i < 7; i++) k.noise(t + i * 0.13, { length: 0.3, from: 3600 - i * 260, to: 1700, gain: 0.08, attack: 0.1, flutter: 23 + i * 3 }); },
   won: (k, t) => [392, 494, 587, 784, 988].forEach((f, i) => { k.tone(t + i * 0.13, { length: 1.5, from: f, gain: 0.15, attack: 0.02, wave: 'triangle' }); k.tone(t + i * 0.13, { length: 1.2, from: f / 2, gain: 0.1 }); }),
   lost: (k, t) => [294, 262, 233, 175].forEach((f, i) => k.tone(t + i * 0.26, { length: 1.3, from: f, gain: 0.16, attack: 0.05, wave: 'triangle' })),
 } satisfies Record<string, Voice>;
 export type Cue = keyof typeof cues;
 export const isCue = (name: string): name is Cue => name in cues;
+
+/** Told when a player changes the volume on any screen, so that the whole book follows. */
+const loudness = new Set<(volume: number) => void>();
+export const onVolume = (heard: (volume: number) => void): (() => void) => { loudness.add(heard); return () => loudness.delete(heard); };
 
 export class Synth {
   #context: AudioContext | null = null;
@@ -67,8 +77,13 @@ export class Synth {
     this.#ambience(c);
   }
 
+  /** A way in for longer sound such as music; it follows the same volume. */
+  get context(): AudioContext | null { return this.#context; }
+  line(): GainNode | null { const line = this.#context?.createGain() ?? null; line?.connect(this.#out!); return line; }
+
   set volume(value: number) {
     this.#volume = value;
+    for (const heard of loudness) heard(value);
     if (this.#out && this.#context) this.#out.gain.setTargetAtTime(value * sound.master, this.#context.currentTime, 0.05);
   }
   get volume(): number { return this.#volume; }

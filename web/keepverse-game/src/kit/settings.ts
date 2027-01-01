@@ -5,6 +5,8 @@ export interface Settings {
   textScale: number;
   /** 0 to 1. */
   volume: number;
+  /** Loudness of the music against everything else, 0 to 1; 0 is off. */
+  music: number;
   /** Scene detail. `low` drops depth of field and halves the shadow map. */
   quality: 'low' | 'high';
   locale: string;
@@ -14,5 +16,5 @@ export interface Settings {
 
 export const defaultSettings = (): Settings => ({
   reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-  textScale: 1, volume: 0.8, quality: 'high', locale: 'en', off: [],
+  textScale: 1, volume: 0.8, music: 0.7, quality: 'high', locale: 'en', off: [],
 });

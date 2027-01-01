@@ -41,6 +41,7 @@ const icons: Record<string, string> = {
   'attribute.vigour': icon(flat('M32 60C10 44 2 32 4 18C6 4 24 2 32 16C40 2 58 4 60 18C62 32 54 44 32 60Z', I), line('M8 32L22 32L27 22L35 42L40 32L56 32', P, 3.5)),
   'attribute.command': icon(flat('M4 34C6 24 14 20 24 20L50 4C58 8 60 40 52 54L26 46C22 46 20 48 22 56L12 60C4 52 2 44 4 34Z', I), flat('M50 10C55 16 56 38 50 48C45 38 45 20 50 10Z', P), cuts([14, 28, 36, 20], [14, 38, 38, 42], 3, 1.6, P)),
   'mark.sound': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 20C48 26 48 38 42 44M50 12C62 24 62 40 50 52', 5)),
+  'mark.music': icon(flat('M24 8L56 2L56 16L24 22Z', I), bar('M26 12L26 50M53 8L53 44', 6), `<ellipse cx="18" cy="51" rx="12" ry="9" transform="rotate(-18 18 51)" fill="${I}"/><ellipse cx="45" cy="45" rx="12" ry="9" transform="rotate(-18 45 45)" fill="${I}"/>`),
   'mark.silent': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 22L60 42M60 22L42 42', 5)),
 };
 
