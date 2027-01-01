@@ -40,12 +40,13 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **A screen:** copy a small one in `src/screens`, export `mount = defineScreen(css, run)`. Read with `client.read`, leave
   with `emit({ type: 'go', place })`, register cleaning with `onLeave` or `signal`. Add it to `src/shell/index.ts` and
   `vite.lib.config.ts`.
-- **A figure:** one file in `src/art/figures` and one line in `figures.ts`. Group the drawing with `part(name, pin, z)`: each
+- **A figure:** one file in `src/art/figures` and one entry in `figures.ts`; a kind without one throws. Group the drawing with `part(name, pin, z)`: each
   part becomes a card with thickness, turning at its pin. Draw it looking right, feet at y = 495 of 520.
 - **A rim, blur or shadow on a picture:** `rimmed`, `blurred` or `shaded` from `art/draw.ts`. A CSS filter around anything that
   moves is worked out again in every frame.
-- **A people:** a body in `src/art/figures`, a line in `species` of `figures.ts` and a home in `species.ts`. `armed(species, weapon)` is
-  its kind with that weapon in hand; `dressed(species, worn)` draws it in everything it wears.
+- **A people:** a body in `src/art/figures`, an entry in `peoples` of `figures.ts` and a home in `species.ts`. The body takes the weapon
+  in hand; for human arms `arms.ts` draws it. The kind alone is one body of a stack, with the weapon it was born with;
+  `armed(species, weapon)` is a hero, and `dressed(species, worn)` draws it in everything it wears. `wears` says where things sit.
 - **An item:** its picture in `src/art/items` and a line in `items.ts`. A weapon is drawn once, upright around the grip, for hand and shelf.
 - **An attribute:** one record in `attributes.ts`: seal, inks, wood of its arm, and who moves when a point goes in.
 - **A tree node:** an emblem and its rank in `nodes.ts`. Without them it is a plain leaf.

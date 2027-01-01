@@ -1,7 +1,9 @@
 import { cuts, dot, flat, line, part, picture, shape, type Inks } from '../draw.ts';
+import type { Held } from '../items.ts';
+import { arms } from './arms.ts';
 
 /** A knight on an armoured horse, all forward: the long lance is the silhouette. */
-export const lancer = (c: Inks) => picture(480, 520,
+export const lancer = (weapon?: Held | null) => (c: Inks) => picture(480, 520,
   part('tail', [88, 288], -2,
     shape('M104 276C62 262 30 286 22 334C16 372 26 404 8 440C40 430 62 404 66 372C72 404 66 426 76 446C98 410 96 352 116 316Z', c.ink, 5), cuts([84, 288, 34, 400], [102, 300, 80, 420], 5, 3, c.metalDeep, 8)),
   part('legs', [214, 380], -1,
@@ -30,7 +32,7 @@ export const lancer = (c: Inks) => picture(480, 520,
     shape('M200 26C150 -12 88 8 62 62C92 44 110 54 116 78C138 50 172 48 206 54Z', c.cloth), cuts([184, 20, 96, 44], [188, 42, 122, 60], 4, 4.5, c.deep, 8),
     shape('M168 140C158 92 168 46 214 40C256 44 270 74 288 106C276 116 262 118 258 124L256 148C232 162 190 160 168 140Z', c.metal), flat('M168 140C158 92 168 50 206 41C186 72 188 120 206 156C190 154 178 150 168 140Z', c.metalDeep),
     flat('M222 88L274 92L280 100L222 102Z', c.ink), line('M206 74C234 72 256 80 276 96', c.ink, 4), line('M238 114L238 132M250 114L250 130', c.ink, 5), dot(208, 92, 6, c.gold)),
-  part('arm', [196, 182], 3, '<g transform="rotate(-54 212 226)">',
+  weapon !== undefined ? arms(weapon, c, { cut: 'plate', fill: c.metal, deep: c.metalDeep, trim: c.gold, hand: c.metal }, { at: [184, 180], wide: 40, size: 0.9, lean: [14, 10], raise: weapon ? 58 : 0, lift: 34, far: false }) : part('arm', [196, 182], 3, '<g transform="rotate(-54 212 226)">',
     shape('M58 219L540 222L540 232L58 235Z', c.wood), ...[110, 330, 430].map(x => line(`M${x} 218L${x + 12} 236`, c.gold, 7)), shape('M532 207L624 227L532 247Z', c.metal), flat('M532 228L624 227L532 247Z', c.metalDeep),
     shape('M528 232C500 262 508 290 470 318C460 294 440 300 420 326C410 290 428 254 462 234Z', c.accent, 5), shape('M246 192C276 204 284 250 246 262C256 240 256 214 246 192Z', c.metal), flat('M264 210C274 228 268 250 246 262C256 246 258 232 264 210Z', c.metalDeep), '</g>',
     shape('M166 160C186 148 212 158 214 182L226 212C234 232 216 246 200 236L176 208C162 192 156 174 166 160Z', c.metal), cuts([178, 168, 196, 214], [196, 166, 210, 206], 3, 3.5, c.metalDeep), shape('M196 210C212 198 234 206 234 226C234 244 210 250 198 238C190 230 188 218 196 210Z', c.metalDeep, 5)),

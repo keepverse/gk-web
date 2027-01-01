@@ -1,4 +1,4 @@
-import { figureOf, figurePicture, homeOf, iconOf, type Known, keep, moon, pine, portraitOf, ridge } from '#art';
+import { figureOf, figurePicture, heldBy, homeOf, iconOf, type Known, keep, moon, pine, portraitOf, ridge } from '#art';
 import { chance, defineScreen, ease, h, rim, sheet, svg } from '#kit';
 import { type HeroBrief, Refused } from '#port';
 import { cut, Puppet, Stage, Tome } from '#stage';
@@ -30,7 +30,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const key = JSON.stringify(kinds);
     let made = troupes.get(key);
     if (!made) troupes.set(key, (made = Promise.all(kinds.slice(0, spots.length).map(async (kind, i) => {
-      const art = figureOf(kind.kind), [x, z, size] = spots[i]!, puppet = new Puppet(await cut(figurePicture(kind), { thick: 10 }), { size: art.size * size, hover: 0, sway: art.sway, seed: i * 2.3 + 1, facing: 1 }, clock);
+      const art = figureOf(heldBy(kind)), [x, z, size] = spots[i]!, puppet = new Puppet(await cut(figurePicture(kind), { thick: 10 }), { size: art.size * size, hover: art.hover, sway: art.sway, seed: i * 2.3 + 1, facing: 1 }, clock);
       puppet.root.position.set(x, 0, z); puppet.stand(0);
       book.stand.add(puppet.root); standing.add(puppet);
       return puppet;

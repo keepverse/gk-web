@@ -7,8 +7,8 @@ import { bodyOf, pictureOfBody } from './body.ts';
 import type { FigureLayer, Spot } from './layers.ts';
 import { Stamp } from './stamp.ts';
 
-/** The room one actor may take, in world units; a hex is 1.73 wide. Nobody reaches into the hex beside it, and
- *  nobody is so tall that it hides more than the feet of whoever stands behind. */
+/** The room one actor may take, in world units; a hex is 1.73 wide. Nobody reaches into the hex beside it, save a hero whose
+ *  wings are above the heads there, and nobody is so tall that it hides more than the feet of whoever stands behind. */
 const ROOM = { hero: { wide: 1.72, tall: 2.3 }, elite: { wide: 1.74, tall: 2.3 }, troop: { wide: 1.64, tall: 1.98 } } as const;
 /** How far figures lean back, to face a camera that looks down on the field. */
 const LEAN = 0.4;
@@ -63,7 +63,7 @@ export class Cast implements FigureLayer {
 
   /** The largest size at which the figure stays inside its room, and where its middle is. */
   #measure(view: ActorView, art: FigureArt, cutout: Cutout): { size: number; middle: number } {
-    const e = extent(cutout), room = ROOM[view.rank], of = Math.min(5, view.bodies.max), wide = of > 1 ? ranks[of]!.wide : room.wide;
+    const e = extent(cutout), room = ROOM[view.rank], of = Math.min(5, view.bodies.max), wide = of > 1 ? ranks[of]!.wide : room.wide * (view.rank === 'hero' && art.hover ? 1.15 : 1);
     return { size: Math.min(art.size * (view.rank === 'troop' ? 0.94 : 1.1), wide / (e.right - e.left), room.tall / e.top), middle: (e.left + e.right) / 2 };
   }
 
