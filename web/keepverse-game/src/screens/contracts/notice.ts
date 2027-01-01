@@ -8,7 +8,7 @@ const rarities = { plain: 'item.plain', wrought: 'item.wrought', fabled: 'item.f
 
 /** The reward: what it is, its own rule, what it would change on this hero now, what of it would sleep, and what it would replace. */
 function prize({ promised: item, changes }: ContractView, by: string | undefined, hero: HeroView, say: Say): HTMLElement {
-  const worn = hero.worn[item.slot], nameOf = (id: string) => hero.attributes.find(a => a.id === id || a.name === id)?.name ?? id;
+  const worn = hero.worn[item.slot], nameOf = (id: string) => hero.attributes.find(a => a.id === id)?.name ?? id;
   const counted = groupChanges(changes, hero.skills, null).filter(g => !g.words).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).sort((a, b) => loudness(b) - loudness(a)).slice(0, 3);
   return h('section', { class: `prize ${item.rarity}` },
     h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),

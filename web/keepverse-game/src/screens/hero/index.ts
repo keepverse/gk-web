@@ -21,8 +21,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const [first, camp, tree] = await Promise.all([client.read('hero'), optional(client.read('camp')), optional(client.read('tree'))]);
   if (signal.aborted) return;
   let view: HeroView = first, troop = camp?.troop ?? null, busy = true;
-  // A number's id is a path: whose it is, the skill it belongs to, and what it measures.
-  const isTroop = (n: NumberView) => n.id.startsWith('troop/'), isOf = (n: NumberView, s: SkillView) => n.id.split('/').includes(s.id);
+  const isOf = (n: NumberView, s: SkillView) => n.of === s.id, isTroop = (n: NumberView) => n.of !== null && !view.skills.some(s => s.id === n.of);
   const damageOf = (s: SkillView) => view.numbers.find(n => !isTroop(n) && isOf(n, s));
   const itemOf = (a: Aim): ItemView | null => a.on === 'slot' ? view.worn[a.slot] : a.on === 'bag' ? view.bag.find(b => b.id === a.item) ?? null : null;
   const start = view.skills.find(damageOf);
@@ -44,7 +43,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     return disc('#1b8577', face(troop && g.from === troop.kind ? troop.kind : view.hero.species));
   };
   const needs = (list: readonly Need[], short = true) => list.map(n => needPips(n, attributeArtOf(n.score), short ? say('common.short', { n: n.minimum - n.have }) : null));
-  const scoreOf = (id: string) => view.attributes.find(a => a.id === id || a.name === id)?.score ?? 0;
+  const scoreOf = (id: string) => view.attributes.find(a => a.id === id)?.score ?? 0;
   const skillNeeds = (s: HeroView['skills'][number]): Need[] => s.missing.map(n => ({ score: n.score, minimum: n.minimum, have: scoreOf(n.score) }));
   const value = (n: NumberView) => h('span', { class: 'val', 'data-n': n.name }, h('b', null, n.value), h('em', null));
 
@@ -79,7 +78,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     seals.replaceChildren(...view.attributes.map(a => {
       // What one more step, or a few, would open: the reason to branch out.
       const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.id && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
-        ...view.locked.flatMap(g => g.needs.filter(n => !n.met && (n.score === a.id || n.score === a.name)).map(n => ({ at: n.minimum, picture: giver(g), key: `${g.from} ${n.minimum}` })))]
+        ...view.locked.flatMap(g => g.needs.filter(n => !n.met && n.score === a.id).map(n => ({ at: n.minimum, picture: giver(g), key: `${g.from} ${n.minimum}` })))]
         .sort((x, y) => x.at - y.at).filter((x, i, all) => all.findIndex(y => y.key === x.key) === i).slice(0, 3);
       const can = view.hero.points > 0;
       return h('button', { class: `seal${can ? ' can' : ''}`, type: 'button', 'data-key': `attribute:${a.id}`, style: `--at:${attributeArtOf(a.id).ink}`, 'aria-label': `${a.name} ${a.score}. ${a.gives}` },
@@ -136,7 +135,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       const key = n.dataset.key!, other = ofKey(key), skill = other.on === 'skill' ? view.skills.find(s => s.id === other.id) : undefined, thingHere = itemOf(other);
       n.classList.toggle('on', key === keyOf(a)); n.classList.toggle('pinned', key === keyOf(pinned));
       // The seal points at everything that waits for it.
-      n.classList.toggle('wanted', !!attribute && ((!!skill && !skill.open && skillNeeds(skill).some(x => x.score === attribute.id && x.have < x.minimum)) || !!thingHere?.gifts.some(g => g.needs.some(x => !x.met && (x.score === attribute.id || x.score === attribute.name)))));
+      n.classList.toggle('wanted', !!attribute && ((!!skill && !skill.open && skillNeeds(skill).some(x => x.score === attribute.id && x.have < x.minimum)) || !!thingHere?.gifts.some(g => g.needs.some(x => !x.met && x.score === attribute.id))));
     }
     compare([]);
     clearTimeout(trying);

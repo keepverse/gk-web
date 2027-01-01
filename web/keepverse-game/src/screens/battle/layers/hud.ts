@@ -23,15 +23,17 @@ export class Hud implements HudLayer {
   #view: BattleView | null = null;
   #cardKey = '';
 
-  constructor(holder: HTMLElement, say: Say, actions: HudActions) {
+  constructor(holder: HTMLElement, say: Say, actions: HudActions, silent: boolean) {
     this.#say = say; this.#do = actions;
     this.#hand.setAttribute('aria-label', say('battle.skills')); this.#order.setAttribute('aria-label', say('battle.order'));
     this.#end = sheet({ tag: 'button', seed: 12, corner: 9, className: 'act end' }, svg(iconOf('mark.end')), say('battle.end')) as HTMLButtonElement;
     this.#hold = sheet({ tag: 'button', seed: 15, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.hold')), say('battle.hold')) as HTMLButtonElement;
     this.#hold.title = say('battle.holdHint');
     this.#end.addEventListener('click', () => this.#do.end()); this.#hold.addEventListener('click', () => this.#do.hold());
-    const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' }, svg(iconOf('mark.sound')));
-    sound.addEventListener('click', () => sound.replaceChildren(svg(iconOf(this.#do.mute() ? 'mark.silent' : 'mark.sound'))));
+    const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' });
+    const hear = (silent: boolean) => { sound.setAttribute('aria-pressed', String(!silent)); sound.replaceChildren(svg(iconOf(silent ? 'mark.silent' : 'mark.sound'))); };
+    hear(silent);
+    sound.addEventListener('click', () => hear(this.#do.mute()));
     this.#speed = h('button', { class: 'speed', type: 'button' });
     this.#speed.addEventListener('click', () => this.#do.faster());
     const skip = sheet({ tag: 'button', seed: 22, corner: 8, className: 'act quiet skip' }, svg(iconOf('mark.skip')), say('battle.skip'));

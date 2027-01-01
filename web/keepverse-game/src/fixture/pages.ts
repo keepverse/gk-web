@@ -10,7 +10,7 @@ export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.he
 
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, weapon, attributes: a }: HeroDraft): NumberView[] {
-  const at = (id: string) => a[id] ?? 1, near = weapon === 'base.hook-axe', one = (id: string, name: string, value: number): NumberView => ({ id, name, value: String(Math.round(value * 10) / 10), gifts: [] });
+  const at = (id: string) => a[id] ?? 1, near = weapon === 'base.hook-axe', one = (id: string, name: string, value: number): NumberView => ({ id, name, value: String(Math.round(value * 10) / 10), gifts: [], of: id.startsWith('troop/') ? 'troop' : id.split('/').find(p => p.startsWith('skill.')) ?? null });
   const fenner = species === 'species.fenner', [hp, armour, move, speed] = ({ 'species.korrin': [34, 3, 2, 6], 'species.ashling': [24, 0, 3, 12] } as Record<string, [number, number, number, number]>)[species] ?? [32, 2, 3, 9];
   return [
     one('hero/health', 'Health', 55 * (1 + at('vigour') * 0.08)), one('hero/armour', 'Armour', 2), one('hero/move', 'Move', fenner ? 5 : 4), one('hero/speed', 'Speed', 8 + at('finesse')),

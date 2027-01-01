@@ -32,7 +32,7 @@
 .plaque { position: absolute; left: calc(var(--rem) * 1.2); top: calc(var(--rem) * 1); filter: drop-shadow(0 5px 7px rgba(8,4,16,.55)); transform: rotate(-.8deg); }
 .plaque > i { position: absolute; inset: 0; background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper-shade)); }
 .plaque > div { position: relative; padding: .7em 1.6em .85em 1.3em; }
-.purse { display: flex; align-items: center; gap: .15em; margin-top: .35em; font-weight: 800; color: var(--gold-deep); } .purse span { margin-left: .3em; }
+.purse { display: flex; align-items: center; gap: .15em; margin-top: .35em; font-weight: 800; color: var(--gold-deep); } .purse span { margin-left: .3em; } .purse small { margin-left: .8em; color: var(--ink-soft); }
 .seed { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.5); color: var(--gold-deep); animation: seed .5s cubic-bezier(.2,1.7,.4,1) backwards; animation-delay: calc(var(--i) * 60ms); } .purse svg { display: block; width: 100%; height: 100%; }
 @keyframes seed { from { transform: translateY(-16px) scale(0); } }
 footer { position: absolute; left: calc(var(--rem) * 1.2); bottom: calc(var(--rem) * 1.1); display: grid; gap: calc(var(--rem) * .6); justify-items: start; } footer .act[hidden] { display: none; } footer .act .sheet-on { padding: .5em 1em .6em; font-size: calc(var(--rem) * 1.2); }

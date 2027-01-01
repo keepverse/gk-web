@@ -38,5 +38,4 @@ const attributes: Record<string, AttributeArt> = {
 };
 /** What joins two arms of the tree, and anything unknown: a plain leaf. */
 const graft: AttributeArt = { ink: '#1f8f8a', light: '#8fe0cd', deep: '#0f4750', wood: '#6d4f45', woodDeep: '#3a2a35', grain: '#a98568', grows: 'graft', who: 'hero', pose: 'guard', icon: emblem(flat('M6 60C4 24 22 4 60 4C62 40 42 60 14 54L40 24L10 50Z', I)) };
-/** By id. Gifts still name an attribute by its word, so case does not matter. */
-export const attributeArtOf = (id: string | null): AttributeArt => attributes[id?.toLowerCase() ?? ''] ?? graft;
+export const attributeArtOf = (id: string | null): AttributeArt => attributes[id ?? ''] ?? graft;

@@ -38,7 +38,7 @@ export interface Need { score: string; minimum: number; have: number }
 export function waiting(gifts: readonly GiftView[], attributes: readonly AttributeView[]): { text: string; needs: Need[] }[] {
   const sets = new Map<string, { text: string; needs: Need[] }>();
   for (const g of gifts) {
-    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.id === n.score || a.name === n.score)?.score ?? 0 }));
+    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.id === n.score)?.score ?? 0 }));
     if (!needs.length) continue;
     const key = JSON.stringify(needs), known = sets.get(key);
     if (known) known.text += `, ${g.text}`; else sets.set(key, { text: g.text, needs });

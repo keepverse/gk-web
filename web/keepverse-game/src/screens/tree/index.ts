@@ -71,10 +71,10 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
 
   /** Everything about the pointed node, in the same corner every time. */
   const tell = async (): Promise<void> => {
-    const n = paths.nodes.get(current)!, turn = ++asked, answer = n.state === 'open' ? await ask(n.id) : null;
+    const n = paths.nodes.get(current)!, turn = ++asked, answer = n.state === 'owned' ? null : await ask(n.id);
     if (turn !== asked || signal.aborted) return;
     const where = arms(n).map(nameOf).filter(Boolean), way = n.state === 'owned' ? [] : paths.way(n.id), needs = needsOfAll(way.map(id => paths.nodes.get(id)!), self.attributes), aimed = goals.includes(n.id);
-    const changes = Array.isArray(answer) ? (answer as readonly ChangeView[]) : [], worth = changes.filter(c => c.after !== n.text), refused = typeof answer === 'string' ? answer : null;
+    const changes = Array.isArray(answer) ? (answer as readonly ChangeView[]) : [], worth = changes.filter(c => c.after !== n.text), refused = typeof answer === 'string' && n.state === 'open' ? answer : null;
     const shown = worth.slice(0, 4);
     const go = n.state === 'owned' ? null : sheet({ tag: 'button', seed: 3, corner: 9, className: `act${n.state === 'open' && !refused ? '' : ' quiet'}` }, say(n.state === 'open' && !refused ? 'tree.open' : aimed ? 'tree.forget' : 'tree.aim'));
     go?.addEventListener('click', () => void choose(n.id));
@@ -130,7 +130,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       button.tabIndex = n.id === current ? 0 : -1;
       button.classList.toggle('here', n.id === current);
     }
-    purse.replaceChildren(...Array.from({ length: Math.min(9, view.points) }, (_, i) => h('i', { class: 'seed', style: `--i:${i}` }, svg(nodeIconOf('centre')))), h('span', null, view.points === 1 ? say('tree.point') : view.points ? say('tree.points', { n: view.points }) : say('tree.none')));
+    purse.replaceChildren(...Array.from({ length: Math.min(9, view.points) }, (_, i) => h('i', { class: 'seed', style: `--i:${i}` }, svg(nodeIconOf('centre')))), h('span', null, view.points === 1 ? say('tree.point') : view.points ? say('tree.points', { n: view.points }) : say('tree.none')), view.most ? h('small', null, say('tree.most', { n: view.nodes.filter(n => n.state === 'owned').length - 1, most: view.most })) : null);
     reset.hidden = view.nodes.filter(n => n.state === 'owned').length < 2;
     draft(); wind();
     void tell();

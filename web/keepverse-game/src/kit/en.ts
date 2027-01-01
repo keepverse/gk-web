@@ -125,6 +125,7 @@ export const en = {
 
   'tree.title': 'The tree',
   'tree.points': '{n} nodes to open',
+  'tree.most': '{n} of {most} opened',
   'tree.point': 'One node to open',
   'tree.none': 'No node to open yet',
   'tree.field': 'The tree. Arrow keys walk along the branches, Enter opens a node or plans the way to it.',

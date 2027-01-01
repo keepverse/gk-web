@@ -54,7 +54,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     hold: () => void act({ do: 'hold' }), end: () => void act({ do: 'end' }), faster, skip,
     leave: () => { audio.play('page'); void client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place })); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
-  })) : absent<HudLayer>();
+  }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
 
   // ---- the player's choice

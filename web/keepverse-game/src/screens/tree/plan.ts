@@ -6,12 +6,9 @@ import type { AttributeView, ContentId, TreeView } from '#port';
 export interface Need { id: ContentId; name: string; have: number; need: number }
 export type TreeNode = TreeView['nodes'][number];
 
-/** The needs of a node as scores. Words it cannot read give no entry; the page then shows the text itself. */
-export function needsOf(node: Pick<TreeNode, 'needs'>, attributes: readonly AttributeView[]): Need[] {
-  return attributes.flatMap(a => {
-    const at = node.needs.indexOf(`${a.name} `), need = at < 0 ? NaN : parseInt(node.needs.slice(at + a.name.length + 1), 10);
-    return Number.isNaN(need) ? [] : [{ id: a.id, name: a.name, have: a.score, need }];
-  });
+/** The needs of a node beside what the hero has. */
+export function needsOf(node: Pick<TreeNode, 'missing'>, attributes: readonly AttributeView[]): Need[] {
+  return node.missing.flatMap(n => { const a = attributes.find(x => x.id === n.score); return a ? [{ id: a.id, name: a.name, have: a.score, need: n.minimum }] : []; });
 }
 
 /** The highest need per attribute along several nodes. */

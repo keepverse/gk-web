@@ -24,7 +24,7 @@ export interface GiftView {
   needs: readonly NeedView[];
 }
 
-export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's unit, or null for the hero. */ of?: ContentId | null }
+export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's unit, or null for the hero. */ of: ContentId | null }
 
 /** What a choice would change, already computed by the rules. */
 export interface ChangeView { name: string; before: string; after: string; better: boolean | null; /** What it is about: a skill, the troop's unit, or null for the hero. */ of: ContentId | null }
@@ -242,7 +242,9 @@ export interface HeroView {
 
 export interface TreeView {
   points: number;
-  nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; missing?: readonly NeedView[]; arm: ContentId | null }[];
+  /** How many nodes a hero can ever own. */
+  most?: number;
+  nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; missing: readonly NeedView[]; arm: ContentId | null }[];
   links: readonly (readonly [ContentId, ContentId])[];
 }
 
