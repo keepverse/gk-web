@@ -28,7 +28,8 @@ a graphics card gives a picture in seconds (`?still=high` with everything on). `
 | `src/stage` | three.js: cut-outs, puppets, book, camera, effects | kit, port |
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
-| `src/screens/*` | one screen each | port, kit, stage, art, board. **Never another screen** |
+| `src/people` | who obeys and why, the difference between two legions, how many: shared by the screens that deal with stacks | port, kit, art |
+| `src/screens/*` | one screen each | port, kit, stage, art, board, people. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
 

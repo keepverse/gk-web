@@ -8,6 +8,7 @@ export * from './hinge.ts';
 export * from './mannequin.ts';
 export * from './paper.ts';
 export * from './puppet.ts';
+export * from './reins.ts';
 export * from './stage.ts';
 export * from './tome.ts';
 export * from './vfx.ts';

@@ -29,6 +29,7 @@
     "#stage": "./src/stage/index.ts",
     "#art": "./src/art/index.ts",
     "#board": "./src/board/index.ts",
+    "#people": "./src/people/index.ts",
     "#fixture": "./src/fixture/index.ts",
     "#remote": "./src/remote/index.ts",
     "#screens/*": "./src/screens/*/index.ts"
