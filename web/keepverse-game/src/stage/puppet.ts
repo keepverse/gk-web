@@ -1,7 +1,7 @@
-import { BufferAttribute, Group, MathUtils, Matrix4, Mesh, type BufferGeometry, type Color, type IUniform, type MeshDepthMaterial, type Texture } from 'three';
+import { BufferAttribute, Group, MathUtils, Matrix4, Mesh, Plane, Vector3, type Raycaster, type BufferGeometry, type Color, type IUniform, type MeshDepthMaterial, type Texture } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ease, type Clock, type Ease } from '#kit';
-import type { Cutout } from './cutout.ts';
+import { STEP, type Cutout } from './cutout.ts';
 import { atlas, onAtlas } from './batch.ts';
 import { joinedShadow, paper, PARTS, type PaperMaterial, type PaperState } from './paper.ts';
 
@@ -9,7 +9,7 @@ const back = new Matrix4();
 
 /** Degrees per part, plus `lean` for the upper body and `reach` to slide forward. */
 export type Joints = Readonly<Record<string, number>>;
-export interface PuppetStyle { size: number; hover: number; sway: Joints; seed: number; /** 1 looks right, -1 left. */ facing: 1 | -1; /** How far it leans back, in radians, to meet a camera that looks down. */ lean?: number; /** Where its middle is, right of the drawing's middle; it is set over the root. */ middle?: number }
+export interface PuppetStyle { size: number; hover: number; sway: Joints; seed: number; /** 1 looks right, -1 left. */ facing: 1 | -1; /** How far it leans back, in radians, to meet a camera that looks down. */ lean?: number; /** How far it stands in the page, in world units: what is below is hidden by the page. */ sink?: number; /** Where its middle is, right of the drawing's middle; it is set over the root. */ middle?: number }
 
 interface Joined { geometry: BufferGeometry; map: Texture; parts: { name: string; pin: readonly [number, number]; z: number; below: boolean }[] }
 const joined = new WeakMap<Cutout, Joined>();
@@ -61,6 +61,7 @@ export class Puppet {
     this.#material = paper({ map, binding: 'joined', joints: this.#matrices });
     this.#shadow = joinedShadow(this.#material, this.#matrices);
     this.#mesh = this.#sheetOf(geometry, this.#material, this.#shadow);
+    this.#mesh.position.y = -(style.sink ?? 0) / style.size;
     this.#leaf.add(this.#mesh);
     this.#turn.add(this.#leaf);
     this.#turn.scale.set(style.size * style.facing, style.size, style.size);
@@ -84,17 +85,30 @@ export class Puppet {
       const beat = p.name.startsWith('wing') ? Math.sin(now * 5.2 + this.#style.seed) : Math.sin(t + p.z * 0.56);
       const turn = MathUtils.degToRad((this.#pose[p.name] ?? 0) + (this.#style.sway[p.name] ?? 0) * calm * beat * (now ? 1 : 0)), low = p.below && this.#style.hover === 0;
       // Out to the pin, turn, and back again.
-      own.makeRotationZ(turn).setPosition(p.pin[0] - (low ? 0 : this.#hip[0]), p.pin[1] - (low ? 0 : this.#hip[1]), p.z * 0.062);
+      own.makeRotationZ(turn).setPosition(p.pin[0] - (low ? 0 : this.#hip[0]), p.pin[1] - (low ? 0 : this.#hip[1]), p.z * STEP);
       const m = this.#matrices.value[i]!;
       (low ? m.copy(own) : m.multiplyMatrices(upper, own)).multiply(back.makeTranslation(-p.pin[0], -p.pin[1], 0));
     });
   }
 
-  get height(): number { return this.#cutout.height * this.#style.size + this.#style.hover; }
+  get height(): number { return this.#cutout.height * this.#style.size + this.#style.hover - (this.#style.sink ?? 0); }
   get facing(): number { return this.#facing; }
 
   /** 0 lies in the page, 1 stands. Figures lean back a little to meet the eye. */
   stand(k: number): void { this.#rising = k; this.#leaf.rotation.x = -Math.PI / 2 + (Math.PI / 2 - (this.#style.lean ?? 0.2)) * k; this.root.visible = k > 0.01; }
+
+  /** How far away the figure is along a line of sight, or null when the line passes it by. Its trunk counts as solid, so
+   *  that nobody has to aim past an arm or between two legs. What stands below the page does not count. */
+  hit(ray: Raycaster): number | null {
+    if (!this.root.visible || this.#gone) return null;
+    this.#mesh.updateWorldMatrix(true, false);
+    const local = ray.ray.clone().applyMatrix4(this.#mesh.matrixWorld.clone().invert()), p = local.intersectPlane(new Plane(new Vector3(0, 0, 1), 0), new Vector3()), low = (this.#style.sink ?? 0) / this.#style.size;
+    this.#mesh.geometry.boundingBox ?? this.#mesh.geometry.computeBoundingBox();
+    const box = this.#mesh.geometry.boundingBox!;
+    if (!p || p.y < low || p.y > box.max.y || p.x < box.min.x || p.x > box.max.x) return null;
+    const middle = (box.min.x + box.max.x) / 2, trunk = Math.abs(p.x - middle) < (box.max.x - box.min.x) * 0.24 && p.y < low + (box.max.y - low) * 0.8;
+    return trunk || ray.intersectObject(this.#mesh, false).length ? p.applyMatrix4(this.#mesh.matrixWorld).distanceTo(ray.ray.origin) : null;
+  }
 
   /** Sets one state of the paper on the whole figure. */
   sheet(name: Exclude<keyof PaperState, 'tint' | 'hue'>, value: number): void { this.#material.paper[name].value = value; }
@@ -150,7 +164,9 @@ export class Puppet {
     this.#gone = true;
     const other = new Group(), half = paper({ map: this.#material.map, binding: 'joined', joints: this.#matrices }), shade = joinedShadow(half, this.#matrices), halves = [this.#material, half];
     half.paper.side.value = -1;
-    other.add(this.#sheetOf(this.#mesh.geometry, half, shade));
+    const sheet = this.#sheetOf(this.#mesh.geometry, half, shade);
+    sheet.position.y = this.#mesh.position.y;
+    other.add(sheet);
     other.rotation.copy(this.#leaf.rotation);
     this.sheet('side', 1); this.sheet('bend', 0); this.sheet('flash', 0);
     this.#turn.add(other);

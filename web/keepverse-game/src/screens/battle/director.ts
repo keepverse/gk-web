@@ -79,7 +79,7 @@ export class Director {
   #focus(a: Vector3, b: Vector3, near: number): void {
     const dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
     this.#swing = flat > 0.5 && Math.abs(dx) < Math.abs(dz) * 1.4 ? 0.4 * Math.sign(-dz * (dx || 1)) : 0;
-    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing, pitch: 0.74 });
+    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing, pitch: 0.84 });
   }
 
   /** Steps aside before a blow by hand, so that the one who is struck stays in sight. Returns the way back. */
@@ -139,6 +139,9 @@ export class Director {
         s.x = p.x; s.z = p.z; s.y = FLOOR + lift(k);
       }, curve);
       if (e.how === 'pushed') { vfx.dust(this.#spot(e.actor), 4, 1); await glide(110 + 70 * (points.length - 1), ease.out, k => Math.sin(k * Math.PI) * 0.12); vfx.dust(this.#spot(e.actor), 2, 0.8); return; }
+      if (e.how === 'back') { audio.play('rustle'); await glide(200, ease.inOut, k => Math.sin(k * Math.PI) * 0.35); return; }
+      // Two change places: both are on their way at the same time.
+      if (e.how === 'swap') { audio.play('unfold'); vfx.dust(first, 3, 0.9); this.#settling.push(glide(360, ease.inOut, k => Math.sin(k * Math.PI) * 0.8).then(() => vfx.dust(last, 3, 0.9))); await clock.wait(60); return; }
       if (e.how === 'leap') { vfx.dust(first, 6, 1); audio.play('unfold'); await figures.fold(e.actor, () => { s.x = last.x; s.z = last.z; vfx.dust(last, 6, 1); }); return; }
       await figures.face(e.actor, last.x - first.x);
       if (e.how === 'charge') {
@@ -194,7 +197,19 @@ export class Director {
       // What was marked comes true: the ground lets go of it, and the run itself is a move.
       this.#marks = this.#marks.filter(m => m.actor !== e.actor); c.ground.doom(this.#marks);
       if (art.form === 'rush') { this.#focus(from, place(e.area.at(-1) ?? e.at, FLOOR), 0.62); await c.figures.face(e.actor, to.x - from.x || 1); await c.figures.pose(e.actor, 'ready', 170); return; }
-      if (art.form === 'leap') { void c.figures.pose(e.actor, art.before, 90); return; }
+      if (art.form === 'leap' || art.form === 'go') { void c.figures.pose(e.actor, art.before, 90); this.#settling.push(clock.wait(420).then(() => c.figures.pose(e.actor, 'rest', 260))); return; }
+      if (art.form === 'pour') {
+        const a = this.#chest(e.actor), b = to.clone().setY(0.25), tint = art.ink ?? ink.ink;
+        this.#focus(from, to, 0.6); this.#aim(e.actor, struck);
+        await c.figures.face(e.actor, to.x - from.x || (c.spots.get(e.actor)?.facing ?? 1));
+        await c.figures.pose(e.actor, art.before, 130); void c.figures.pose(e.actor, art.action, 100);
+        c.audio.play(art.ink && e.tags.includes('Fire') ? 'Fire' : 'rustle', 0.7);
+        const arc = (k: number) => a.clone().lerp(b, k).add(new Vector3(0, Math.sin(k * Math.PI) * 0.9, 0));
+        await c.vfx.thread([0, 0.2, 0.4, 0.6, 0.8, 1].map(arc), tint, '#ffffff', 0.1, 220, { shine: 1.4, hold: 160 });
+        c.vfx.sparks(b, tint, 16, 1);
+        this.#settling.push(clock.wait(240).then(() => c.figures.pose(e.actor, 'rest', 300)));
+        return;
+      }
       const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
       this.#focus(from, to, calm ? 0.7 : 0.53);
       this.#aim(e.actor, struck);
