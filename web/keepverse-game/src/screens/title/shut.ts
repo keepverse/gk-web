@@ -85,11 +85,11 @@ export class Shut implements Layer {
       const hinge = new Hinge(group); hinge.stand(1); hinge.root.position.set(t.x, DESK, t.z); hinge.root.rotation.y = t.turn;
       desk.add(hinge.root);
       if (!t.flame) return;
-      const fire = assemble(await cut(candleFlame(), { margin: 0.5, paper: '#ff9a2e' }), { glow: 1.15, shadow: false }).group, holder = new Group();
+      const fire = assemble(await cut(candleFlame(), { margin: 0.5, paper: '#ff9a2e' }), { glow: 0.7, shadow: false }).group, holder = new Group();
       holder.add(fire); holder.position.set(0, 1.5, 0.02); holder.scale.setScalar(0.62);
       group.add(holder); this.#flames.push(holder);
     }));
-    this.#candle.position.set(3.4, 2.6, -7);
+    this.#candle.position.set(3.6, 3.4, -5.6);
     desk.add(this.#candle);
     await Promise.all(peeking.map(async (p, i) => {
       const { group } = assemble(await cut(p.picture, { thick: 6, margin: 5 }));
@@ -114,7 +114,7 @@ export class Shut implements Layer {
     this.#seam.color.setRGB(2.9, 1.5, 0.5).multiplyScalar(light * (1 - this.open * 0.72));
     this.#spill.color.setRGB(1.5, 0.78, 0.26).multiplyScalar(light * (1 - this.open * 0.5));
     this.#outside.intensity = 20 * light;
-    this.#candle.intensity = 120 * (1 + flicker);
+    this.#candle.intensity = 85 * (1 + flicker);
     this.#flames.forEach((f, i) => { f.rotation.z = Math.sin(now * 3.1 + i * 2) * 0.07; f.scale.set(0.62 + Math.sin(now * 9 + i) * 0.02, 0.62 + Math.sin(now * 7.3 + i) * 0.05, 1); });
   }
 

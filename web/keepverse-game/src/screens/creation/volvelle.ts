@@ -20,6 +20,8 @@ export class Volvelle extends Tome {
   readonly #turn = new Spring(0, 46, 10.5);
   readonly #light = new PointLight('#ffffff', 0, 9, 1.5);
   readonly #dusk = new Color('#57457a');
+  /** How far apart the peoples may stand, 1 is the whole wheel. */
+  spread = 0.93;
   #front = 0;
   #busy = 0;
   /** The finished hero, larger than before. */
@@ -113,6 +115,8 @@ export class Volvelle extends Tome {
 
   /** Where the chosen hero, its troop and the others are. */
   chest(who: 'hero' | 'troop' = 'hero'): Vector3 { const g = this.#chosen.group; return g.position.clone().add(who === 'hero' ? new Vector3(0, 1.5 * g.scale.y, 0.4) : new Vector3(-1.05 * g.scale.x, 0.9 * g.scale.y, -0.4)); }
+  /** Just above the head of the hero, or of its troop. */
+  crown(who: 'hero' | 'troop'): Vector3 { const g = this.#chosen.group; return g.position.clone().add(who === 'hero' ? new Vector3(0, 2.75 * g.scale.y, 0) : new Vector3(-1.05 * g.scale.x, 1.7 * g.scale.y, -0.6)); }
   feet(id: ContentId): Vector3 | null { const g = this.#parties.find(p => p.id === id)?.group; return g ? g.position.clone() : null; }
 
   async rise(): Promise<void> {
@@ -148,7 +152,7 @@ export class Volvelle extends Tome {
     this.#disc.rotation.y = turn;
     this.#parties.forEach((p, i) => {
       const a = this.#place(i) + turn, near = (Math.cos(a) + 1) / 2, chosen = i === this.#front, size = 1.14 + near ** 2 * 0.62 + (chosen ? this.#grown * 0.34 : 0);
-      p.group.position.set(Math.sin(a) * FAR * 0.93, FLOOR, MIDDLE + Math.cos(a) * FAR * (1 - (chosen ? this.#grown * 0.12 : 0)));
+      p.group.position.set(Math.sin(a) * FAR * this.spread, FLOOR, MIDDLE + Math.cos(a) * FAR * (1 - (chosen ? this.#grown * 0.12 : 0)));
       p.group.scale.setScalar(size);
       p.group.rotation.z = Math.sin(now * 20 + i) * Math.min(0.02, speed * 0.006);
       for (const b of [p.hero, ...p.troop]) { if (!b) continue; b.tint(this.#dusk); b.sheet('flash', Math.max(0, (1 - near) * 0.34)); b.update(now); }

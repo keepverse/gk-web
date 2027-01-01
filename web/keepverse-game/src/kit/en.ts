@@ -21,7 +21,6 @@ export const en = {
   'creation.ideas': 'Ideas to start from',
   'creation.people': 'People',
   'creation.weapon': 'In hand',
-  'creation.points': 'Points to place',
   'creation.left': '{n} to place',
   'creation.placed': 'All placed',
   'creation.score': '{name} {n} of {max}. {gives}',
@@ -30,7 +29,6 @@ export const en = {
   'creation.closes': 'closes',
   'creation.name': 'Name',
   'creation.nameHint': 'Write a name',
-  'creation.brings': 'brings {name}',
   'creation.rises': 'steps out of the page',
 
   'camp.contracts': 'Read the contracts',

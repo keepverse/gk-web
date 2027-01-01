@@ -1,4 +1,4 @@
-import type { AttributeView, CampView, ContractView, CreationView, DropView, GiftView, HeroBrief, HeroView, ItemView, TitleView, TreeView } from '#port';
+import type { AttributeView, CampView, ContractView, CreationView, DropView, GiftView, HeroBrief, HeroDraft, HeroView, ItemView, NumberView, TitleView, TreeView } from '#port';
 
 /** Canned pages: enough to draw every screen with believable content. */
 
@@ -35,6 +35,18 @@ export const creation: CreationView = {
     { id: 'preset.captain', name: 'Captain', text: 'Let the spears do the work.', draft: { name: 'Maren Vale', species: 'species.fenner', weapon: 'base.long-bow', attributes: { might: 1, finesse: 3, wits: 1, vigour: 1, command: 4 } } },
   ],
 };
+
+/** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
+export function born({ species, weapon, attributes: a }: HeroDraft): NumberView[] {
+  const at = (id: string) => a[id] ?? 1, near = weapon === 'base.hook-axe', one = (id: string, name: string, value: number): NumberView => ({ id, name, value: String(Math.round(value * 10) / 10), gifts: [] });
+  const fenner = species === 'species.fenner', [hp, armour, move, speed] = ({ 'species.korrin': [34, 3, 2, 6], 'species.ashling': [24, 0, 3, 12] } as Record<string, [number, number, number, number]>)[species] ?? [32, 2, 3, 9];
+  return [
+    one('hero/health', 'Health', 55 * (1 + at('vigour') * 0.08)), one('hero/armour', 'Armour', 2), one('hero/move', 'Move', fenner ? 5 : 4), one('hero/speed', 'Speed', 8 + at('finesse')),
+    one('hero/skill.strike/damage', 'Strike damage', (near ? 15 : 12) * (1 + at(near ? 'might' : 'finesse') * 0.06)),
+    ...(at('might') >= 3 && at('wits') >= 3 ? [one('hero/skill.cinder-sweep/damage', 'Cinder Sweep damage', 10 + at('might') + at('wits'))] : []), ...(at('might') >= 3 ? [one('hero/skill.shoulder-charge/damage', 'Shoulder Charge damage', 9 + at('might'))] : []),
+    one('troop/bodies', 'Troops: Bodies', 3), one('troop/health', 'Troops: Health', hp * 3 * (1 + at('command') * 0.03)), one('troop/armour', 'Troops: Armour', armour), one('troop/move', 'Troops: Move', move), one('troop/speed', 'Troops: Speed', speed), one('troop/skill.strike/damage', 'Troops: Strike damage', 12 * (1 + at('command') * 0.04)),
+  ];
+}
 
 export const camp: CampView = { hero: brief, troop: { kind: 'unit.spearman', name: 'Marsh Spears', bodies: 3 }, notes: ['Two points and a node are waiting for you.', 'Three contracts came with the morning crow.'] };
 

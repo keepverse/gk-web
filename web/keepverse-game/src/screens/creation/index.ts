@@ -16,10 +16,6 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
   const view = await client.read('creation');
   if (signal.aborted) return;
-  const stage = new Stage(scene, settings, { x: 0.6, y: 1.5, z: 0.5, near: 0.74, pitch: 0.5 });
-  onLeave(() => stage.dispose());
-  (root as HTMLElement & { stage?: Stage }).stage = stage;
-
   // ---- the draft. Scores the page starts with are given; everything above them is a point.
   const least = new Map(view.attributes.map(a => [a.id, a.score])), worn = (d: HeroDraft) => view.attributes.reduce((sum, a) => sum + (d.attributes[a.id] ?? a.score) - a.score, 0);
   let draft: HeroDraft = { name: '', species: view.species[0]!.id, weapon: view.weapons[0]!.base, attributes: Object.fromEntries(least) };
@@ -33,7 +29,20 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     return answer;
   };
 
-  // ---- the page
+  // ---- the page. The scene aims at the middle of what the two sides leave free.
+  const NEAR = 0.74, main = h('main', { class: `make${settings.textScale > 1.12 ? ' large' : ''}` });
+  root.append(main);
+  const free = () => {
+    const ruler = h('i', { style: 'position:absolute;left:var(--mid);width:calc(100cqw - var(--arms) - var(--side))' });
+    main.append(ruler);
+    const wide = root.clientWidth, shape = wide / Math.max(1, root.clientHeight), middle = ruler.offsetLeft / wide, room = ruler.offsetWidth / wide;
+    ruler.remove();
+    const world = 2 * 30.5 * NEAR * Math.max(1, 1.62 / shape) * Math.tan((13 * Math.PI) / 180) * shape;
+    return { x: (0.5 - middle) * world, spread: Math.max(0.62, Math.min(1, ((room * world) / 2 - 1.2) / 3.72)) };
+  };
+  const stage = new Stage(scene, settings, { x: free().x, y: 1.5, z: 0.5, near: NEAR, pitch: 0.5 });
+  onLeave(() => stage.dispose());
+  (root as HTMLElement & { stage?: Stage }).stage = stage;
   const volvelle = stage.add(new Volvelle(stage)), vfx = stage.add(new Vfx(stage.clock, { blot, star, puff }));
   /** Shows what a choice would do while it is only looked at. */
   const weigh = (node: HTMLElement, change: () => HeroDraft | null) => {
@@ -82,7 +91,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const rows = view.attributes.map(a => {
     const art = attributeArtOf(a.id), pips = Array.from({ length: view.maximum }, (_, i) => h('span', { class: `pip${i < a.score ? ' base' : ''}` }, h('i', null)));
     const node = h('div', { class: 'row', role: 'slider', tabindex: '0', 'aria-label': a.name, 'aria-valuemin': a.score, 'aria-valuemax': view.maximum, style: `--here:${art.ink}` },
-      h('span', { class: 'row-disc' }, svg(art.icon)), h('div', null, h('b', null, a.name), h('small', null, a.gives)), h('div', { class: 'pips' }, ...pips));
+      h('span', { class: 'row-disc' }, svg(art.icon)), h('div', null, h('b', null, a.name), h('small', { title: a.gives }, a.gives)), h('div', { class: 'pips' }, ...pips));
     const room = () => Math.min(view.maximum, score(a.id) + view.points - worn(draft));
     const set = (to: number) => {
       const now = score(a.id), next = Math.max(a.score, Math.min(room(), to));
@@ -123,14 +132,16 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   begin.addEventListener('click', () => void finish(), { signal });
   const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say('creation.leave'), onclick: () => { sound.play('select'); emit({ type: 'go', place: 'title' }); } }, svg(iconOf('mark.left')));
 
-  const main = h('main', { class: 'make' },
+  main.append(
     h('header', { class: 'head' }, back, h('h1', null, say('creation.title'))),
     h('div', { class: 'people', role: 'radiogroup', 'aria-label': say('creation.people'), onkeydown: group('Left Right', () => persons) }, ...persons),
     h('div', { class: 'ideas', role: 'group', 'aria-label': say('creation.ideas') }, ...ideas, h('small', { 'aria-hidden': 'true' }, say('creation.ideas'))),
     h('div', { class: 'arms', role: 'radiogroup', 'aria-label': say('creation.weapon'), onkeydown: group('Up Down', () => arms) }, ...arms),
     plinth, paper('points', 33, h('div', { class: 'pool' }, left, coins), ...rows.map(r => r.node), heroNumbers),
     h('div', { class: 'sign' }, h('label', null, h('i', { style: `clip-path:${rim(71, 'torn')}` }), h('span', null, say('creation.name')), name), begin, word));
-  root.append(main);
+  const fit = () => { const f = free(); volvelle.spread = f.spread; if (!done) stage.look({ x: f.x }); }, watch = new ResizeObserver(fit);
+  watch.observe(root);
+  onLeave(() => watch.disconnect());
 
   // ---- numbers: what is, and what would be
   const chips = new Map<string, HTMLElement>();
@@ -169,9 +180,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     const moved = now.filter(n => before.get(n.id)?.value !== n.value).slice(0, 4), used = { hero: 0, troop: 0 };
     for (const n of moved) {
       const who = n.id.startsWith('troop') ? 'troop' : 'hero', old = before.get(n.id), by = old ? Math.round((value(n) - value(old)) * 10) / 10 : value(n), i = used[who]++;
-      const p = stage.project(volvelle.chest(who)), f = h('div', { class: `float${by < 0 ? ' down' : ''}` }, old ? `${by < 0 ? '\u2212' : '+'}${Math.abs(by)}` : '', h('small', null, old ? n.name.replace(/^.*: /, '') : `${n.name} ${say('creation.opens')}`));
+      const p = stage.project(volvelle.crown(who)), f = h('div', { class: `float${by < 0 ? ' down' : ''}` }, old ? `${by < 0 ? '\u2212' : '+'}${Math.abs(by)}` : '', h('small', null, old ? n.name.replace(/^.*: /, '') : `${n.name} ${say('creation.opens')}`));
       root.append(f);
-      const x = p.x - f.offsetWidth / 2 + (who === 'hero' ? 20 : -40), y = p.y - 60 - i * f.offsetHeight * 0.95;
+      const x = p.x - f.offsetWidth / 2, y = Math.max(f.offsetHeight * (used[who] - 1), p.y - f.offsetHeight * (0.6 + i * 0.95));
       void f.animate([{ transform: `translate(${x}px,${y + 46}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(1.15)`, opacity: 1, offset: 0.16 }, { transform: `translate(${x}px,${y - 6}px)`, opacity: 1, offset: 0.7 }, { transform: `translate(${x}px,${y - 44}px)`, opacity: 0 }], { duration: 1500, delay: i * 90, easing: 'ease-out', fill: 'backwards' }).finished.then(() => f.remove(), () => f.remove());
     }
   };
