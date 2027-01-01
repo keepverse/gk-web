@@ -54,11 +54,13 @@
 .arm-on b { font: 700 calc(var(--rem) * 1.5)/1 var(--type-display); } .arm-on span { font-size: var(--type-small); line-height: 1.15; color: var(--ink-soft); } .arm-on span:first-of-type { color: var(--ink); font-weight: 700; }
 
 /* ---------- the peoples of the wheel */
-.people { inset: 0; }
-.make .person { position: absolute; left: 0; top: 0; z-index: 1; padding: .3em 1.1em .42em; font: 700 calc(var(--rem) * 1.35)/1 var(--type-display); white-space: nowrap; }
+.reel, .people { inset: 0; } .reel, .person { touch-action: none; cursor: grab; } .reel { pointer-events: auto; } .person:not([aria-checked=true]) { cursor: pointer; } .reel.held, .reel.held ~ .people .person { cursor: grabbing; }
+.make .person { position: absolute; left: 0; top: 0; z-index: 1; padding: .22em .7em .34em; font: 700 calc(var(--rem) * 1.08)/1 var(--type-display); white-space: nowrap; }
 .person > i { position: absolute; inset: 0; background: var(--grain), linear-gradient(var(--paper-light), var(--paper-shade)); filter: brightness(.93); transition: background .3s; }
 .person > em { position: relative; font-style: normal; }
-.person::before { content: ''; position: absolute; left: 50%; bottom: 20%; width: var(--wide, 130px); height: var(--tall, 150px); transform: translateX(-50%); }
+.person::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(44px, calc(var(--rem) * 4)); height: calc(var(--tall, 90px) + 1em); transform: translateX(-50%); }
+.person > .tip { top: calc(100% + var(--tall, 90px) * .8); } .make .person:is(:hover, :focus-visible) > .tip { top: calc(100% + var(--tall, 90px) * .9); }
+.make .person:is(:hover, :focus-visible):not([aria-checked=true]) { z-index: 4; font-size: calc(var(--rem) * 1.4); }
 .person:hover > i { background: var(--grain), linear-gradient(var(--gold-light), var(--gold)); }
 .make .person[aria-checked=true] { z-index: 3; font-size: calc(var(--rem) * 2.5); } .person[aria-checked=true]::before { display: none; }
 .person[aria-checked=true] > i { background: var(--grain), linear-gradient(color-mix(in srgb, var(--home-pale), #fff 45%), var(--home-pale)); filter: none; }
@@ -66,11 +68,19 @@
 
 .plinth { left: var(--mid); bottom: calc(var(--rem) * .9); transform: translateX(-50%); width: min(calc(100cqw - var(--arms) - var(--side) - var(--rem) * 4.5), calc(var(--rem) * 37)); --back: var(--home-deep); }
 .plinth > div { padding: calc(var(--rem) * 2) calc(var(--rem) * 1.3) calc(var(--rem) * .7); }
-.gift { text-align: center; font-weight: 700; line-height: 1.22; text-wrap: balance; min-height: 2.44em; display: grid; place-content: center; }
-.troop { display: flex; align-items: center; gap: calc(var(--rem) * .7); margin-top: .5em; padding-top: .45em; border-top: 2px dashed rgba(86,77,99,.35); }
-.troop-face { flex: none; width: calc(var(--rem) * 3); height: calc(var(--rem) * 3); background: #9fd0c2; clip-path: polygon(3% 5%, 98% 0, 100% 97%, 0 100%); } .troop-face img { width: 100%; height: 100%; }
-.troop > b { font: 700 calc(var(--rem) * 1.3)/1 var(--type-display); }
-.troop-numbers { flex: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 calc(var(--rem) * .55); }
+/* Every text has the same place; the one that is told can be seen. */
+.gift, .words { display: grid; } .gift > p, .words > p { grid-area: 1 / 1; visibility: hidden; opacity: 0; } .gift > .told, .words > .told { visibility: visible; opacity: 1; transition: opacity .25s; }
+.gift { text-align: center; font-weight: 700; line-height: 1.22; align-items: center; } .gift > p { text-wrap: balance; }
+.turn { position: absolute; top: calc(var(--rem) * -1.5); left: calc(50% - var(--rem) * 8 - 44px); } .turn.on { left: calc(50% + var(--rem) * 8); }
+.troop { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--rem) * .9); margin-top: calc(var(--rem) * .5); padding-top: calc(var(--rem) * .55); border-top: 2px dashed rgba(86,77,99,.35); }
+.mates { display: flex; gap: calc(var(--rem) * .35); }
+.mate { position: relative; width: calc(var(--rem) * 4.6); min-height: 44px; text-align: center; transition: translate .22s cubic-bezier(.2,1.6,.4,1); }
+.mate-face { display: block; width: calc(var(--rem) * 3.7); height: calc(var(--rem) * 3.3); margin: 0 auto; background: var(--paper-dark); } .mate-face img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.45) brightness(.94); transition: filter .2s; }
+.mate b { display: inline-block; margin-top: .1em; padding: .08em .45em .18em; font: 700 calc(var(--rem) * .98)/1 var(--type-display); color: var(--ink-soft); }
+.mate:hover, .mate:focus-visible { translate: 0 -3px; } .mate:hover img, .mate[aria-checked=true] img { filter: none; }
+.mate[aria-checked=true] .mate-face { background: linear-gradient(#8fd0c0, var(--warband)); } .mate[aria-checked=true] b { color: var(--paper-light); background: var(--warband); clip-path: polygon(2% 6%, 99% 0, 97% 96%, 0 100%); }
+.words { font-size: var(--type-small); line-height: 1.16; align-items: center; } .words b { font: 700 calc(var(--rem) * 1.15)/1 var(--type-display); }
+.troop-numbers { display: flex; flex-wrap: wrap; gap: 0 calc(var(--rem) * .42); margin-top: calc(var(--rem) * .15); }
 
 /* ---------- points and what they do */
 .points { right: calc(var(--rem) * 1.2); top: calc(var(--rem) * 1.1); width: var(--side); --back: var(--ink); }
@@ -146,3 +156,10 @@
 .large .ideas { gap: calc(var(--rem) * .4); } .large .idea { width: calc(var(--rem) * 7.2); } .large .idea-face { width: calc(var(--rem) * 2.5); } .large .idea b { left: calc(var(--rem) * 3); font-size: calc(var(--rem) * 1.15); }
 .large .row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .large .row > div { min-width: 0; } .large .row { padding-block: 0; }
 .large .points > div { padding-block: calc(var(--rem) * .4); } .large .number { min-height: calc(var(--rem) * 1.5); } .large .arms { transform: translateY(-50%); }
+
+/* ---------- little room between the two sides */
+.tight .plinth { width: calc(100cqw - var(--arms) - var(--side) - var(--rem) * .8); } .tight .plinth > div { padding: calc(var(--rem) * 1.75) var(--rem) calc(var(--rem) * .55); } .tight .gift { line-height: 1.14; }
+.tight .troop { grid-template-columns: 1fr; gap: calc(var(--rem) * .3); margin-top: calc(var(--rem) * .35); padding-top: calc(var(--rem) * .4); }
+.tight .mates { justify-content: center; } .tight .mate { width: calc(var(--rem) * 6.4); } .tight .mate-face { width: calc(var(--rem) * 3); height: calc(var(--rem) * 2.6); } .tight .words { text-align: center; }
+.tight .troop-numbers { justify-content: center; } .tight .troop-numbers .number { min-height: calc(var(--rem) * 1.4); } .tight .troop-numbers :is(b, u) { font-size: calc(var(--rem) * 1.1); }
+.tight .person:not([aria-checked=true]):not(:hover):not(:focus-visible) > :is(i, em) { opacity: 0; }

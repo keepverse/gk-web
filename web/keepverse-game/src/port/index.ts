@@ -24,10 +24,10 @@ export interface GiftView {
   needs: readonly NeedView[];
 }
 
-export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's unit, or null for the hero. */ of: ContentId | null }
+export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's species, or null for the hero. */ of: ContentId | null }
 
 /** What a choice would change, already computed by the rules. */
-export interface ChangeView { name: string; before: string; after: string; better: boolean | null; /** What it is about: a skill, the troop's unit, or null for the hero. */ of: ContentId | null }
+export interface ChangeView { name: string; before: string; after: string; better: boolean | null; /** What it is about: a skill, the troop's species, or null for the hero. */ of: ContentId | null }
 
 export type ItemSlot = 'Weapon' | 'Armour' | 'Charm';
 
@@ -71,7 +71,7 @@ export interface Word { name: string; text: string }
 
 export interface ActorView {
   id: string;
-  /** Content id of the species or unit. The art registry finds the figure by it. */
+  /** Content id of the species. The art registry finds the figure by it. */
   kind: ContentId;
   name: string;
   side: Side;
@@ -85,7 +85,7 @@ export interface ActorView {
   facts: readonly { name: string; value: string }[];
   /** Base id of the weapon in hand, for the figure. */
   weapon: ContentId | null;
-  /** All a hero wears; null for anyone else. */
+  /** All it wears; null for one without gear. */
   worn: Readonly<Record<ItemSlot, WornBrief | null>> | null;
 }
 
@@ -199,7 +199,10 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
 export interface CreationView {
-  species: readonly { id: ContentId; name: string; gift: string; troop: { kind: ContentId; name: string } }[];
+  species: readonly { id: ContentId; name: string; gift: string }[];
+  /** Whose bodies may march along, and how many of them. */
+  stacks: readonly { kind: ContentId; name: string; text: string }[];
+  bodies: number;
   attributes: readonly AttributeView[];
   points: number;
   maximum: number;
@@ -207,7 +210,7 @@ export interface CreationView {
   presets: readonly { id: ContentId; name: string; text: string; draft: HeroDraft }[];
 }
 
-export interface HeroDraft { name: string; species: ContentId; weapon: ContentId; attributes: Readonly<Record<ContentId, number>> }
+export interface HeroDraft { name: string; species: ContentId; /** The species whose bodies march along. */ stack: ContentId; weapon: ContentId; attributes: Readonly<Record<ContentId, number>> }
 
 export interface CampView {
   hero: HeroBrief;
