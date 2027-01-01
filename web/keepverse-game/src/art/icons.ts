@@ -29,6 +29,17 @@ const icons: Record<string, string> = {
   'mark.end': icon(flat('M4 8C18 2 28 6 32 12C36 6 46 2 60 8L60 54C46 48 36 52 32 60C28 52 18 48 4 54Z', I), line('M32 14L32 54', P, 3), cuts([12, 18, 26, 18], [12, 40, 26, 42], 4, 1.5, P), flat('M40 24L52 32L40 40Z', P)),
   'mark.play': icon(flat('M14 6L58 32L14 58Z', I)),
   'mark.skip': icon(flat('M4 8L30 32L4 56ZM28 8L54 32L28 56ZM54 8L62 8L62 56L54 56Z', I)),
+  'mark.health': icon(flat('M32 60C10 44 2 32 4 18C6 4 24 2 32 16C40 2 58 4 60 18C62 32 54 44 32 60Z', I), cuts([14, 14, 12, 32], [24, 12, 24, 40], 3, 1.8, P)),
+  'mark.bodies': icon(flat('M32 6C40 6 44 14 42 22C40 30 24 30 22 22C20 14 24 6 32 6ZM14 60C12 42 20 32 32 32C44 32 52 42 50 60Z', I), flat('M11 16C17 16 19 22 18 27C17 32 7 32 5 27C4 22 6 16 11 16ZM1 56C0 42 6 36 13 36C9 42 8 50 8 56ZM53 16C59 16 61 22 60 27C59 32 48 32 46 27C45 22 48 16 53 16ZM63 56C64 42 58 36 51 36C55 42 56 50 56 56Z', I)),
+  'mark.speed': icon(flat('M2 40C22 38 34 26 40 4C52 10 62 26 60 44C50 42 42 46 36 54C26 58 12 54 2 40Z', I), cuts([44, 16, 20, 44], [56, 34, 34, 50], 4, 1.8, P)),
+  'mark.quill': icon(flat('M60 2C30 4 14 22 12 46L4 62L10 62L18 50C40 48 58 30 60 2Z', I), line('M52 12C36 22 26 34 18 48', P, 3)),
+  'mark.left': icon(flat('M42 4L50 14L32 32L50 50L42 60L14 32Z', I)),
+  'mark.right': icon(flat('M22 4L14 14L32 32L14 50L22 60L50 32Z', I)),
+  'attribute.might': icon(flat('M12 20C12 12 22 10 24 16C26 8 36 8 38 14C42 8 50 12 50 18C58 18 60 26 58 34C56 46 50 50 50 54L50 62L22 62L22 54C12 48 6 38 8 28C8 24 10 20 12 20Z', I), line('M24 17L24 29M37 15L37 29M49 19L48 30M12 34C22 38 30 36 34 32C38 36 30 44 22 44', P, 3)),
+  'attribute.finesse': icon(flat('M62 2L50 26L44 20L38 14ZM42 16L48 22L20 50L14 44Z', I), flat('M16 40L24 48L14 62L12 52L2 50Z', I), line('M4 20C14 20 18 26 20 32M18 6C28 8 30 14 30 22', I, 4)),
+  'attribute.wits': icon(flat('M2 36C12 18 24 14 32 14C40 14 52 18 62 36C52 50 42 54 32 54C22 54 12 50 2 36Z', I), flat('M32 22C40 22 45 28 45 35C45 42 40 47 32 47C24 47 19 42 19 35C19 28 24 22 32 22Z', P), flat('M33 25C34 30 40 31 39 37C38 42 35 44 32 44C28 44 25 41 25 37C25 32 31 31 33 25Z', I), line('M32 1L32 8M12 6L16 13M52 6L48 13', I, 4)),
+  'attribute.vigour': icon(flat('M32 60C10 44 2 32 4 18C6 4 24 2 32 16C40 2 58 4 60 18C62 32 54 44 32 60Z', I), line('M8 32L22 32L27 22L35 42L40 32L56 32', P, 3.5)),
+  'attribute.command': icon(flat('M4 34C6 24 14 20 24 20L50 4C58 8 60 40 52 54L26 46C22 46 20 48 22 56L12 60C4 52 2 44 4 34Z', I), flat('M50 10C55 16 56 38 50 48C45 38 45 20 50 10Z', P), cuts([14, 28, 36, 20], [14, 38, 38, 42], 3, 1.6, P)),
   'mark.sound': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 20C48 26 48 38 42 44M50 12C62 24 62 40 50 52', 5)),
   'mark.silent': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 22L60 42M60 22L42 42', 5)),
 };
@@ -37,6 +48,17 @@ const byTag: Record<string, string> = { Fire: 'skill.cinder-sweep', Frost: 'skil
 /** Art by id; a skill without its own picture borrows one from its tags. */
 export const iconOf = (id: string, tags: readonly string[] = []): string => icons[id] ?? icons[byTag[tags.find(t => byTag[t]) ?? ''] ?? 'skill.strike']!;
 export const iconIds = Object.keys(icons);
+
+/** What each attribute looks like when a point goes in: its ink, who moves, and how. */
+export interface AttributeArt { icon: string; ink: string; who: 'hero' | 'troop'; pose: 'ready' | 'strike' | 'aim' | 'loose' | 'cast' | 'guard' }
+const attributes: Record<string, Omit<AttributeArt, 'icon'>> = {
+  might: { ink: '#a52a48', who: 'hero', pose: 'strike' }, finesse: { ink: '#2f7f9f', who: 'hero', pose: 'aim' }, wits: { ink: '#7c55dc', who: 'hero', pose: 'cast' }, vigour: { ink: '#2c7d4f', who: 'hero', pose: 'guard' }, command: { ink: '#b9770f', who: 'troop', pose: 'strike' },
+};
+export const attributeArtOf = (id: string): AttributeArt => ({ icon: icons[`attribute.${id}`] ?? icons['attribute.might']!, ...(attributes[id] ?? attributes.might!) });
+
+const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.health', armour: 'skill.stone-oath', move: 'mark.move', speed: 'mark.speed', bodies: 'mark.bodies', damage: 'skill.strike' };
+/** The picture of one number, by its id: `hero/health`, `hero/skill.strike/damage`. A skill's number wears the skill. */
+export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
 const items: Record<string, string> = {
   'base.hook-axe': icons['skill.strike']!, 'base.long-bow': icon(bar('M14 4C44 12 52 52 60 60', 7), line('M14 4L8 30L60 60', I, 2.5), bar('M4 58L44 20', 4), flat('M36 14L52 10L48 28Z', I)),

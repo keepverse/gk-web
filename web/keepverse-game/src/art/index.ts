@@ -9,3 +9,5 @@ export * from './places.ts';
 export * from './scenery.ts';
 export * from './skills.ts';
 export * from './statuses.ts';
+export * from './props.ts';
+export * from './species.ts';

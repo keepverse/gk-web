@@ -10,7 +10,7 @@ export function fixtureClient(): GameClient {
   const read = { ...pages, battle: () => battle.view() };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give),
-    'hero.create': () => pages.hero.numbers,
+    'hero.create': pages.born,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true }],
