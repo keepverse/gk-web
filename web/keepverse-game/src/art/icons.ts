@@ -17,6 +17,21 @@ const icons: Record<string, string> = {
   'skill.stone-oath': icon(flat('M8 8C24 10 40 10 56 8C58 32 52 52 32 63C12 52 6 32 8 8Z', I), flat('M32 17L36 28L47 32L36 36L32 50L28 36L17 32L28 28Z', P)),
   'skill.rally': icon(flat('M10 2L16 2L16 62L10 62Z', I), flat('M18 6C34 0 42 14 60 6L52 22L60 38C42 46 34 32 18 38Z', I), cuts([24, 14, 50, 14], [24, 30, 48, 30], 3, 1.8, P)),
   'skill.red-thread': icon(bar('M6 54C22 30 4 20 22 12C40 6 46 26 32 32C20 38 26 54 42 48C52 44 52 36 60 34', 5), flat('M46 4L62 2L58 18Z', I)),
+  // What a people is born with.
+  'skill.set-spears': icon(bar('M6 62L16 22M24 62L28 18M42 62L38 18M60 62L50 22', 5), flat('M19 4L26 20L17 26L9 21ZM30 0L36 14L29 22L22 15ZM35 0L42 15L36 22L29 14ZM46 4L56 21L48 26L39 20Z', I), flat('M4 44L60 44L60 52L4 52Z', I), line('M10 48L54 48', P, 2.4)),
+  'skill.pin-down': icon(flat('M10 42C10 32 20 30 30 32C44 34 60 42 60 54L60 60L8 60Z', I), bar('M54 2L30 46', 5), flat('M50 0L62 2L60 14L52 18L46 8Z', I), line('M33 41L28 50', P, 4), bar('M14 22L4 16M18 14L12 6', 4)),
+  'skill.break-off': icon(flat('M62 6C40 2 20 8 10 26C20 22 26 22 30 24C18 28 12 36 10 46C20 40 28 38 34 40C28 44 24 50 24 58C40 54 58 40 62 6Z', I), cuts([52, 14, 30, 22], [50, 28, 36, 42], 3, 2, P), bar('M2 52L14 62M2 62L8 56', 4)),
+  'skill.take-the-blow': icon(flat('M26 14C40 16 52 16 62 12C64 36 58 54 42 63C28 56 22 38 26 14Z', I), flat('M44 24L47 34L56 37L47 41L44 52L40 41L32 37L40 34Z', P), flat('M0 20L16 30L10 32L18 44L4 36L8 34Z', I), flat('M10 4L22 20L16 22L20 30L4 18L12 16Z', I)),
+  'skill.wheel': icon(bar('M12 54C0 34 14 10 36 12C50 14 56 26 54 38', 7), flat('M40 34L62 34L54 56Z', I), flat('M22 40C22 32 38 32 38 40C38 46 36 50 34 54L28 54L28 50L26 50C24 48 22 46 22 40Z', I)),
+  'skill.spill': icon(flat('M22 2L46 12L42 18C48 30 40 42 28 38C16 34 14 20 22 10L18 8Z', I), line('M24 20C26 26 30 30 36 30', P, 3), flat('M14 36C18 44 20 46 20 50C20 56 8 56 8 50C8 46 10 44 14 36Z', I), flat('M2 58C14 50 26 62 38 56C48 50 56 54 62 58L62 64L2 64Z', I)),
+  'skill.wash': icon(flat('M32 0C38 12 46 18 46 28C46 38 40 42 32 42C24 42 18 38 18 28C18 18 26 12 32 0Z', I), line('M26 26C26 32 28 35 33 35', P, 3), bar('M4 16L12 22M60 16L52 22M6 36L14 34M58 36L50 34', 4), flat('M2 52C12 46 22 56 32 51C42 46 52 56 62 50L62 62L2 62Z', I)),
+  'skill.heave': icon(flat('M8 62L8 40C8 30 16 28 20 34L24 20C26 14 34 16 32 24L30 36C40 34 46 40 44 48C42 58 34 62 26 62Z', I), flat('M38 2L54 4L60 18L50 28L36 22L32 10Z', I), cuts([44, 8, 42, 20], [54, 10, 50, 22], 2, 2, P), bar('M58 36L62 44M46 34L48 38', 4)),
+  'skill.light': icon(flat('M34 2C44 14 50 22 44 34C40 42 26 44 20 36C14 28 20 22 22 14C26 18 28 22 28 26C34 20 36 12 34 2Z', I), flat('M32 38C26 36 26 30 32 26C36 30 38 36 32 38Z', P), flat('M4 54L22 46L32 52L44 46L60 54L44 63L20 63Z', I), line('M14 55L24 58M36 58L50 54', P, 2.6)),
+  'skill.trade-places': icon(flat('M14 2C20 2 24 8 22 14L26 30L4 30L8 14C6 8 8 2 14 2Z', I), flat('M50 34C56 34 60 40 58 46L62 62L40 62L44 46C42 40 44 34 50 34Z', I), bar('M32 10C46 8 52 14 52 22', 5), flat('M44 18L62 18L53 30Z', I), bar('M32 54C18 56 12 50 12 42', 5), flat('M2 46L20 46L11 34Z', I)),
+  'skill.name-the-judged': icon(flat('M32 64A24 12 0 1 1 32.1 64ZM32 58A16 7 0 1 0 31.9 58Z', I), flat('M28 0L36 0L37 34L44 34L32 50L20 34L27 34Z', I), line('M32 6L32 32', P, 2.6), bar('M12 10L18 20M52 10L46 20', 4)),
+  'status.set-spears': icon(bar('M10 62L22 20M32 62L32 18M54 62L42 20', 6), flat('M27 2L32 18L22 26L13 18ZM32 0L40 14L32 24L24 14ZM37 2L51 18L42 26L32 18Z', I)),
+  'status.pinned': icon(bar('M32 26L32 62', 6), flat('M32 2L46 14L46 28L32 20L18 28L18 14Z', I), flat('M8 54C20 46 44 46 56 54L56 62L8 62Z', I), line('M32 48L32 58', P, 3)),
+  'status.covered': icon(flat('M32 2A30 30 0 1 1 31.9 2Z', I), line('M32 12A20 20 0 1 1 31.9 12M32 14L32 50M14 32L50 32', P, 4)),
   'status.burning': icon(flat('M32 64C12 64 6 44 16 30C22 24 24 16 22 8C32 12 34 20 34 26C40 18 40 8 36 0C54 10 60 30 56 44C52 58 44 64 32 64Z', I), flat('M32 58C22 58 20 46 28 38C30 46 36 44 36 36C44 42 46 58 32 58Z', P)),
   'status.bleeding': icon(flat('M32 2C42 20 54 32 52 46C50 58 42 63 32 63C22 63 14 58 12 46C10 32 22 20 32 2Z', I), cuts([24, 34, 24, 52], [32, 40, 32, 56], 2, 2.4, P)),
   'status.chilled': icon(bar('M32 4L32 60M8 18L56 46M56 18L8 46M24 8L32 16L40 8M24 56L32 48L40 56', 6)),
@@ -27,6 +42,8 @@ const icons: Record<string, string> = {
   'mark.falls': icon(flat('M32 2C12 2 4 16 6 30C8 40 14 42 16 46L16 56L48 56L48 46C50 42 56 40 58 30C60 16 52 2 32 2Z', I), flat('M14 26C16 18 28 20 28 30C26 38 14 36 14 26ZM50 26C48 18 36 20 36 30C38 38 50 36 50 26ZM29 42L32 36L35 42Z', P), line('M24 48L24 56M32 48L32 56M40 48L40 56', P, 3)),
   'mark.hold': icon(flat('M10 2L54 2L54 10L50 10C50 26 40 28 36 32C40 36 50 38 50 54L54 54L54 62L10 62L10 54L14 54C14 38 24 36 28 32C24 28 14 26 14 10L10 10Z', I), flat('M22 14L42 14C40 22 34 24 32 28C30 24 24 22 22 14ZM22 54C24 46 32 44 32 38C32 44 40 46 42 54Z', P)),
   'mark.end': icon(flat('M4 8C18 2 28 6 32 12C36 6 46 2 60 8L60 54C46 48 36 52 32 60C28 52 18 48 4 54Z', I), line('M32 14L32 54', P, 3), cuts([12, 18, 26, 18], [12, 40, 26, 42], 4, 1.5, P), flat('M40 24L52 32L40 40Z', P)),
+  'mark.back': icon(flat('M26 2L26 16C48 14 62 28 60 60C52 44 42 38 26 40L26 54L2 28Z', I)),
+  'mark.reach': icon(flat('M4 14L12 14L12 50L4 50ZM52 14L60 14L60 50L52 50Z', I), bar('M16 32L48 32', 6), flat('M26 20L26 44L12 32ZM38 20L38 44L52 32Z', I)),
   'mark.no': icon(flat('M32 2A30 30 0 1 1 31.9 2ZM32 12A20 20 0 1 0 32.1 12Z', I), line('M15 15L49 49', I, 10)),
   'mark.play': icon(flat('M14 6L58 32L14 58Z', I)),
   'mark.skip': icon(flat('M4 8L30 32L4 56ZM28 8L54 32L28 56ZM54 8L62 8L62 56L54 56Z', I)),
@@ -50,5 +67,5 @@ const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.heal
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
 /** Flat ink per status, for badges and words on the field. */
-const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17' };
+const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';

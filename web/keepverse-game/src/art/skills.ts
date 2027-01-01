@@ -5,8 +5,10 @@ export interface SkillArt {
   before: PoseName;
   action: PoseName;
   /** `blow` lands by hand, `shot` flies, `wave` runs over an area, `lance` along a line, `bolt` jumps, `rope` drags,
-   *  `thread` mends, `gift` rises from a friend, `order` calls others, `leap` folds away, `doom` falls on marked ground. */
-  form: 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom';
+   *  `thread` mends, `gift` rises from a friend, `order` calls others, `leap` folds away, `doom` falls on marked ground.
+   *  `pour` lands in an arc on a hex, in `ink`; `go` leaves the showing to the walk that follows. */
+  form: 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go';
+  ink?: string;
   /** 0.5 light to 1.5 heavy: hit stop, camera, scraps, loudness. */
   weight: number;
   /** The line a preview draws on the page. */
@@ -24,6 +26,18 @@ const skills: Record<string, SkillArt> = {
   'skill.stone-oath': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },
   'skill.rally': { before: 'ready', action: 'cast', form: 'order', weight: 0.6 },
   'skill.red-thread': { before: 'guard', action: 'cast', form: 'thread', weight: 0.6, trace: 'rope' },
+  // ---- born with a people
+  'skill.set-spears': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },
+  'skill.pin-down': { before: 'aim', action: 'loose', form: 'shot', weight: 0.6 },
+  'skill.break-off': { before: 'guard', action: 'guard', form: 'leap', weight: 0.5 },
+  'skill.take-the-blow': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },
+  'skill.wheel': { before: 'ready', action: 'ready', form: 'go', weight: 0.5 },
+  'skill.spill': { before: 'ready', action: 'cast', form: 'pour', weight: 0.6, ink: '#3c9cc4' },
+  'skill.wash': { before: 'ready', action: 'cast', form: 'pour', weight: 0.6, ink: '#3c9cc4' },
+  'skill.heave': { before: 'ready', action: 'strike', form: 'blow', weight: 0.9 },
+  'skill.light': { before: 'ready', action: 'cast', form: 'pour', weight: 0.7, ink: '#ff8a24' },
+  'skill.trade-places': { before: 'ready', action: 'ready', form: 'go', weight: 0.5 },
+  'skill.name-the-judged': { before: 'guard', action: 'cast', form: 'doom', weight: 0.9 },
   'skill.judgement': { before: 'guard', action: 'cast', form: 'doom', weight: 1.3 },
 };
 
