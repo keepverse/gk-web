@@ -1,30 +1,33 @@
 {
  "hero": {
   "name": "Maren Vale",
-  "species": "species.ashling",
-  "level": 2,
-  "xp": 50,
-  "xpToNext": 175,
+  "species": "species.korrin",
+  "level": 7,
+  "xp": 26,
+  "xpToNext": 550,
   "points": 2,
   "nodes": 1,
   "worn": {
    "Weapon": {
-    "base": "base.ember-staff",
+    "base": "base.hook-axe",
     "fabled": null
    },
    "Armour": {
     "base": "base.coat",
     "fabled": null
    },
-   "Charm": null
+   "Charm": {
+    "base": "base.drum",
+    "fabled": null
+   }
   },
-  "save": "d36a89cfa6a8467db070a1884183eef9"
+  "save": "1c14edddb9244b709801df4b54967146"
  },
  "creatures": [
   {
    "kind": "species.bramble-boar",
    "name": "Bramble Boars",
-   "text": "Lower their heads along a line, then run down all of it. Hard to push. Those who are badly hurt leave.",
+   "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
    "habit": "They sleep in brush and drink every third day. They fear nothing that stands still.",
    "skills": [
     {
@@ -36,7 +39,7 @@
       "Melee",
       "Strike"
      ],
-     "text": "Hit one target with your weapon.",
+     "text": "Hit one target with what you hold, or with what you were born with.",
      "open": true,
      "needs": "",
      "missing": []
@@ -50,7 +53,7 @@
       "Melee",
       "Travel"
      ],
-     "text": "Lowers its head along a line. When it acts again it runs down all of it: whoever still stands there is struck and pushed along. Stone ends the run.",
+     "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run.",
      "open": true,
      "needs": "",
      "missing": []
@@ -59,42 +62,47 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1.3"
+     "value": "1.9",
+     "kind": null
     },
     {
      "name": "Move",
-     "value": "4"
+     "value": "4",
+     "kind": null
     },
     {
      "name": "Speed",
-     "value": "9"
+     "value": "9",
+     "kind": null
     },
     {
      "name": "Strike",
-     "value": "13 at range 1"
+     "value": "19 at range 1",
+     "kind": null
     }
    ],
    "parts": [
     {
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
-     "text": "Breaks when its owner is thrown or runs into something. Fire does it no harm.",
+     "text": "Breaks when its owner dies against stone or a body. Fire does it no harm.",
      "have": 7
     },
     {
      "id": "good.boar-hide",
      "name": "Bramble Hide",
-     "text": "The hedge has grown into it. Fire leaves nothing of it.",
-     "have": 4
+     "text": "The hedge has grown into it. Nothing is left of it when fire kills its owner.",
+     "have": 7
     }
    ],
    "herds": [
     {
-     "id": "herd-4",
+     "id": "herd-5",
      "strength": "Safe",
-     "level": 1,
-     "bodies": 3,
+     "level": 6,
+     "bodies": 8,
      "met": 0,
+     "full": 8,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -123,18 +131,19 @@
     {
      "id": "herd-2",
      "strength": "Even",
-     "level": 1,
-     "bodies": 2,
-     "met": 1,
+     "level": 3,
+     "bodies": 8,
+     "met": 0,
+     "full": 8,
      "grounds": [
       "ground.brush",
       "ground.stone",
       "ground.water"
      ],
      "opening": {
-      "id": "opening.head-on",
-      "name": "Head On",
-      "text": "They come straight for you. The fast ones wait for the rest before they strike."
+      "id": "opening.both-sides",
+      "name": "From Both Sides",
+      "text": "They stand on two sides of you and close in."
      },
      "words": {
       "ground.brush": {
@@ -154,9 +163,10 @@
     {
      "id": "herd-3",
      "strength": "Bold",
-     "level": 2,
-     "bodies": 7,
+     "level": 4,
+     "bodies": 12,
      "met": 0,
+     "full": 12,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -192,12 +202,12 @@
       "name": "Tusk Ram",
       "slot": "Charm",
       "rarity": "wrought",
-      "level": 2,
+      "level": 7,
       "gifts": [
        {
         "from": "base.tusk-ram",
         "source": "Tusk Ram",
-        "text": "You learn the Boar's Run.",
+        "text": "You learn the Boar's Run: down a whole line, when you act again.",
         "op": "action",
         "tags": [],
         "needs": []
@@ -214,12 +224,33 @@
       }
      ],
      "ready": true,
-     "worn": false,
+     "owned": null,
      "changes": [
+      {
+       "name": "Troops: Bodies",
+       "before": "4",
+       "after": "3",
+       "better": false,
+       "of": "species.swordsman"
+      },
+      {
+       "name": "Troops: Health",
+       "before": "280",
+       "after": "210",
+       "better": false,
+       "of": "species.swordsman"
+      },
+      {
+       "name": "Troops: Strike damage",
+       "before": "62.1",
+       "after": "49.7",
+       "better": false,
+       "of": "species.swordsman"
+      },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "26.9",
+       "after": "43.9",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -247,7 +278,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "5.1",
+       "after": "13",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -275,12 +306,12 @@
       "name": "Bramble Coat",
       "slot": "Armour",
       "rarity": "wrought",
-      "level": 2,
+      "level": 7,
       "gifts": [
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "+3.6 armour",
+        "text": "+5.7 armour",
         "op": "flat",
         "tags": [],
         "needs": []
@@ -288,7 +319,7 @@
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "Whoever steps next to you bleeds.",
+        "text": "Whoever comes next to you bleeds.",
         "op": "trigger",
         "tags": [],
         "needs": []
@@ -301,16 +332,16 @@
        "good": "good.boar-hide",
        "name": "Bramble Hide",
        "needs": 6,
-       "have": 4
+       "have": 7
       }
      ],
-     "ready": false,
-     "worn": false,
+     "ready": true,
+     "owned": null,
      "changes": [
       {
        "name": "Armour",
        "before": "2",
-       "after": "3.6",
+       "after": "5.7",
        "better": true,
        "of": null
       },
@@ -324,7 +355,7 @@
       {
        "name": "Bramble Coat",
        "before": "none",
-       "after": "Whoever steps next to you bleeds.",
+       "after": "Whoever comes next to you bleeds.",
        "better": null,
        "of": null
       }
@@ -335,15 +366,17 @@
  ],
  "last": {
   "won": true,
-  "fell": 2,
-  "escaped": 2,
+  "fell": 3,
+  "escaped": 0,
   "lost": 0,
-  "dodged": 2,
+  "dodged": 0,
   "walled": 0,
-  "notable": [],
+  "notable": [
+   "won-5"
+  ],
   "parts": {
-   "good.boar-hide": 2,
-   "good.boar-tusk": 2
+   "good.boar-hide": 3,
+   "good.boar-tusk": 3
   }
  }
 }

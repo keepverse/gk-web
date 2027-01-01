@@ -135,7 +135,7 @@ export class Scene implements Layer {
     this.#book = stage.add(new Tome(stage.clock));
     this.finds = wraps.map((w, i) => new Find(stage, vfx, w, i + 1));
     const art = figureOf(species);
-    this.hero = new Mannequin(stage.clock, { size: 1, hover: 0, sway: art.sway, seed: 2, facing: 1 }, { detail: 1.8 });
+    this.hero = new Mannequin(stage.clock, { size: 1, hover: art.hover, sway: art.sway, seed: 2, facing: 1 }, { detail: 1.8 }, { left: 0.95, right: 1.5 });
     this.root.add(...this.finds.map(f => f.root), this.hero.root, this.#aura.root);
   }
 

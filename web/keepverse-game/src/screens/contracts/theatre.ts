@@ -1,4 +1,4 @@
-import { itemImage, placeOf, portraitOf, ridge, vignette } from '#art';
+import { dressed, framed, itemImage, placeOf, portraitOf, ridge, vignette } from '#art';
 import { chance, h } from '#kit';
 import type { ContractView } from '#port';
 
@@ -18,13 +18,13 @@ export function theatre(c: ContractView, seed: number, wait: number): HTMLElemen
   grounds.forEach((g, i) => { const [x, y, near] = at[i]!; box.append(stand(url(vignette(g, d)), x, y, i === 2 ? 30 : 40, near, wait + i * 60, 'land', 29)); });
 
   const elite = c.foes.find(f => f.elite), rest = c.foes.filter(f => f !== elite).flatMap(f => Array.from({ length: f.bodies }, () => f.kind));
-  // The crowd stands in two rows; with an elite it leaves the middle open.
+  // The crowd stands in two rows; with a captain it leaves the middle open.
   const n = rest.length, size = Math.max(50, 80 - n * 3.6) * (elite ? 0.9 : 1);
   rest.forEach((kind, i) => {
     const k = n === 1 ? (elite ? 0.14 : 0.5) : i / (n - 1), back = i % 2 === 1 && n > 2;
     const x = elite ? (k < 0.5 ? 11 + k * 46 : 66 + (k - 0.5) * 46) : 15 + k * 70;
     box.append(stand(portraitOf(kind, 'enemy', [-70, -120, 640]), x, back ? 20 : 7, back ? size * 0.9 : size, back ? 0.55 : 0.95, wait + 160 + i * 55, 'foe', elite ? 46 : 58));
   });
-  if (elite) box.append(stand(portraitOf(elite.kind, 'enemy', [-70, -120, 640], 'gold'), 47, 3, 97, 1.5, wait + 420, 'foe elite', 82), h('div', { class: `worn ${c.promised.rarity}`, style: `--near:1.9;--wait:${wait + 900}ms` }, h('img', { src: itemImage(c.promised), alt: '' })));
+  if (elite) box.append(stand(framed(dressed(elite.kind, { [c.promised.slot]: c.promised }, 'enemy'), [-70, -120, 640], 'gold'), 47, 3, 97, 1.5, wait + 420, 'foe elite', 82), h('div', { class: `worn ${c.promised.rarity}`, style: `--near:1.9;--wait:${wait + 900}ms` }, h('img', { src: itemImage(c.promised), alt: '' })));
   return box;
 }

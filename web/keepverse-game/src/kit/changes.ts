@@ -13,6 +13,9 @@ export function loudness(c: ChangeView): number {
   return a === null || b === null ? (c.better === null ? 0.9 : 1) : Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9);
 }
 
+/** "Swift: Acts sooner" as a name and what it means. */
+export const halves = (text: string): [name: string, means: string] => { const at = text.indexOf(': '); return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 2)]; };
+
 const long = (c: ChangeView) => Math.max(c.before.length, c.after.length) > 26;
 
 /** Sorts a flat list of changes by what they are about, the loudest first. */
@@ -21,7 +24,7 @@ export function groupChanges<S extends { id: string; name: string }>(changes: re
   for (const c of changes) {
     const skill = skills.find(s => s.id === c.of) ?? null, others = !skill && c.of !== null, words = long(c), key = words ? `words ${c.name}` : (c.of ?? '');
     const title = words ? c.name : skill ? skill.name : others ? (troop ?? c.name.split(':')[0]!) : '', own = skill ? skill.name : others ? `${c.name.split(':')[0]}:` : '';
-    const line: ChangeLine = { ...c, label: words ? '' : own && c.name.startsWith(own) ? c.name.slice(own.length).trim() : c.name }, had = groups.get(key);
+    const line: ChangeLine = { ...c, label: words ? '' : own && c.name.startsWith(own) ? c.name.slice(own.length).replace(/^[:\s]+/, '') : c.name }, had = groups.get(key);
     if (had) had.lines.push(line); else groups.set(key, { title, skill, troop: others, words, lines: [line] });
   }
   const loud = (g: ChangeGroup<S>) => Math.max(...g.lines.map(loudness));

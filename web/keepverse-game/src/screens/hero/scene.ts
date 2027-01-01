@@ -21,7 +21,7 @@ export class Scene implements Layer {
   constructor(stage: Stage, vfx: Vfx, species: string, troop: string | null) {
     this.#stage = stage; this.#vfx = vfx; this.#kind = troop;
     this.#book = stage.add(new Tome(stage.clock));
-    this.hero = new Mannequin(stage.clock, { size: 1, hover: 0, sway: figureOf(species).sway, seed: 2, facing: 1 }, { detail: 2 });
+    this.hero = new Mannequin(stage.clock, { size: 1, hover: figureOf(species).hover, sway: figureOf(species).sway, seed: 2, facing: 1 }, { detail: 2 });
     this.root.add(this.#aura.root, this.hero.root, this.#troop);
   }
 

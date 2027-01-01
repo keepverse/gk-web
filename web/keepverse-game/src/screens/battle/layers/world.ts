@@ -1,4 +1,5 @@
-import { pictureOf, placeOf } from '#art';
+import { framed, placeOf } from '#art';
+import { pictureOfBody } from '#board';
 import { chance } from '#kit';
 import type { BattleView } from '#port';
 import { falls, Tome, Weather, type Stage } from '#stage';
@@ -24,10 +25,10 @@ export class World extends Tome implements WorldLayer {
   override update(dt: number, now: number): void { super.update(dt, now); this.#weather?.update(dt, now); }
   dispose(): void { this.#weather?.dispose(); }
 
-  /** Left page: the contract. Right page: a bestiary of those who wait here. */
+  /** Left page: the contract. Right page: a bestiary of those who wait here, a captain before all, in what it wears. */
   async #margins(): Promise<void> {
-    const v = this.#view, kinds = new Map(v.actors.filter(a => a.side === 'enemy').map(a => [a.kind, a]));
-    const beasts = await Promise.all([...kinds.values()].slice(0, 4).map(async a => { const image = new Image(); image.src = pictureOf(a.kind, 'enemy'); await image.decode(); return { a, image }; }));
+    const v = this.#view, captains = (a: (typeof v.actors)[number]) => a.rank === 'elite', kinds = new Map(v.actors.filter(a => a.side === 'enemy').sort((a, b) => Number(captains(b)) - Number(captains(a))).map(a => [captains(a) ? a.id : a.kind, a]));
+    const beasts = await Promise.all([...kinds.values()].slice(0, 4).map(async a => { const image = new Image(); image.src = framed(pictureOfBody(a), [-30, -70, 580]); await image.decode(); return { a, image }; }));
     const ink = '#4a3550', red = '#9c2b45', gold = '#b98a33';
     this.write((c, side, box) => {
       // The lines follow the edge of the board, as type does around a picture: wide far from its corner, narrow beside it.

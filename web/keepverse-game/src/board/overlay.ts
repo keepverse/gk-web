@@ -52,9 +52,9 @@ export class Overlay implements OverlayLayer {
 
   intents(list: readonly IntentView[]): void {
     for (const [id, t] of this.#tags) {
-      const plan = list.find(i => i.actor === id), strikes = plan?.skill && (plan.target || plan.marks.length > 0);
-      // Whom it is aimed at is drawn on the page; here stands only what it will do.
-      const main = strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : ''] : plan && (plan.leaves || plan.path.length || !plan.quick) ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = plan?.quick ? [svg(iconOf(plan.quick.skill))] : [];
+      const plan = list.find(i => i.actor === id), strikes = !!plan?.skill;
+      // Whom it is aimed at is drawn on the page; here stands only what it will do, also when that is aimed at nobody: a Ward, an order.
+      const main = plan?.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan && (plan.leaves || plan.path.length || !plan.quick) ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = plan?.quick ? [svg(iconOf(plan.quick.skill))] : [];
       t.plan.replaceChildren(...(plan?.quick?.first ? [...quick, ...main] : [...main, ...quick]));
       t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
     }

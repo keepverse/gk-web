@@ -1,8 +1,12 @@
 import { Group } from 'three';
 import { ease, type Clock, type Ease } from '#kit';
-import { cut, type CutStyle, type Cutout } from './cutout.ts';
+import { cut, extent, type CutStyle, type Cutout } from './cutout.ts';
 import { Puppet, release, type Joints, type PuppetStyle } from './puppet.ts';
 import type { Layer } from './stage.ts';
+
+/** The room one figure may take at size 1: to the left and to the right of where it stands, and up. Who needs more is
+ *  drawn smaller, and steps aside as far as it must. */
+export interface Room { left: number; right: number; tall: number }
 
 /** A figure that changes clothes. Each part is its own picture, so only what changed is cut again. */
 export class Mannequin implements Layer {
@@ -10,6 +14,7 @@ export class Mannequin implements Layer {
   readonly #clock: Clock;
   readonly #style: PuppetStyle;
   readonly #detail: Partial<CutStyle>;
+  readonly #room: Room;
   #puppet: Puppet | null = null;
   #cutout: Cutout | null = null;
   #worn = '';
@@ -19,7 +24,7 @@ export class Mannequin implements Layer {
   /** 0 to 1: light of its own, for something that is only being tried on. */
   shine = 0;
 
-  constructor(clock: Clock, style: PuppetStyle, detail: Partial<CutStyle> = {}) { this.#clock = clock; this.#style = style; this.#detail = { thick: 10, ...detail }; }
+  constructor(clock: Clock, style: PuppetStyle, detail: Partial<CutStyle> = {}, room: Partial<Room> = {}) { this.#clock = clock; this.#style = style; this.#room = { left: 1.15, right: 1.45, tall: 2.6, ...room }; this.#detail = { thick: 10, ...detail }; }
 
   get height(): number { return this.#puppet?.height ?? 2.4; }
 
@@ -37,7 +42,8 @@ export class Mannequin implements Layer {
     old?.dispose();
     if (this.#cutout) release(this.#cutout);
     this.#cutout = whole;
-    this.#puppet = new Puppet(whole, this.#style, this.#clock);
+    const e = extent(whole), { size, hover } = this.#style, room = this.#room, fit = Math.min(1, (room.left + room.right) / (e.right - e.left), room.tall / (e.top + hover));
+    this.#puppet = new Puppet(whole, { ...this.#style, size: size * fit, middle: Math.min(Math.max(0, e.right - room.right / fit), e.left + room.left / fit) }, this.#clock);
     void this.#puppet.pose(this.#pose, 1);
     this.root.add(this.#puppet.root);
     if (!old) this.#puppet.stand(0);
