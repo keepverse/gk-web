@@ -45,3 +45,17 @@ export const part = (name: string, pin: readonly [number, number], z: number, ..
 
 export const picture = (width: number, height: number, ...content: string[]) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${content.join('')}</svg>`;
+
+/** A picture with a filter that is part of it, so it is worked out once. The same look made by a style sheet is worked
+ *  out again in every frame in which something in it moves, and that alone can stop a weak machine. */
+const filtered = (svg: string, steps: string): string => svg.replace(/(<svg [^>]*>)([^]*)(<\/svg>)$/, (_, open: string, body: string, end: string) =>
+  `${open}<filter id="once" x="-12%" y="-12%" width="124%" height="130%" color-interpolation-filters="sRGB">${steps}</filter><g filter="url(#once)">${body}</g>${end}`);
+/** Out of focus: what is far behind the page or close before the eye. `soft` is in the units of the drawing. */
+export const blurred = (svg: string, soft: number): string => filtered(svg, `<feGaussianBlur stdDeviation="${soft}"/>`);
+/** With its own shadow under it. */
+export const shaded = (svg: string, x: number, y: number, soft: number, strong: number): string => filtered(svg, `<feDropShadow dx="${x}" dy="${y}" stdDeviation="${soft}" flood-color="#08030f" flood-opacity="${strong}"/>`);
+/** Cut out of paper: a rim of `colour` all around and a soft shadow, or a glow. */
+export const rimmed = (svg: string, colour = '#fdf5e3', width = 7, glow?: string): string => filtered(svg,
+  `<feMorphology in="SourceAlpha" operator="dilate" radius="${width}" result="wide"/><feGaussianBlur in="wide" stdDeviation="1" result="round"/><feComponentTransfer in="round" result="edge"><feFuncA type="linear" slope="3" intercept="-.8"/></feComponentTransfer><feFlood flood-color="${colour}"/><feComposite in2="edge" operator="in" result="paper"/><feGaussianBlur in="edge" stdDeviation="${glow ? 14 : 6}"/><feOffset dx="${glow ? 0 : 9}" dy="${glow ? 0 : 9}" result="soft"/><feFlood flood-color="${glow ?? '#28141e'}" flood-opacity="${glow ? 0.85 : 0.45}"/><feComposite in2="soft" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="paper"/><feMergeNode in="SourceGraphic"/></feMerge>`);
+/** The rim of a find tells how rare it is. */
+export const rareRim: Readonly<Record<string, readonly [colour: string, glow?: string]>> = { plain: ['#fff8e6'], wrought: ['#8fd6ff'], fabled: ['#ffe08a', '#ffb13d'] };

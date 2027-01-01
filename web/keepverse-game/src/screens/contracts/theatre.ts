@@ -25,6 +25,6 @@ export function theatre(c: ContractView, seed: number, wait: number): HTMLElemen
     const x = elite ? (k < 0.5 ? 11 + k * 46 : 66 + (k - 0.5) * 46) : 15 + k * 70;
     box.append(stand(portraitOf(kind, 'enemy', [-70, -120, 640]), x, back ? 20 : 7, back ? size * 0.9 : size, back ? 0.55 : 0.95, wait + 160 + i * 55, 'foe', elite ? 46 : 58));
   });
-  if (elite) box.append(stand(portraitOf(elite.kind, 'enemy', [-70, -120, 640]), 47, 3, 97, 1.5, wait + 420, 'foe elite', 82), h('div', { class: `worn ${c.promised.rarity}`, style: `--near:1.9;--wait:${wait + 900}ms` }, h('img', { src: itemImage(c.promised), alt: '' })));
+  if (elite) box.append(stand(portraitOf(elite.kind, 'enemy', [-70, -120, 640], 'gold'), 47, 3, 97, 1.5, wait + 420, 'foe elite', 82), h('div', { class: `worn ${c.promised.rarity}`, style: `--near:1.9;--wait:${wait + 900}ms` }, h('img', { src: itemImage(c.promised), alt: '' })));
   return box;
 }

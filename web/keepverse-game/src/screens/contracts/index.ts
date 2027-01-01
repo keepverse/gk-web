@@ -1,4 +1,4 @@
-import { dusk, eave, fern, lantern, pine, planks, ridge } from '#art';
+import { blurred, dusk, eave, fern, lantern, pine, planks, ridge, rimmed, shaded } from '#art';
 import { chance, defineScreen, h, sheet } from '#kit';
 import css from './contracts.css?inline';
 import { makeNotice } from './notice.ts';
@@ -36,12 +36,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const note = h('p', { class: 'note', role: 'alert' });
   const wall = h('div', { class: 'wall' }, ...notices.map(n => n.root));
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('contracts.title') },
-    layer('far', 0.15, pic('dusk', dusk(d)), pic('hills', ridge(d, '#4b3d6e', '#7a6792', 220, 1)), ...[2, 9, 91, 98].map((x, i) => pic('pine', pine(d, '#1f4152', '#477c80'), `left:${x}%;height:${74 + (i % 2) * 12}%`))),
+    layer('far', 0.15, pic('dusk', dusk(d)), pic('hills', blurred(ridge(d, '#4b3d6e', '#7a6792', 220, 1), 3)), ...[2, 9, 91, 98].map((x, i) => pic('pine', blurred(pine(d, '#1f4152', '#477c80'), 3), `left:${x}%;height:${74 + (i % 2) * 12}%`))),
     layer('board', 0.4, pic('planks', planks(d)), h('i', { class: 'lit' })),
     wall,
-    layer('roof', 0.9, pic('eave', eave(d))),
-    layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', lantern(true))))),
-    layer('near', 2.2, pic('fern', fern(d, '#12283a', '#2b5a62'), 'left:-5%'), pic('fern', fern(d, '#12283a', '#2b5a62'), 'right:-5%')),
+    layer('roof', 0.9, pic('eave', shaded(eave(d), 0, 12, 9, 0.62))),
+    layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', rimmed(lantern(true), '#fff3d6', 2, '#ffbe50'))))),
+    layer('near', 2.2, pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'left:-5%'), pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'right:-5%')),
     h('header', { class: 'eaves' }, back, h('h1', null, say('contracts.title')), h('p', { class: 'you' }, say('contracts.you', { name: hero.hero.name, n: hero.hero.level }))), note);
   root.append(room);
 

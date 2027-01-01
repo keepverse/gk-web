@@ -1,4 +1,4 @@
-import { enemyInks, plainInks, type Inks } from './draw.ts';
+import { enemyInks, plainInks, rimmed, type Inks } from './draw.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
 import { cleric } from './figures/cleric.ts';
@@ -95,12 +95,13 @@ const portraits = new Map<string, string>();
 /** The whole figure as an image address. */
 export const pictureOf = (kind: string, side: 'warband' | 'enemy'): string => portraitOf(kind, side, [-30, -70, 580]);
 /** The face of a figure as an image address, for anything that is not the 3D scene. */
-export function portraitOf(kind: string, side: 'warband' | 'enemy', box = figureOf(kind).face): string {
-  const key = `${side} ${kind} ${box}`;
+export function portraitOf(kind: string, side: 'warband' | 'enemy', box = figureOf(kind).face, rim: 'paper' | 'gold' | null = 'paper'): string {
+  const key = `${side} ${kind} ${box} ${rim}`;
   let url = portraits.get(key);
   if (!url) {
     const art = figureOf(kind), [x, y, size] = box;
-    url = `data:image/svg+xml,${encodeURIComponent((box === art.face && art.bare ? art.bare : art.draw)(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`))}`;
+    const drawing = (box === art.face && art.bare ? art.bare : art.draw)(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`);
+    url = `data:image/svg+xml,${encodeURIComponent(rim ? rimmed(drawing, rim === 'gold' ? '#ffe08a' : '#fdf5e3', size > 300 ? 8 : 4, rim === 'gold' ? '#ffbe50' : undefined) : drawing)}`;
     portraits.set(key, url);
   }
   return url;

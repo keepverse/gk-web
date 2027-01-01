@@ -18,7 +18,7 @@
 .tale:active { transform: scale(.98); transition-duration: 50ms; }
 .tale-window { position: absolute; left: calc(var(--rem) * .5); bottom: calc(var(--rem) * .45); width: calc(var(--rem) * 5.5); height: calc(var(--rem) * 5.1); background: var(--grain), radial-gradient(circle at 60% 40%, var(--home-pale), var(--home) 78%); clip-path: polygon(3% 6%, 97% 0, 100% 96%, 0 100%); }
 .tale-bust { position: absolute; left: calc(var(--rem) * -.1); bottom: calc(var(--rem) * .45); width: calc(var(--rem) * 6.7); height: calc(var(--rem) * 7.1); overflow: hidden; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.2,1.7,.4,1); }
-.tale-bust img { position: absolute; bottom: 0; left: 0; width: 100%; filter: drop-shadow(2px 0 0 var(--paper-light)) drop-shadow(-2px 0 0 var(--paper-light)) drop-shadow(0 -2px 0 var(--paper-light)) drop-shadow(4px 3px 3px rgba(40,20,20,.5)); }
+.tale-bust img { position: absolute; bottom: 0; left: 0; width: 100%; }
 .tale:hover .tale-bust, .tale:focus-visible .tale-bust { transform: scale(1.1); }
 .tale-on { position: relative; grid-column: 2; padding: calc(var(--rem) * .6) calc(var(--rem) * .5) calc(var(--rem) * .7); min-width: 0; }
 .tale-on strong { display: block; font: 700 calc(var(--rem) * 1.75)/1 var(--type-display); overflow-wrap: anywhere; text-wrap: balance; }

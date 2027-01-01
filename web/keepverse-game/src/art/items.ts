@@ -1,4 +1,4 @@
-import { part, picture, plainInks, type Inks } from './draw.ts';
+import { part, picture, plainInks, rareRim, rimmed, type Inks } from './draw.ts';
 import { emberStaff, glassAnvil, hookAxe, longBow, longQuarrelBolt, loosed, theLongQuarrel, type Layers } from './items/weapons.ts';
 import { coat, drum, lens, plate, theEmptyBanner, widowsKettle, type Shown } from './items/worn.ts';
 
@@ -28,9 +28,9 @@ export const heldOf = (id: string): Held | null => items[id]?.held ?? null;
 export const itemPicture = (thing: Thing, inks: Inks = plainInks): string => picture(360, 360, items[lookOf(thing)]!.shown(inks)).replace('viewBox="0 0 360 360"', 'viewBox="0 0 360 360" overflow="visible"');
 const seen = new Map<string, string>();
 /** The same as an image address, for anything that is not the stage. */
-export const itemImage = (thing: Thing): string => {
-  const id = lookOf(thing);
+export const itemImage = (thing: Thing, rim = 'plain'): string => {
+  const look = lookOf(thing), id = `${rim} ${look}`, [colour, glow] = rareRim[rim] ?? rareRim.plain!;
   let url = seen.get(id);
-  if (!url) seen.set(id, (url = `data:image/svg+xml,${encodeURIComponent(itemPicture(thing).replace('viewBox="0 0 360 360"', 'viewBox="-10 -36 384 392"'))}`));
+  if (!url) seen.set(id, (url = `data:image/svg+xml,${encodeURIComponent(rimmed(itemPicture(thing).replace('viewBox="0 0 360 360"', 'viewBox="-20 -46 404 412"'), colour, 5, glow))}`));
   return url;
 };
