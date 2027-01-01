@@ -46,7 +46,7 @@ export interface SkillView {
   text: string;
 }
 
-export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number }
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** Base id of the weapon in hand, for the figure. */ weapon: ContentId | null }
 
 // ---------------------------------------------------------------- battle
 
@@ -55,6 +55,9 @@ export type Side = 'warband' | 'enemy';
 export interface Meter { now: number; max: number }
 
 export interface StatusView { id: ContentId; stacks: number; left: number | null }
+
+/** Name and meaning of something the rules refer to by id. */
+export interface Word { name: string; text: string }
 
 export interface ActorView {
   id: string;
@@ -70,17 +73,21 @@ export interface ActorView {
   statuses: readonly StatusView[];
   /** Short facts for the inspector: armour, move, what is special. */
   facts: readonly { name: string; value: string }[];
+  /** Base id of the weapon in hand, for the figure. */
+  weapon: ContentId | null;
 }
 
 export interface TileView { at: Hex; ground: ContentId }
 
 export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
 
-/** What an enemy will do if nobody interferes. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number }
+/** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure?: boolean }
 
 export interface SkillChoice extends SkillView {
   ready: boolean;
+  /** Learnt: its need is met. Left out while the server does not say. */
+  open?: boolean;
   /** Why it cannot be used now; null when ready. */
   blocked: string | null;
   cooldown: number;
@@ -107,6 +114,15 @@ export interface BattleView {
   intents: readonly IntentView[];
   choices: Choices | null;
   result: 'won' | 'lost' | null;
+  /** Rules this contract adds. */
+  twists: readonly ({ id: ContentId } & Word)[];
+  /** Ground that will be struck when its owner acts again. */
+  marks: readonly { actor: string; skill: ContentId; hexes: readonly Hex[] }[];
+  /** Words for every ground and status, and for every source or boost an event may name. */
+  words: Readonly<Record<ContentId, Word>>;
+  contract: { level: number; offer: string } | null;
+  /** What happened before the player's first choice. Show `from`, play `events`, and this view is reached. */
+  opening?: { from: BattleView; events: readonly BattleEvent[] } | null;
 }
 
 export type BattleCommand =
@@ -119,7 +135,10 @@ export type BattleCommand =
 export type BattleEvent = { beat: number; source: string } & (
   | { type: 'RoundStart'; round: number }
   | { type: 'Turn'; actor: string }
+  /** A stack that enters late. */
+  | { type: 'Arrived'; actor: string; at: Hex }
   | { type: 'Acted'; actor: string; skill: ContentId; tags: readonly string[]; at: Hex; area: readonly Hex[] }
+  /** `path` holds the hexes entered, without the one it left. */
   | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' }
   | { type: 'Hit'; actor: string; by: string | null; amount: number; hp: number; ward: number; tags: readonly string[]; boosts: readonly ContentId[] }
   | { type: 'Impact'; actor: string; into: Hex; amount: number; hp: number; ward: number }
@@ -141,6 +160,8 @@ export interface BattlePreview {
   outcomes: readonly ActorOutcome[];
   grounds: readonly TileView[];
   intents: readonly IntentView[];
+  /** The very events that giving the command would return, up to the next enemy turn. */
+  events: readonly BattleEvent[];
 }
 
 export interface ActorOutcome {

@@ -159,7 +159,7 @@ class Run {
       if (this.ground(to) !== 'ground.ice') left--;
     }
     this.next();
-    if (path.length > 1) { this.say({ type: 'Moved', source, actor: who.id, path, how: 'pushed' }); this.next(); this.enter(who); }
+    if (path.length > 1) { this.say({ type: 'Moved', source, actor: who.id, path: path.slice(1), how: 'pushed' }); this.next(); this.enter(who); }
     if (!struck) return;
     const other = this.at(struck), before = Math.ceil(who.hp / who.each), amount = 7 * left;
     this.next();
@@ -225,7 +225,7 @@ class Run {
       const path = this.s.moved ? null : this.reach(who).get(hexKey(command.to));
       if (!path) throw new Refused('Out of reach.');
       this.s.moved = true; who.at = command.to;
-      this.next(); this.say({ type: 'Moved', source: 'move', actor: who.id, path, how: who.flies ? 'fly' : 'walk' });
+      this.next(); this.say({ type: 'Moved', source: 'move', actor: who.id, path: path.slice(1), how: who.flies ? 'fly' : 'walk' });
       this.next(); this.enter(who);
       return;
     }
@@ -243,7 +243,7 @@ class Run {
     const skill = skills[id]!, tags = this.tags(who, id), area = this.area(who, id, at);
     if (id === 'skill.shoulder-charge') {
       const path = this.#runUp(who, at)!;
-      if (path.length > 1) { this.next(); who.at = path.at(-1)!; this.say({ type: 'Moved', source: id, actor: who.id, path, how: 'dash' }); this.next(); this.enter(who); }
+      if (path.length > 1) { this.next(); who.at = path.at(-1)!; this.say({ type: 'Moved', source: id, actor: who.id, path: path.slice(1), how: 'dash' }); this.next(); this.enter(who); }
     }
     this.next(); this.say({ type: 'Acted', source: id, actor: who.id, skill: id, tags, at, area });
     this.next();
@@ -276,6 +276,11 @@ class Run {
   settle(): void { while (!this.s.result && this.active?.side === 'enemy') this.think(); }
 }
 
+const words: BattleView['words'] = {
+  'ground.brush': { name: 'Brush', text: 'Hides those who stand in it. Burns.' }, 'ground.ember': { name: 'Ember', text: 'Burns whoever enters or waits here.' }, 'ground.water': { name: 'Water', text: 'Slow to cross. Puts out fire.' },
+  'ground.ice': { name: 'Ice', text: 'Whoever is pushed here slides on.' }, 'ground.stone': { name: 'Stone', text: 'In the way, until someone is thrown into it.' },
+  'status.burning': { name: 'Burning', text: 'Hurts when its turn starts.' }, 'status.chilled': { name: 'Chilled', text: 'Slower.' }, 'status.staggered': { name: 'Staggered', text: 'No armour.' }, 'status.ward': { name: 'Ward', text: 'Absorbs damage.' }, 'rule.pincer': { name: 'Pincer', text: 'Two friends around one enemy.' },
+};
 const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Impact' };
 
 export class ToyBattle {
@@ -287,9 +292,9 @@ export class ToyBattle {
     const has = who?.rank === 'hero' ? Object.keys(skills) : ['skill.strike'];
     const turns = (ids: readonly string[], round: 'now' | 'next') => ids.filter(id => state.actors.some(a => a.id === id)).map(id => ({ actor: id, round, state: round === 'next' ? 'waiting' as const : id === who?.id ? 'active' as const : state.queue.indexOf(id) < state.turn ? 'done' as const : 'waiting' as const }));
     return {
-      title: 'The Toll at Crow Ford', round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
+      title: 'The Toll at Crow Ford', twists: [], marks: [], words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts })),
+      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts, weapon: a.rank === 'hero' ? 'base.hook-axe' : null })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {
@@ -330,6 +335,7 @@ export class ToyBattle {
       path: run.log.flatMap(e => (e.type === 'Moved' && e.actor === who.id ? e.path : [])), area, outcomes,
       grounds: all.filter(h => copy.tiles[hexKey(h)] !== before.tiles[hexKey(h)]).map(at => ({ at, ground: copy.tiles[hexKey(at)]! })),
       intents: copy.result || stopped ? [] : this.#intents(copy),
+      events: run.log,
     };
   }
 

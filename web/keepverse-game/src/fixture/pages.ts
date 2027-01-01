@@ -5,7 +5,7 @@ import type { AttributeView, CampView, ContractView, CreationView, DropView, Gif
 const gift = (source: string, text: string, op: GiftView['op'] = 'increased', tags: string[] = [], need?: [string, number, boolean]): GiftView => ({ source, text, op, tags, needs: need ? [{ score: need[0], minimum: need[1], met: need[2] }] : [] });
 const item = (id: string, base: string, name: string, slot: ItemView['slot'], rarity: ItemView['rarity'], level: number, ...gifts: GiftView[]): ItemView => ({ id, base, name, slot, rarity, level, gifts });
 
-const brief: HeroBrief = { name: 'Maren Vale', species: 'species.fenner', level: 2, xp: 40, xpToNext: 175, points: 2, nodes: 1 };
+const brief: HeroBrief = { name: 'Maren Vale', species: 'species.fenner', level: 2, xp: 40, xpToNext: 175, points: 2, nodes: 1, weapon: 'base.hook-axe' };
 const attributes: AttributeView[] = [
   { id: 'might', name: 'Might', score: 4, gives: '24% more melee damage' }, { id: 'finesse', name: 'Finesse', score: 1, gives: '6% more ranged damage, +1 speed' }, { id: 'wits', name: 'Wits', score: 3, gives: '12% more element damage, 30% stronger statuses' },
   { id: 'vigour', name: 'Vigour', score: 3, gives: '24% more health' }, { id: 'command', name: 'Command', score: 1, gives: '5% more troop damage' },
