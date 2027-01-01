@@ -177,7 +177,7 @@ export class Grove implements Layer {
     const clock = this.#stage.clock, f = this.#fruits.get(id)!, link = this.#links.find(l => (l.b === id && this.#is(l.a, 'owned')) || (l.a === id && this.#is(l.b, 'owned')));
     f.node = view.nodes.find(n => n.id === id)!;
     const at = this.at(id);
-    this.#stage.look({ near: 0.86, x: at.x * 0.3 + 1, y: 5.5 + (at.y - 5.5) * 0.3 });
+    this.#stage.look({ near: 0.9, x: 1.1 + at.x * 0.14, y: 5.9 + (at.y - 5.9) * 0.16 });
     heard('sap');
     if (link) {
       link.alive = true;

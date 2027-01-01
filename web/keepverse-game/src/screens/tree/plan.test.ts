@@ -6,7 +6,7 @@ const attributes: AttributeView[] = [{ id: 'might', name: 'Might', score: 4, giv
 const node = (id: string, x: number, y: number, state: 'owned' | 'open' | 'closed', needs = '') => ({ id, name: id, text: '', x, y, state, needs, arm: null });
 const view: TreeView = {
   points: 0,
-  nodes: [node('you', 0, 0, 'owned'), node('m1', 0, -1, 'open'), node('m2', 0, -2, 'closed', 'Might 4'), node('v1', 1, 0, 'open'), node('v2', 2, 0, 'closed', 'Vigour 4'), node('bridge', 1.4, -1.9, 'closed', 'Might 3, Vigour 3')],
+  nodes: [node('you', 0, 0, 'owned'), node('m1', 0, -100, 'open'), node('m2', 0, -200, 'closed', 'Might 4'), node('v1', 100, 0, 'open'), node('v2', 200, 0, 'closed', 'Vigour 4'), node('bridge', 140, -190, 'closed', 'Might 3, Vigour 3')],
   links: [['you', 'm1'], ['m1', 'm2'], ['you', 'v1'], ['v1', 'v2'], ['v2', 'bridge'], ['m2', 'bridge']],
 };
 
