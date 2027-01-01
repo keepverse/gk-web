@@ -5,7 +5,7 @@ import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
 import type { AudioLayer, FigureLayer, GroundLayer, HudLayer, OverlayLayer, Spot } from './layers.ts';
 
-export interface Stagehands { stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme; words: { ward: string } }
+export interface Stagehands { stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme }
 type Of<T extends BattleEvent['type']> = Extract<BattleEvent, { type: T }>;
 type Shown = ActorView & { statuses: StatusView[] };
 

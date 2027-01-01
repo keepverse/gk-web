@@ -1,5 +1,5 @@
 import { iconOf, inkOf } from '#art';
-import { chance, ease, h, rim, svg, type Say } from '#kit';
+import { chance, ease, h, rim, svg } from '#kit';
 import type { ActorView, IntentView, StatusView } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
@@ -12,16 +12,15 @@ export class Overlay implements OverlayLayer {
   readonly #page: HTMLElement;
   readonly #stage: Stage;
   readonly #spots: ReadonlyMap<string, Spot>;
-  readonly #say: Say;
   readonly #tags = new Map<string, Tag>();
   readonly #dice = chance(5);
   #banner: HTMLElement | null = null;
   #busy = new Map<string, number>();
 
-  constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>, say: Say) {
+  constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>) {
     this.#page = h('div', { class: 'overlay' });
     holder.append(this.#page);
-    this.#stage = stage; this.#spots = spots; this.#say = say;
+    this.#stage = stage; this.#spots = spots;
   }
 
   enter(actors: readonly ActorView[]): void {
@@ -88,7 +87,6 @@ export class Overlay implements OverlayLayer {
       t.root.style.zIndex = String(Math.round(foot.y));
       t.plan.style.transform = `translate(-50%, ${(head.y - foot.y).toFixed(1)}px) translateY(-100%)`;
     }
-    void this.#say;
   }
   dispose(): void { this.#page.remove(); }
 }

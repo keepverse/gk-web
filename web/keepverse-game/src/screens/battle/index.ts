@@ -1,6 +1,6 @@
 import { blot, figureOf, puff, star } from '#art';
 import { defineScreen, elementOf, h, type Cue } from '#kit';
-import { hexKey, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
+import { sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -31,7 +31,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const world: WorldLayer = on('world') ? stage.add(new World(stage)) : absent<WorldLayer>();
   const ground: GroundLayer = on('ground') ? stage.add(new Field(stage, theme, on('vfx') ? vfx : null)) : absent<GroundLayer>();
   const figures: FigureLayer = on('figures') ? stage.add(new Cast(stage, spots)) : absent<FigureLayer>();
-  const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots, say)) : absent<OverlayLayer>();
+  const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots)) : absent<OverlayLayer>();
   const tooltip: TooltipLayer = on('tooltip') ? stage.add(new Tooltip(root, stage, spots, say)) : absent<TooltipLayer>();
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => sound.play(cue, strength) } : absent<AudioLayer>();
   let loud = settings.volume;
@@ -45,10 +45,10 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   await Promise.all([vfx.load(), (world as Partial<World>).load?.(), ground.lay(view.tiles), figures.enter(view.actors)]);
   if (signal.aborted) return;
   overlay.enter(view.actors);
-  const director = new Director({ stage, ground, figures, vfx, hud, overlay, audio, spots, theme, words: { ward: say('battle.ward', { n: '' }) } }, view);
+  const director = new Director({ stage, ground, figures, vfx, hud, overlay, audio, spots, theme }, view);
 
   // ---- the player's choice
-  let busy = true, chosen: ContentId | null = null, cursor: Hex | null = null, preview: BattlePreview | null = null, asked = 0;
+  let busy = true, chosen: ContentId | null = null, cursor: Hex | null = null, asked = 0;
   const seen = new Map<string, Promise<BattlePreview | null>>();
 
   /** What a press on a hex would mean now: a chosen skill, a plain strike on a reachable enemy, or a move. */
@@ -73,7 +73,6 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     const command = cursor && c ? meaning(cursor) : null, over = cursor ? view.actors.find(a => sameHex(a.at, cursor!)) : undefined;
     const shown = command?.do === 'skill' ? c?.skills.find(s => s.id === command.skill) : skill;
     const draw = (p: BattlePreview | null) => {
-      preview = p;
       const plans = (p && command?.do === 'move' ? p.intents : view.intents).filter(i => over ? i.actor === over.id : command?.do === 'move' && i.target === me?.id);
       ground.mark({
         reach: c && !skill ? c.move : [], targets: skill ? skill.targets : (c?.skills[0]?.targets ?? []), ink: elementOf((shown ?? c?.skills[0])?.tags ?? []).ink, cursor: c ? cursor : null, active: me?.at ?? null,
@@ -156,6 +155,5 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   busy = false;
   scene.focus({ preventScroll: true });
   refresh();
-  void hexKey; void preview;
 });
 export default mount;

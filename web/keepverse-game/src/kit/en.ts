@@ -13,9 +13,7 @@ export const en = {
   'title.continue': 'Open the tale of {name}',
 
   'creation.title': 'Who takes the contract?',
-  'creation.points': '{n} points left',
   'creation.begin': 'Sign the book',
-  'creation.name': 'Name',
 
   'camp.contracts': 'Read the contracts',
   'camp.hero': 'Look at your hero',
@@ -33,37 +31,26 @@ export const en = {
   'battle.hold': 'Hold',
   'battle.holdHint': 'Act last this round',
   'battle.cooldown': 'Ready in {n}',
-  'battle.your': 'Your turn',
-  'battle.their': '{name}',
   'battle.falls': 'falls',
   'battle.bodies': '{n} fall',
-  'battle.noHarm': 'no harm',
   'battle.next': 'next round',
-  'battle.intent': 'plans {n} damage',
   'battle.won': 'The page is yours',
   'battle.lost': 'The ink runs dry',
   'battle.turnPage': 'Turn the page',
   'battle.retry': 'Back to camp',
-  'battle.ward': 'Ward {n}',
   'battle.health': '{now} of {max} health',
   'battle.sound': 'Sound',
-  'battle.move': 'Move',
 
   'drop.title': 'Take one',
   'drop.take': 'Take it',
   'drop.xp': '{n} experience',
   'drop.level': 'You gained a level',
 
-  'hero.gear': 'Gear',
-  'hero.numbers': 'Numbers',
   'hero.skills': 'Skills',
-  'hero.locked': 'Not in force yet',
-  'hero.bag': 'Bag',
   'hero.empty': 'empty',
   'hero.points': '{n} points to spend',
 
   'tree.title': 'The tree',
   'tree.points': '{n} nodes to open',
-  'tree.reset': 'Fold it back',
 } as const;
 export type Text = keyof typeof en;
