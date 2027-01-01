@@ -10,11 +10,13 @@ export interface Settings {
   /** Scene detail. `low` drops depth of field and halves the shadow map. */
   quality: 'low' | 'high';
   locale: string;
+  /** For pictures and tests: time runs as fast as it can, and a scene is only drawn when a tool asks for it. */
+  still: boolean;
   /** Layers to leave out, by name. */
   off: readonly string[];
 }
 
 export const defaultSettings = (): Settings => ({
   reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-  textScale: 1, volume: 0.8, music: 0.7, quality: 'high', locale: 'en', off: [],
+  textScale: 1, volume: 0.8, music: 0.7, quality: 'high', locale: 'en', still: false, off: [],
 });

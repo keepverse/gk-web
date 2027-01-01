@@ -1,6 +1,6 @@
+import { standing } from '#board';
 import type { Text } from '#kit';
 import type { BattleCommand, BattlePreview, BattleView } from '#port';
-import { standing } from './body.ts';
 
 type Lesson = 'move' | 'aim' | 'push' | 'plan' | 'end' | 'troop';
 export interface Advice { text: Text; /** An actor, or `end` for the button. */ beside: string }

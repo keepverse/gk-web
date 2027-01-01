@@ -3,8 +3,8 @@ import { h, rim, svg, type Say } from '#kit';
 import type { BattlePreview, Word } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
-import type { Spot, TooltipLayer } from '../layers.ts';
-import { part } from '../score.ts';
+import type { Spot, TooltipLayer } from './layers.ts';
+import { part } from './boxes.ts';
 
 /** The exact result of the choice under the pointer, one paper slip per actor it touches. */
 export class Tooltip implements TooltipLayer {

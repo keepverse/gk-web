@@ -84,7 +84,7 @@ export class Tome implements Layer {
     const cutouts = await Promise.all(pictures.map((p, i) => cut(p, { thick: 11, margin: 5, detail: Math.min(1.3, sizes[i]! * 0.8) })));
     const standing = stands.filter(s => !s.hang), kinds = new Map<string, number>(), list: Kind[] = [];
     for (const s of standing) { const key = `${s.glow ?? 0} ${s.picture}`; if (!kinds.has(key)) { kinds.set(key, list.length); list.push({ card: cutouts[pictures.indexOf(s.picture)]!.cards[0]!, glow: s.glow ?? 0 }); } }
-    const batch = list.length ? new Batch(list, standing.length) : null;
+    const batch = list.length ? new Batch(list) : null;
     if (batch) { this.#batch.push(batch); this.root.add(batch.mesh); }
     stands.forEach((s, i) => {
       if (s.hang) {

@@ -3,29 +3,13 @@ import { chance, ease, type Theme } from '#kit';
 import { hexKey, sameHex, type ContentId, type Hex, type TileView } from '#port';
 import { Batch, cut, hexShape, Hinge, layFlat, place, sketch, type Kind, type Piece, type Stage, type Vfx } from '#stage';
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, Shape, ShapeGeometry, SRGBColorSpace, Vector2, Vector3,
+  BufferAttribute, BufferGeometry, CanvasTexture, Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, Shape, ShapeGeometry, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
-import type { GroundLayer, Marks } from '../layers.ts';
+import type { GroundLayer, Marks } from './layers.ts';
+import { Stamp } from './stamp.ts';
 
 const TILES = 3, CUTS = 2;
 interface Tile { at: Hex; ground: ContentId; group: Group; flip: Group; pieces: Piece[]; props: Hinge[] }
-
-/** Many copies of one flat mark, set each time the choice changes. Nothing is drawn while it has none. */
-class Stamp {
-  readonly mesh: InstancedMesh;
-  constructor(geometry: BufferGeometry, material: MeshBasicMaterial | MeshStandardMaterial, most: number, order = 2) {
-    this.mesh = new InstancedMesh(geometry, material, most);
-    this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = order;
-  }
-  set(places: readonly Matrix4[], inks?: readonly string[]): void {
-    const n = Math.min(places.length, this.mesh.instanceMatrix.count), c = new Color();
-    this.mesh.count = n; this.mesh.visible = n > 0;
-    for (let i = 0; i < n; i++) { this.mesh.setMatrixAt(i, places[i]!); if (inks) this.mesh.setColorAt(i, c.set(inks[i]!)); }
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (inks && this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
-  }
-}
 
 /** Faces printed on the page: one sheet of portraits, one draw call. */
 class Seals {
@@ -84,7 +68,7 @@ export class Field implements GroundLayer {
   #moving = 0;
   readonly #fires = Array.from({ length: 2 }, () => new PointLight('#ff8a24', 0, 6.5, 1.5));
   readonly #gold: MeshStandardMaterial;
-  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge' | 'burst' | 'change' | 'doom', Stamp>;
+  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge' | 'burst' | 'change' | 'doom', Stamp<MeshBasicMaterial | MeshStandardMaterial>>;
   readonly #seals = new Seals();
   readonly #trace: Mesh<BufferGeometry, MeshBasicMaterial>;
   readonly #cursor: Mesh;
@@ -98,9 +82,9 @@ export class Field implements GroundLayer {
     const dash = new PlaneGeometry(0.34, 0.15).rotateX(-Math.PI / 2), dot = new PlaneGeometry(0.2, 0.11).rotateX(-Math.PI / 2), head = new ShapeGeometry(new Shape([[0.34, 0], [-0.2, 0.3], [-0.08, 0], [-0.2, -0.3]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
     const burst = new ShapeGeometry(new Shape(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 6.283, r = i % 2 ? 0.34 : 0.72 + (i % 4) * 0.06; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); }))).rotateX(-Math.PI / 2);
     this.#marks = {
-      fill: new Stamp(hexShape(0.94), wash(theme.goldLight, 0.17), 61), edge: new Stamp(new PlaneGeometry(1.04, 0.1).rotateX(-Math.PI / 2), gold, 180),
-      area: new Stamp(hexShape(0.93), wash('#ffffff', 0.5), 40), target: new Stamp(hexShape(0.95, 0.8), ink(), 40), change: new Stamp(hexShape(0.72, 0.5), ink(), 30), doom: new Stamp(hexShape(0.95, 0.62), ink(theme.enemy), 24),
-      step: new Stamp(dash, gold, 60, 4), push: new Stamp(head, ink(), 20, 5), plan: new Stamp(dot, ink(), 160, 3), planEdge: new Stamp(head, ink(), 12, 4), burst: new Stamp(burst, ink(), 8, 4),
+      fill: new Stamp(hexShape(0.94), wash(theme.goldLight, 0.17)), edge: new Stamp(new PlaneGeometry(1.04, 0.1).rotateX(-Math.PI / 2), gold),
+      area: new Stamp(hexShape(0.93), wash('#ffffff', 0.5)), target: new Stamp(hexShape(0.95, 0.8), ink()), change: new Stamp(hexShape(0.72, 0.5), ink()), doom: new Stamp(hexShape(0.95, 0.62), ink(theme.enemy)),
+      step: new Stamp(dash, gold, 4), push: new Stamp(head, ink(), 5), plan: new Stamp(dot, ink(), 3), planEdge: new Stamp(head, ink(), 4), burst: new Stamp(burst, ink(), 4),
     };
     this.#trace = new Mesh(new BufferGeometry(), wash('#ffffff', 0.9));
     this.#trace.frustumCulled = false; this.#trace.visible = false; this.#trace.renderOrder = 4;
@@ -121,7 +105,7 @@ export class Field implements GroundLayer {
       this.#tileKind.set(p.id, p.tiles.map(t => kinds.push({ card: t.cards[0]! }) - 1));
       this.#propKind.set(p.id, p.props.map((cuts, k) => cuts.map(c => kinds.push({ card: c.cards[0]!, sway: p.art.props[k]!.sway, glow: p.art.props[k]!.glow ?? 0, drift: p.id === 'ground.water' ? 1 : 0 }) - 1)));
     }
-    this.#batch = new Batch(kinds, 420);
+    this.#batch = new Batch(kinds);
     this.root.add(this.#batch.mesh);
     for (const t of tiles) {
       const group = new Group(), tile: Tile = { at: t.at, ground: t.ground, group, flip: new Group(), pieces: [], props: [] };
@@ -223,7 +207,7 @@ export class Field implements GroundLayer {
     k.area.set(m.area.map(h => flat(h, 0.17)));
     k.change.set(m.grounds.map(g => flat(g.at, 0.2)), m.grounds.map(g => groundOf(g.ground).light?.colour ?? groundOf(g.ground).chip));
     const ink = new Color(m.ink).multiplyScalar(1.25);
-    for (const s of [k.target, k.area, k.push, k.burst]) (s.mesh.material as MeshBasicMaterial).color = ink;
+    for (const s of [k.target, k.area, k.push, k.burst]) s.material.color = ink;
     const along = (path: readonly Hex[], step: number, short = 0): Matrix4[] => path.slice(1).flatMap((h, i) => { const a = place(path[i]!, 0.215), b = place(h, 0.215), angle = Math.atan2(-(b.z - a.z), b.x - a.x), last = i === path.length - 2 ? 1 - short : 1, n = Math.max(1, Math.round((a.distanceTo(b) / 1.732) * step * last)); return Array.from({ length: n }, (_, j) => line(a.clone().lerp(b, ((j + 0.6) / n) * last), angle)); });
     const tip = (path: readonly Hex[], scale: number, at = 0.82) => { const a = place(path.at(-2)!, 0.225), b = place(path.at(-1)!, 0.225); return line(a.clone().lerp(b, at), Math.atan2(-(b.z - a.z), b.x - a.x), scale); };
     k.step.set(along(m.path, 3));
@@ -276,8 +260,8 @@ export class Field implements GroundLayer {
     const beat = 1 + Math.sin(now * 4.4) * 0.025 * calm;
     this.#cursor.scale.set(beat, 1, beat);
     this.#gold.emissiveIntensity = 0.72 + Math.sin(now * 2.6) * 0.14 * calm;
-    (this.#marks.area.mesh.material as MeshBasicMaterial).opacity = 0.46 + Math.sin(now * 5) * 0.12 * calm;
-    (this.#marks.doom.mesh.material as MeshBasicMaterial).color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
+    this.#marks.area.material.opacity = 0.46 + Math.sin(now * 5) * 0.12 * calm;
+    this.#marks.doom.material.color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
   }
   dispose(): void { this.#batch?.dispose(); }
 }

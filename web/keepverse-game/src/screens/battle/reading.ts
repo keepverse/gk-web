@@ -1,8 +1,7 @@
 import { skillArtOf } from '#art';
+import { bodyOf, noMarks, standing, type Marks, type Plan } from '#board';
 import { elementOf } from '#kit';
 import { sameHex, type ActorView, type BattleCommand, type BattlePreview, type BattleView, type Hex, type IntentView, type SkillChoice } from '#port';
-import { bodyOf, standing } from './body.ts';
-import { noMarks, type Marks, type Plan } from './layers.ts';
 import { score, type Walk } from './score.ts';
 
 /** Turns the port's answers into marks for the page. It only chooses what to draw; every value is the port's. */
