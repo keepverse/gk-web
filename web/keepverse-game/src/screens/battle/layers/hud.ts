@@ -4,6 +4,9 @@ import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, Turn
 import { bodyOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
+/** The key of each skill in the hand, from left to right. */
+export const KEYS = '1234567890-';
+
 export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
 
 /** A fact in words. What has a name of its own begins with it. */
@@ -95,7 +98,8 @@ export class Hud implements HudLayer {
     const key = JSON.stringify(choices.skills.map(s => [s.id, s.ready, s.blocked, s.cooldown, s.open, s.reach, s.tags]));
     if (key !== this.#handKey) {
       this.#handKey = key;
-      this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
+      const count = choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0);
+      this.#hand.style.setProperty('--count', String(count)); this.#hand.classList.toggle('many', count > 7);
       this.#marks = new Map(choices.skills.map((s, i) => [s.id, this.#mark(s, i)]));
       this.#hand.replaceChildren(...this.#marks.values());
     }
@@ -116,7 +120,7 @@ export class Hud implements HudLayer {
     const el = elementOf(s.tags), reach = s.reach ? this.#say(s.reach === 1 ? 'battle.reachOne' : 'battle.reach', { n: s.reach }) : '';
     const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-label': `${s.name}. ${s.text} ${reach && `${reach}. `}${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
       h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
-      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1), s.reach ? h('span', { class: 'mark-reach', 'aria-hidden': 'true' }, svg(iconOf('mark.reach')), s.reach) : null,
+      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, KEYS[i] ?? ''), s.reach ? h('span', { class: 'mark-reach', 'aria-hidden': 'true' }, svg(iconOf('mark.reach')), s.reach) : null,
       s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,
       h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), reach ? h('span', { class: 'mark-far' }, reach) : null, s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
     button.addEventListener('click', () => this.#do.choose(s.id));

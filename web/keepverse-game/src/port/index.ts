@@ -221,6 +221,8 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 
 export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
+export interface BornSkill { id: ContentId; name: string; slot: 'Main' | 'Quick'; text: string }
+
 export interface CreationView {
   species: readonly {
     id: ContentId; name: string; gift: string;
@@ -228,9 +230,11 @@ export interface CreationView {
     blow: { power: number; range: number; tags: readonly string[] };
     /** How many bodies of each stack would march with it: every warband is worth the same. */
     bodies: Readonly<Record<ContentId, number>>;
+    /** What it can do beside its Strike, from birth. */
+    skills: readonly BornSkill[];
   }[];
   /** Whose bodies may march along. */
-  stacks: readonly { kind: ContentId; name: string; text: string }[];
+  stacks: readonly { kind: ContentId; name: string; text: string; skills: readonly BornSkill[] }[];
   attributes: readonly AttributeView[];
   points: number;
   maximum: number;

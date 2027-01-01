@@ -7,7 +7,7 @@ import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
 import { Guide } from './guide.ts';
 import type { AudioLayer, HudLayer, WorldLayer } from './layers.ts';
-import { Hud } from './layers/hud.ts';
+import { Hud, KEYS } from './layers/hud.ts';
 import { World } from './layers/world.ts';
 import { marksOf } from './reading.ts';
 import { Wishes } from './wishes.ts';
@@ -214,7 +214,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f') { faster(); e.preventDefault(); return; }
     if (busy && e.key === ' ' && !view.result) { skip(); e.preventDefault(); return; }
-    const c = view.choices, typed = e.key === '0' ? 10 : Number(e.key), skill = typed ? c?.skills[typed - 1] : undefined;
+    const c = view.choices, typed = e.code === 'Minus' ? KEYS.indexOf('-') : e.key.length === 1 ? KEYS.indexOf(e.key) : -1, skill = c?.skills[typed];
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
     if (e.key === 'z' || e.key === 'Backspace') { takeBack(); e.preventDefault(); return; }
