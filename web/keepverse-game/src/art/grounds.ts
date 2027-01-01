@@ -40,10 +40,21 @@ const flame = (colours: readonly [string, string, string]) => (dice: Dice) => {
     flat('M80 218C58 218 52 198 60 180C66 168 74 164 76 150C88 164 90 172 90 180C96 176 98 170 98 166C110 190 104 216 80 218Z', colours[2]));
 };
 
+const pebble = (x: number, y: number) => shape(`M${x - 7} ${y}C${x - 6} ${y - 8} ${x + 6} ${y - 9} ${x + 9} ${y}C${x + 6} ${y + 4} ${x - 4} ${y + 4} ${x - 7} ${y}Z`, '#cdb58a', 2.5, '#7d6546');
+const daisy = (x: number, y: number) => line(`M${x} ${y}L${x + 2} ${y + 14}`, '#7c8a45', 3) + [0, 1, 2, 3, 4].map(i => `<circle cx="${(x + Math.cos(i * 1.257) * 5).toFixed(1)}" cy="${(y + Math.sin(i * 1.257) * 5).toFixed(1)}" r="3.600" fill="#fffaf0"/>`).join('') + `<circle cx="${x}" cy="${y}" r="3" fill="#d98a2b"/>`;
+/** What a bare hex may show: meadow, stones, ruts, flowers. */
+const openMarks: readonly ((d: Dice) => string)[] = [
+  d => spots(d, 6, tuft('#8f9150')) + spots(d, 1, daisy),
+  d => spots(d, 5, pebble) + spots(d, 2, tuft('#8f9150')),
+  d => line(`M34 ${112 + d() * 20}C70 ${92 + d() * 20} 120 130 168 ${100 + d() * 20}M40 ${134 + d() * 14}C80 116 126 152 164 126`, '#c4a566', 5) + spots(d, 3, tuft('#a39a58')),
+  d => spots(d, 4, daisy) + spots(d, 4, tuft('#7f8a45')),
+  d => line(`M70 40L${86 + d() * 10} 74L64 100L96 128L88 164M86 74L124 88L150 76M96 128L130 138`, '#b59556', 3.5) + spots(d, 3, pebble),
+];
+
 const grounds: Record<string, GroundArt> = {
   'ground.open': {
     lift: 0.1, chip: '#d8c08c', props: [],
-    tile: d => printed(pick(d, ['#eedfb8', '#e8d7a9', '#f2e6c6', '#e4d3a2']), '#b99c62', edgeCuts('#c6aa70'), spots(d, 2, tuft('#8a8a4e')), spots(d, 2, (x, y) => shape(`M${x - 6} ${y}C${x - 5} ${y - 7} ${x + 6} ${y - 7} ${x + 8} ${y}Z`, '#cdb27a', 2.5, '#8d7350'))),
+    tile: d => printed(pick(d, ['#eedfb8', '#e8d7a9', '#f2e6c6', '#e4d3a2']), '#b99c62', edgeCuts('#c6aa70'), openMarks[Math.floor(d() * openMarks.length)]!(d)),
   },
   'ground.brush': {
     lift: 0.14, chip: '#5f8a3c',
@@ -54,15 +65,15 @@ const grounds: Record<string, GroundArt> = {
     ],
   },
   'ground.ember': {
-    lift: 0.08, chip: '#2a1a22', light: { colour: '#ff7a2a', strength: 1 }, paper: '#4a3038',
+    lift: 0.08, chip: '#2a1a22', light: { colour: '#ff8a24', strength: 1 }, paper: '#4a3038',
     tile: d => printed('#3a2530', '#1b1020', cuts([40, 70, 150, 92], [50, 140, 164, 126], 6, 3.4, '#1f131d'), line(`M52 ${70 + d() * 20}L86 92L78 124L118 138L146 ${118 + d() * 20}M86 92L124 70L150 84M118 138L112 166`, '#ff8a2b', 5), line('M52 78L86 92L78 124L118 138L146 126M86 92L124 70', '#ffe08a', 2), spots(d, 5, (x, y) => `<circle cx="${x}" cy="${y}" r="3.500" fill="#ffb04a"/>`)),
     props: [
-      { count: 2, size: 0.8, spread: 0.66, sway: 0.16, behind: true, glow: 0.95, margin: 5, draw: flame(['#c92f1c', '#f2671f', '#ffc247']) },
-      { count: 3, size: 0.44, spread: 0.7, sway: 0.22, glow: 1.2, margin: 4, draw: flame(['#ea4f24', '#ff9a2e', '#ffe489']) },
+      { count: 2, size: 0.8, spread: 0.66, sway: 0.16, behind: true, glow: 0.5, margin: 5, draw: flame(['#c92f1c', '#f2671f', '#ffc247']) },
+      { count: 3, size: 0.44, spread: 0.7, sway: 0.22, glow: 0.7, margin: 4, draw: flame(['#ea4f24', '#ff9a2e', '#ffe489']) },
     ],
   },
   'ground.water': {
-    lift: 0.02, chip: '#2f86ae', paper: '#dbeef0',
+    lift: 0.05, chip: '#2f86ae', paper: '#dbeef0',
     tile: d => printed('#2f83a8', '#174d70', ...[52, 82, 112, 142].map((y, i) => line(`M${36 + i % 2 * 12} ${y}q12 -11 24 0t24 0t24 0t24 0${i % 2 ? '' : 't24 0'}`, i % 2 ? '#7cc4d6' : '#1f6288', 4)), spots(d, 3, (x, y) => line(`M${x - 8} ${y}q8 -6 16 0`, '#d6f1f2', 3))),
     props: [0, 1, 2].map(i => ({ count: 1, size: 0.66 - i * 0.04, spread: 0.01, sway: 0, margin: 4, draw: () => picture(300, 70, shape(`M4 70L4 40C20 ${8 + i * 4} 42 14 46 34C40 28 32 32 34 40C52 46 66 36 76 24C90 8 112 14 116 34C110 28 102 32 104 40C122 46 136 36 146 24C160 8 182 14 186 34C180 28 172 32 174 40C192 46 206 36 216 24C230 8 252 14 256 34C250 28 242 32 244 40C264 46 284 40 296 30L296 70Z`, ['#57acc8', '#3f95b6', '#7fc6d8'][i]!, 4)) })),
   },
@@ -70,8 +81,8 @@ const grounds: Record<string, GroundArt> = {
     lift: 0.12, chip: '#bfe6f2',
     tile: d => printed('#bfe3ee', '#5fa3c0', flat('M100 15L173 57L120 96Z', '#e3f6fa'), flat('M26 142L84 110L100 185Z', '#9fd0e2'), line(`M100 15L${112 + d() * 16} 96L173 142M${116 + d() * 8} 96L60 118L26 90M60 118L84 176`, '#f8ffff', 4), line('M120 98L62 122', '#5fa3c0', 2.5)),
     props: [
-      { count: 2, size: 0.66, spread: 0.72, sway: 0, behind: true, draw: d => { const t = d() * 24; return picture(180, 200, shape(`M20 200L34 110L58 ${70 + t}L72 130L84 ${22 + t / 2}L110 4L124 120L142 ${84 - t}L160 120L166 200Z`, '#a9dcec', 5, '#1f5f86'), flat(`M84 ${22 + t / 2}L110 4L124 120L118 200L92 200Z`, '#e8fbff'), flat(`M34 110L58 ${70 + t}L60 200L24 198Z`, '#d4f1f8'), cuts([136, 110, 130, 190], [152, 126, 156, 190], 3, 3, '#4f9fc2')); } },
-      { count: 2, size: 0.3, spread: 0.66, sway: 0, draw: () => picture(160, 160, shape('M14 160L40 64L64 110L88 20L116 96L134 70L150 160Z', '#cfeff7', 6, '#1f5f86'), flat('M88 20L116 96L112 156L90 156Z', '#f6ffff')) },
+      { count: 2, size: 0.72, spread: 0.72, sway: 0, glow: 0.28, behind: true, draw: d => { const t = d() * 24; return picture(180, 200, shape(`M20 200L34 110L58 ${70 + t}L72 130L84 ${22 + t / 2}L110 4L124 120L142 ${84 - t}L160 120L166 200Z`, '#a9dcec', 5, '#1f5f86'), flat(`M84 ${22 + t / 2}L110 4L124 120L118 200L92 200Z`, '#e8fbff'), flat(`M34 110L58 ${70 + t}L60 200L24 198Z`, '#d4f1f8'), cuts([136, 110, 130, 190], [152, 126, 156, 190], 3, 3, '#4f9fc2')); } },
+      { count: 2, size: 0.34, spread: 0.66, sway: 0, glow: 0.3, draw: () => picture(160, 160, shape('M14 160L40 64L64 110L88 20L116 96L134 70L150 160Z', '#cfeff7', 6, '#1f5f86'), flat('M88 20L116 96L112 156L90 156Z', '#f6ffff')) },
     ],
   },
   'ground.stone': {

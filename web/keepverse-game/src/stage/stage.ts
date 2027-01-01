@@ -22,15 +22,15 @@ varying vec2 vUv; uniform sampler2D tMap; void main(){ vec3 c = texture2D(tMap, 
 const finalShader = /* glsl */`
 varying vec2 vUv; uniform sampler2D tMap, tBlur, tGlow, tDepth; uniform float uNear, uFar, uFocus, uRange, uBlur, uTime, uExposure, uDim; uniform vec2 uSize; uniform vec3 uShade;
 float away(float d){ float z = d*2.-1.; return 2.*uNear*uFar/(uFar+uNear - z*(uFar-uNear)); }
-vec3 shoulder(vec3 c){ float peak = max(c.r, max(c.g, c.b)); float s = .78; if (peak < s) return c; float n = 1. - (1.-s)*(1.-s)/(peak - s + 1. - s); c *= n/peak; return mix(c, vec3(n), 1. - 1./(.16*(peak-n)+1.)); }
+vec3 shoulder(vec3 c){ float peak = max(c.r, max(c.g, c.b)); float s = .78; if (peak < s) return c; float n = 1. - (1.-s)*(1.-s)/(peak - s + 1. - s); c *= n/peak; return mix(c, vec3(n), 1. - 1./(.05*(peak-n)+1.)); }
 void main(){
   vec3 sharp = texture2D(tMap, vUv).rgb;
   float far = away(texture2D(tDepth, vUv).r);
   float off = clamp((abs(far-uFocus)-uRange)/(uRange*1.1), 0., 1.)*uBlur;
   vec3 c = mix(sharp, texture2D(tBlur, vUv).rgb, smoothstep(0., 1., off));
   c += texture2D(tGlow, vUv).rgb*.75;
-  vec2 p = vUv-.5; float v = smoothstep(.34, .92, length(p*vec2(1.05,1.12)));
-  c = mix(c, c*uShade, v*.85);
+  vec2 p = vUv-.5; float v = smoothstep(.26, .86, length((p+vec2(.0,.02))*vec2(1.02,1.16)));
+  c = mix(c*1.07, c*uShade, v*.9);
   c *= uExposure*(1.-uDim);
   c = shoulder(c);
   c = mix(c, c*c*(3.-2.*c), .18);
@@ -47,7 +47,7 @@ export class Stage {
   readonly clock: Clock;
   readonly camera = new PerspectiveCamera(26, 1, 4, 90);
   readonly canvas: HTMLCanvasElement;
-  readonly sun = new DirectionalLight('#ffdcae', 3.1);
+  readonly sun = new DirectionalLight('#ffdcae', 3.5);
   readonly sky = new HemisphereLight('#9fb2ee', '#7a4a34', 1.15);
   readonly rim = new DirectionalLight('#86a4ff', 1.5);
   /** Scene darkness, 0 to 1, for big moments and endings. */
@@ -66,13 +66,16 @@ export class Stage {
   #watch: ResizeObserver;
   #soft: boolean;
   #calm: boolean;
+  /** Drawing size, lowered by itself on a machine that cannot keep up. */
+  #scale = 1;
+  #slow = 0;
 
   constructor(holder: HTMLElement, settings: Settings, rest: Partial<View> = {}) {
     this.#calm = settings.reducedMotion;
     this.#soft = settings.quality === 'high';
     this.clock = new Clock(settings.reducedMotion);
     this.#rest = { x: 0, y: 0, z: 0, near: 1, swing: 0, ...rest };
-    const spring = (v: number) => new Spring(v, 26, 10.5);
+    const spring = (v: number) => new Spring(v, 95, 18.5);
     this.#view = { x: spring(this.#rest.x), y: spring(this.#rest.y), z: spring(this.#rest.z), near: spring(this.#rest.near), swing: spring(this.#rest.swing) };
     const renderer = (this.#renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false }));
     renderer.toneMapping = NoToneMapping;
@@ -84,7 +87,7 @@ export class Stage {
     holder.append(this.canvas);
 
     this.scene.background = new Color('#17132a');
-    this.sun.position.set(-9, 15, 9);
+    this.sun.position.set(-11, 12.5, 7);
     this.sun.castShadow = true;
     const shadow = this.sun.shadow;
     shadow.mapSize.setScalar(this.#soft ? 2048 : 1024);
@@ -107,7 +110,7 @@ export class Stage {
       blur: shader(blurShader, { tMap: { value: null }, uStep: { value: new Vector2() } }),
       final: shader(finalShader, {
         tMap: { value: t.main.texture }, tBlur: { value: t.a.texture }, tGlow: { value: t.glowA.texture }, tDepth: { value: t.main.depthTexture }, uNear: { value: this.camera.near }, uFar: { value: this.camera.far },
-        uFocus: { value: 26 }, uRange: { value: 7 }, uBlur: { value: this.#soft ? 1 : 0 }, uTime: { value: 0 }, uExposure: { value: 1 }, uDim: { value: 0 }, uSize: { value: this.#size }, uShade: { value: new Color('#3b2f63') },
+        uFocus: { value: 26 }, uRange: { value: 7 }, uBlur: { value: this.#soft ? 1 : 0 }, uTime: { value: 0 }, uExposure: { value: 1 }, uDim: { value: 0 }, uSize: { value: this.#size }, uShade: { value: new Color('#37305f') },
       }),
     };
     this.#pass.mesh.frustumCulled = false;
@@ -126,10 +129,19 @@ export class Stage {
       this.#frame = requestAnimationFrame(loop);
       const ms = this.#last ? now - this.#last : 16;
       this.#last = now;
+      if (!document.hidden) this.#pace(ms);
       this.step(ms);
       this.draw();
     };
     this.#frame = requestAnimationFrame(loop);
+  }
+
+  #pace(ms: number): void {
+    this.#slow = ms > 21 && ms < 400 ? this.#slow + 1 : Math.max(0, this.#slow - 2);
+    if (this.#slow < 45 || this.#scale <= 0.5) return;
+    this.#slow = 0;
+    this.#scale = Math.max(0.5, this.#scale * 0.84);
+    this.resize();
   }
 
   step(ms: number): void {
@@ -142,8 +154,8 @@ export class Stage {
   resize(): void {
     const holder = this.canvas.parentElement!;
     const w = Math.max(1, holder.clientWidth), h = Math.max(1, holder.clientHeight);
-    // Above about 3.7 million pixels the eye gains nothing and a laptop loses frames.
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt((this.#soft ? 3.7e6 : 1.8e6) / (w * h)));
+    // Above about 3 million pixels the eye gains nothing and a laptop loses frames.
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt((this.#soft ? 2.9e6 : 1.6e6) / (w * h))) * this.#scale;
     this.#renderer.setPixelRatio(ratio);
     this.#renderer.setSize(w, h, false);
     this.#renderer.getDrawingBufferSize(this.#size);
@@ -174,7 +186,7 @@ export class Stage {
     const v = this.#view, k = this.#kick;
     for (const s of [...Object.values(v), this.#lean.x, this.#lean.y, k.x, k.y, k.roll]) s.step(dt);
     const wide = Math.max(1, 1.62 / this.camera.aspect);
-    const away = 30.5 * v.near.value * wide, pitch = 0.69 - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
+    const away = 30.5 * v.near.value * wide, pitch = 0.635 - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
     const target = new Vector3(v.x.value, v.y.value, v.z.value);
     this.camera.position.set(target.x + Math.sin(swing) * Math.cos(pitch) * away, target.y + Math.sin(pitch) * away, target.z + Math.cos(swing) * Math.cos(pitch) * away);
     this.camera.lookAt(target);

@@ -1,4 +1,5 @@
 export * from './draw.ts';
+export * from './effects.ts';
 export * from './figures.ts';
 export * from './grounds.ts';
 export * from './icons.ts';
