@@ -136,7 +136,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (!answer) seen.set(key, (answer = (a.on === 'slot' ? client.preview('gear.remove', { slot: a.slot }) : a.on === 'bag' ? client.preview('gear.wear', { item: a.item }) : client.preview('attribute.raise', { attribute: a.id })).then(c => c ?? [], (e: unknown) => e instanceof Error ? e.message : String(e))));
     return answer;
   };
-  const outfit = (a: Aim | null): Outfit => { const item = a && itemOf(a); return a?.on === 'bag' && item ? { ...view.worn, [item.slot]: item } : a?.on === 'slot' && a.slot !== 'Weapon' ? { ...view.worn, [a.slot]: null } : view.worn; };
+  const outfit = (a: Aim | null): Outfit => { const item = a && itemOf(a); return a?.on === 'bag' && item ? { ...view.worn, [item.slot]: item } : a?.on === 'slot' ? { ...view.worn, [a.slot]: null } : view.worn; };
 
   let turn = 0;
   const show = () => {
@@ -157,7 +157,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     }
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
     const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? attributeDisc(attribute.id) : disc('#8d7350', svg(lock));
-    const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : a.on === 'slot' && a.slot === 'Weapon' ? item.name : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
+    const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
     const top = () => head(mark, title, null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
     const answer = ask(a);
     if (!answer) { write(top(), ...under); return; }

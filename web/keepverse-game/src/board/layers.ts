@@ -64,6 +64,8 @@ export interface OverlayLayer extends Layer {
   announce(name: string, text: string): void;
   leave(actor: string): void;
   intents(list: readonly IntentView[]): void;
+  /** Words stay under this height of the canvas, in CSS pixels: over it lies something of the screen. */
+  under(height: number): void;
   /** Who acts now and who is aimed at. */
   point(active: string | null, targets: readonly string[]): void;
   /** One short piece of advice beside a part of the scene. */

@@ -1,7 +1,9 @@
 import { cuts, flat, line, part, picture, shape, type Inks } from '../draw.ts';
+import type { Held } from '../items.ts';
+import { arms } from './arms.ts';
 
 /** A lean archer: pointed cap with one long feather, a bow taller than the man. */
-export const bowman = (c: Inks) => picture(420, 520,
+export const bowman = (weapon?: Held | null) => (c: Inks) => picture(420, 520,
   part('quiver', [170, 240], -2,
     shape('M96 150L134 132L196 300L160 314Z', c.wood), cuts([116, 176, 160, 296], [126, 170, 176, 292], 2, 3, c.ink),
     line('M104 150L84 96M114 144L102 86M124 140L120 84', c.ink, 6), shape('M70 74L92 68L98 110L82 112Z', c.paper, 4), shape('M92 60L114 58L112 102L98 102Z', c.accent, 4), shape('M112 62L134 64L124 102L112 102Z', c.paper, 4)),
@@ -17,10 +19,10 @@ export const bowman = (c: Inks) => picture(420, 520,
     shape('M150 200C178 220 232 222 256 200L264 226C234 250 168 248 142 224Z', c.deep), cuts([168, 220, 172, 236], [240, 222, 238, 236], 6, 2.4, c.cloth),
     shape('M152 158C150 110 190 84 236 96C270 106 296 132 318 148C276 150 200 146 152 158Z', c.cloth), flat('M152 158C150 130 166 108 190 98C186 120 200 138 226 148C196 149 170 153 152 158Z', c.deep), line('M152 158C200 146 276 150 318 148', c.ink, 6),
     shape('M186 112C140 96 96 56 58 52C74 86 120 126 180 130Z', c.paper, 5), line('M78 64C112 84 148 108 184 120', c.ink, 4), cuts([96, 66, 104, 84], [150, 92, 150, 114], 5, 2, c.ink)),
-  part('bow', [214, 228], 2,
+  weapon !== undefined ? arms(weapon, c, { cut: 'tight', fill: c.cloth, deep: c.deep, trim: c.wood, hand: c.skin }, { at: [186, 214], wide: 40, size: 0.96 }) : part('bow', [214, 228], 2,
     line('M282 58L238 246L282 436', c.ink, 3.5), shape('M276 52C342 96 364 168 352 248C362 328 342 396 276 444C326 388 334 320 326 248C334 172 326 108 276 52Z', c.wood), cuts([318, 106, 338, 196], [322, 396, 338, 300], 2, 3, c.ink), shape('M322 220L358 218L358 276L322 276Z', c.gold, 5),
     shape('M200 214C216 202 236 208 244 224L332 232C346 236 346 262 332 264L236 262C208 258 192 232 200 214Z', c.cloth), cuts([226, 226, 318, 240], [224, 244, 316, 254], 2, 4, c.deep)),
-  part('draw', [196, 222], 3,
+  weapon !== undefined ? '' : part('draw', [196, 222], 3,
     line('M238 246L388 242', c.ink, 5), shape('M382 230L412 242L384 254Z', c.metal, 4),
     shape('M178 212C196 200 216 212 218 232L196 262L246 238C260 236 264 256 250 264L188 290C164 292 158 262 178 212Z', c.cloth), cuts([190, 222, 182, 272], [204, 226, 196, 268], 2, 4, c.deep)),
 );

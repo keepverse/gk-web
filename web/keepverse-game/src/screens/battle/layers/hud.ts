@@ -1,10 +1,16 @@
-import { elementOf, h, rim, sheet, svg, type Say } from '#kit';
+import { elementOf, h, halves, rim, sheet, svg, type Say } from '#kit';
 import { iconOf, inkOf, portraitOf } from '#art';
-import type { ActorView, BattleView, Choices, ContentId, SkillChoice, TurnView } from '#port';
+import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, TurnView } from '#port';
 import { bodyOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
 export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
+
+/** A fact in words. What has a name of its own begins with it. */
+const line = (f: Fact): HTMLElement => {
+  const own = f.kind === 'trait' || f.kind === 'carries', [name, means] = own ? halves(f.value) : [f.name, f.value];
+  return h('li', null, own || f.kind || f.value.length < 24 ? h('b', null, means ? `${name}: ` : name) : null, means);
+};
 
 /** What lies on the edge of the book: the line of turns, one actor's card, the skills as bookmarks. */
 export class Hud implements HudLayer {
@@ -133,7 +139,7 @@ export class Hud implements HudLayer {
       h('div', { class: 'card-on' }, h('h3', null, a.name),
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
         h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
-        h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(f => h('li', null, f.value.length < 24 ? h('b', null, `${f.name}: `) : null, f.value))),
+        h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(line)),
         a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
   }
 

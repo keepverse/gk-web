@@ -20,6 +20,7 @@ export class Overlay implements OverlayLayer {
   readonly #flying = new Set<Flying>();
   readonly #hint = h('div', { class: 'hint', role: 'status' });
   #beside: string | null = null;
+  #top = 64;
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>) { this.#stage = stage; this.#spots = spots; this.#page.append(this.#hint); holder.append(this.#page); }
 
@@ -33,6 +34,7 @@ export class Overlay implements OverlayLayer {
       this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses });
     }
   }
+  under(height: number): void { this.#top = height; }
   open(): void { this.#page.classList.add('open'); }
   close(): void { this.#page.classList.remove('open'); }
 
@@ -48,9 +50,9 @@ export class Overlay implements OverlayLayer {
 
   intents(list: readonly IntentView[]): void {
     for (const [id, t] of this.#tags) {
-      const plan = list.find(i => i.actor === id), strikes = plan?.skill && (plan.target || plan.marks.length > 0);
-      // Whom it is aimed at is drawn on the page; here stands only what it will do.
-      t.plan.replaceChildren(...(strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
+      const plan = list.find(i => i.actor === id), strikes = !!plan?.skill;
+      // Whom it is aimed at is drawn on the page; here stands only what it will do, also when that is aimed at nobody: a Ward, an order.
+      t.plan.replaceChildren(...(plan?.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
       t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
     }
   }
@@ -99,7 +101,7 @@ export class Overlay implements OverlayLayer {
     const tilt = (this.#dice() - 0.5) * 12;
     void this.#stage.clock.tween(this.#stage.clock.lasting(900), k => {
       const p = this.#stage.project(from), pop = k < 0.15 ? 0.4 + (k / 0.15) * 0.85 : 1.25 - Math.min(1, (k - 0.15) * 8) * 0.25, out = ease.out(Math.min(1, k * 2.2));
-      word.style.transform = `translate(${p.x + spot.dx * out}px, ${Math.max(high, p.y + spot.dy * out)}px) translate(-50%,-50%) rotate(${tilt}deg) scale(${pop})`;
+      word.style.transform = `translate(${p.x + spot.dx * out}px, ${Math.max(this.#top + high / 2, p.y + spot.dy * out)}px) translate(-50%,-50%) rotate(${tilt}deg) scale(${pop})`;
       word.style.opacity = String(k < 0.75 ? 1 : (1 - k) * 4);
     }, ease.linear).then(() => { word.remove(); this.#flying.delete(spot); });
   }
@@ -120,7 +122,7 @@ export class Overlay implements OverlayLayer {
       t.root.style.transform = `translate(${foot.x.toFixed(1)}px, ${foot.y.toFixed(1)}px) translate(-50%, 0)`;
       t.size ??= { w: t.head.offsetWidth, h: t.head.offsetHeight };
       const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
-      heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });
+      heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(this.#top, head.y - t.size.h), w: t.size.w, h: t.size.h, t });
       if (this.#beside === id) this.#hint.style.transform = `translate(${Math.max(150, Math.min(width - 150, foot.x)).toFixed(1)}px, ${(foot.y + wide * 0.42).toFixed(1)}px) translate(-50%, 0)`;
     }
     // Only words over the heads can be longer than a hex; they make room for one another.

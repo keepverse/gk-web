@@ -1,9 +1,9 @@
-import { hexKey, Refused, sameHex, type ActorOutcome, type ActorView, type BattleCommand, type BattleEvent, type BattlePreview, type BattleStep, type BattleView, type ContentId, type Hex, type IntentView, type SkillChoice, type StatusView } from '#port';
+import { hexKey, Refused, sameHex, type ActorOutcome, type ActorView, type BattleCommand, type BattleEvent, type BattlePreview, type BattleStep, type BattleView, type ContentId, type Fact, type Hex, type IntentView, type SkillChoice, type StatusView, type WornBrief } from '#port';
 
 /** A stand-in for the server so that the client can be played alone. It is a toy: few skills, fixed numbers,
  *  simple minds. The real rules live in gk-core; never copy a rule from here and never add one that only works here. */
 
-interface Body { id: string; kind: ContentId; name: string; side: 'warband' | 'enemy'; rank: ActorView['rank']; at: Hex; hp: number; each: number; most: number; power: number; armour: number; move: number; speed: number; range: number; flies: boolean; steady: boolean; ward: number; statuses: StatusView[]; facts: ActorView['facts'] }
+interface Body { id: string; kind: ContentId; name: string; side: 'warband' | 'enemy'; rank: ActorView['rank']; at: Hex; hp: number; each: number; most: number; power: number; armour: number; move: number; speed: number; range: number; flies: boolean; steady: boolean; ward: number; statuses: StatusView[]; facts: (Omit<Fact, 'kind'> & Partial<Fact>)[] }
 interface State { round: number; tiles: Record<string, ContentId>; actors: Body[]; queue: string[]; turn: number; moved: boolean; main: boolean; quick: boolean; held: string[]; cooldown: Record<string, number>; result: BattleView['result'] }
 type Loose = BattleEvent extends infer E ? (E extends unknown ? Omit<E, 'beat'> : never) : never;
 
@@ -23,6 +23,10 @@ const skills: Record<ContentId, Skill> = {
   'skill.rally': { name: 'Rally', slot: 'Quick', tags: ['Order'], text: 'Your troops strike an enemy in reach, now.', cooldown: 2, coef: 0.7, push: 0, range: 9 },
 };
 
+/** What the hero and the captain have on; the bodies of a stack have nothing. */
+const gear: Partial<Record<Body['rank'], { Weapon: WornBrief; Armour: WornBrief | null; Charm: WornBrief | null }>> = {
+  hero: { Weapon: { base: 'base.hook-axe', fabled: null }, Armour: null, Charm: null }, elite: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.plate', fabled: null }, Charm: null },
+};
 const fighter = (id: string, kind: ContentId, name: string, side: Body['side'], rank: Body['rank'], q: number, r: number, each: number, count: number, rest: Partial<Body>): Body => ({
   id, kind, name, side, rank, at: { q, r }, each, most: each * count, hp: each * count, power: 12, armour: 0, move: 3, speed: 9, range: 1, flies: false, steady: false, ward: 0, statuses: [], facts: [], ...rest,
 });
@@ -43,7 +47,7 @@ export function opening(): State {
       fighter('sword', 'species.swordsman', 'Toll Guard', 'enemy', 'troop', 1, 0, 30, 2, { armour: 4, move: 2, speed: 6, facts: [{ name: 'Armour', value: '4' }, { name: 'Move', value: '2' }, { name: 'Shield wall', value: 'friends beside it take less' }] }),
       fighter('bow', 'species.bowman', 'Crow Archers', 'enemy', 'troop', 2, -4, 20, 2, { power: 11, speed: 12, range: 4, facts: [{ name: 'Armour', value: '0' }, { name: 'Range', value: '4' }] }),
       fighter('gryphon', 'species.gryphon', 'Ford Gryphon', 'enemy', 'troop', 2, 1, 30, 1, { armour: 1, move: 5, speed: 7, flies: true, facts: [{ name: 'Flying', value: 'ignores ground it passes' }, { name: 'Move', value: '5' }] }),
-      fighter('witch', 'species.reed-witch', 'Reed Witch', 'enemy', 'troop', 4, -3, 26, 1, { power: 9, speed: 10, range: 3, facts: [{ name: 'Range', value: '3' }, { name: 'Frost', value: 'slows what it hits' }] }),
+      fighter('witch', 'species.reed-witch', 'Mother Sedge', 'enemy', 'elite', 4, -3, 26, 1, { power: 9, speed: 10, range: 3, facts: [{ name: 'Trait', value: 'Swift: Acts sooner and moves 1 further.', kind: 'trait' }, { name: 'Range', value: '3' }, { name: 'Frost', value: 'slows what it hits' }] }),
     ],
   };
   new Run(state).round();
@@ -301,7 +305,7 @@ export class ToyBattle {
     return {
       title: 'The Toll at Crow Ford', twists: [], marks: [], before: this.#before, opening: { id: 'opening.meeting', name: 'They wait', text: 'Nobody has moved yet.' }, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts, weapon: a.rank === 'hero' ? 'base.hook-axe' : null, worn: a.rank === 'hero' ? { Weapon: { base: 'base.hook-axe', fabled: null }, Armour: null, Charm: null } : null })),
+      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {

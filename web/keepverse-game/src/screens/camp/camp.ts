@@ -1,7 +1,7 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, groundOf, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView } from '#port';
-import { assemble, cut, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
+import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
 export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null }
@@ -67,7 +67,7 @@ export class Camp extends Tome {
     const { hero, troop } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(dressed(hero.species, pages.hero.worn), hero.species, troop, hero.points), this.#way(), this.#fieldBook(pages.compendium)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), troop, hero.points), this.#way(), this.#fieldBook(pages.compendium)]);
   }
 
   async #ground(): Promise<void> {
@@ -206,7 +206,7 @@ export class Camp extends Tome {
 
   async #band(hero: string, species: string, troop: CampView['troop'], points: number): Promise<void> {
     const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number, picture = figureOf(kind).draw(inksOf('warband'))) => {
-      const art = figureOf(kind), size = art.size * scale, puppet = new Puppet(await cut(picture, { thick: 10 }), { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
+      const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
       puppet.root.position.set(x, FLOOR, z); puppet.root.rotation.y = turn; puppet.stand(0);
       this.root.add(puppet.root); this.#folk.push(puppet);
       this.#cast(x, z, size * 1.1, 2.3 * size);

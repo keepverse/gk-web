@@ -1,6 +1,7 @@
 export * from './batch.ts';
 export * from './cutout.ts';
 export * from './footing.ts';
+export * from './framing.ts';
 export * from './halo.ts';
 export * from './hex.ts';
 export * from './hinge.ts';

@@ -3,6 +3,7 @@ import {
   Raycaster, Scene, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Object3D,
 } from 'three';
 import { Clock, Spring, type Settings } from '#kit';
+import { framing, type Framed } from './framing.ts';
 import { sheetTime } from './paper.ts';
 
 /** A part of the picture that can be swapped or left out on its own. */
@@ -199,6 +200,15 @@ export class Stage {
   look(view: Partial<View> = {}): void {
     for (const key of Object.keys(this.#view) as (keyof View)[]) this.#view[key].target = this.#calm ? this.#rest[key] : (view[key] ?? this.#rest[key]);
   }
+
+  /** Rests where all of this can be seen, as large as it can be; `least` is how near the eye may come. */
+  frame(what: Framed, least: number): void {
+    const wide = Math.max(1, 1.62 / this.camera.aspect), { away, z } = framing(what, { pitch: this.#rest.pitch, tan: Math.tan((this.camera.fov * Math.PI) / 360), least: 30.5 * least * wide, y: this.#rest.y });
+    this.rest({ near: away / (30.5 * wide), z });
+  }
+
+  /** Another view to rest in, for a page that was laid out anew. It is no motion, so calm scenes follow it too. */
+  rest(view: Partial<View>): void { Object.assign(this.#rest, view); this.look(view); }
 
   /** The pointer, -1 to 1, shifts the viewpoint a little so that depth is felt. */
   lean(x: number, y: number): void { if (!this.#calm) { this.#lean.x.target = x; this.#lean.y.target = y; } }

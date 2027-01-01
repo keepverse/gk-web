@@ -1,13 +1,13 @@
 import { cuts, dot, flat, line, part, plainInks, shape, type Inks } from './draw.ts';
-import { armed, figureOf, inksOf } from './figures.ts';
+import { armed, figureOf, inksOf, type Place } from './figures.ts';
 import { lookOf, type Thing } from './items.ts';
 
 /** What a hero has on. Anything with a base will do. */
 export interface Outfit { Weapon?: Thing | null; Armour?: Thing | null; Charm?: Thing | null }
 
 /** Steel goes over the body only; the widow's coat darkens everything. */
-const steel: Inks = { ...plainInks, cloth: plainInks.metal, deep: plainInks.metalDeep, paper: '#8d9aa8' };
-const mourning: Inks = { ...plainInks, cloth: '#4a3a72', deep: '#241d3d', gold: '#ea4f24', paper: '#d8cbe8' };
+const steel = (c: Inks): Inks => ({ ...c, cloth: c.metal, deep: c.metalDeep, paper: '#8d9aa8' });
+const mourning = (c: Inks): Inks => ({ ...c, gold: '#ea4f24', ...(c === plainInks ? { cloth: '#4a3a72', deep: '#241d3d', paper: '#d8cbe8' } : { cloth: '#6a2050', deep: '#2b0c26', paper: '#ecc9d6' }) });
 
 type Worn = (c: Inks) => string;
 const pauldron: Worn = c => shape('M-52 20C-64 -28 -18 -58 24 -46C52 -38 62 -10 52 16C22 2 -18 4 -52 20Z', c.metal) + flat('M-52 20C-18 4 22 2 52 16L53 2C20 -12 -22 -10 -56 4Z', c.metalDeep)
@@ -29,34 +29,36 @@ const split = (picture: string): { head: string; parts: Part[] } => {
   };
 };
 
-/** The parts of a dressed hero as separate pictures with one frame. The stage cuts each once, whatever else changes. */
-export function dressedParts(species: string, outfit: Outfit): { name: string; picture: string }[] {
+/** The parts of a dressed hero or captain as separate pictures with one frame. The stage cuts each once, whatever else changes. */
+export function dressedParts(species: string, outfit: Outfit, side: 'warband' | 'enemy' = 'warband'): { name: string; picture: string }[] {
   const weapon = outfit.Weapon ? lookOf(outfit.Weapon) : null, armour = outfit.Armour ? lookOf(outfit.Armour) : null, charm = outfit.Charm ? lookOf(outfit.Charm) : null;
-  const art = figureOf(armed(species, weapon)), inks = armour === 'unique.widows-kettle' ? mourning : plainInks;
+  const art = figureOf(heldBy({ kind: species, weapon, worn: outfit })), own = inksOf(side), inks = armour === 'unique.widows-kettle' ? mourning(own) : own;
   const { head, parts } = split(art.draw(inks));
-  const plated = armour === 'base.plate' ? split(art.draw(steel)).parts : null;
-  const at = (x: number, y: number, size: number, worn: Worn) => `<g transform="translate(${x} ${y}) scale(${size})">${worn(plainInks)}</g>`;
+  const plated = armour === 'base.plate' ? split(art.draw(steel(own))).parts : null, { wears } = art, clothes = plated ? wears.plate : armour ? wears.coat : undefined;
+  const at = ([x, y, size]: readonly [number, number, number, ...unknown[]], worn: Worn) => `<g transform="translate(${x} ${y}) scale(${size})">${worn(own)}</g>`;
   for (const p of parts) {
     if (plated && p.name === 'body') p.body = plated.find(q => q.name === p.name)!.body;
-    if (plated && (p.name === 'arm' || p.name === 'bow')) p.body += at(p.pin[0] - 8, p.pin[1] + 2, 0.86, pauldron);
+    if (plated && wears.pauldron !== null && (p.name === 'arm' || p.name === 'bow')) p.body += at([p.pin[0] - 8, p.pin[1] + 2, 0.86], pauldron);
+    if (clothes && p.name === 'body') p.body += clothes(inks);
   }
   const [x, y] = parts.find(p => p.name === 'body')?.pin ?? [210, 350];
-  const extra = (name: string, z: number, body: string) => parts.push({ name, pin: [x, y], z, body });
-  if (armour === 'unique.widows-kettle') extra('pot', 0.6, at(x + 22, y - 66, 0.86, pot));
-  if (charm === 'base.drum') extra('charm', -2.6, at(x - 128, y - 62, 1, backDrum));
-  if (charm === 'base.lens') extra('charm', 0.8, at(x + 42, y - 16, 1, beltLens));
-  if (charm === 'unique.the-empty-banner') extra('charm', -2.8, at(x - 84, y - 24, 1, backBanner));
+  const extra = (name: string, place: Place, worn: Worn) => parts.push({ name, pin: [x, y], z: place[3], body: at(place, worn) });
+  if (armour === 'unique.widows-kettle') extra('pot', wears.pot ?? [x + 22, y - 66, 0.86, 0.6], pot);
+  if (charm === 'base.drum') extra('charm', wears.drum ?? [x - 128, y - 62, 1, -2.6], backDrum);
+  if (charm === 'base.lens') extra('charm', wears.lens ?? [x + 42, y - 16, 1, 0.8], beltLens);
+  if (charm === 'unique.the-empty-banner') extra('charm', wears.banner ?? [x - 84, y - 24, 1, -2.8], backBanner);
   return parts.map(p => ({ name: p.name, picture: `${head}${part(p.name, p.pin, p.z, p.body)}</svg>` }));
 }
 
-/** The dressed hero in one picture. */
-export function dressed(species: string, outfit: Outfit): string {
-  const parts = dressedParts(species, outfit).map(p => ({ ...split(p.picture).parts[0]!, head: split(p.picture).head }));
+/** The same in one picture. */
+export function dressed(species: string, outfit: Outfit, side: 'warband' | 'enemy' = 'warband'): string {
+  const parts = dressedParts(species, outfit, side).map(p => ({ ...split(p.picture).parts[0]!, head: split(p.picture).head }));
   return parts[0]!.head + [...parts].sort((a, b) => a.z - b.z).map(p => part(p.name, p.pin, p.z, p.body)).join('') + '</svg>';
 }
 
-/** What is known of someone on a page that shows more than a figure: the kind, the weapon and, for a hero, all it wears. */
+/** What is known of someone on a page that shows more than a figure: the kind, the weapon and, for one who has gear, all it wears. */
 export interface Known { kind: string; weapon: string | null; worn?: Outfit | null }
+/** The kind with what it holds, as `figureOf` reads it. */
+export const heldBy = ({ kind, weapon, worn }: Known): string => (worn ? armed(kind, worn.Weapon ? lookOf(worn.Weapon) : null) : weapon ? armed(kind, weapon) : kind);
 /** The figure of anyone, dressed in what is known. */
-export const figurePicture = ({ kind, weapon, worn }: Known, side: 'warband' | 'enemy' = 'warband'): string =>
-  worn ? dressed(kind, worn) : figureOf(weapon ? armed(kind, weapon) : kind).draw(inksOf(side));
+export const figurePicture = (who: Known, side: 'warband' | 'enemy' = 'warband'): string => (who.worn ? dressed(who.kind, who.worn, side) : figureOf(heldBy(who)).draw(inksOf(side)));

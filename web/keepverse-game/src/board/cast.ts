@@ -7,8 +7,8 @@ import { bodyOf, pictureOfBody } from './body.ts';
 import type { FigureLayer, Spot } from './layers.ts';
 import { Stamp } from './stamp.ts';
 
-/** The room one actor may take, in world units; a hex is 1.73 wide. Nobody reaches into the hex beside it, and
- *  nobody is so tall that it hides more than the feet of whoever stands behind. */
+/** The room one actor may take, in world units; a hex is 1.73 wide. Nobody reaches into the hex beside it, save a hero whose
+ *  wings are above the heads there, and nobody is so tall that it hides more than the feet of whoever stands behind. */
 const ROOM = { hero: { wide: 1.72, tall: 2.3 }, elite: { wide: 1.74, tall: 2.3 }, troop: { wide: 1.64, tall: 1.98 } } as const;
 /** How far figures lean back, to face a camera that looks down on the field. */
 const LEAN = 0.4;
@@ -17,7 +17,11 @@ const LEAN = 0.4;
 const ranks: readonly { wide: number; at: readonly (readonly [number, number])[] }[] = [
   { wide: 1, at: [] }, { wide: 1.64, at: [[0, 0.1]] }, { wide: 1.14, at: [[-0.26, 0.2], [0.27, -0.12]] }, { wide: 1.06, at: [[-0.3, -0.1], [0.3, -0.14], [0, 0.26]] },
   { wide: 1, at: [[-0.32, 0.22], [0.14, 0.3], [0.34, -0.1], [-0.12, -0.18]] }, { wide: 0.94, at: [[-0.36, 0.2], [0, 0.3], [0.36, 0.18], [0.2, -0.2], [-0.2, -0.2]] },
+  { wide: 0.9, at: [[-0.4, 0.26], [0.02, 0.34], [0.42, 0.24], [-0.4, -0.16], [0.02, -0.1], [0.42, -0.2]] }, { wide: 0.86, at: [[-0.41, 0.28], [0.02, 0.36], [0.43, 0.26], [-0.2, 0.02], [0.24, 0], [-0.4, -0.26], [0.06, -0.28]] },
+  { wide: 0.84, at: [[-0.42, 0.28], [0.02, 0.36], [0.44, 0.26], [-0.2, 0.03], [0.24, 0.01], [-0.44, -0.24], [0.02, -0.28], [0.44, -0.26]] },
 ];
+/** More than this many bodies are not told apart in one hex; the label counts them. */
+const MOST = ranks.length - 1;
 
 interface Sign { group: Group; spin: boolean; bob: number }
 interface Troupe { view: ActorView; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number }
@@ -53,7 +57,7 @@ export class Cast implements FigureLayer {
       const troupe: Troupe = { view, art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, ...this.#measure(view, art, cutout) };
       const spot = this.#spots.get(view.id);
       if (spot) spot.tall = extent(cutout).top * troupe.size + art.hover * 0.6;
-      for (let i = 0; i < view.bodies.now; i++) this.#body(troupe, i, view.bodies.now);
+      for (let i = 0; i < Math.min(MOST, view.bodies.now); i++) this.#body(troupe, i, view.bodies.now);
       for (const b of troupe.bodies) b.stand(0);
       this.#troupes.set(view.id, troupe);
       this.root.add(holder);
@@ -63,12 +67,12 @@ export class Cast implements FigureLayer {
 
   /** The largest size at which the figure stays inside its room, and where its middle is. */
   #measure(view: ActorView, art: FigureArt, cutout: Cutout): { size: number; middle: number } {
-    const e = extent(cutout), room = ROOM[view.rank], of = Math.min(5, view.bodies.max), wide = of > 1 ? ranks[of]!.wide : room.wide;
+    const e = extent(cutout), room = ROOM[view.rank], of = Math.min(MOST, view.bodies.max), wide = of > 1 ? ranks[of]!.wide : room.wide * (view.rank === 'hero' && art.hover ? 1.15 : 1);
     return { size: Math.min(art.size * (view.rank === 'troop' ? 0.94 : 1.1), wide / (e.right - e.left), room.tall / e.top), middle: (e.left + e.right) / 2 };
   }
 
   #body(t: Troupe, i: number, of: number): Puppet {
-    const [x, z] = (ranks[Math.min(5, of)] ?? ranks[5]!).at[i % 5]!;
+    const [x, z] = ranks[Math.min(MOST, of)]!.at[i]!;
     const puppet = new Puppet(t.cutout, { size: t.size, middle: t.middle, lean: LEAN, hover: t.art.hover * 0.6, sway: t.art.sway, seed: i * 3.7 + t.view.id.length, facing: this.#spots.get(t.view.id)?.facing ?? 1 }, this.#clock);
     puppet.root.position.set(x, 0, z);
     puppet.root.rotation.y = (chance(i + 3)() - 0.5) * 0.16;
@@ -158,7 +162,7 @@ export class Cast implements FigureLayer {
 
   rise(actor: string, bodies: number): void {
     const t = this.#troupes.get(actor);
-    while (t && t.bodies.length < bodies) { const b = this.#body(t, t.bodies.length, bodies); void this.#clock.tween(700, k => b.stand(k), ease.spring); }
+    while (t && t.bodies.length < Math.min(MOST, bodies)) { const b = this.#body(t, t.bodies.length, bodies); void this.#clock.tween(700, k => b.stand(k), ease.spring); }
   }
 
   async fold(actor: string, between: () => void): Promise<void> {
