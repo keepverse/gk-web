@@ -189,7 +189,7 @@ export class Grove implements Layer {
     heard('bloom');
     this.#gust = 1;
     const inks = [f.art.ink, f.art.light, f.art.deep, '#fdf5e3'];
-    this.#vfx.light(at, f.art.light, 46, 900);
+    this.#vfx.light(at, f.art.light, 24, 900);
     const many = (nodeRankOf(id) === 'crown' ? 2 : 1) * (clock.calm ? 0.25 : 1);
     this.#vfx.scraps(at, inks, 36 * many, 0.8);
     this.#vfx.sparks(at, '#ffe08a', 30 * many, 1.3);
