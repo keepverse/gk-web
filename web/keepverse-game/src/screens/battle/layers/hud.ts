@@ -4,7 +4,7 @@ import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, Turn
 import { bodyOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
-export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; leave(): void; mute(): boolean; faster(): void; skip(): void }
+export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
 
 /** A fact in words. What has a name of its own begins with it. */
 const line = (f: Fact): HTMLElement => {
@@ -26,6 +26,8 @@ export class Hud implements HudLayer {
   readonly #speed: HTMLButtonElement;
   readonly #end: HTMLButtonElement;
   readonly #hold: HTMLButtonElement;
+  readonly #flee: HTMLButtonElement;
+  #sure = 0;
   #view: BattleView | null = null;
   #cardKey = '';
   #handKey = '';
@@ -37,6 +39,9 @@ export class Hud implements HudLayer {
     this.#end = sheet({ tag: 'button', seed: 12, corner: 9, className: 'act end' }, svg(iconOf('mark.end')), say('battle.end')) as HTMLButtonElement;
     this.#hold = sheet({ tag: 'button', seed: 15, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.hold')), say('battle.hold')) as HTMLButtonElement;
     this.#hold.title = say('battle.holdHint');
+    this.#flee = sheet({ tag: 'button', seed: 31, corner: 6, className: 'act quiet flee' }, svg(iconOf('mark.leave')), h('b', null, say('battle.leave')), h('small', { role: 'status' })) as HTMLButtonElement;
+    this.#flee.addEventListener('click', () => this.#leaves());
+    this.#flee.addEventListener('blur', () => this.#calm());
     this.#end.addEventListener('click', () => this.#do.end()); this.#hold.addEventListener('click', () => this.#do.hold());
     const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' });
     const hear = (silent: boolean) => { sound.setAttribute('aria-pressed', String(!silent)); sound.replaceChildren(svg(iconOf(silent ? 'mark.silent' : 'mark.sound'))); };
@@ -49,7 +54,7 @@ export class Hud implements HudLayer {
     this.#page = h('div', { class: 'hud' },
       h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, this.#title, this.#round), this.#twists),
       h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), this.#card,
-      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
+      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
   }
 
@@ -79,6 +84,7 @@ export class Hud implements HudLayer {
   choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void {
     this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
     this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold;
+    this.#flee.disabled = !choices; this.#flee.setAttribute('aria-disabled', String(!choices?.canLeave)); if (!choices) this.#calm();
     this.#page.classList.toggle('waiting', !choices);
     if (!choices) { for (const b of this.#marks.values()) b.disabled = true; return; }
     // A bookmark is made anew only when the skill itself has changed, so a press is never cut in half by a redraw.
@@ -91,6 +97,16 @@ export class Hud implements HudLayer {
     }
     for (const [id, b] of this.#marks) { b.disabled = false; b.classList.toggle('picked', id === chosen); b.setAttribute('aria-pressed', String(id === chosen)); b.classList.toggle('kept', kept.includes(id)); }
   }
+
+  /** Going over the rim cannot be taken back: the first press asks, the second goes. When it is too far, it says so. */
+  #leaves(): void {
+    if (this.#sure) { this.#calm(); this.#do.flee(); return; }
+    const note = this.#flee.querySelector('small')!, ready = this.#flee.getAttribute('aria-disabled') === 'false';
+    const tell = (text: string) => { note.textContent = text; this.#flee.classList.add('asks'); clearTimeout(this.#sure); const t = window.setTimeout(() => this.#calm(), 3600); if (ready) this.#sure = t; };
+    if (ready) { tell(this.#say('battle.leaveSure')); return; }
+    void this.#do.whyStay().then(why => tell(why ?? ''));
+  }
+  #calm(): void { clearTimeout(this.#sure); this.#sure = 0; this.#flee.classList.remove('asks'); }
 
   #mark(s: SkillChoice, i: number): HTMLButtonElement {
     const el = elementOf(s.tags);

@@ -99,7 +99,7 @@ export interface TileView { at: Hex; ground: ContentId }
 export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
 
 /** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** Hexes it will mark for a blow that lands when it acts again. */ marks: readonly Hex[]; /** It will go over the rim, alive. */ leaves: boolean }
 
 export interface SkillChoice extends SkillView {
   ready: boolean;
@@ -120,6 +120,8 @@ export interface Choices {
   move: readonly Hex[];
   skills: readonly SkillChoice[];
   canHold: boolean;
+  /** The rim is near enough to go over it this turn, alive. */
+  canLeave: boolean;
 }
 
 export interface BattleView {
@@ -136,7 +138,7 @@ export interface BattleView {
   /** Rules this contract adds. */
   twists: readonly ({ id: ContentId } & Word)[];
   /** Ground that will be struck when its owner acts again. */
-  marks: readonly { actor: string; skill: ContentId; hexes: readonly Hex[] }[];
+  marks: readonly MarkView[];
   /** Words for every ground and status, and for every source or boost an event may name. */
   words: Readonly<Record<ContentId, Word>>;
   contract: { level: number; offer: string } | null;
@@ -146,10 +148,14 @@ export interface BattleView {
   before: { from: BattleView; events: readonly BattleEvent[] } | null;
 }
 
+/** `from` is where a charge down these hexes begins; null for a blow that falls on them. */
+export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null }
+
 export type BattleCommand =
   | { do: 'move'; to: Hex }
   | { do: 'skill'; skill: ContentId; at: Hex }
   | { do: 'hold' }
+  | { do: 'leave' }
   | { do: 'end' };
 
 /** Events that share a beat happen at the same moment; beats play in order. */
@@ -159,8 +165,12 @@ export type BattleEvent = { beat: number; source: string } & (
   /** A stack that enters late. */
   | { type: 'Arrived'; actor: string; at: Hex }
   | { type: 'Acted'; actor: string; skill: ContentId; tags: readonly string[]; at: Hex; area: readonly Hex[] }
+  /** It gets ready for a blow that lands on these hexes when it acts again. */
+  | { type: 'Prepared'; actor: string; skill: ContentId; tags: readonly string[]; area: readonly Hex[] }
+  /** It went over the rim, alive. */
+  | { type: 'Left'; actor: string; bodies: number }
   /** `path` holds the hexes entered, without the one it left. */
-  | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' }
+  | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' | 'charge' }
   | { type: 'Hit'; actor: string; by: string | null; amount: number; hp: number; ward: number; tags: readonly string[]; boosts: readonly ContentId[] }
   | { type: 'Impact'; actor: string; into: Hex; amount: number; hp: number; ward: number }
   | { type: 'Tick'; actor: string; status: ContentId; amount: number; hp: number }
@@ -314,3 +324,5 @@ export class Refused extends Error {}
 
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
+
+export type * from './compendium.ts';

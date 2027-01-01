@@ -28,6 +28,8 @@ pages = {page: call("read", page=page) for page in ("title", "creation", "drop",
 pages["title"]["saves"] = [s for s in pages["title"]["saves"] if s["id"] == save]
 call("send", command="drop.take", give={"item": pages["drop"]["items"][0]["item"]["id"]})
 pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
+compendium = call("read", page="compendium")
 target = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture" / "recorded.json"
 target.write_text(json.dumps(pages, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-print(f"wrote {target}")
+(target.parent / "compendium.json").write_text(json.dumps(compendium, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+print(f"wrote {target} and compendium.json beside it")

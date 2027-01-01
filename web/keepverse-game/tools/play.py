@@ -11,6 +11,7 @@
     play.py close
 
 --at DIR keeps one browser apart from another: its pictures, its profile (so its saves) and its address. Default ./play.
+A second `open` there closes the first, and a browser nobody has used for fifteen minutes closes itself.
 The browser is KEEPVERSE_BROWSER, or a Chromium that Playwright has put in its cache. KEEPVERSE_BROWSER_FLAGS adds flags:
 in a container without user namespaces it needs --no-sandbox, and then only for pages of your own."""
 import argparse
@@ -18,6 +19,7 @@ import base64
 import json
 import os
 import pathlib
+import signal
 import socket
 import struct
 import subprocess
@@ -138,8 +140,36 @@ def browser():
     sys.exit("no Chromium found: set KEEPVERSE_BROWSER to one")
 
 
+IDLE = 15 * 60
+
+
+def watch(at):
+    """Runs beside the browser until it has gone: every command touches browser.json, and that is the clock."""
+    process = json.loads((at / "browser.json").read_text())["process"]
+    while alive(process):
+        if time.time() - (at / "browser.json").stat().st_mtime > IDLE:
+            return end(process)
+        time.sleep(20)
+
+
+def alive(process):
+    try:
+        os.kill(process, 0)
+        return True
+    except OSError:
+        return False
+
+
+def end(process):
+    try:
+        os.kill(process, signal.SIGTERM)
+    except OSError:
+        pass
+
+
 def connect(at):
     try:
+        os.utime(at / "browser.json")
         port = json.loads((at / "browser.json").read_text())["port"]
         tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=10))
     except (OSError, ValueError):
@@ -150,6 +180,11 @@ def connect(at):
 def open_page(at, url, size):
     wide, high = map(int, size.split("x"))
     (at / "profile").mkdir(parents=True, exist_ok=True)
+    try:
+        connect(at).do("Browser.close")
+    except (SystemExit, OSError, StopIteration):
+        pass
+    (at / "browser.json").unlink(missing_ok=True)
     found = at / "profile" / "DevToolsActivePort"
     found.unlink(missing_ok=True)
     flags = ["--headless", "--remote-debugging-port=0", "--remote-allow-origins=*", f"--user-data-dir={at / 'profile'}", f"--window-size={wide},{high}", "--hide-scrollbars", "--mute-audio", "--no-first-run",
@@ -163,6 +198,7 @@ def open_page(at, url, size):
     else:
         sys.exit(f"the browser did not start: see {at / 'browser.log'}")
     (at / "browser.json").write_text(json.dumps({"port": int(found.read_text().split()[0]), "process": process.pid}))
+    subprocess.Popen([sys.executable, __file__, "watch", "--at", str(at)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     page = connect(at)
     page.do("Emulation.setDeviceMetricsOverride", width=wide, height=high, deviceScaleFactor=1, mobile=False)
     page.do("Page.navigate", url=url)
@@ -180,7 +216,7 @@ def look(page, at, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["open", "look", "click", "move", "drag", "wheel", "key", "type", "wait", "eval", "close"])
+    parser.add_argument("what", choices=["open", "look", "click", "move", "drag", "wheel", "key", "type", "wait", "eval", "close", "watch"])
     parser.add_argument("with_", metavar="...", nargs="*")
     parser.add_argument("--at", type=pathlib.Path, default=pathlib.Path("play"))
     parser.add_argument("--size", default="1600x900")
@@ -191,6 +227,8 @@ def main():
         page = open_page(at, rest[0], given.size)
         page.rest()
         return look(page, at, "look")
+    if what == "watch":
+        return watch(at)
     page = connect(at)
     if what == "look":
         look(page, at, rest[0] if rest else "look")

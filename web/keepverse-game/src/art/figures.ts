@@ -1,6 +1,7 @@
 import { enemyInks, plainInks, rimmed, type Inks } from './draw.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
+import { brambleBoar } from './figures/bramble-boar.ts';
 import { cleric } from './figures/cleric.ts';
 import { fenner } from './figures/fenner.ts';
 import { barding, caparison, gryphon } from './figures/gryphon.ts';
@@ -78,6 +79,10 @@ const peoples: Record<string, People> = {
   } } },
   'species.gryphon': { draw: gryphon, size: 0.98, face: [246, 74, 216], hover: 0.34, sway: { wing: 15, wing2: 13, tail: 10, head: 2.5, lean: 2, legs: 4, arm: 2.4, bow: 1.6, draw: 1.6 }, wears: { pot: [150, 316, 0.8, 0.6], lens: [214, 314, 0.9, 0.8], drum: [212, 322, 0.84, 0.8], banner: [64, 240, 0.9, -1.9], coat: caparison, plate: barding }, fights: winged, own: { size: 0.92, poses: {
     ready: { lean: 16, wing: -24, wing2: -18, head: 8, reach: -0.24 }, strike: { lean: -20, wing: 46, wing2: 34, head: -16, reach: 0.5 },
+  } } },
+  'species.bramble-boar': { draw: () => brambleBoar, size: 0.98, face: [268, 128, 280], sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 }, own: { size: 0.98, poses: {
+    // Low and back on its haunches, then everything forward at once.
+    ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
   } } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },

@@ -1,9 +1,11 @@
-import type { CampView, ContractView, CreationView, DropView, HeroDraft, HeroView, NumberView, TitleView } from '#port';
+import type { CampView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, NumberView, TitleView } from '#port';
+import creatures from './compendium.json';
 import recorded from './recorded.json';
 
 /** Pages of a real game, recorded by `tools/record.py`, so that every screen is drawn with true content. */
 const pages = recorded as unknown as { title: TitleView; creation: CreationView; camp: CampView; contracts: ContractView[]; drop: DropView; hero: HeroView };
 export const { creation, camp, contracts, drop, hero } = pages;
+export const compendium = creatures as unknown as CompendiumView;
 
 const own = pages.title.saves[0]!;
 export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true, lost: 1 };
@@ -23,4 +25,13 @@ export function born({ species, stack, weapon, attributes: a }: HeroDraft): Numb
     ...(at('might') >= 3 && at('wits') >= 3 ? [one('hero/skill.cinder-sweep/damage', 'Cinder Sweep damage', 10 + at('might') + at('wits'))] : []), ...(at('might') >= 3 || species === 'species.lancer' ? [one('hero/skill.shoulder-charge/damage', 'Shoulder Charge damage', 8 + at('might'))] : []),
     one('troop/bodies', 'Troops: Bodies', count), one('troop/health', 'Troops: Health', count * Math.floor(each[0] * (1 + at('command') * 0.04))), one('troop/armour', 'Troops: Armour', each[1]), one('troop/move', 'Troops: Move', each[2]), one('troop/speed', 'Troops: Speed', each[3]), one('troop/skill.strike/damage', 'Troops: Strike damage', 8 * count * (1 + at('command') * 0.04)),
   ];
+}
+
+/** The compendium after something was made: the parts are gone and the item is there. */
+export function made(recipe: string): CompendiumView {
+  const gone = compendium.creatures.flatMap(c => c.recipes).find(r => r.id === recipe)!, spent = (good: string) => gone.needs.find(n => n.good === good)?.needs ?? 0;
+  return { ...compendium, creatures: compendium.creatures.map(c => ({
+    ...c, parts: c.parts.map(p => ({ ...p, have: Math.max(0, p.have - spent(p.id)) })),
+    recipes: c.recipes.map(r => ({ ...r, worn: r.worn || r.id === recipe, ready: false, needs: r.needs.map(n => ({ ...n, have: Math.max(0, n.have - spent(n.good)) })) })),
+  })) };
 }

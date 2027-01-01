@@ -50,7 +50,7 @@ export class Overlay implements OverlayLayer {
     for (const [id, t] of this.#tags) {
       const plan = list.find(i => i.actor === id), strikes = !!plan?.skill;
       // Whom it is aimed at is drawn on the page; here stands only what it will do, also when that is aimed at nobody: a Ward, an order.
-      t.plan.replaceChildren(...(plan?.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
+      t.plan.replaceChildren(...(plan?.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
       t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
     }
   }

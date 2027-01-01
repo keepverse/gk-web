@@ -7,7 +7,7 @@
   },
   "include": [
     ".",
-    "./recorded.json"
+    "*.json"
   ],
   "references": [
     {
