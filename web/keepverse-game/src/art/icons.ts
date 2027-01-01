@@ -12,6 +12,8 @@ const icons: Record<string, string> = {
   'skill.rime-lance': icon(flat('M2 62L40 18L46 24ZM36 12L62 2L52 28L44 26L46 20Z', I), bar('M10 26L24 40M12 40L24 40L24 28M38 44L52 56M38 56L40 44L52 42', 4)),
   'skill.forked-spark': icon(flat('M36 0L10 34L26 34L14 64L54 24L36 26L48 0Z', I), cuts([34, 8, 22, 28], [40, 8, 30, 26], 2, 1.6, P)),
   'skill.shoulder-charge': icon(flat('M24 10C36 2 56 10 60 30C62 46 52 60 38 60L30 44L18 46L26 34L16 26L28 24Z', I), bar('M2 18L16 18M2 32L12 32M2 46L14 46', 5), cuts([40, 16, 46, 48], [50, 20, 54, 42], 3, 1.8, P)),
+  // A tusk, and the dust of a run.
+  'skill.boars-run': icon(flat('M18 62C44 62 62 44 62 18C62 8 58 2 52 0C56 24 44 40 22 42C14 43 10 50 12 56C13 60 15 62 18 62Z', I), bar('M2 14L26 14M2 26L18 26M8 2L30 2', 5), cuts([30, 48, 48, 34], [34, 54, 54, 34], 3, 1.8, P)),
   'skill.hookline': icon(bar('M4 8C20 8 22 22 30 30', 5), flat('M28 24L40 36C48 44 46 54 36 54C28 54 26 46 30 42C16 44 16 62 36 63C56 62 60 44 46 30L36 18Z', I), flat('M24 48L32 38L38 46Z', I)),
   'skill.slipstep': icon(bar('M4 56C10 24 36 18 46 34', 5), flat('M36 30L60 26L52 50Z', I), bar('M2 40L12 40M10 26L20 28', 4)),
   'skill.stone-oath': icon(flat('M8 8C24 10 40 10 56 8C58 32 52 52 32 63C12 52 6 32 8 8Z', I), flat('M32 17L36 28L47 32L36 36L32 50L28 36L17 32L28 28Z', P)),
@@ -41,6 +43,7 @@ const icons: Record<string, string> = {
   'mark.move': icon(flat('M14 2L36 2C36 18 40 26 54 32C62 36 62 46 60 50L12 50ZM10 54L60 54L60 61L10 61Z', I), cuts([20, 10, 20, 40], [30, 10, 32, 40], 3, 1.8, P)),
   'mark.falls': icon(flat('M32 2C12 2 4 16 6 30C8 40 14 42 16 46L16 56L48 56L48 46C50 42 56 40 58 30C60 16 52 2 32 2Z', I), flat('M14 26C16 18 28 20 28 30C26 38 14 36 14 26ZM50 26C48 18 36 20 36 30C38 38 50 36 50 26ZM29 42L32 36L35 42Z', P), line('M24 48L24 56M32 48L32 56M40 48L40 56', P, 3)),
   'mark.hold': icon(flat('M10 2L54 2L54 10L50 10C50 26 40 28 36 32C40 36 50 38 50 54L54 54L54 62L10 62L10 54L14 54C14 38 24 36 28 32C24 28 14 26 14 10L10 10Z', I), flat('M22 14L42 14C40 22 34 24 32 28C30 24 24 22 22 14ZM22 54C24 46 32 44 32 38C32 44 40 46 42 54Z', P)),
+  'mark.leave': icon(flat('M4 4L34 4L34 14L14 14L14 50L34 50L34 60L4 60Z', I), flat('M24 26L42 26L42 12L62 32L42 52L42 38L24 38Z', I)),
   'mark.end': icon(flat('M4 8C18 2 28 6 32 12C36 6 46 2 60 8L60 54C46 48 36 52 32 60C28 52 18 48 4 54Z', I), line('M32 14L32 54', P, 3), cuts([12, 18, 26, 18], [12, 40, 26, 42], 4, 1.5, P), flat('M40 24L52 32L40 40Z', P)),
   'mark.back': icon(flat('M26 2L26 16C48 14 62 28 60 60C52 44 42 38 26 40L26 54L2 28Z', I)),
   'mark.reach': icon(flat('M4 14L12 14L12 50L4 50ZM52 14L60 14L60 50L52 50Z', I), bar('M16 32L48 32', 6), flat('M26 20L26 44L12 32ZM38 20L38 44L52 32Z', I)),

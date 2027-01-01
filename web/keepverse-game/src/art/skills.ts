@@ -4,10 +4,10 @@ import type { PoseName } from './figures.ts';
 export interface SkillArt {
   before: PoseName;
   action: PoseName;
-  /** `blow` lands by hand, `shot` flies, `wave` runs over an area, `lance` along a line, `bolt` jumps, `rope` drags,
+  /** `rush` runs down a line, `blow` lands by hand, `shot` flies, `wave` runs over an area, `lance` along a line, `bolt` jumps, `rope` drags,
    *  `thread` mends, `gift` rises from a friend, `order` calls others, `leap` folds away, `doom` falls on marked ground.
    *  `pour` lands in an arc on a hex, in `ink`; `go` leaves the showing to the walk that follows. */
-  form: 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go';
+  form: 'rush' | 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go';
   ink?: string;
   /** 0.5 light to 1.5 heavy: hit stop, camera, scraps, loudness. */
   weight: number;
@@ -21,6 +21,7 @@ const skills: Record<string, SkillArt> = {
   'skill.rime-lance': { before: 'ready', action: 'cast', form: 'lance', weight: 1, trace: 'line' },
   'skill.forked-spark': { before: 'ready', action: 'cast', form: 'bolt', weight: 0.9, trace: 'chain' },
   'skill.shoulder-charge': { before: 'ready', action: 'strike', form: 'blow', weight: 1.35, trace: 'line' },
+  'skill.boars-run': { before: 'ready', action: 'strike', form: 'rush', weight: 1.5, trace: 'line' },
   'skill.hookline': { before: 'ready', action: 'cast', form: 'rope', weight: 0.7, trace: 'rope' },
   'skill.slipstep': { before: 'guard', action: 'guard', form: 'leap', weight: 0.5 },
   'skill.stone-oath': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },

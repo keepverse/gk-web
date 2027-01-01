@@ -68,7 +68,7 @@ export class Field implements GroundLayer {
   #moving = 0;
   readonly #fires = Array.from({ length: 2 }, () => new PointLight('#ff8a24', 0, 6.5, 1.5));
   readonly #gold: MeshStandardMaterial;
-  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge' | 'burst' | 'change' | 'doom', Stamp<MeshBasicMaterial | MeshStandardMaterial>>;
+  readonly #marks: Record<'edge' | 'fill' | 'target' | 'area' | 'step' | 'push' | 'plan' | 'planEdge' | 'burst' | 'change' | 'doom' | 'rush', Stamp<MeshBasicMaterial | MeshStandardMaterial>>;
   readonly #seals = new Seals();
   readonly #trace: Mesh<BufferGeometry, MeshBasicMaterial>;
   readonly #cursor: Mesh;
@@ -80,11 +80,12 @@ export class Field implements GroundLayer {
     const gold = (this.#gold = new MeshStandardMaterial({ color: theme.gold, metalness: 0.35, roughness: 0.3, emissive: theme.gold, emissiveIntensity: 0.75 }));
     const wash = (c: string, opacity: number) => new MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false }), ink = (c = '#ffffff') => new MeshBasicMaterial({ color: c });
     const dash = new PlaneGeometry(0.34, 0.15).rotateX(-Math.PI / 2), dot = new PlaneGeometry(0.2, 0.11).rotateX(-Math.PI / 2), head = new ShapeGeometry(new Shape([[0.34, 0], [-0.2, 0.3], [-0.08, 0], [-0.2, -0.3]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
+    const run = new ShapeGeometry(new Shape([[0.5, 0], [0.02, 0.46], [-0.3, 0.46], [0.16, 0], [-0.3, -0.46], [0.02, -0.46]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
     const burst = new ShapeGeometry(new Shape(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 6.283, r = i % 2 ? 0.34 : 0.72 + (i % 4) * 0.06; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); }))).rotateX(-Math.PI / 2);
     this.#marks = {
       fill: new Stamp(hexShape(0.94), wash(theme.goldLight, 0.17)), edge: new Stamp(new PlaneGeometry(1.04, 0.1).rotateX(-Math.PI / 2), gold),
       area: new Stamp(hexShape(0.93), wash('#ffffff', 0.5)), target: new Stamp(hexShape(0.95, 0.8), ink()), change: new Stamp(hexShape(0.72, 0.5), ink()), doom: new Stamp(hexShape(0.95, 0.62), ink(theme.enemy)),
-      step: new Stamp(dash, gold, 4), push: new Stamp(head, ink(), 5), plan: new Stamp(dot, ink(), 3), planEdge: new Stamp(head, ink(), 4), burst: new Stamp(burst, ink(), 4),
+      step: new Stamp(dash, gold, 4), push: new Stamp(head, ink(), 5), plan: new Stamp(dot, ink(), 3), planEdge: new Stamp(head, ink(), 4), burst: new Stamp(burst, ink(), 4), rush: new Stamp(run, ink(theme.enemy), 3),
     };
     this.#trace = new Mesh(new BufferGeometry(), wash('#ffffff', 0.9));
     this.#trace.frustumCulled = false; this.#trace.visible = false; this.#trace.renderOrder = 4;
@@ -190,7 +191,14 @@ export class Field implements GroundLayer {
     });
   }
 
-  doom(hexes: readonly Hex[]): void { this.#marks.doom.set(hexes.map(h => new Matrix4().setPosition(place(h, 0.18)))); }
+  doom(marks: readonly { hexes: readonly Hex[]; from: Hex | null }[]): void {
+    this.#marks.doom.set(marks.flatMap(m => m.hexes).map(h => new Matrix4().setPosition(place(h, 0.18))));
+    this.#marks.rush.set(marks.flatMap(({ hexes, from }) => {
+      if (!from || !hexes.length) return [];
+      const way = place(hexes[0]!).sub(place(from)), turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(-way.z, way.x));
+      return hexes.map(h => new Matrix4().compose(place(h, 0.2), turn, new Vector3(1, 1, 1)));
+    }));
+  }
 
   mark(m: Marks): void {
     const flat = (h: Hex, y: number, scale = 1) => new Matrix4().compose(place(h, y), new Quaternion(), new Vector3(scale, 1, scale));
@@ -262,7 +270,7 @@ export class Field implements GroundLayer {
     this.#cursor.scale.set(beat, 1, beat);
     this.#gold.emissiveIntensity = 0.72 + Math.sin(now * 2.6) * 0.14 * calm;
     this.#marks.area.material.opacity = 0.46 + Math.sin(now * 5) * 0.12 * calm;
-    this.#marks.doom.material.color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
+    for (const s of [this.#marks.doom, this.#marks.rush]) s.material.color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
   }
   dispose(): void { this.#batch?.dispose(); }
 }

@@ -38,6 +38,8 @@ export function score(events: readonly BattleEvent[], places: ReadonlyMap<string
 function lengthOf(c: Cue): number {
   switch (c.type) {
     case 'Turn': return 170;
+    case 'Prepared': return 520 + c.area.length * 55;
+    case 'Left': return 560;
     case 'Moved': return c.how === 'walk' ? 200 + (c.path.length - 1) * 165 : 300 + (c.path.length - 1) * 70;
     case 'Swing': return c.tags.includes('Ranged') ? 520 : 260;
     case 'Acted': return c.tags.includes('Ranged') ? 760 : 440;

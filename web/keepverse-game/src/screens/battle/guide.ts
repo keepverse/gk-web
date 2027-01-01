@@ -2,8 +2,7 @@ import { standing } from '#board';
 import type { Text } from '#kit';
 import type { BattlePreview, BattleView } from '#port';
 
-const lessons = ['move', 'aim', 'push', 'plan', 'end', 'troop'] as const;
-type Lesson = (typeof lessons)[number];
+type Lesson = 'charge' | 'move' | 'aim' | 'push' | 'plan' | 'end' | 'troop';
 export interface Advice { text: Text; /** An actor, or `end` for the button. */ beside: string }
 type Memory = Pick<Storage, 'getItem' | 'setItem'>;
 const KEY = 'keepverse.taught';
@@ -26,8 +25,10 @@ export class Guide {
     if (!c || !me) return null;
     const enemy = (at: { q: number; r: number }) => view.actors.find(a => a.side === 'enemy' && standing(a) && a.at.q === at.q && a.at.r === at.r);
     const prey = c.skills.filter(s => s.ready).flatMap(s => s.targets).map(enemy).find(Boolean), thrown = preview?.outcomes.find(o => o.to && view.actors.find(a => a.id === o.actor)?.side === 'enemy'), plan = view.intents.find(i => i.path.length && i.target);
+    const run = view.marks.some(m => m.from && m.hexes.some(h => h.q === me.at.q && h.r === me.at.r));
+    // Who stands in the way of a charge hears of nothing else.
     const fits: Record<Lesson, string | null | undefined> = {
-      push: thrown?.actor, aim: prey?.id, move: !prey && c.move.length ? me.id : null, troop: me.rank === 'troop' ? me.id : null, plan: this.#known.has('move') ? plan?.actor : null, end: !prey && !c.move.length ? 'end' : null,
+      charge: run ? me.id : null, push: thrown?.actor, aim: prey?.id, move: !prey && c.move.length ? me.id : null, troop: me.rank === 'troop' ? me.id : null, plan: this.#known.has('move') ? plan?.actor : null, end: !prey && !c.move.length ? 'end' : null,
     };
     if (!this.#now || !fits[this.#now]) {
       const next = (Object.keys(fits) as Lesson[]).find(k => fits[k] && !this.#known.has(k));

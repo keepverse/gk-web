@@ -5,6 +5,7 @@ import { Guide } from './guide.ts';
 const view = (move: number, prey: boolean) => ({
   actors: [{ id: 'hero', side: 'warband', rank: 'hero', at: { q: 0, r: 0 }, hp: { now: 9, max: 9 } }, { id: 'foe', side: 'enemy', rank: 'troop', at: { q: 1, r: 0 }, hp: { now: 9, max: 9 } }],
   intents: [{ actor: 'foe', path: [{ q: 0, r: 1 }], target: 'hero', skill: null, amount: 1, sure: true }],
+  marks: [],
   choices: { actor: 'hero', move: Array.from({ length: move }, (_, q) => ({ q, r: 2 })), skills: [{ id: 's', ready: true, targets: prey ? [{ q: 1, r: 0 }] : [] }], canHold: true },
 }) as unknown as BattleView;
 const storage = () => { const kept = new Map<string, string>(); return { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } }; };
