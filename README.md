@@ -37,3 +37,7 @@ means `fantasy`. Tests read the full corpus, `sunpetal`.
 
 **Node is a developer tool, not a runtime dependency.** Players get a static
 build served by `FusionRpg.Server` from the same origin.
+
+## Contributing
+
+Issues and pull requests are welcome: [contributing guide](https://github.com/keepverse/gestatome-workspace/blob/main/CONTRIBUTING.md).
