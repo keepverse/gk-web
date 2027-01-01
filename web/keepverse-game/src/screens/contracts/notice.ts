@@ -13,7 +13,7 @@ function prize({ promised: item, changes }: ContractView, by: string | undefined
   return h('section', { class: `prize ${item.rarity}` },
     h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),
     h('div', { class: 'prize-on' }, h('small', { class: 'by' }, by ? say('contracts.worn', { name: by }) : say('contracts.promise'), h('b', null, say(rarities[item.rarity]))), h('h3', null, item.name),
-      h('ul', null, ...item.gifts.filter(g => g.op === 'tag' && g.needs.every(n => n.met)).slice(0, item.fabled ? 2 : 1).map(g => h('li', { class: 'rule' }, g.text)), ...counted.map(l => h('li', null, changeLine(l))),
+      h('ul', null, ...item.gifts.filter(g => ['tag', 'trigger', 'action'].includes(g.op) && g.needs.every(n => n.met)).slice(0, item.fabled ? 2 : 1).map(g => h('li', { class: 'rule' }, g.text)), ...counted.map(l => h('li', null, changeLine(l))),
         ...item.gifts.filter(g => g.needs.some(n => !n.met)).map(g => { const need = g.needs.find(n => !n.met)!; return h('li', { class: 'asleep' }, g.text, h('em', null, say('common.need', { what: `${nameOf(need.score)} ${need.minimum}` }))); })),
       h('small', { class: 'instead' }, worn ? say('contracts.instead', { item: worn.name }) : say('contracts.bare'))));
 }

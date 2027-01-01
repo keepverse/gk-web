@@ -97,7 +97,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const buttons = [...tales, ...(begin ? [begin] : [])];
   root.append(h('main', { class: 'tales' }, h('h1', { class: 'sr' }, say('title.game')),
     tales.length ? h('h2', { class: 'tales-head' }, say('title.tales')) : h('p', { class: 'tales-none' }, say('title.fresh')),
-    tales.length ? h('ol', { class: `tale-list${tales.length > 4 ? ' long' : ''}` }, ...tales.map(t => h('li', null, t))) : null, begin, word));
+    tales.length ? h('ol', { class: `tale-list${tales.length > 4 ? ' long' : ''}` }, ...tales.map(t => h('li', null, t))) : null, begin, view.lost ? h('p', { class: 'lost' }, view.lost === 1 ? say('title.lost') : say('title.lostMany', { n: view.lost })) : null, word));
   root.addEventListener('keydown', e => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!step) return;

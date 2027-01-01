@@ -189,7 +189,7 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 
 // ---------------------------------------------------------------- the other pages
 
-export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean }
+export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
 export interface CreationView {
   species: readonly { id: ContentId; name: string; gift: string; troop: { kind: ContentId; name: string } }[];
@@ -243,7 +243,7 @@ export interface HeroView {
 export interface TreeView {
   points: number;
   /** How many nodes a hero can ever own. */
-  most?: number;
+  most: number;
   nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; missing: readonly NeedView[]; arm: ContentId | null }[];
   links: readonly (readonly [ContentId, ContentId])[];
 }

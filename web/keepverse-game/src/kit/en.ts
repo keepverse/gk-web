@@ -11,6 +11,8 @@ export const en = {
 
   'title.game': 'Keepverse',
   'title.line': 'Take the next contract',
+  'title.lost': '1 older save cannot be opened by this version.',
+  'title.lostMany': '{n} older saves cannot be opened by this version.',
   'title.new': 'Begin a new tale',
   'title.continue': 'Open the tale of {name}',
   'title.tales': 'Your tales',

@@ -6,7 +6,7 @@ const pages = recorded as unknown as { title: TitleView; creation: CreationView;
 export const { creation, camp, contracts, drop, hero } = pages;
 
 const own = pages.title.saves[0]!;
-export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', weapon: 'base.long-bow', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', weapon: 'base.ember-staff', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true };
+export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', weapon: 'base.long-bow', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', weapon: 'base.ember-staff', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true, lost: 1 };
 
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, weapon, attributes: a }: HeroDraft): NumberView[] {

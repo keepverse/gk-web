@@ -31,3 +31,4 @@
 .refused { color: #ffd6d0; font-weight: 700; text-shadow: 0 2px 6px #000; }
 @keyframes slide { from { transform: translateX(70%) rotate(7deg); opacity: 0; } }
 @container (max-width: 1240px) { .tales { right: 2.6cqw; width: 33cqw; } .tale { grid-template-columns: calc(var(--rem) * 5.9) 1fr calc(var(--rem) * 3.4); } }
+.lost { color: var(--paper-shade); font-size: var(--type-small); opacity: .85; text-shadow: 0 1px 3px #000; }
