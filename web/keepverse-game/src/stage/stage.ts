@@ -39,7 +39,7 @@ void main(){
   gl_FragColor = vec4(mix(c*12.92, 1.055*pow(max(c, vec3(0.)), vec3(1./2.4))-.055, step(.0031308, c)), 1.);
 }`;
 
-export interface View { /** What the camera looks at. */ x: number; y: number; z: number; /** Distance; 1 fits the whole page. */ near: number; /** Turn around the page, radians. */ swing: number }
+export interface View { /** What the camera looks at. */ x: number; y: number; z: number; /** Distance; 1 fits the whole page. */ near: number; /** Turn around the page, radians. */ swing: number; /** How steeply it looks down, radians. */ pitch: number }
 
 /** One canvas with light, camera, focus and a clock. It knows nothing about battles. */
 export class Stage {
@@ -74,9 +74,9 @@ export class Stage {
     this.#calm = settings.reducedMotion;
     this.#soft = settings.quality === 'high';
     this.clock = new Clock(settings.reducedMotion);
-    this.#rest = { x: 0, y: 0, z: 0, near: 1, swing: 0, ...rest };
+    this.#rest = { x: 0, y: 0, z: 0, near: 1, swing: 0, pitch: 0.635, ...rest };
     const spring = (v: number) => new Spring(v, 95, 18.5);
-    this.#view = { x: spring(this.#rest.x), y: spring(this.#rest.y), z: spring(this.#rest.z), near: spring(this.#rest.near), swing: spring(this.#rest.swing) };
+    this.#view = { x: spring(this.#rest.x), y: spring(this.#rest.y), z: spring(this.#rest.z), near: spring(this.#rest.near), swing: spring(this.#rest.swing), pitch: spring(this.#rest.pitch) };
     const renderer = (this.#renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false }));
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = true;
@@ -186,7 +186,7 @@ export class Stage {
     const v = this.#view, k = this.#kick;
     for (const s of [...Object.values(v), this.#lean.x, this.#lean.y, k.x, k.y, k.roll]) s.step(dt);
     const wide = Math.max(1, 1.62 / this.camera.aspect);
-    const away = 30.5 * v.near.value * wide, pitch = 0.635 - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
+    const away = 30.5 * v.near.value * wide, pitch = v.pitch.value - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
     const target = new Vector3(v.x.value, v.y.value, v.z.value);
     this.camera.position.set(target.x + Math.sin(swing) * Math.cos(pitch) * away, target.y + Math.sin(pitch) * away, target.z + Math.cos(swing) * Math.cos(pitch) * away);
     this.camera.lookAt(target);

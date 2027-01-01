@@ -20,9 +20,11 @@ export class Tome implements Layer {
   readonly #motes: Mesh[] = [];
   #dust: Points | null = null;
 
-  constructor(clock: Clock) {
+  /** With `book` false only the desk, its light and its air are there, for a scene that brings its own book. */
+  constructor(clock: Clock, book = true) {
     this.#clock = clock;
-    this.root.add(...this.#pages(), this.#cover(), this.#desk());
+    if (book) this.root.add(...this.#pages(), this.#cover());
+    this.root.add(this.#desk());
     this.#candle.position.set(-13.5, 4.6, 5.5);
     this.root.add(this.#candle);
     this.#lights();

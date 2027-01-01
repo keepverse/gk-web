@@ -1,9 +1,9 @@
-import { enemyInks, plainInks, type Inks } from './draw.ts';
+import { enemyInks, picture, plainInks, type Inks } from './draw.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
 import { fenner } from './figures/fenner.ts';
 import { gryphon } from './figures/gryphon.ts';
-import type { Held } from './figures/held.ts';
+import { held, type Held } from './figures/held.ts';
 import { hero } from './figures/hero.ts';
 import { korrin } from './figures/korrin.ts';
 import { reedWitch } from './figures/reed-witch.ts';
@@ -68,6 +68,13 @@ const species: Record<string, { draw: Draw; size: number; face: FigureArt['face'
 /** The kind of a hero with a weapon in hand, for every function here. Without a weapon the hands are empty.
  *  A species alone holds its usual weapon. */
 export const armed = (kind: string, weapon?: string): string => `${kind}+${weapon ?? ''}`;
+/** A starting weapon on its own, large enough to choose by; null for an item that has no drawing of its own. */
+export const weaponPictureOf = (base: string): string | null => {
+  const what = holds[base];
+  if (!what) return null;
+  const c = plainInks, [x, y, turn, size] = ({ axe: [128, 176, 42, 0.84], bow: [132, 164, 40, 0.78], staff: [128, 166, 42, 0.76] } as const)[what];
+  return picture(300, 300, held(what, c, x, y, turn, { size, reach: 150, pull: [-34, 0] }));
+};
 const heroes = new Map<string, FigureArt>();
 function heroOf(kind: string): FigureArt | undefined {
   const [who = '', weapon] = kind.split('+'), s = species[who];
