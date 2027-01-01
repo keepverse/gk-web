@@ -19,7 +19,8 @@ function captain(foe: Foe, hero: HeroView): HTMLElement {
   const seal = (name: string) => { const s = hero.skills.find(x => x.name === name); return s ? h('i', { class: 'seal', style: `--at:${elementOf(s.tags).ink}`, title: `${s.name}. ${s.text}` }, svg(iconOf(s.id, s.tags)), h('span', { class: 'sr' }, s.name)) : h('span', null, name); };
   return h('div', { class: 'captain' }, ...told(foe, 'trait').map(f => { const [name, means] = halves(f.value); return h('p', null, h('b', null, name), means); }),
     ...told(foe, 'skills').map(f => h('p', { class: 'seals' }, h('b', null, f.name), ...f.value.split(', ').map(seal))),
-    ...foe.facts.filter(f => f.kind === 'nodes' || f.kind === null).map(f => h('p', { class: 'nodes', title: f.value }, h('b', null, f.name), f.value)));
+    h('p', { class: 'measure' }, ...foe.facts.filter(f => f.kind === null).map(f => h('span', null, `${f.name} `, h('b', null, f.value)))),
+    ...told(foe, 'nodes').map(f => h('p', { class: 'nodes', title: f.value }, h('b', null, f.name), f.value)));
 }
 
 /** The reward: what it is, what the captain does to you with it, what it would change on this hero now, what of it would sleep, and what it would replace. */

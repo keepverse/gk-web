@@ -12,6 +12,13 @@ export const uneasy = (s: StackView): boolean => s.control < (100 * (s.covered +
 /** "Might", "Might and Vigour". */
 export const both = (names: readonly string[], say: Say): string => (names.length > 1 ? say('legion.and', { a: names.slice(0, -1).join(', '), b: names.at(-1)! }) : names[0] ?? '');
 
+/** One line about those who will not do as told in the next fight, or null. Slight unrest is no news. */
+export function warning(legion: Pick<LegionView, 'stacks'>, say: Say): string | null {
+  const unled = legion.stacks.filter(s => s.short), leaving = legion.stacks.filter(s => s.leaves), names = (list: readonly StackView[]) => both(list.map(s => s.name), say);
+  if (!unled.length && !leaving.length) return null;
+  return [unled.length > 2 ? say('people.unruly', { n: unled.length }) : say('people.unrulyNames', { name: names(unled) }), leaving.length ? (leaving.length === unled.length ? say('people.theyMayLeave') : say('people.mayLeave', { name: leaving.length > 2 ? leaving.length : names(leaving) })) : ''].filter(Boolean).join(' ');
+}
+
 /** One in so many, as people say it: 1.3 is three in four. */
 export function often(oneIn: number): { n: number; of: number } {
   let best = { n: 1, of: Math.round(oneIn) }, miss = Infinity;

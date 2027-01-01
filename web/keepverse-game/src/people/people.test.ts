@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { LegionView, StackView } from '#port';
 import { shiftLines, shifts } from './difference.ts';
-import { lacking, often, uneasy } from './terms.ts';
+import { lacking, often, uneasy, warning } from './terms.ts';
 
 const say = ((key: string, v?: Record<string, unknown>) => `${key} ${v?.name ?? ''}`.trim()) as never;
 const stack = (id: string, bodies: number, led: number, control: number, more: Partial<StackView> = {}): StackView => ({ id, kind: `species.${id}`, name: id, text: '', bodies, tier: 1, asks: [{ id: 'might', name: 'Might', amount: 10 }], covered: 0, led, short: bodies - led, control, astray: null, wild: false, late: false, leaves: 0, facts: [], ...more });
@@ -16,6 +16,11 @@ test('having nobody to lead one and being troubled by others are two reasons', (
   expect([alone, troubled, both].map(uneasy)).toEqual([false, true, true]);
   expect(lacking(alone, legion([alone], 95)).map(a => a.name)).toEqual(['Might']);
   expect(lacking(troubled, legion([troubled], 95))).toEqual([]);
+});
+
+test('before a fight only a real lack is told, not slight unrest', () => {
+  expect(warning(legion([stack('a', 10, 10, 94), stack('b', 10, 10, 94)]), say)).toBeNull();
+  expect(warning(legion([stack('a', 10, 4, 38, { leaves: 24 }), stack('b', 10, 8, 76)]), say)).toBe('people.unrulyNames legion.and people.mayLeave a');
 });
 
 test('only what differs is told, and what touches many alike is told once', () => {
