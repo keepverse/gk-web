@@ -92,7 +92,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the slip: what would change, or where a number comes from
   const sum = (n: NumberView): HTMLElement => {
     const rank = { flat: 0, increased: 1, more: 2, tag: 3, trigger: 3, action: 3 }, gifts = [...n.gifts].sort((a, b) => rank[a.op] - rank[b.op]);
-    return h('div', { class: 'sum' }, h('ol', null, ...gifts.map((g, i) => h('li', { class: `gift ${g.op}`, style: `--i:${i}` }, giver(g), h('span', null, h('b', null, g.source), g.text)))), gifts.length ? null : h('p', null, say('hero.unsourced')), h('div', { class: 'total' }, h('b', null, n.value)));
+    return h('div', { class: 'sum' }, h('ol', null, ...gifts.map((g, i) => h('li', { class: `gift ${g.op}`, style: `--i:${i}` }, giver(g), h('span', null, h('b', null, g.source), g.text))), h('li', { class: 'total', style: `--i:${gifts.length}` }, h('b', null, n.value))), gifts.length ? null : h('p', null, say('hero.unsourced')));
   };
   const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn'); };
   const told = (changes: readonly ChangeView[]) => {
