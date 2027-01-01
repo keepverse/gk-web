@@ -228,5 +228,5 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     setPace();
     settle();
   }
-});
+}, 'land');
 export default mount;

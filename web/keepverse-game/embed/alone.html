@@ -3,16 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Keepverse: title alone</title>
+    <title>Keepverse: one screen alone</title>
     <style>html, body { margin: 0; height: 100% } #here { height: 100% }</style>
   </head>
   <body>
-    <!-- No shell, no framework: this page mounts one screen. See alone.ts. -->
+    <!-- No shell, no framework: this page mounts the one screen its address names. See alone.ts. -->
     <div id="here"></div>
-    <script type="module">
-      import { mount } from '#screens/title';
-      import { alone } from './alone.ts';
-      alone(mount);
-    </script>
+    <script type="module" src="./alone.ts"></script>
   </body>
 </html>
