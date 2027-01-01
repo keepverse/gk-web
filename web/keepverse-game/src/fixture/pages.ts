@@ -1,11 +1,13 @@
-import type { CampView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, NumberView, TitleView } from '#port';
+import type { CampView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, TitleView } from '#port';
 import creatures from './compendium.json';
+import band from './legion.json';
 import recorded from './recorded.json';
 
 /** Pages of a real game, recorded by `tools/record.py`, so that every screen is drawn with true content. */
 const pages = recorded as unknown as { title: TitleView; creation: CreationView; camp: CampView; contracts: ContractView[]; drop: DropView; hero: HeroView };
 export const { creation, camp, contracts, drop, hero } = pages;
 export const compendium = creatures as unknown as CompendiumView;
+export const legion = band as unknown as LegionView;
 
 const own = pages.title.saves[0]!;
 export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true, lost: 1 };

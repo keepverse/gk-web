@@ -13,7 +13,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troop, () => null)]);
+  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
   if (signal.aborted) return;
   const items = view.items.map(i => i.item);
 

@@ -117,8 +117,8 @@ export class Director {
       const a = this.#shown.get(e.actor), c = this.#c;
       if (!a) return;
       const order = this.#view.order, at = order.findIndex(t => t.actor === e.actor && t.state !== 'done');
-      const rest = [...order.slice(at + 1).filter(t => this.#shown.has(t.actor)), ...(order.length < 12 ? [...this.#shown.keys()].map(actor => ({ actor, round: 'next' as const, state: 'waiting' as const })) : [])];
-      this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active' }, ...rest] };
+      const rest = [...order.slice(at + 1).filter(t => this.#shown.has(t.actor)), ...(order.length < 12 ? [...this.#shown.keys()].map(actor => ({ actor, round: 'next' as const, state: 'waiting' as const, astray: false })) : [])];
+      this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active', astray: false }, ...rest] };
       c.hud.turn(this.#view.order, this.#view.round);
       c.overlay.point(e.actor, []);
       if (a.side === 'warband') { c.audio.play('turn'); this.#swing = 0; c.stage.look(); return; }
