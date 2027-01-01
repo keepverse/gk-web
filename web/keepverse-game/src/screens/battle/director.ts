@@ -191,6 +191,9 @@ export class Director {
       const c = this.#c, { clock } = c.stage, art = skillArtOf(e.skill, e.tags), el = elementArtOf(e.tags), ink = elementOf(e.tags);
       const from = this.#spot(e.actor), to = place(e.at, FLOOR), target = this.#at(e.at), struck = [...new Set([e.at, ...e.area].map(h => this.#at(h)).filter((t): t is string => !!t && t !== e.actor))];
       this.#blow = { art, tags: e.tags, from, by: e.actor, source: e.source, last: null }; this.#named = null;
+      // The player knows what he chose himself. What the other side does is named, unless it is the blow everyone has.
+      const word = this.#shown.get(e.actor)?.side === 'enemy' && !e.tags.includes('Strike') ? c.name(e.skill) : null;
+      if (word) c.overlay.caption(e.actor, word);
       // What was marked comes true: the ground lets go of it, and the run itself is a move.
       this.#marks = this.#marks.filter(m => m.actor !== e.actor); c.ground.doom(this.#marks);
       if (art.form === 'rush') { this.#focus(from, place(e.area.at(-1) ?? e.at, FLOOR), 0.62); await c.figures.face(e.actor, to.x - from.x || 1); await c.figures.pose(e.actor, 'ready', 170); return; }

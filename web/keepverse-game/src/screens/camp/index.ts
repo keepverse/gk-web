@@ -12,7 +12,7 @@ interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree')]);
+  const [camp, contracts, hero, tree, compendium] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null)]);
   if (signal.aborted) return;
 
   // A narrow screen steps back, so that the whole camp stays in view.
@@ -21,7 +21,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree });
+  await land.load({ camp, contracts, hero, tree, compendium });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -51,9 +51,11 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       sheet({ seed: text.length, corner: 7, className: 'way-name' }, h('b', null, text), news ? h('em', null, news) : null));
     return { name, place, button };
   };
+  const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
   const exits = [
     exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
+    ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
   // The hero is a second way to the same page, for the pointer only.
   const self = exits[1]!.button; self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren();

@@ -2,9 +2,9 @@
  "hero": {
   "name": "Maren Vale",
   "species": "species.korrin",
-  "level": 7,
-  "xp": 26,
-  "xpToNext": 550,
+  "level": 5,
+  "xp": 288,
+  "xpToNext": 400,
   "points": 2,
   "nodes": 1,
   "worn": {
@@ -17,11 +17,11 @@
     "fabled": null
    },
    "Charm": {
-    "base": "base.drum",
+    "base": "base.lens",
     "fabled": null
    }
   },
-  "save": "1c14edddb9244b709801df4b54967146"
+  "save": "4703d14662b94a16b332dac67cb960cd"
  },
  "creatures": [
   {
@@ -62,7 +62,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1.9",
+     "value": "1.6",
      "kind": null
     },
     {
@@ -77,7 +77,7 @@
     },
     {
      "name": "Strike",
-     "value": "19 at range 1",
+     "value": "16 at range 1",
      "kind": null
     }
    ],
@@ -86,55 +86,23 @@
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
      "text": "Breaks when its owner dies against stone or a body. Fire does it no harm.",
-     "have": 7
+     "have": 6
     },
     {
      "id": "good.boar-hide",
      "name": "Bramble Hide",
      "text": "The hedge has grown into it. Nothing is left of it when fire kills its owner.",
-     "have": 7
+     "have": 6
     }
    ],
    "herds": [
     {
      "id": "herd-5",
      "strength": "Safe",
-     "level": 6,
-     "bodies": 8,
+     "level": 4,
+     "bodies": 5,
      "met": 0,
-     "full": 8,
-     "grounds": [
-      "ground.brush",
-      "ground.stone",
-      "ground.water"
-     ],
-     "opening": {
-      "id": "opening.dug-in",
-      "name": "Dug In",
-      "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
-     },
-     "words": {
-      "ground.brush": {
-       "name": "Brush",
-       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-      },
-      "ground.stone": {
-       "name": "Stone",
-       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-      },
-      "ground.water": {
-       "name": "Water",
-       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
-      }
-     }
-    },
-    {
-     "id": "herd-2",
-     "strength": "Even",
-     "level": 3,
-     "bodies": 8,
-     "met": 0,
-     "full": 8,
+     "full": 5,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -161,12 +129,12 @@
      }
     },
     {
-     "id": "herd-3",
-     "strength": "Bold",
-     "level": 4,
-     "bodies": 12,
+     "id": "herd-2",
+     "strength": "Even",
+     "level": 3,
+     "bodies": 7,
      "met": 0,
-     "full": 12,
+     "full": 7,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -176,6 +144,38 @@
       "id": "opening.dug-in",
       "name": "Dug In",
       "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
+     },
+     "words": {
+      "ground.brush": {
+       "name": "Brush",
+       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+      },
+      "ground.stone": {
+       "name": "Stone",
+       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+      },
+      "ground.water": {
+       "name": "Water",
+       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
+      }
+     }
+    },
+    {
+     "id": "herd-3",
+     "strength": "Bold",
+     "level": 4,
+     "bodies": 14,
+     "met": 0,
+     "full": 14,
+     "grounds": [
+      "ground.brush",
+      "ground.stone",
+      "ground.water"
+     ],
+     "opening": {
+      "id": "opening.head-on",
+      "name": "Head On",
+      "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
      },
      "words": {
       "ground.brush": {
@@ -202,7 +202,7 @@
       "name": "Tusk Ram",
       "slot": "Charm",
       "rarity": "wrought",
-      "level": 7,
+      "level": 5,
       "gifts": [
        {
         "from": "base.tusk-ram",
@@ -220,37 +220,51 @@
        "good": "good.boar-tusk",
        "name": "Boar Tusk",
        "needs": 6,
-       "have": 7
+       "have": 6
       }
      ],
      "ready": true,
      "owned": null,
      "changes": [
       {
-       "name": "Troops: Bodies",
-       "before": "4",
-       "after": "3",
+       "name": "Strike damage",
+       "before": "23.9",
+       "after": "21.3",
        "better": false,
-       "of": "species.swordsman"
+       "of": "skill.strike"
       },
       {
-       "name": "Troops: Health",
-       "before": "280",
-       "after": "210",
+       "name": "Strike: damage for each hex a wall or body cuts short",
+       "before": "12.5",
+       "after": "11.2",
        "better": false,
-       "of": "species.swordsman"
+       "of": "skill.strike"
       },
       {
-       "name": "Troops: Strike damage",
-       "before": "62.1",
-       "after": "49.7",
+       "name": "Heave: damage for each hex a wall or body cuts short",
+       "before": "12.5",
+       "after": "11.2",
        "better": false,
-       "of": "species.swordsman"
+       "of": "skill.heave"
+      },
+      {
+       "name": "Shoulder Charge damage",
+       "before": "13.1",
+       "after": "11.7",
+       "better": false,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+       "before": "12.5",
+       "after": "11.2",
+       "better": false,
+       "of": "skill.shoulder-charge"
       },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "43.9",
+       "after": "40.5",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -278,7 +292,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "13",
+       "after": "11.2",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -306,12 +320,12 @@
       "name": "Bramble Coat",
       "slot": "Armour",
       "rarity": "wrought",
-      "level": 7,
+      "level": 5,
       "gifts": [
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "+5.7 armour",
+        "text": "+4.8 armour",
         "op": "flat",
         "tags": [],
         "needs": []
@@ -332,7 +346,7 @@
        "good": "good.boar-hide",
        "name": "Bramble Hide",
        "needs": 6,
-       "have": 7
+       "have": 6
       }
      ],
      "ready": true,
@@ -341,7 +355,7 @@
       {
        "name": "Armour",
        "before": "2",
-       "after": "5.7",
+       "after": "4.8",
        "better": true,
        "of": null
       },
@@ -369,10 +383,10 @@
   "fell": 3,
   "escaped": 0,
   "lost": 0,
-  "dodged": 0,
+  "dodged": 2,
   "walled": 0,
   "notable": [
-   "won-5"
+   "won-6"
   ],
   "parts": {
    "good.boar-hide": 3,

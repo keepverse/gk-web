@@ -24,6 +24,7 @@ export class Overlay implements OverlayLayer {
   #hintSize = { w: 0, h: 0 };
   /** Which of the places around somebody the hint lies in. */
   #hintAt = 0;
+  #top = 64;
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>) { this.#stage = stage; this.#spots = spots; this.#page.append(this.#hint); holder.append(this.#page); }
 
@@ -37,6 +38,7 @@ export class Overlay implements OverlayLayer {
       this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses });
     }
   }
+  under(height: number): void { this.#top = height; }
   open(): void { this.#page.classList.add('open'); }
   close(): void { this.#page.classList.remove('open'); }
 
@@ -109,7 +111,7 @@ export class Overlay implements OverlayLayer {
     const tilt = (this.#dice() - 0.5) * 12;
     void this.#stage.clock.tween(this.#stage.clock.lasting(900), k => {
       const p = this.#stage.project(from), pop = k < 0.15 ? 0.4 + (k / 0.15) * 0.85 : 1.25 - Math.min(1, (k - 0.15) * 8) * 0.25, out = ease.out(Math.min(1, k * 2.2));
-      word.style.transform = `translate(${p.x + spot.dx * out}px, ${Math.max(high, p.y + spot.dy * out)}px) translate(-50%,-50%) rotate(${tilt}deg) scale(${pop})`;
+      word.style.transform = `translate(${p.x + spot.dx * out}px, ${Math.max(this.#top + high / 2, p.y + spot.dy * out)}px) translate(-50%,-50%) rotate(${tilt}deg) scale(${pop})`;
       word.style.opacity = String(k < 0.75 ? 1 : (1 - k) * 4);
     }, ease.linear).then(() => { word.remove(); this.#flying.delete(spot); });
   }
@@ -133,7 +135,7 @@ export class Overlay implements OverlayLayer {
       t.root.style.transform = `translate(${foot.x.toFixed(1)}px, ${foot.y.toFixed(1)}px) translate(-50%, -100%)`;
       t.size ??= { w: t.head.offsetWidth, h: t.head.offsetHeight };
       const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
-      heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });
+      heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(this.#top, head.y - t.size.h), w: t.size.w, h: t.size.h, t });
       labels.push({ x: foot.x, y: foot.y - wide * 0.45, w: wide * 0.66, h: wide * 0.45 });
       people.push({ x: foot.x, y: head.y, w: wide * 0.8, h: foot.y - head.y });
       if (this.#beside === id) beside = { x: foot.x, y: foot.y, wide, top: head.y };

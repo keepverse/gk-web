@@ -30,6 +30,9 @@ export class Framing implements Layer {
   /** `room` says which part of the picture is free, and which corners of it are taken by something that lies over the board. */
   constructor(stage: Stage, spots: ReadonlyMap<string, Spot>, room: () => { window: Window; taken: readonly Window[] }) { this.#stage = stage; this.#spots = spots; this.#room = room; }
 
+  /** The whole board, as it lies there before anybody matters more than the rest. */
+  all(hexes: readonly Hex[]): void { this.#stage.rest({ ...this.#look(hexes.flatMap(at => { const p = place(at); return corners.map(([x, z]) => new Vector3(p.x + x, 0.1, p.z + z)); }), []), swing: 0 }); }
+
   /** From now on these hexes matter too. The first call starts the framing. */
   show(hexes: readonly Hex[]): void { this.#on = true; this.#also = hexes; }
 

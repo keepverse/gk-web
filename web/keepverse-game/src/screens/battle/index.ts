@@ -40,8 +40,6 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const figures: FigureLayer = on('figures') ? stage.add(new Cast(stage, spots, sparks, theme)) : absent<FigureLayer>();
   const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots)) : absent<OverlayLayer>();
   const tooltip: TooltipLayer = on('tooltip') ? stage.add(new Tooltip(root, stage, spots, say)) : absent<TooltipLayer>();
-  // What lies over the board: the plaque and the line of turns above, the hand below, a card and the buttons in the corners.
-  const framing = stage.add(new Framing(stage, spots, () => ({ window: { left: 0.03, right: 0.97, top: 0.115, bottom: 0.86 }, taken: [{ left: 0, right: 0.265, top: 0.7, bottom: 1 }, { left: 0.87, right: 1, top: 0.69, bottom: 1 }] })));
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => { if (!skipping) sound.play(cue, strength); } } : absent<AudioLayer>();
 
   // ---- time: the player sets the pace of the fight and may skip what is being shown.
@@ -58,6 +56,14 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
+  // What lies over the board: the line of turns above, the hand below, a card and the buttons in the corners. All of it grows with the letters.
+  const ruler = h('i', { style: 'position:absolute;height:var(--rem)' });
+  root.append(ruler);
+  const framing = stage.add(new Framing(stage, spots, () => {
+    const rem = ruler.getBoundingClientRect().height, wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight);
+    overlay.under(rem * 5.1);
+    return { window: { left: 0.03, right: 0.97, top: (rem * 5.6) / high, bottom: 1 - (rem * 7.1) / high }, taken: [{ left: 0, right: (rem * 23.5) / wide, top: 1 - (rem * 15) / high, bottom: 1 }, { left: 1 - (rem * 11.6) / wide, right: 1, top: 1 - (rem * 15.4) / high, bottom: 1 }] };
+  }));
 
   // ---- the player's choice
   let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
@@ -228,6 +234,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   // ---- the page opens
   hud.show(view); hud.choose(null, null, false, []); hud.pace(pace, false); ground.doom(view.marks);
+  framing.all(view.tiles.map(t => t.at));
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 900);
