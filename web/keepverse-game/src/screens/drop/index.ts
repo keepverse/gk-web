@@ -45,7 +45,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const rank = h('b', null, ''), badge = h('div', { class: 'rank' }, h('i', null), h('i', null), rank), bar = h('b', null), gained = h('span', null, say('drop.xp', { n: view.xp }));
   const spend = h('p', null, [hero.hero.points ? say(hero.hero.points === 1 ? 'drop.point' : 'drop.points', { n: hero.hero.points }) : '', hero.hero.nodes ? say(hero.hero.nodes === 1 ? 'drop.node' : 'drop.nodes', { n: hero.hero.nodes }) : ''].filter(Boolean).join(', '));
   const growth = h('div', { class: 'growth', role: 'status' }, badge, h('div', { class: 'xp' }, bar, gained), spend);
-  const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')));
+  const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')), view.cost ? h('p', { class: 'cost' }, view.cost) : null);
   root.append(h('div', { class: 'veil' }), title, growth, finds);
 
   // ---- the stage

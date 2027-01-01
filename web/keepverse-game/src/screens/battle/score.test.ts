@@ -22,7 +22,7 @@ test('something that happens on the way splits the walk, in order', () => {
 });
 
 test('a skill swings once; an answer gets a swing of its own', () => {
-  const acted: BattleEvent = { beat: 1, source: 's', type: 'Acted', actor: 'a', skill: 's', tags: [], at: at(2, 0), area: [] };
+  const acted: BattleEvent = { beat: 1, source: 's', type: 'Acted', actor: 'a', skill: 's', tags: [], at: at(2, 0), area: [], target: null };
   const cues = score([acted, hit(2, 'a', 'b', 's'), hit(2, 'a', 'c', 's'), hit(3, 'b', 'a', 'riposte')], places);
   expect(cues.map(c => c.map(x => x.type))).toEqual([['Acted'], ['Hit', 'Hit'], ['Swing'], ['Hit']]);
   expect(cues[2]).toMatchObject([{ actor: 'b', target: 'a', source: 'riposte' }]);

@@ -3,12 +3,12 @@
 .overlay { z-index: calc(var(--z-hud) - 1); }
 .slips { z-index: var(--z-tooltip); }
 
-/* As wide as its hex, as `--hex` tells, whatever the camera does: so labels on different hexes never meet. */
-.tag { --hex: 90px; --u: clamp(11.5px, calc(var(--hex) * .148), 23px); position: absolute; left: 0; top: 0; width: calc(var(--hex) * .7); display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 2px 1px rgba(20,10,20,.6)); }
+/* Narrower than its hex, as `--hex` tells, whatever the camera does: so labels on different hexes never meet. */
+.tag { --hex: 90px; --u: clamp(10.5px, calc(var(--hex) * .142), 24px); position: absolute; left: 0; top: 0; width: calc(var(--hex) * .6); display: grid; justify-items: center; gap: 1px; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 2px 1px rgba(20,10,20,.6)); }
 .head { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .25s; z-index: 900; }
 .overlay.open .tag, .overlay.open .head { opacity: 1; }
 .tag.leaving, .head.leaving { opacity: 0 !important; }
-.tag-strip { width: 100%; display: flex; align-items: stretch; height: calc(var(--u) * 1.32); background: var(--ink); padding: 2px; }
+.tag-strip { width: 100%; box-sizing: border-box; display: flex; align-items: stretch; height: calc(var(--u) * 1.32); background: var(--ink); padding: 2px; }
 .tag-count { display: grid; place-items: center; min-width: 1.5em; font: 800 var(--u)/1 var(--type-text); font-style: normal; color: var(--ink); background: var(--paper-light); }
 .tag-track { position: relative; flex: 1; background: #3a344f; overflow: hidden; }
 .tag-bar, .tag-loss { position: absolute; inset: 0 auto 0 0; }
@@ -16,11 +16,11 @@
 .tag-loss { background: #fff2cf; transition: width .5s ease .35s; }
 .tag-number { position: absolute; inset: 0; display: grid; place-items: center; font: 800 calc(var(--u) * 1.08)/1 var(--type-text); color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .tag.warded .tag-strip { background: var(--gold); } .tag.active .tag-strip { background: var(--gold-light); box-shadow: 0 0 0 2px var(--ink); } .tag.aimed .tag-strip { background: #fff; box-shadow: 0 0 0 2px var(--enemy); }
-.tag-badges { position: absolute; left: 50%; translate: -50% 0; bottom: calc(100% - var(--u) * .2); display: flex; } .tag-badges .badge { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); margin-left: -2px; } .tag-badges .badge em { font-size: calc(var(--u) * .78); }
+.tag-over { display: flex; align-items: center; justify-content: center; gap: 3px; } .tag-badges { display: flex; } .tag-badges .badge { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); margin-left: -2px; } .tag-badges .badge em { font-size: calc(var(--u) * .74); }
 .badge { position: relative; display: inline-grid; place-items: center; width: calc(var(--rem) * 1.4); height: calc(var(--rem) * 1.4); border-radius: 50%; background: var(--ink-here); color: #fff; border: 2px solid var(--paper-light); --cut: var(--ink-here); }
 .badge svg { width: 68%; height: 68%; }
 .badge em { position: absolute; right: -5px; bottom: -6px; font: 800 calc(var(--rem) * .78)/1 var(--type-text); background: var(--ink); color: #fff; padding: 1px 4px; border-radius: 8px; }
-.tag-plan { display: none; align-items: center; gap: .12em; padding: 0 .2em; margin-left: 2px; background: var(--enemy); color: #fff; font: 800 var(--u)/1 var(--type-text); --cut: var(--enemy); } .tag:has(.tag-plan.on) { width: calc(var(--hex) * .9); }
+.tag-plan { display: none; align-items: center; gap: .15em; padding: .1em .4em; background: var(--enemy-deep); color: #fff; font: 800 var(--u)/1 var(--type-text); --cut: var(--enemy-deep); }
 .tag-plan.on { display: flex; } .tag-plan svg { width: .95em; height: .95em; } .tag-plan.walk, .tag-plan.guess { background: var(--ink-soft); --cut: var(--ink-soft); } .tag-plan.kind { background: var(--good); --cut: var(--good); }
 .pointer { display: none; width: calc(var(--rem) * 1.8); height: calc(var(--rem) * 1.35); filter: drop-shadow(0 2px 0 var(--ink)); background: linear-gradient(var(--gold-light), var(--gold)); clip-path: polygon(0 0, 50% 28%, 100% 0, 50% 100%); animation: bob .8s ease-in-out infinite alternate; }
 .head.active .pointer { display: block; } .head.aimed .pointer { display: block; background: linear-gradient(#ff8fa6, var(--enemy)); }
@@ -38,7 +38,6 @@
 
 .hint { position: absolute; left: 0; top: 0; width: max-content; max-width: calc(var(--rem) * 19); padding: .5em 1.1em .65em; font-weight: 800; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .25s; z-index: 940; filter: drop-shadow(0 2px 0 var(--gold-deep)) drop-shadow(0 7px 9px rgba(10,6,20,.5)); }
 .hint.on { opacity: 1; } .hint i { position: absolute; inset: 0; background: var(--grain), var(--paper-light); } .hint span { position: relative; }
-.hint[data-at=end] { left: auto; top: auto; right: calc(var(--rem) * 1.4); bottom: calc(var(--rem) * 8.4); transform: none !important; }
 
 .slip { position: absolute; left: 0; top: 0; filter: drop-shadow(0 2px 0 var(--paper-dark)) drop-shadow(0 8px 10px rgba(10,6,20,.5)); animation: slip .16s ease-out; }
 .slip > i { position: absolute; inset: 0; background: var(--grain), var(--paper-light); }

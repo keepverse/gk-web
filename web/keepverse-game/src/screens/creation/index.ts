@@ -108,7 +108,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     return b;
   });
   // Every text lies in the same place and only one can be seen, so the page never grows or shrinks.
-  const gifts = view.species.map(s => h('p', null, s.gift)), words = view.stacks.map(s => h('p', null, h('b', null), ` ${s.text}`)), troopNumbers = h('div', { class: 'troop-numbers' });
+  const gifts = view.species.map(s => h('p', null, s.gift, ...s.skills.map(k => h('span', { class: 'born' }, svg(iconOf(k.id)), h('b', null, k.name), ` ${k.text}`)))), words = view.stacks.map(s => h('p', null, h('b', null), ` ${s.text}`)), troopNumbers = h('div', { class: 'troop-numbers' });
   const told = (kind: ContentId) => words.forEach((w, i) => w.classList.toggle('told', view.stacks[i]!.kind === kind));
   const plinth = paper('plinth', 21, h('div', { class: 'gift' }, ...gifts),
     h('div', { class: 'troop' }, h('div', { class: 'mates', role: 'radiogroup', 'aria-label': say('creation.stack'), onkeydown: group('Left Right', () => mates) }, ...mates), h('div', { class: 'troop-on' }, h('div', { class: 'words' }, ...words), troopNumbers)));

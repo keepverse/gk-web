@@ -3,7 +3,7 @@ import {
   Raycaster, Scene, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Object3D,
 } from 'three';
 import { Clock, Spring, type Settings } from '#kit';
-import { framing, type Framed } from './framing.ts';
+import { distance } from './fit.ts';
 import { sheetTime } from './paper.ts';
 
 /** A part of the picture that can be swapped or left out on its own. */
@@ -61,6 +61,8 @@ export class Stage {
   #span = 0;
   #rest: View;
   #view: Record<keyof View, Spring>;
+  /** True while it looks at something other than where it rests. */
+  #away = false;
   #lean = { x: new Spring(0, 40, 12), y: new Spring(0, 40, 12) };
   #kick = { x: new Spring(0, 420, 17), y: new Spring(0, 420, 17), roll: new Spring(0, 300, 15) };
   #targets: { main: WebGLRenderTarget; a: WebGLRenderTarget; b: WebGLRenderTarget; glowA: WebGLRenderTarget; glowB: WebGLRenderTarget };
@@ -196,19 +198,20 @@ export class Stage {
     this.#aim(0);
   }
 
+  /** Where the camera rests from now on. It eases there, unless it is looking at something: then it rests there next. */
+  rest(view: Partial<View>): void {
+    const away = this.#away;
+    this.#rest = { ...this.#rest, ...view };
+    if (!away) this.#go(this.#rest);
+  }
+
   /** Moves the camera towards a part of the page; no argument returns to the whole page. */
   look(view: Partial<View> = {}): void {
-    for (const key of Object.keys(this.#view) as (keyof View)[]) this.#view[key].target = this.#calm ? this.#rest[key] : (view[key] ?? this.#rest[key]);
+    this.#away = !this.#calm && Object.keys(view).length > 0;
+    this.#go(this.#away ? { ...this.#rest, ...view } : this.#rest);
   }
 
-  /** Rests where all of this can be seen, as large as it can be; `least` is how near the eye may come. */
-  frame(what: Framed, least: number): void {
-    const wide = Math.max(1, 1.62 / this.camera.aspect), { away, z } = framing(what, { pitch: this.#rest.pitch, tan: Math.tan((this.camera.fov * Math.PI) / 360), least: 30.5 * least * wide, y: this.#rest.y });
-    this.rest({ near: away / (30.5 * wide), z });
-  }
-
-  /** Another view to rest in, for a page that was laid out anew. It is no motion, so calm scenes follow it too. */
-  rest(view: Partial<View>): void { Object.assign(this.#rest, view); this.look(view); }
+  #go(view: View): void { for (const key of Object.keys(this.#view) as (keyof View)[]) this.#view[key].target = view[key]; }
 
   /** The pointer, -1 to 1, shifts the viewpoint a little so that depth is felt. */
   lean(x: number, y: number): void { if (!this.#calm) { this.#lean.x.target = x; this.#lean.y.target = y; } }
@@ -223,7 +226,7 @@ export class Stage {
     const v = this.#view, k = this.#kick;
     for (const s of [...Object.values(v), this.#lean.x, this.#lean.y, k.x, k.y, k.roll]) s.step(dt);
     const wide = Math.max(1, 1.62 / this.camera.aspect);
-    const away = 30.5 * v.near.value * wide, pitch = v.pitch.value - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
+    const away = distance(v.near.value, this.camera.aspect), pitch = v.pitch.value - this.#lean.y.value * 0.035, swing = v.swing.value + this.#lean.x.value * 0.07;
     const target = new Vector3(v.x.value, v.y.value, v.z.value);
     this.camera.position.set(target.x + Math.sin(swing) * Math.cos(pitch) * away, target.y + Math.sin(pitch) * away, target.z + Math.cos(swing) * Math.cos(pitch) * away);
     this.camera.lookAt(target);
@@ -270,10 +273,13 @@ export class Stage {
   }
 
   /** Where a pointer touches the page at height `y`. */
-  pick(clientX: number, clientY: number, y = 0): Vector3 | null {
+  pick(clientX: number, clientY: number, y = 0): Vector3 | null { return this.ray(clientX, clientY).ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -y), new Vector3()); }
+
+  /** The line of sight through a pointer, for asking what stands there. */
+  ray(clientX: number, clientY: number): Raycaster {
     const box = this.canvas.getBoundingClientRect(), ray = new Raycaster();
     ray.setFromCamera(new Vector2(((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2), this.camera);
-    return ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -y), new Vector3());
+    return ray;
   }
 
   get cost(): { calls: number; triangles: number } { return { calls: this.#renderer.info.render.calls, triangles: this.#renderer.info.render.triangles }; }
