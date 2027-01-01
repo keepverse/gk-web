@@ -217,7 +217,7 @@ export class Camp extends Tome {
     const { height: tall } = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1, hero);
     this.#band = await Promise.all(kinds.map((kind, i) => { const [x, z, turn] = spots[i]!; return body(kind, x, z, turn, -1, 1.06, i * 3.1 + 2); }));
     // Pressing those who stand there leads to the legion. Somebody is always there to press, even if it is an empty place.
-    this.things.set('legion', { at: new Vector3(4.05, 0, 3.05), wide: 4.5, tall: 2.5, warm: on => this.#band.forEach(p => p.sheet('glow', on ? 0.2 : 0)), hop: () => this.#band.forEach((p, i) => void this.#stage.clock.wait(i * 50).then(() => p.pose({ lean: 7, head: -5 }, 170)).then(() => p.pose({}, 420, ease.back))) });
+    this.things.set('legion', { at: new Vector3(kinds.length ? 4.05 : 3.1, 0, 3.05), wide: kinds.length ? 4.5 : 2.4, tall: 2.5, warm: on => this.#band.forEach(p => p.sheet('glow', on ? 0.2 : 0)), hop: () => this.#band.forEach((p, i) => void this.#stage.clock.wait(i * 50).then(() => p.pose({ lean: 7, head: -5 }, 170)).then(() => p.pose({}, 420, ease.back))) });
     // The band speaks from between the board and the tree; a hero alone speaks for himself.
     if (kinds.length) this.voice.set(3, 2.3, 2); else this.voice.set(-2.3, tall + (points ? 1 : 0), 2.55);
     const lead = this.#folk[0]!;

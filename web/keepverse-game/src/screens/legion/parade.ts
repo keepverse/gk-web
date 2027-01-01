@@ -29,8 +29,8 @@ export const everything = (): Vector3[] => [...LINE.flatMap((_, i) => { const p 
 /** How many figures stand for so many bodies. The label counts; the eye only has to see few or many. */
 const crowd = (bodies: number): number => Math.min(MOST, bodies <= 5 ? bodies : bodies < 12 ? 6 : bodies < 25 ? 7 : 8);
 
-interface Body { puppet: Puppet; at: Vector3; to: Vector3; up: Spring; kind: string; /** Turned away: nobody leads it. */ away: boolean; facing: number; seed: number; /** It folds into the page when it gets there. */ leaving: boolean }
-interface Squad { id: string; kind: string; place: number; bodies: Body[]; cutout: Cutout; size: number; middle: number; lift: Spring; warm: number }
+interface Body { puppet: Puppet; at: Vector3; to: Vector3; up: Spring; kind: string; /** Turned away: nobody leads it. */ away: boolean; /** Troubled by those nobody leads: it looks around now and then. */ restless: boolean; facing: number; seed: number; /** It folds into the page when it gets there. */ leaving: boolean }
+interface Squad { id: string; kind: string; place: number; bodies: Body[]; cutout: Cutout; size: number; middle: number; lift: Spring; warm: number; uneasy: number }
 
 /** The legion on its ground: bodies of every stack, the hero behind them, and a rein to each who must be led. */
 export class Parade extends Tome {
@@ -79,7 +79,7 @@ export class Parade extends Tome {
 
   async #squadOf(s: StackView): Promise<Squad> {
     const art = figureOf(s.kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10 }), e = extent(cutout);
-    return { id: s.id, kind: s.kind, place: 0, bodies: [], cutout, size: Math.min(art.size * 0.94, ranks[Math.min(MOST, crowd(s.bodies))]!.wide * 1.06 / (e.right - e.left), 1.95 / e.top), middle: (e.left + e.right) / 2, lift: new Spring(0, 140, 15), warm: 0 };
+    return { id: s.id, kind: s.kind, place: 0, bodies: [], cutout, size: Math.min(art.size * 0.94, ranks[Math.min(MOST, crowd(s.bodies))]!.wide * 1.06 / (e.right - e.left), 1.95 / e.top), middle: (e.left + e.right) / 2, lift: new Spring(0, 140, 15), warm: 0, uneasy: 0 };
   }
 
   /** The bodies go where the legion says they stand now: from stack to stack, off to camp, or in from it. */
@@ -112,7 +112,7 @@ export class Parade extends Tome {
     puppet.stand(0); this.#folk.add(puppet.root);
     const at = from.clone().add(new Vector3((chance(seed + 1)() - 0.5) * 0.7, 0, (chance(seed + 5)() - 0.5) * 0.5)), up = new Spring(0, 105, 11.5);
     if (this.#open) up.target = 1;
-    return { puppet, at, to: at.clone(), up, kind: squad.kind, away: false, facing: 1, seed, leaving: false };
+    return { puppet, at, to: at.clone(), up, kind: squad.kind, away: false, restless: false, facing: 1, seed, leaving: false };
   }
 
   /** Who turns away and which rein is slack, in the legion as it is or as it would be. */
@@ -121,6 +121,7 @@ export class Parade extends Tome {
       const squad = this.#squads.get(s.id);
       if (!squad) continue;
       // At least one shows it, and at least one still follows when somebody is led.
+      squad.uneasy = s.control < 100 && !s.short ? Math.min(1, (100 - s.control) / 12) : 0; for (const b of squad.bodies) b.restless = squad.uneasy > 0;
       const n = squad.bodies.length, unled = s.short ? Math.max(1, Math.min(n - (s.short < s.bodies && n > 1 ? 1 : 0), Math.round((s.short / s.bodies) * n))) : 0;
       squad.bodies.forEach((b, i) => { const away = i >= n - unled; if (away !== b.away) { b.away = away; void b.puppet.pose(away ? { lean: 6, head: 13, arm: 8, tail: -6 } : {}, 320, ease.back); } });
     }
@@ -158,7 +159,7 @@ export class Parade extends Tome {
   #walk(b: Body, dt: number, now: number, to: { x: number; z: number }, lift: number, glow: number): void {
     const dx = to.x - b.at.x, dz = to.z - b.at.z, far = Math.hypot(dx, dz), calm = this.#stage.clock.calm, pace = Math.min(far, dt * (3.4 + far * 2.2));
     if (calm || far < 0.01) { b.at.x = to.x; b.at.z = to.z; } else { b.at.x += (dx / far) * pace; b.at.z += (dz / far) * pace; }
-    const going = !calm && far > 0.14, want = going && Math.abs(dx) > 0.05 ? Math.sign(dx) : b.away && !lift ? -1 : 1;
+    const going = !calm && far > 0.14, want = going && Math.abs(dx) > 0.05 ? Math.sign(dx) : (b.away && !lift) || (b.restless && !calm && (now * 0.22 + b.seed * 0.37) % 1 < 0.09) ? -1 : 1;
     if (want !== b.facing) { b.facing = want; void b.puppet.face(want); }
     if (calm) b.up.value = b.up.target;
     b.puppet.stand(Math.max(0, b.up.step(dt)));
@@ -174,7 +175,7 @@ export class Parade extends Tome {
       const strength = Math.max(0, c.strength.step(dt)), held = Math.max(0, Math.min(1.02, c.held.step(dt)));
       if (!squad || (strength < 0.02 && !c.strength.target)) { this.#cords.delete(key); continue; }
       const lead = squad.bodies[0]?.at ?? spotOf(squad.place);
-      tied.push({ from: fist, to: new Vector3(lead.x - 0.1, FLOOR + 0.78 + Math.max(0, squad.lift.value) * 0.34, lead.z + 0.12), held: Math.min(1, held), colour: c.colour, strength: this.#open ? strength : 0, beside: c.beside, lit: squad.warm });
+      tied.push({ from: fist, to: new Vector3(lead.x - 0.1, FLOOR + 0.78 + Math.max(0, squad.lift.value) * 0.34, lead.z + 0.12), held: Math.min(1, held), colour: c.colour, strength: this.#open ? strength : 0, beside: c.beside, lit: squad.warm, unrest: calm ? 0 : squad.uneasy });
     }
     this.#reins.set(tied);
   }

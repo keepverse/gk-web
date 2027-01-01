@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial, Vector
 import type { Layer } from './stage.ts';
 
 /** One strand from a hand to someone who is led. `held` is how firmly: 1 is taut, 0 lies on the ground and ends before it gets there. */
-export interface Strand { from: Vector3; to: Vector3; held: number; colour: string; /** 0 to 1, for one that comes or goes. */ strength: number; /** Beside the others that go the same way. */ beside: number; /** Lit, when this one is looked at. */ lit: number }
+export interface Strand { from: Vector3; to: Vector3; held: number; colour: string; /** 0 to 1, for one that comes or goes. */ strength: number; /** Beside the others that go the same way. */ beside: number; /** Lit, when this one is looked at. */ lit: number; /** How much it trembles though it is held, 0 to 1. */ unrest: number }
 
 const SEGMENTS = 26, MOST = 32;
 /** Cords that hang, tauten and lie on the page, in one draw call. */
@@ -34,7 +34,7 @@ export class Reins implements Layer {
         const t = k * end;
         out.lerpVectors(s.from, s.to, t);
         // A taut one is nearly straight and trembles; a loose one hangs until it lies, and what lies there winds.
-        out.y -= (0.07 + loose * 2.6) * long * 0.25 * 4 * t * (1 - t * 0.72) * (loose > 0.02 ? 1 : 1 - t) + s.held * Math.sin(now * 9 + n + k * 7) * 0.008;
+        out.y -= (0.07 + loose * 2.6) * long * 0.25 * 4 * t * (1 - t * 0.72) * (loose > 0.02 ? 1 : 1 - t) + s.held * Math.sin(now * 9 + n + k * 7) * 0.008 + s.unrest * Math.sin(now * 23 + k * 19 + n) * Math.sin(now * 1.9 + n * 2) * 0.05 * Math.sin(Math.PI * t);
         const low = this.#floor + 0.03 + n * 0.0012, lies = Math.min(1, Math.max(0, low + 0.5 - out.y) * 1.6) * loose;
         out.y = Math.max(low, out.y);
         const free = lies * Math.min(1, t * 4) * (s.held > 0.1 ? Math.min(1, (1 - t) * 4) : 1);

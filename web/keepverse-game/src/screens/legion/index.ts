@@ -155,10 +155,14 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   field.append(...along.map(at => spots[at]!));
   const look = (at: number) => { if (hand?.drag) return; if (hand) { const o = meant({ on: 'place', at }); consider(o); return; } lit = view.stacks[at]?.id ?? null; if (lit) sound.play('hover'); reflect(); };
 
+  /** Percent of obedience from which on slight unrest is not told as a number. */
+  const QUIET = 90;
   const percent = (n: number) => `${Math.round(n)}%`;
   const plate = (s: StackView, at: number, shift: Shift | undefined) => {
-    const next = shift?.control?.[1] ?? s.control, moves = !!shift?.control, unruly = next < 100 || s.control < 100, calm = !s.short && !shift?.stack.short;
-    return h('span', { class: `tag${unruly ? (calm ? ' uneasy' : ' unruly') : ''}`, style: `--of:${inkOf(s)}` }, h('b', { class: 'nth' }, at + 1), h('strong', null, s.bodies),
+    const next = shift?.control?.[1] ?? s.control, calm = !s.short && !shift?.stack.short, lit = chosen?.on === 'stack' && chosen.id === s.id, moves = !!shift?.control && (!calm || Math.min(next, s.control) < QUIET),
+      // One who is only troubled by others murmurs: no number until it weighs, or until it is asked.
+      unruly = !calm || moves || (next < 100 && (next < QUIET || lit)), murmurs = !unruly && next < 100;
+    return h('span', { class: `tag${murmurs ? ' murmurs' : ''}${unruly ? (calm ? ' uneasy' : ' unruly') : ''}`, style: `--of:${inkOf(s)}` }, h('b', { class: 'nth' }, at + 1), h('strong', null, s.bodies),
       unruly ? h('span', { class: `will${moves ? next > s.control ? ' better' : ' worse' : ''}` }, calm ? '' : svg(iconOf('mark.rein')), ...(moves ? [calm ? '' : h('s', null, percent(s.control)), h('i', { class: 'way' }), h('span', null, percent(next))] : [h('span', null, percent(next))])) : null);
   };
   const drawField = () => {
@@ -198,7 +202,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const hold = h('button', { type: 'button', class: `deed main${hand ? ' held' : ''}`, onclick: () => (hand ? letGo() : take(s.id, many.value, false)) }, svg(iconOf('mark.rein')), h('span', null, say(hand ? 'legion.letGo' : 'legion.hand')));
     return [
       h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), ` ${s.name}`), h('p', { class: 'asks' }, ...asks)),
-      ...(s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy')),
+      ...(s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy'), h('span', null, say('legion.obeys', { n: percent(s.control) }))),
         h('p', null, ...(s.short ? [here ? say(out.length > 1 ? 'legion.outs' : 'legion.out', { what: both(out.map(a => a.name), say) }) : say('legion.noLeader', { max: view.free.max }), s.tier >= view.freeBelow ? ` ${say('legion.always')}` : '', uneasy(s) ? ` ${say('legion.uneasyToo')}` : ''] : [say('legion.uneasyWhy')])), h('ul', { class: 'follows' }, ...follows(s, say)))] : []),
       many.root,
       h('div', { class: 'deeds' }, hold,
