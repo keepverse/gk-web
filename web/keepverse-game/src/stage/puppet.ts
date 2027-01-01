@@ -9,7 +9,7 @@ const back = new Matrix4();
 
 /** Degrees per part, plus `lean` for the upper body and `reach` to slide forward. */
 export type Joints = Readonly<Record<string, number>>;
-export interface PuppetStyle { size: number; hover: number; sway: Joints; seed: number; /** 1 looks right, -1 left. */ facing: 1 | -1 }
+export interface PuppetStyle { size: number; hover: number; sway: Joints; seed: number; /** 1 looks right, -1 left. */ facing: 1 | -1; /** How far it leans back, in radians, to meet a camera that looks down. */ lean?: number; /** Where its middle is, right of the drawing's middle; it is set over the root. */ middle?: number }
 
 interface Joined { geometry: BufferGeometry; map: Texture; parts: { name: string; pin: readonly [number, number]; z: number; below: boolean }[] }
 const joined = new WeakMap<Cutout, Joined>();
@@ -94,7 +94,7 @@ export class Puppet {
   get facing(): number { return this.#facing; }
 
   /** 0 lies in the page, 1 stands. Figures lean back a little to meet the eye. */
-  stand(k: number): void { this.#rising = k; this.#leaf.rotation.x = -Math.PI / 2 + (Math.PI / 2 - 0.2) * k; this.root.visible = k > 0.01; }
+  stand(k: number): void { this.#rising = k; this.#leaf.rotation.x = -Math.PI / 2 + (Math.PI / 2 - (this.#style.lean ?? 0.2)) * k; this.root.visible = k > 0.01; }
 
   /** Sets one state of the paper on the whole figure. */
   sheet(name: Exclude<keyof PaperState, 'tint' | 'hue'>, value: number): void { this.#material.paper[name].value = value; }
@@ -107,7 +107,7 @@ export class Puppet {
     const t = now * 1.7 + this.#style.seed * 2.3, calm = this.#clock.calm ? 0.25 : 1, { hover, sway } = this.#style;
     this.#bend(MathUtils.degToRad((this.#pose.lean ?? 0) + (sway.lean ?? 0) * Math.sin(t * 0.9) * calm), Math.sin(t * 1.3) * 0.012 * calm, now);
     this.#turn.position.y = (hover + (hover > 0 ? Math.sin(now * 2.3 + this.#style.seed) * 0.09 * calm : 0)) * Math.min(1, this.#rising);
-    this.#turn.position.x = (this.#pose.reach ?? 0) * 1.7 * this.#facing;
+    this.#turn.position.x = ((this.#pose.reach ?? 0) * 1.7 - (this.#style.middle ?? 0) * this.#style.size) * this.#facing;
   }
 
   /** Moves the joints to a pose. Parts the pose does not name return to rest. */

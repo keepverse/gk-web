@@ -92,6 +92,13 @@ function card(canvas: HTMLCanvasElement, left: number, top: number, width: numbe
   return { geometry, map: paint(canvas, paper) };
 }
 
+/** The room a figure takes in its drawing, in world units at size 1: from its middle line to both sides, and up. */
+export function extent(cutout: Cutout): { left: number; right: number; top: number } {
+  const e = { left: Infinity, right: -Infinity, top: 0 };
+  for (const { geometry } of cutout.cards) { geometry.computeBoundingBox(); const { min, max } = geometry.boundingBox!; e.left = Math.min(e.left, min.x); e.right = Math.max(e.right, max.x); e.top = Math.max(e.top, max.y); }
+  return e;
+}
+
 /** A canvas as a colour texture. `under` fills clear pixels so that edges never show a dark fringe. */
 export function paint(canvas: HTMLCanvasElement, under?: string): CanvasTexture {
   if (under) {

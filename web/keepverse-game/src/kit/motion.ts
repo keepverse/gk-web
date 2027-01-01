@@ -19,6 +19,8 @@ export class Clock {
   now = 0;
   /** 1 is normal speed. */
   rate = 1;
+  /** Extra speed for a part that would take too long. Words that must be read use `lasting` to keep their time. */
+  hurry = 1;
   #stop = 0;
   #running = new Set<Running>();
   #always = new Set<(dt: number, now: number) => void>();
@@ -34,6 +36,9 @@ export class Clock {
   }
 
   wait(ms: number): Promise<void> { return this.tween(ms, () => {}, ease.linear); }
+
+  /** A length that is not shortened by `hurry`. */
+  lasting(ms: number): number { return ms * this.hurry; }
 
   /** Called on every frame until the returned function is called. */
   every(step: (dt: number, now: number) => void): () => void {
@@ -52,7 +57,7 @@ export class Clock {
       ms -= held;
       if (ms <= 0) return;
     }
-    ms *= this.rate;
+    ms *= this.rate * this.hurry;
     this.now += ms;
     for (const t of [...this.#running]) {
       const k = Math.min(1, (this.now - t.at) / t.ms);

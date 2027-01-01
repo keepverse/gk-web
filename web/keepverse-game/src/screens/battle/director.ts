@@ -3,9 +3,9 @@ import { chance, ease, elementOf, isCue, motion, type Theme } from '#kit';
 import type { ActorView, BattleStep, BattleView, Hex, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
-import { blockers, bodyOf, standing } from './body.ts';
+import { bodyOf, standing } from './body.ts';
 import type { AudioLayer, FigureLayer, GroundLayer, HudLayer, OverlayLayer, Spot } from './layers.ts';
-import { score, type Cue, type Walk } from './score.ts';
+import { lengthOfAll, score, type Cue, type Walk } from './score.ts';
 
 export interface Stagehands {
   stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme;
@@ -17,7 +17,9 @@ type Shown = Omit<ActorView, 'statuses'> & { statuses: StatusView[] };
 interface Blow { art: SkillArt; tags: readonly string[]; from: Vector3; by: string; source: string; last: Vector3 | null }
 
 const FLOOR = 0.12;
-export const spotOf = (a: ActorView): Spot => { const p = place(a.at), art = figureOf(bodyOf(a)); return { x: p.x, y: FLOOR, z: p.z, tall: art.size * (a.rank === 'elite' ? 1.25 : 1) * (art.hover ? 2.42 : 2.42) + art.hover, facing: a.side === 'enemy' ? -1 : 1 }; };
+/** The longest the player should wait for all enemies together, in milliseconds. */
+const ENEMIES = 2500;
+export const spotOf = (a: ActorView): Spot => { const p = place(a.at), art = figureOf(bodyOf(a)); return { x: p.x, y: FLOOR, z: p.z, tall: 1.8 + art.hover * 0.6, facing: a.side === 'enemy' ? -1 : 1 }; };
 
 /** Plays what the port says happened, beat by beat. It adds weight and timing, never facts. */
 export class Director {
@@ -44,11 +46,22 @@ export class Director {
     this.#next = step.view; this.#said.clear();
     const places = new Map([...this.#shown.values()].map(a => [a.id, a.at]));
     this.#view = { ...step.view, order: this.#view.order, round: this.#view.round };
-    for (const together of score(step.events, places)) await Promise.all(together.map((e, i) => this.#one(e, i)));
+    const cues = score(step.events, places), { clock } = this.#c.stage;
+    for (const [n, together] of cues.entries()) {
+      const turn = together[0]?.type === 'Turn' ? this.#shown.get(together[0].actor) : undefined;
+      if (turn?.side === 'warband') clock.hurry = 1;
+      // Everything the enemies do until the player's next turn fits into a few seconds, however many they are.
+      if (turn?.side === 'enemy' && clock.hurry === 1) {
+        const end = cues.findIndex((c, k) => k > n && c[0]?.type === 'Turn' && this.#shown.get(c[0].actor)?.side === 'warband');
+        clock.hurry = Math.min(3.2, Math.max(1, (lengthOfAll(cues.slice(n, end < 0 ? undefined : end)) + 450) / ENEMIES));
+      }
+      await Promise.all(together.map((e, i) => this.#one(e, i)));
+    }
     await Promise.all(this.#settling.splice(0));
+    clock.hurry = 1;
     this.#learn(step.view);
     for (const a of this.#shown.values()) { const p = place(a.at), s = this.#c.spots.get(a.id); if (s) Object.assign(s, { x: p.x, y: FLOOR, z: p.z }); this.#label(a.id); }
-    this.#c.figures.warm([], new Map());
+    this.#c.figures.warm([]);
     if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
   }
 
@@ -64,7 +77,7 @@ export class Director {
   #focus(a: Vector3, b: Vector3, near: number): void {
     const dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
     this.#swing = flat > 0.5 && Math.abs(dx) < Math.abs(dz) * 1.4 ? 0.4 * Math.sign(-dz * (dx || 1)) : 0;
-    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing });
+    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing, pitch: 0.74 });
   }
 
   /** Steps aside before a blow by hand, so that the one who is struck stays in sight. Returns the way back. */
@@ -206,7 +219,7 @@ export class Director {
       c.overlay.float(e.actor, String(e.amount), e.tags.includes('Fire') ? 'fire' : e.tags.includes('Frost') ? 'frost' : e.tags.includes('Storm') ? 'storm' : 'iron', Math.min(1.6, 0.9 + e.amount / 70), this.#why(e.by ? e.boosts : [e.source]));
       if (i === 0) {
         c.audio.play('hit', Math.min(1.2, 0.55 + weight * 0.5));
-        if (!this.#hurried) { c.stage.kick(away.x, away.z * 0.5, weight * (deadly ? 1.5 : 1)); c.stage.clock.hitStop(deadly ? motion.heavyStop : motion.hitStop * weight); }
+        if (!this.#hurried) { c.stage.kick(away.x, away.z * 0.5, weight * (deadly ? 1.5 : 1)); c.stage.clock.hitStop((deadly ? motion.heavyStop : motion.hitStop * weight) / c.stage.clock.hurry ** 2); }
       }
       if (this.#settling.length < 9) this.#settling.push(c.stage.clock.wait(motion.linger));
       await c.stage.clock.wait(150);
@@ -222,7 +235,7 @@ export class Director {
       c.vfx.dust(into.clone().setY(FLOOR), 8, 1.4);
       c.overlay.float(e.actor, String(e.amount), 'iron', 1.25);
       c.audio.play('stone');
-      if (!this.#hurried) { c.stage.kick(away.x, 0.6, 1.9); c.stage.clock.hitStop(motion.heavyStop); }
+      if (!this.#hurried) { c.stage.kick(away.x, 0.6, 1.9); c.stage.clock.hitStop(motion.heavyStop / c.stage.clock.hurry ** 2); }
       this.#settling.push(c.stage.clock.wait(motion.linger));
       await c.stage.clock.wait(210);
     },
@@ -325,7 +338,7 @@ export class Director {
     },
   };
 
-  #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); this.#c.figures.warm([], new Map(blockers(this.#c.spots, targets, this.#swing).filter(id => id !== by).map(id => [id, 0.56]))); }
+  #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); }
 
   async #once(key: string, play: () => unknown): Promise<void> { if (this.#said.has(key)) return; this.#said.add(key); await play(); }
 

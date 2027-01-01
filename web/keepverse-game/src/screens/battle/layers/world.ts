@@ -1,7 +1,7 @@
 import { pictureOf, placeOf } from '#art';
 import { chance } from '#kit';
 import type { BattleView } from '#port';
-import { compass, falls, Tome, Weather, type Stage } from '#stage';
+import { falls, Tome, Weather, type Stage } from '#stage';
 import type { WorldLayer } from '../layers.ts';
 
 /** The book, and the land, hour and weather of this contract standing behind the field. The margins tell who is met here. */
@@ -28,37 +28,41 @@ export class World extends Tome implements WorldLayer {
   async #margins(): Promise<void> {
     const v = this.#view, kinds = new Map(v.actors.filter(a => a.side === 'enemy').map(a => [a.kind, a]));
     const beasts = await Promise.all([...kinds.values()].slice(0, 4).map(async a => { const image = new Image(); image.src = pictureOf(a.kind, 'enemy'); await image.decode(); return { a, image }; }));
-    const ink = '#4a3550', red = '#9c2b45', gold = '#b98a33', column = 372;
+    const ink = '#4a3550', red = '#9c2b45', gold = '#b98a33';
     this.write((c, side, box) => {
-      const x = side < 0 ? box.x + 8 : box.x + box.w - column - 8;
-      let y = box.y + 20;
-      const words = (text: string, font: string, colour: string, line: number, indent = 0, rows = 0) => {
-        c.font = font; c.fillStyle = colour; c.textAlign = 'left'; c.textBaseline = 'top';
+      // The lines follow the edge of the board, as type does around a picture: wide far from its corner, narrow beside it.
+      // Nearer to the reader less of the book is in sight, so the outer side comes in as well.
+      const begin = box.y + box.h * 0.225, outer = (y: number) => { const inset = 6 + Math.max(0, y - begin) * 0.13; return side < 0 ? box.x + inset : box.x + box.w - inset; }, board = (y: number) => (9.95 - Math.abs(-10.4 + y / 79.6) * 0.577) * 81.3, edge = (y: number) => (side < 0 ? 1024 - board(y) : board(y));
+      const line = (y: number) => { const a = side < 0 ? outer(y) : edge(y), b = side < 0 ? edge(y) : outer(y); return { x: a, room: Math.min(430, b - a), right: b }; };
+      // The trees at the far end of the book stand on the first lines, so the writing begins below them.
+      let y = begin;
+      const words = (text: string, font: string, colour: string, high: number, indent = 0, rows = 0) => {
+        c.font = font; c.fillStyle = colour; c.textBaseline = 'top'; c.textAlign = side < 0 ? 'left' : 'right';
         let row = '', n = 0;
-        const put = (last: boolean) => { const shift = n < rows ? indent : 0, parts = row.split(' '), gaps = parts.length - 1, room = column - shift - c.measureText(row).width; c.wordSpacing = !last && gaps > 0 && room < 90 ? `${room / gaps}px` : '0px'; c.fillText(row, x + shift, y); c.wordSpacing = '0px'; y += line; n++; row = ''; };
-        for (const word of text.split(' ')) { const next = row ? `${row} ${word}` : word; if (c.measureText(next).width > column - (n < rows ? indent : 0)) put(false); row = row ? `${row} ${word}` : word; }
-        put(true);
+        const room = () => Math.min(line(y).room, line(y + high).room) - (n < rows ? indent : 0);
+        const put = () => { const l = line(y); c.fillText(row, side < 0 ? l.x + (n < rows ? indent : 0) : l.right, y); y += high; n++; row = ''; };
+        for (const word of text.split(' ')) { if (row && c.measureText(`${row} ${word}`).width > room()) put(); row = row ? `${row} ${word}` : word; }
+        put();
       };
-      const rule = (at: number) => { c.strokeStyle = gold; c.lineWidth = 3; c.beginPath(); c.moveTo(x, at); c.bezierCurveTo(x + 90, at - 12, x + column / 2 - 30, at + 12, x + column / 2, at); c.bezierCurveTo(x + column / 2 + 30, at - 12, x + column - 90, at + 12, x + column, at); c.stroke(); c.fillStyle = red; c.beginPath(); c.arc(x + column / 2, at, 8, 0, 7); c.fill(); };
+      const rule = () => { const { x, room, right } = line(y), from = side < 0 ? x : right - Math.min(room, 300), to = side < 0 ? x + Math.min(room, 300) : right, half = (from + to) / 2; c.strokeStyle = gold; c.lineWidth = 3; c.beginPath(); c.moveTo(from, y); c.quadraticCurveTo((from + half) / 2, y - 9, half, y); c.quadraticCurveTo((half + to) / 2, y + 9, to, y); c.stroke(); c.fillStyle = red; c.beginPath(); c.arc(half, y, 7, 0, 7); c.fill(); y += 24; };
+      const last = box.y + box.h * (side < 0 ? 0.56 : 0.66);
       if (side < 0) {
-        const first = v.title[0] ?? 'K';
-        c.fillStyle = red; c.fillRect(x, y, 148, 148); c.strokeStyle = '#e0aa45'; c.lineWidth = 6; c.strokeRect(x + 9, y + 9, 130, 130);
-        c.fillStyle = '#f8e7bd'; c.font = '700 138px "Grenze Gotisch"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(first, x + 74, y + 80);
-        y += 12; words(v.title.slice(1), '700 52px "Grenze Gotisch"', ink, 54, 162, 3); y = Math.max(y + 24, box.y + 200);
-        rule(y); y += 34;
-        for (const t of v.twists) { words(t.name, '700 44px "Grenze Gotisch"', red, 46); words(t.text, '500 31px "Alegreya Sans"', ink, 36); y += 22; }
-        compass(c, x + 168, box.y + box.h * 0.56, 168);
-        y = box.y + box.h * 0.72;
-        for (const a of v.actors.filter(a => a.side === 'warband')) { words(a.name, '700 44px "Grenze Gotisch"', ink, 46); const long = a.facts.filter(f => f.value.length > 24)[0]; if (long) words(long.value, '500 31px "Alegreya Sans"', ink, 36); y += 20; }
-      } else {
-        for (const { a, image } of beasts) {
-          const tall = Math.min(260, (box.h - 60) / beasts.length - 130);
-          c.save(); c.globalAlpha = 0.72; c.globalCompositeOperation = 'multiply'; c.filter = 'sepia(.7) saturate(.75)'; c.drawImage(image, x + column / 2 - tall / 2, y, tall, tall); c.restore();
-          y += tall + 4;
-          words(a.name, '700 46px "Grenze Gotisch"', red, 48);
-          for (const f of a.facts.filter(f => f.value.length > 24).slice(0, 1)) words(f.value, '500 31px "Alegreya Sans"', ink, 36);
-          y += 14; rule(y); y += 26;
-        }
+        const x = outer(y);
+        c.fillStyle = red; c.fillRect(x, y, 132, 132); c.strokeStyle = '#e0aa45'; c.lineWidth = 6; c.strokeRect(x + 8, y + 8, 116, 116);
+        c.fillStyle = '#f8e7bd'; c.font = '700 124px "Grenze Gotisch"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(v.title[0] ?? 'K', x + 66, y + 71);
+        const top = y; y += 6; words(v.title.slice(1), '700 50px "Grenze Gotisch"', ink, 50, 146, 3); y = Math.max(y + 16, top + 158);
+        rule();
+        for (const t of [v.opening, ...v.twists]) { if (y > last) break; words(t.name, '700 42px "Grenze Gotisch"', red, 43); words(t.text, '500 29px "Alegreya Sans"', ink, 33); y += 18; }
+      } else for (const { a, image } of beasts) {
+        const tall = Math.min(190, line(y).room * 0.8);
+        // Nobody is begun whose name would run under the board.
+        c.font = '700 42px "Grenze Gotisch"';
+        if (y + tall > last || c.measureText(a.name).width > Math.min(line(y + tall).room, line(y + tall + 43).room)) break;
+        c.save(); c.globalAlpha = 0.72; c.globalCompositeOperation = 'multiply'; c.filter = 'sepia(.7) saturate(.75)'; c.drawImage(image, outer(y) - tall, y, tall, tall); c.restore();
+        y += tall + 2;
+        words(a.name, '700 42px "Grenze Gotisch"', red, 43);
+        for (const f of a.facts.filter(f => f.value.length > 24).slice(0, 1)) words(f.value, '500 28px "Alegreya Sans"', ink, 32);
+        y += 12; rule();
       }
     });
   }

@@ -1,5 +1,5 @@
 import type { Hex } from '#port';
-import { Vector3 } from 'three';
+import { Shape, ShapeGeometry, Vector2, Vector3, type BufferGeometry } from 'three';
 
 const ROOT3 = Math.sqrt(3);
 
@@ -16,3 +16,11 @@ export function hexAt(x: number, z: number): Hex {
 }
 
 export const onPage = (h: Hex, radius: number): boolean => Math.max(Math.abs(h.q), Math.abs(h.r), Math.abs(h.q + h.r)) <= radius;
+
+/** A hexagon ring or plate, lying flat. */
+export function hexShape(outer: number, inner = 0): BufferGeometry {
+  const ring = (r: number) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); });
+  const s = new Shape(ring(outer));
+  if (inner) s.holes.push(new Shape(ring(inner).reverse()));
+  return new ShapeGeometry(s).rotateX(-Math.PI / 2);
+}

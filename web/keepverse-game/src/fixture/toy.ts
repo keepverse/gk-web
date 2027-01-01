@@ -285,12 +285,12 @@ const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Im
 
 export class ToyBattle {
   #state: State;
-  #opening: BattleView['opening'] = null;
+  #before: BattleView['before'] = null;
   constructor() {
     this.#state = opening();
     const from = this.view(), run = new Run(this.#state);
     run.settle();
-    if (run.log.length) this.#opening = { from, events: run.log };
+    if (run.log.length) this.#before = { from, events: run.log };
   }
 
   view(state = this.#state): BattleView {
@@ -298,9 +298,9 @@ export class ToyBattle {
     const has = who?.rank === 'hero' ? Object.keys(skills) : ['skill.strike'];
     const turns = (ids: readonly string[], round: 'now' | 'next') => ids.filter(id => state.actors.some(a => a.id === id)).map(id => ({ actor: id, round, state: round === 'next' ? 'waiting' as const : id === who?.id ? 'active' as const : state.queue.indexOf(id) < state.turn ? 'done' as const : 'waiting' as const }));
     return {
-      title: 'The Toll at Crow Ford', twists: [], marks: [], opening: this.#opening, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
+      title: 'The Toll at Crow Ford', twists: [], marks: [], before: this.#before, opening: { id: 'opening.meeting', name: 'They wait', text: 'Nobody has moved yet.' }, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts, weapon: a.rank === 'hero' ? 'base.hook-axe' : null })),
+      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts, weapon: a.rank === 'hero' ? 'base.hook-axe' : null, worn: a.rank === 'hero' ? { Weapon: { base: 'base.hook-axe', fabled: null }, Armour: null, Charm: null } : null })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {
@@ -349,7 +349,7 @@ export class ToyBattle {
     const copy = structuredClone(this.#state), run = new Run(copy);
     run.do(command);
     run.settle();
-    this.#state = copy; this.#opening = null;
+    this.#state = copy; this.#before = null;
     return { events: run.log, view: this.view() };
   }
 }

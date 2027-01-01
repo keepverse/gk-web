@@ -18,8 +18,6 @@ export interface PaperState {
   burn: IUniform<number>;
   /** Light of its own, for fire and gold. */
   glow: IUniform<number>;
-  /** 0 to 1: printed thinner, in dots, so that what stands behind shows through. */
-  veil: IUniform<number>;
   /** Steady colour over the sheet, 0 to 1, towards `hue`. */
   dye: IUniform<number>;
   hue: IUniform<Color>;
@@ -55,7 +53,7 @@ function fibres(): Texture {
 }
 
 const common = /* glsl */`
-uniform float uBend, uBow, uTear, uSide, uFlash, uBurn, uGlow, uVeil, uDye, uNow; uniform vec3 uTint, uHue; uniform sampler2D uFibre;
+uniform float uBend, uBow, uTear, uSide, uFlash, uBurn, uGlow, uDye, uNow; uniform vec3 uTint, uHue; uniform sampler2D uFibre;
 varying vec3 vSheet; varying float vGlow;
 float rag(float y){ return sin(y*7.1+1.3)*.085 + sin(y*19.7)*.04 + sin(y*53.)*.016 + sin(y*131.)*.007; }
 float rough(vec2 p){ return sin(p.x*9.+sin(p.y*7.)*2.)*.5 + sin(p.x*23.-p.y*19.)*.3 + sin(p.y*41.+p.x*37.)*.2; }`;
@@ -83,21 +81,20 @@ export function paper(options: PaperOptions = {}): PaperMaterial {
   const material = new MeshStandardMaterial({ map: options.map ?? null, color: options.color ?? '#ffffff', roughness: options.rough ?? 0.93, metalness: options.metal ?? 0 }) as PaperMaterial;
   const state: PaperState = {
     bend: { value: 0 }, bow: { value: 0 }, tear: { value: 0 }, side: { value: 0 }, flash: { value: 0 }, tint: { value: new Color('#fff6dc') }, burn: { value: 0 }, glow: { value: 0 },
-    veil: { value: 0 }, dye: { value: 0 }, hue: { value: new Color('#ffffff') },
+    dye: { value: 0 }, hue: { value: new Color('#ffffff') },
   };
   material.paper = state;
   const tile = (options.tile ?? 1.6).toFixed(3);
   material.customProgramCacheKey = () => `paper${tile}${binding}`;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, {
-      uBend: state.bend, uBow: state.bow, uTear: state.tear, uSide: state.side, uFlash: state.flash, uTint: state.tint, uBurn: state.burn, uGlow: state.glow, uVeil: state.veil, uDye: state.dye, uHue: state.hue, uNow: time, uFibre: { value: fibres() },
+      uBend: state.bend, uBow: state.bow, uTear: state.tear, uSide: state.side, uFlash: state.flash, uTint: state.tint, uBurn: state.burn, uGlow: state.glow, uDye: state.dye, uHue: state.hue, uNow: time, uFibre: { value: fibres() },
       ...(options.joints ? { uJoint: options.joints } : {}),
     });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>${common}${extra(binding)}`).replace('#include <begin_vertex>', move(binding));
     if (binding === 'joined') shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = mat3(uJoint[int(aPart + .5)])*objectNormal;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>${common}`)
       .replace('#include <map_fragment>', /* glsl */`
-      if (uVeil > 0.) { vec2 dots = fract(mat2(.707,.707,-.707,.707)*gl_FragCoord.xy/4.5) - .5; if (length(dots) > .74 - uVeil*.56) discard; }
       #include <map_fragment>
       float fibreHere = texture2D(uFibre, vSheet.xy*${tile} + vSheet.z*.7).r;
       diffuseColor.rgb *= .9 + .2*fibreHere;

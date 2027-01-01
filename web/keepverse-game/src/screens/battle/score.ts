@@ -47,3 +47,23 @@ export function part<B extends { x: number; y: number; w: number; h: number }>(b
   }
   return placed;
 }
+
+/** About how long a cue takes at normal speed, in milliseconds. */
+function lengthOf(c: Cue): number {
+  switch (c.type) {
+    case 'Turn': return 170;
+    case 'Moved': return c.how === 'walk' ? 200 + (c.path.length - 1) * 165 : 300 + (c.path.length - 1) * 70;
+    case 'Swing': return c.tags.includes('Ranged') ? 520 : 260;
+    case 'Acted': return c.tags.includes('Ranged') ? 760 : 440;
+    case 'Hit': return 260;
+    case 'Impact': return 360;
+    case 'BodyFell': return 240;
+    case 'ActorFell': return 300;
+    case 'Arrived': return 900;
+    case 'Tick': case 'Healed': case 'Ward': return 270;
+    case 'Triggered': case 'Ground': return 190;
+    default: return 0;
+  }
+}
+/** The same for cues that follow one another; what shares a beat happens at once. */
+export const lengthOfAll = (cues: readonly (readonly Cue[])[]): number => cues.reduce((sum, together) => sum + Math.max(0, ...together.map(lengthOf)), 0);

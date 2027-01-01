@@ -59,14 +59,14 @@ export function placeOf(title: string, dice: (seed: number) => Dice): { mood: Pl
   const puffs = sky === 'clear' ? 2 : 4, puff = cloud(d);
   for (let i = 0; i < puffs; i++) add(puff, -9 + i * (18 / puffs) + d() * 3, -9.7 - d() * 0.8, 1 + d() * 0.6, { y: 4 + d() * 1.8, hang: true });
   const dark = f3, pale = lit(f3, 0.34), tree = [0, 1].map(() => pine(d, dark, pale)), white = [0, 1].map(() => birch(d, mood.name === 'day' ? '#d9a63a' : '#c98a3c', '#f3d98c')), dead = bare(d, '#3b3046', '#7d6d86'), reed = reeds(d, lit(f3, 0.12), '#7a4a2e');
-  const back: [number, number][] = [[-11.2, -8.6], [-9.7, -8.9], [-8.2, -8.5], [3.2, -8.7], [4.5, -8.3], [9, -8.6], [10.4, -8.2], [11.7, -8.6]], side: [number, number, number][] = [[-10.2, -6.6, 0.25], [-11.6, -4.6, 0.4], [10.9, -6.2, -0.25], [11.8, -3.9, -0.4], [-8.9, -7.5, 0.1], [9.3, -7.3, -0.1]];
+  const back: [number, number][] = [[-11.2, -8.6], [-9.7, -8.9], [-8.2, -8.5], [3.2, -8.7], [4.5, -8.3], [9, -8.6], [10.4, -8.2], [11.7, -8.6]], side: [number, number, number][] = [[-10.4, -7.3, 0.25], [-11.9, -6.1, 0.4], [11, -7, -0.25], [12, -5.8, -0.4], [-8.9, -7.8, 0.1], [9.3, -7.7, -0.1]];
   const grow = (i: number): string => (land === 'birches' ? white[i % 2]! : land === 'moor' ? (i % 3 ? dead : tree[0]!) : land === 'marsh' ? (i % 3 === 0 ? dead : reed) : land === 'village' ? (i % 2 ? white[0]! : tree[1]!) : tree[i % 2]!);
   const tall = land === 'marsh' ? 0.92 : land === 'moor' ? 0.9 : 1;
   back.forEach(([x, z], i) => add(grow(i), x + (d() - 0.5), z, (1.15 + d() * 0.4) * tall));
   side.forEach(([x, z, turn], i) => add(grow(i + 3), x, z, (1.2 + d() * 0.4) * tall, { turn }));
   const wall = lit(f1, 0.05), paleWall = lit(f1, 0.3), w = mood.window;
   if (land === 'village') { add(mill(wall, paleWall, w), -7, -9.35, 1.95, { turn: 0.06 }); add(cottage(lit('#7a3b3f', 0.06), '#e6cfa2', w), 0.2, -8.75, 1.15); add(cottage(lit('#5d4a7a', 0.05), '#d9c39a', w), 7.6, -8.9, 1.3); }
-  else if (land === 'marsh') { add(chapel(wall, paleWall, w), -6.6, -9.3, 1.7, { turn: 0.07 }); for (const [x, z] of [[-2.5, -8.6], [1, -8.7], [6.6, -8.5], [-10.4, 0.4], [11.2, 0.2]] as const) add(reed, x, z, 0.95 + d() * 0.3); }
+  else if (land === 'marsh') { add(chapel(wall, paleWall, w), -6.6, -9.3, 1.7, { turn: 0.07 }); for (const [x, z] of [[-2.5, -8.6], [1, -8.7], [6.6, -8.5], [-12.1, 0.4], [12.1, 0.2]] as const) add(reed, x, z, 0.95 + d() * 0.3); }
   else if (land === 'birches') { add(cottage('#5a4268', '#dcc69c', w), 6.8, -8.8, 1.15); add(standing('#5c6078', '#9aa0b4'), -5.8, -8.8, 0.95); }
   else if (land === 'moor') { add(standing('#5c6078', '#9aa0b4'), -4.8, -8.75, 1.35); add(keep(wall, paleWall, w), 7.2, -9.4, 1.6); }
   else if (land === 'quarry') { add(crane('#5b3a34', '#a9a7b6'), -6.4, -8.9, 1.6); add(crane('#4a3350', '#a9a7b6'), 7, -9.2, 1.25, { turn: 0.1 }); }

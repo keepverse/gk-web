@@ -3,7 +3,7 @@ import type { Cue } from '#kit';
 import type { Layer } from '#stage';
 
 /** Where an actor is right now. The director moves it; figures and tags only read it. */
-export interface Spot { x: number; y: number; z: number; /** Height of its tallest body, for things above its head. */ tall: number; facing: 1 | -1 }
+export interface Spot { x: number; y: number; z: number; /** Height of its tallest body, for things above its head. The figures set it when they are cut to size. */ tall: number; facing: 1 | -1 }
 
 /** One enemy's plan as marks on the page. */
 export interface Plan { actor: string; kind: ContentId; path: readonly Hex[]; target: Hex | null; /** False is drawn as a guess. */ sure: boolean }
@@ -48,13 +48,17 @@ export interface FigureLayer extends Layer {
   wear(actor: string, statuses: readonly StatusView[], ward: number): void;
   /** Folds into the page, runs `between`, and stands up again. */
   fold(actor: string, between: () => void): Promise<unknown>;
-  /** Light on those who are pointed at; those who stand in front of someone are printed thinner, by 0 to 1. */
-  warm(actors: readonly string[], veiled: ReadonlyMap<string, number>): void;
+  /** Light on those who are pointed at. */
+  warm(actors: readonly string[]): void;
 }
 export interface HudLayer extends Layer {
   show(view: BattleView): void;
   turn(order: readonly TurnView[], round: number): void;
-  choose(choices: Choices | null, chosen: ContentId | null, spent: boolean): void;
+  /** The hand of the one who chooses; null while others act, and then it is out of sight. `kept` names what was pressed
+   *  while something was still being shown, and will be done next. */
+  choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void;
+  /** Says why a skill cannot be used. */
+  refuse(skill: ContentId): void;
   inspect(actor: ActorView | null): void;
   end(result: 'won' | 'lost'): void;
   pace(speed: number, watching: boolean): void;
@@ -70,14 +74,16 @@ export interface OverlayLayer extends Layer {
   float(actor: string, text: string, tone: string, strength: number, why?: string): void;
   /** Names the reason something happens, over the one who causes it. */
   caption(actor: string, text: string, tone?: string): void;
+  /** Says how the fight begins. */
+  announce(name: string, text: string): void;
   leave(actor: string): void;
-  intents(list: readonly (IntentView & { face: string | null })[]): void;
+  intents(list: readonly IntentView[]): void;
   /** Who acts now and who is aimed at. */
   point(active: string | null, targets: readonly string[]): void;
   /** One short piece of advice beside a part of the scene. */
   hint(text: string | null, beside: string | null): void;
 }
-export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[]): void }
+export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null): void }
 export interface AudioLayer extends Layer { play(cue: Cue, strength?: number): void }
 
 /** A layer that was switched off: it accepts every call and does nothing. */

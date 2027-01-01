@@ -6,10 +6,11 @@ import { Vector3 } from 'three';
 import type { OverlayLayer, Spot } from '../layers.ts';
 import { part } from '../score.ts';
 
-interface Tag { root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; pips: HTMLElement; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number; hw: number; hh: number } | null; shift: number; lift: number }
+interface Tag { root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
 interface Flying { x: number; y: number; w: number; h: number }
 
-/** Paper labels pinned to actors, and the words that fly off a hit. No label ever covers another. */
+/** Paper labels and the words that fly off a hit. A label lies on the front edge of its own hex and is narrower than
+ *  it, and one actor stands on one hex: so no label can ever meet another. */
 export class Overlay implements OverlayLayer {
   readonly #page = h('div', { class: 'overlay' });
   readonly #stage: Stage;
@@ -24,12 +25,11 @@ export class Overlay implements OverlayLayer {
 
   enter(actors: readonly ActorView[]): void {
     for (const a of actors) {
-      const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), pips = h('span', { class: 'tag-pips' }), badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
-      const root = h('div', { class: `tag ${a.side} ${a.rank}` }, h('div', { class: 'tag-strip', style: `clip-path:${rim(a.id.length + a.at.q + 9)}` }, h('div', { class: 'tag-track' }, loss, bar), number), pips, badges);
-      const head = h('div', { class: `head ${a.side}` }, words, plan, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
-      this.#tags.set(a.id, { root, head, bar, loss, number, pips, badges, plan, words, size: null, shift: 0, lift: 0 });
+      const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), count = a.bodies.max > 1 ? h('em', { class: 'tag-count' }) : null, badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
+      const root = h('div', { class: `tag ${a.side} ${a.rank}` }, h('div', { class: 'tag-strip' }, count, h('div', { class: 'tag-track' }, loss, bar, number), plan), badges);
+      const head = h('div', { class: `head ${a.side}` }, words, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
+      this.#tags.set(a.id, { root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0 });
       this.#page.append(root, head);
-      if (a.bodies.max > 1) for (let i = 0; i < a.bodies.max; i++) pips.append(h('i', null));
       this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses });
     }
   }
@@ -42,17 +42,16 @@ export class Overlay implements OverlayLayer {
     t.bar.style.width = t.loss.style.width = `${Math.max(0, (now.hp / now.max) * 100)}%`;
     t.number.textContent = now.ward ? `${now.hp} +${now.ward}` : String(now.hp);
     t.root.classList.toggle('warded', now.ward > 0);
-    [...t.pips.children].forEach((p, i) => p.classList.toggle('gone', i >= now.bodies));
+    if (t.count) t.count.textContent = String(now.bodies);
     t.badges.replaceChildren(...now.statuses.map(s => { const b = h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id))); if (s.stacks > 1) b.append(h('em', null, s.stacks)); return b; }));
-    t.size = null;
   }
 
-  intents(list: readonly (IntentView & { face: string | null })[]): void {
+  intents(list: readonly IntentView[]): void {
     for (const [id, t] of this.#tags) {
       const plan = list.find(i => i.actor === id), strikes = plan?.skill && plan.target;
-      t.plan.replaceChildren(...(strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : '', plan.face ? h('img', { src: plan.face, alt: '' }) : ''] : plan?.path.length ? [svg(iconOf('mark.move'))] : []));
-      t.plan.className = `tag-plan${strikes ? ' on' : plan?.path.length ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
-      t.size = null;
+      // Whom it is aimed at is drawn on the page; here stands only what it will do.
+      t.plan.replaceChildren(...(strikes ? [svg(iconOf(plan.skill!)), plan.amount ? h('span', null, plan.amount) : ''] : plan ? [svg(iconOf(plan.path.length ? 'mark.move' : 'mark.hold'))] : []));
+      t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
     }
   }
 
@@ -71,12 +70,19 @@ export class Overlay implements OverlayLayer {
     if (!t) {
       const sign = h('div', { class: 'sign', role: 'status' }, h('i', { style: `clip-path:${rim(text.length, 'torn')}` }), h('span', null, text));
       this.#page.append(sign);
-      void this.#stage.clock.wait(1500).then(() => { sign.classList.add('leaving'); return this.#stage.clock.wait(300); }).then(() => sign.remove());
+      void this.#stage.clock.wait(this.#stage.clock.lasting(1400)).then(() => { sign.classList.add('leaving'); return this.#stage.clock.wait(300); }).then(() => sign.remove());
       return;
     }
     if ([...t.words.children].some(c => c.textContent === text)) return;
     t.words.append(word); t.size = null;
-    void this.#stage.clock.wait(1250).then(() => { word.remove(); t.size = null; });
+    void this.#stage.clock.wait(this.#stage.clock.lasting(1250)).then(() => { word.remove(); t.size = null; });
+  }
+
+  announce(name: string, text: string): void {
+    const sign = h('div', { class: 'sign big', role: 'status' }, h('i', { style: `clip-path:${rim(name.length + 3, 'torn')}` }), h('span', null, name, h('small', null, text)));
+    // It lies over the line of turns, not over the board: nobody has to wait for it to go.
+    this.#page.after(sign);
+    void this.#stage.clock.wait(2600).then(() => { sign.classList.add('leaving'); return this.#stage.clock.wait(400); }).then(() => sign.remove());
   }
 
   float(actor: string, text: string, tone: string, strength: number, why?: string): void {
@@ -91,7 +97,7 @@ export class Overlay implements OverlayLayer {
       .find(p => ![...this.#flying, ...said].some(f => Math.abs(f.x - p.x) < (f.w + w) / 2 && Math.abs(f.y - p.y) < (f.h + high) / 2)) ?? { x: base.x, y: base.y - 70 - high * 3, w, h: high, dx: 0, dy: -70 - high * 3 };
     this.#flying.add(spot);
     const tilt = (this.#dice() - 0.5) * 12;
-    void this.#stage.clock.tween(900, k => {
+    void this.#stage.clock.tween(this.#stage.clock.lasting(900), k => {
       const p = this.#stage.project(from), pop = k < 0.15 ? 0.4 + (k / 0.15) * 0.85 : 1.25 - Math.min(1, (k - 0.15) * 8) * 0.25, out = ease.out(Math.min(1, k * 2.2));
       word.style.transform = `translate(${p.x + spot.dx * out}px, ${Math.max(high, p.y + spot.dy * out)}px) translate(-50%,-50%) rotate(${tilt}deg) scale(${pop})`;
       word.style.opacity = String(k < 0.75 ? 1 : (1 - k) * 4);
@@ -105,22 +111,24 @@ export class Overlay implements OverlayLayer {
   }
 
   update(dt: number): void {
-    const s = this.#stage, width = s.canvas.clientWidth, feet: (Flying & { t: Tag })[] = [], heads: (Flying & { t: Tag })[] = [];
+    const s = this.#stage, width = s.canvas.clientWidth, heads: (Flying & { t: Tag })[] = [];
     for (const [id, t] of this.#tags) {
       const spot = this.#spots.get(id);
       if (!spot) continue;
-      t.size ??= { w: t.root.offsetWidth + t.badges.offsetWidth * 2, h: t.root.offsetHeight, hw: t.head.offsetWidth, hh: t.head.offsetHeight };
-      const foot = s.project(new Vector3(spot.x, 0.1, spot.z + 0.52)), head = s.project(new Vector3(spot.x, spot.tall + 0.34, spot.z));
-      feet.push({ x: foot.x, y: foot.y, w: t.size.w, h: t.size.h, t });
-      heads.push({ x: Math.max(t.size.hw / 2 + 4, Math.min(width - t.size.hw / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.hh, w: t.size.hw, h: t.size.hh, t });
-      if (this.#beside === id) this.#hint.style.transform = `translate(${Math.max(150, Math.min(width - 150, foot.x)).toFixed(1)}px, ${(foot.y + 46).toFixed(1)}px) translate(-50%, 0)`;
+      const foot = s.project(new Vector3(spot.x, 0.12, spot.z + 0.6)), wide = s.project(new Vector3(spot.x + 0.866, 0.12, spot.z + 0.5)).x - s.project(new Vector3(spot.x - 0.866, 0.12, spot.z + 0.5)).x;
+      if (Math.abs(wide - t.wide) > 0.6) { t.wide = wide; t.root.style.setProperty('--hex', `${wide.toFixed(1)}px`); }
+      t.root.style.transform = `translate(${foot.x.toFixed(1)}px, ${foot.y.toFixed(1)}px) translate(-50%, 0)`;
+      t.size ??= { w: t.head.offsetWidth, h: t.head.offsetHeight };
+      const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
+      heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });
+      if (this.#beside === id) this.#hint.style.transform = `translate(${Math.max(150, Math.min(width - 150, foot.x)).toFixed(1)}px, ${(foot.y + wide * 0.42).toFixed(1)}px) translate(-50%, 0)`;
     }
+    // Only words over the heads can be longer than a hex; they make room for one another.
     const follow = 1 - Math.exp(-Math.max(dt, 0.001) * 16);
-    for (const [boxes, way] of [[feet, 1], [heads, -1]] as const) for (const b of part(boxes, way)) {
-      const from = boxes.find(o => o.t === b.t)!, key = way > 0 ? 'shift' : 'lift', node = way > 0 ? b.t.root : b.t.head;
-      b.t[key] += (b.y - from.y - b.t[key]) * follow;
-      node.style.transform = `translate(${b.x.toFixed(1)}px, ${(from.y + b.t[key]).toFixed(1)}px) translate(-50%, 0)`;
-      if (way > 0) node.style.zIndex = String(Math.round(b.y));
+    for (const b of part(heads, -1)) {
+      const from = heads.find(o => o.t === b.t)!;
+      b.t.lift += (b.y - from.y - b.t.lift) * follow;
+      b.t.head.style.transform = `translate(${b.x.toFixed(1)}px, ${(from.y + b.t.lift).toFixed(1)}px) translate(-50%, 0)`;
     }
   }
   dispose(): void { this.#page.remove(); }

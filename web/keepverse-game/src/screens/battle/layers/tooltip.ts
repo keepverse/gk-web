@@ -36,10 +36,10 @@ export class Tooltip implements TooltipLayer {
     this.update();
   }
 
-  explain(at: { x: number; y: number } | null, words: readonly Word[]): void {
+  explain(at: { x: number; y: number } | null, words: readonly Word[], why: string | null = null): void {
     this.#word.classList.toggle('on', !!at);
     if (!at) return;
-    this.#word.replaceChildren(...words.flatMap(w => [h('b', null, w.name), h('span', null, w.text)]));
+    this.#word.replaceChildren(...(why ? [h('strong', null, svg(iconOf('mark.no')), why)] : []), ...words.flatMap(w => [h('b', null, w.name), h('span', null, w.text)]));
     this.#word.style.transform = `translate(${Math.max(140, Math.min(this.#page.clientWidth - 140, at.x))}px, ${Math.min(at.y, this.#page.clientHeight - this.#word.offsetHeight - 110)}px) translate(-50%, 0)`;
   }
 
@@ -50,7 +50,9 @@ export class Tooltip implements TooltipLayer {
       const p = this.#stage.project(new Vector3(spot.x, spot.tall + 0.2, spot.z));
       return [{ x: Math.max(s.w / 2 + 6, Math.min(wide - s.w / 2 - 6, p.x)), y: p.y - s.h, w: s.w, h: s.h, root: s.root }];
     });
-    for (const b of part(boxes, -1, 4)) b.root.style.transform = `translate(${b.x.toFixed(1)}px, ${Math.max(70, b.y).toFixed(1)}px) translate(-50%, 0)`;
+    // At the far end of the field they come down together, so none slides over another.
+    const laid = part(boxes, -1, 4), low = Math.max(0, 70 - Math.min(...laid.map(b => b.y)));
+    for (const b of laid) b.root.style.transform = `translate(${b.x.toFixed(1)}px, ${(b.y + low).toFixed(1)}px) translate(-50%, 0)`;
   }
   dispose(): void { this.#page.remove(); this.#word.remove(); }
 }

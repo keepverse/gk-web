@@ -53,7 +53,10 @@ export interface SkillView {
   text: string;
 }
 
-export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** Base id of the weapon in hand, for the figure. */ weapon: ContentId | null }
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null }
+
+/** Just enough of a worn item to draw it. */
+export interface WornBrief { base: ContentId; fabled: ContentId | null }
 
 // ---------------------------------------------------------------- battle
 
@@ -82,6 +85,8 @@ export interface ActorView {
   facts: readonly { name: string; value: string }[];
   /** Base id of the weapon in hand, for the figure. */
   weapon: ContentId | null;
+  /** All a hero wears; null for anyone else. */
+  worn: Readonly<Record<ItemSlot, WornBrief | null>> | null;
 }
 
 export interface TileView { at: Hex; ground: ContentId }
@@ -130,8 +135,10 @@ export interface BattleView {
   /** Words for every ground and status, and for every source or boost an event may name. */
   words: Readonly<Record<ContentId, Word>>;
   contract: { level: number; offer: string } | null;
+  /** How the two sides stand when it begins. */
+  opening: { id: ContentId } & Word;
   /** What happened before the player's first choice. Show `from`, play `events`, and this view is reached. */
-  opening: { from: BattleView; events: readonly BattleEvent[] } | null;
+  before: { from: BattleView; events: readonly BattleEvent[] } | null;
 }
 
 export type BattleCommand =
@@ -219,6 +226,8 @@ export interface ContractView {
   foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null }[];
   grounds: readonly ContentId[];
   twists: readonly { id: ContentId; name: string; text: string }[];
+  /** How the two sides will stand when it begins. */
+  opening: { id: ContentId } & Word;
   promised: ItemView;
   xp: number;
   /** For its grounds. */

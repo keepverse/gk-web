@@ -1,10 +1,10 @@
 import { elementOf, h, rim, sheet, svg, type Say } from '#kit';
 import { iconOf, inkOf, portraitOf } from '#art';
-import type { ActorView, BattleView, Choices, ContentId, TurnView } from '#port';
+import type { ActorView, BattleView, Choices, ContentId, SkillChoice, TurnView } from '#port';
 import { bodyOf, standing } from '../body.ts';
 import type { HudLayer } from '../layers.ts';
 
-export interface HudActions { choose(skill: ContentId | null): void; hold(): void; end(): void; leave(): void; mute(): boolean; faster(): void; skip(): void }
+export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; leave(): void; mute(): boolean; faster(): void; skip(): void }
 
 /** What lies on the edge of the book: the line of turns, one actor's card, the skills as bookmarks. */
 export class Hud implements HudLayer {
@@ -22,6 +22,8 @@ export class Hud implements HudLayer {
   readonly #hold: HTMLButtonElement;
   #view: BattleView | null = null;
   #cardKey = '';
+  #handKey = '';
+  #marks = new Map<ContentId, HTMLButtonElement>();
 
   constructor(holder: HTMLElement, say: Say, actions: HudActions, silent: boolean) {
     this.#say = say; this.#do = actions;
@@ -68,22 +70,38 @@ export class Hud implements HudLayer {
     this.#page.classList.toggle('watching', watching);
   }
 
-  choose(choices: Choices | null, chosen: ContentId | null, spent: boolean): void {
-    this.#end.classList.toggle('call', spent);
+  choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void {
+    this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
     this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold;
     this.#page.classList.toggle('waiting', !choices);
-    if (!choices) { for (const b of this.#hand.querySelectorAll('button')) b.disabled = true; return; }
-    this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
-    this.#hand.replaceChildren(...choices.skills.map((s, i) => {
-      const el = elementOf(s.tags), picked = s.id === chosen;
-      const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${picked ? ' picked' : ''}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-pressed': String(picked), 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
-        h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
-        h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1),
-        s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,
-        h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
-      button.addEventListener('click', () => this.#do.choose(s.ready && !picked ? s.id : null));
-      return button;
-    }));
+    if (!choices) { for (const b of this.#marks.values()) b.disabled = true; return; }
+    // A bookmark is made anew only when the skill itself has changed, so a press is never cut in half by a redraw.
+    const key = JSON.stringify(choices.skills.map(s => [s.id, s.ready, s.blocked, s.cooldown, s.open, s.tags]));
+    if (key !== this.#handKey) {
+      this.#handKey = key;
+      this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
+      this.#marks = new Map(choices.skills.map((s, i) => [s.id, this.#mark(s, i)]));
+      this.#hand.replaceChildren(...this.#marks.values());
+    }
+    for (const [id, b] of this.#marks) { b.disabled = false; b.classList.toggle('picked', id === chosen); b.setAttribute('aria-pressed', String(id === chosen)); b.classList.toggle('kept', kept.includes(id)); }
+  }
+
+  #mark(s: SkillChoice, i: number): HTMLButtonElement {
+    const el = elementOf(s.tags);
+    const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
+      h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
+      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1),
+      s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,
+      h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
+    button.addEventListener('click', () => this.#do.choose(s.id));
+    return button;
+  }
+
+  refuse(skill: ContentId): void {
+    const b = this.#marks.get(skill);
+    if (!b) return;
+    b.classList.remove('told'); void b.offsetWidth; b.classList.add('told');
+    setTimeout(() => b.classList.remove('told'), 1900);
   }
 
   inspect(actor: ActorView | null): void {

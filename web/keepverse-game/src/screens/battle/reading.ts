@@ -1,4 +1,4 @@
-import { portraitOf, skillArtOf } from '#art';
+import { skillArtOf } from '#art';
 import { elementOf } from '#kit';
 import { sameHex, type ActorView, type BattleCommand, type BattlePreview, type BattleView, type Hex, type IntentView, type SkillChoice } from '#port';
 import { bodyOf, standing } from './body.ts';
@@ -44,7 +44,3 @@ function blowOf(command: Extract<BattleCommand, { do: 'skill' }>, me: ActorView,
     throws: [...thrown].flatMap(([id, t]) => { const a = find(id); return a ? [{ kind: bodyOf(a), side: a.side, ...t }] : []; }),
   };
 }
-
-/** Plans for the labels over the enemies, each with the face of the one it is aimed at. */
-export const facesOf = (view: BattleView, intents: readonly IntentView[]): (IntentView & { face: string | null })[] =>
-  intents.map(i => { const t = view.actors.find(a => a.id === i.target); return { ...i, face: t ? portraitOf(bodyOf(t), t.side) : null }; });

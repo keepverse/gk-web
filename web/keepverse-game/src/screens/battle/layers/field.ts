@@ -1,7 +1,7 @@
 import { groundOf, groundIds, picture, portraitOf, shape } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import { hexKey, sameHex, type ContentId, type Hex, type TileView } from '#port';
-import { Batch, cut, Hinge, layFlat, place, sketch, type Kind, type Piece, type Stage, type Vfx } from '#stage';
+import { Batch, cut, hexShape, Hinge, layFlat, place, sketch, type Kind, type Piece, type Stage, type Vfx } from '#stage';
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, Shape, ShapeGeometry, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
@@ -9,14 +9,6 @@ import type { GroundLayer, Marks } from '../layers.ts';
 
 const TILES = 3, CUTS = 2;
 interface Tile { at: Hex; ground: ContentId; group: Group; flip: Group; pieces: Piece[]; props: Hinge[] }
-
-/** A hexagon ring or plate, lying flat. */
-function hexShape(outer: number, inner = 0): BufferGeometry {
-  const ring = (r: number) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return new Vector2(Math.cos(a) * r, Math.sin(a) * r); });
-  const s = new Shape(ring(outer));
-  if (inner) s.holes.push(new Shape(ring(inner).reverse()));
-  return new ShapeGeometry(s).rotateX(-Math.PI / 2);
-}
 
 /** Many copies of one flat mark, set each time the choice changes. Nothing is drawn while it has none. */
 class Stamp {

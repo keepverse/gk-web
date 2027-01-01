@@ -1,5 +1,5 @@
 import { cuts, dot, flat, line, part, plainInks, shape, type Inks } from './draw.ts';
-import { armed, figureOf } from './figures.ts';
+import { armed, figureOf, inksOf } from './figures.ts';
 import { lookOf, type Thing } from './items.ts';
 
 /** What a hero has on. Anything with a base will do. */
@@ -54,3 +54,9 @@ export function dressed(species: string, outfit: Outfit): string {
   const parts = dressedParts(species, outfit).map(p => ({ ...split(p.picture).parts[0]!, head: split(p.picture).head }));
   return parts[0]!.head + [...parts].sort((a, b) => a.z - b.z).map(p => part(p.name, p.pin, p.z, p.body)).join('') + '</svg>';
 }
+
+/** What is known of someone on a page that shows more than a figure: the kind, the weapon and, for a hero, all it wears. */
+export interface Known { kind: string; weapon: string | null; worn?: Outfit | null }
+/** The figure of anyone, dressed in what is known. */
+export const figurePicture = ({ kind, weapon, worn }: Known, side: 'warband' | 'enemy' = 'warband'): string =>
+  worn ? dressed(kind, worn) : figureOf(weapon ? armed(kind, weapon) : kind).draw(inksOf(side));
