@@ -155,3 +155,7 @@ web/fusion-rpg-web/e2e/artifacts/
 web/fusion-rpg-web/e2e/.artifacts/
 .playwright-cli/
 .playwright-mcp/
+
+# Browsers of tools/play.py: pictures and profiles
+play/
+__pycache__/

@@ -1,17 +1,13 @@
 import { blot, groundOf, puff, star } from '#art';
+import { absent, boardCss, Cast, Field, noMarks, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
-import { hexAt, onPage, place, Stage, Vfx } from '#stage';
+import { onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
-import { standing } from './body.ts';
 import { Director, spotOf } from './director.ts';
 import { Guide } from './guide.ts';
-import { absent, noMarks, type AudioLayer, type FigureLayer, type GroundLayer, type HudLayer, type OverlayLayer, type Spot, type TooltipLayer, type WorldLayer } from './layers.ts';
-import { Cast } from './layers/cast.ts';
-import { Field } from './layers/field.ts';
+import type { AudioLayer, HudLayer, WorldLayer } from './layers.ts';
 import { Hud } from './layers/hud.ts';
-import { Overlay } from './layers/overlay.ts';
-import { Tooltip } from './layers/tooltip.ts';
 import { World } from './layers/world.ts';
 import { marksOf } from './reading.ts';
 import { Wishes } from './wishes.ts';
@@ -21,7 +17,7 @@ const PACE = 'keepverse.pace', SKIP = 40;
 type Answer = { preview: BattlePreview; why: null } | { preview: null; why: string | null };
 const nothing: Answer = { preview: null, why: null };
 
-export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('battle.field') });
   root.append(scene, cover);
@@ -62,10 +58,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const name = (id: string): string | null => view.words[id]?.name ?? null;
 
   // ---- the player's choice
-  let busy = true, opened = false, chosen: ContentId | null = null, cursor: Hex | null = null, asked = 0;
+  let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
   const guide = new Guide(), wishes = new Wishes(), seen = new Map<string, Promise<Answer>>();
-  /** Where the pointer rests, and whether the player steers with it or with the keys. */
-  let pointer: { clientX: number; clientY: number } | null = null, byHand = false;
 
   await Promise.all([vfx.load(), (world as Partial<World>).load?.(), ground.lay(view.tiles), figures.enter(here())]);
   if (signal.aborted) return;
@@ -101,7 +95,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   /** True while the action of a player's own actor is being shown: its hand stays in sight and keeps what is pressed. */
   let own = false;
   const refresh = () => {
-    const c = busy ? null : view.choices, over = cursor ? here().find(a => sameHex(a.at, cursor!)) : undefined, skill = c?.skills.find(s => s.id === chosen) ?? null;
+    const c = busy ? null : view.choices, { cursor } = hand, over = cursor ? here().find(a => sameHex(a.at, cursor)) : undefined, skill = c?.skills.find(s => s.id === chosen) ?? null;
     const command = cursor && c ? meaning(cursor) : null, blow = command?.do === 'skill';
     const draw = (p: BattlePreview | null) => {
       const touched = blow ? (p?.outcomes ?? []).map(o => o.actor).filter(id => id !== c?.actor) : [], aimed = touched.length ? touched : over && over.id !== c?.actor ? [over.id] : [];
@@ -122,7 +116,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     draw(null);
     if (command) void ask(command).then(a => { if (turn === asked && !busy) draw(a.preview); });
     // An enemy, or a hex while a skill is in hand: the answer comes at once. An empty hex too far to walk to waits for a resting pointer.
-    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && cursor && a.why) explain(cursor, a.why); });
+    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why); });
   };
 
   /** What the statuses of an actor, or the ground, mean: told after the pointer has rested there. */
@@ -135,7 +129,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     const words = [...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])].map(id => view.words[id]).filter(w => w !== undefined);
     if (why) { tooltip.explain(spot(), [], why); return; }
     const vain = meaning(at) ? null : attempt(at);
-    resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (cursor && sameHex(cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
+    resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
   };
   onLeave(() => clearTimeout(resting));
 
@@ -143,7 +137,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     if (busy || !view.choices) return;
     own = command.do === 'move' || command.do === 'skill';
     wishes.watch(own ? view.choices.actor : null);
-    busy = true; cursor = null; chosen = null;
+    busy = true; hand.cursor = null; chosen = null;
     audio.play('select');
     guide.did(command);
     refresh(); setPace();
@@ -168,8 +162,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     if (id && !s?.ready) { audio.play('denied'); hud.refuse(id); return; }
     chosen = id;
     audio.play(id ? 'select' : 'hover');
-    // The mouse keeps pointing at what it points at; with the keys the first target is taken.
-    cursor = byHand && pointer ? under(pointer) : id ? s!.targets[0] ?? null : null;
+    hand.take(id ? s!.targets[0] ?? null : null);
     scene.focus({ preventScroll: true });
     refresh();
   };
@@ -190,39 +183,22 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     audio.play('denied');
     if (vain) void ask(vain).then(a => { if (a.why && !busy) explain(at, a.why); });
   };
-  const aim = (at: Hex | null) => { if (busy || (at && cursor ? sameHex(at, cursor) : at === cursor)) return; cursor = at; if (at && meaning(at)) audio.play('hover'); refresh(); };
-
-  /** The hex under the pointer. Only the page counts, never what is drawn over it. */
-  const under = (e: { clientX: number; clientY: number }): Hex | null => { const p = stage.pick(e.clientX, e.clientY, 0.1), at = p && hexAt(p.x, p.z); return at && onPage(at, view.radius) ? at : null; };
-  scene.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); hud.clear(e.clientX, e.clientY); if (e.pointerType !== 'touch') { pointer = { clientX: e.clientX, clientY: e.clientY }; byHand = true; aim(under(e)); } }, { signal });
-  scene.addEventListener('pointerleave', () => { pointer = null; aim(null); }, { signal });
-  // Touch has no hover: the first tap shows the result, the second does it.
-  scene.addEventListener('pointerdown', e => {
-    // What is lit is what is meant, even if the page has drifted under a resting pointer.
-    const at = (e.pointerType !== 'touch' && byHand ? cursor : null) ?? under(e);
-    if (!at) return;
-    if (busy) { wish('field', () => press(at)); return; }
-    if (e.pointerType === 'touch' && !(cursor && sameHex(cursor, at))) { aim(at); return; }
-    press(at);
-  }, { signal });
+  const hand = new Pointing(stage, scene, {
+    has: at => onPage(at, view.radius), from: () => view.actors.find(a => a.id === view.choices?.actor)?.at ?? null, free: () => !busy, press, later: at => wish('field', () => press(at)),
+    over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => hud.clear(x, y),
+  }, signal);
 
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f') { faster(); e.preventDefault(); return; }
     if (busy && e.key === ' ' && !view.result) { skip(); e.preventDefault(); return; }
     const c = view.choices, typed = e.key === '0' ? 10 : Number(e.key), skill = typed ? c?.skills[typed - 1] : undefined;
-    if (skill) { byHand = byHand && !!pointer; wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
+    if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
     if (e.key === 'h' && (busy || c?.canHold)) { wish('hold', () => void act({ do: 'hold' })); e.preventDefault(); return; }
     if (busy) return;
-    const ways: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    if (ways[e.key]) {
-      const from = place(cursor ?? view.actors.find(a => a.id === c?.actor)?.at ?? { q: 0, r: 0 }), [dx, dz] = ways[e.key]!;
-      const next = view.tiles.map(t => ({ at: t.at, p: place(t.at).sub(from) })).filter(t => t.p.x * dx + t.p.z * dz > 0.7 && t.p.length() < 2.2).sort((a, b) => Math.abs(a.p.x * dz) + Math.abs(a.p.z * dx) - Math.abs(b.p.x * dz) - Math.abs(b.p.z * dx))[0];
-      byHand = false;
-      if (next) aim(next.at);
-    } else if (e.key === 'Enter' && e.target === scene) { if (cursor) press(cursor); }
-    else if (e.key === 'Escape') { chosen = null; cursor = null; refresh(); }
+    if (hand.key(e.key, e.target === scene)) { /* The board took it. */ }
+    else if (e.key === 'Escape') { chosen = null; hand.cursor = null; refresh(); }
     else return;
     e.preventDefault();
   }, { signal });

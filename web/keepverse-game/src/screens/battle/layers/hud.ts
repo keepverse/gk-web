@@ -1,7 +1,7 @@
 import { elementOf, h, rim, sheet, svg, type Say } from '#kit';
 import { iconOf, inkOf, portraitOf } from '#art';
 import type { ActorView, BattleView, Choices, ContentId, SkillChoice, TurnView } from '#port';
-import { bodyOf, standing } from '../body.ts';
+import { bodyOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
 export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; leave(): void; mute(): boolean; faster(): void; skip(): void }

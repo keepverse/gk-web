@@ -3,8 +3,8 @@ import { chance, ease, h, rim, svg } from '#kit';
 import type { ActorView, IntentView, StatusView } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
-import type { OverlayLayer, Spot } from '../layers.ts';
-import { part } from '../score.ts';
+import type { OverlayLayer, Spot } from './layers.ts';
+import { part } from './boxes.ts';
 
 interface Tag { root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
 interface Flying { x: number; y: number; w: number; h: number }
