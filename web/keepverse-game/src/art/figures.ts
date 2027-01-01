@@ -1,7 +1,7 @@
 import { enemyInks, plainInks, rimmed, type Inks } from './draw.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
-import { brambleBoar } from './figures/bramble-boar.ts';
+import { brambleBoar, mail, saddle } from './figures/bramble-boar.ts';
 import { cleric } from './figures/cleric.ts';
 import { fenner } from './figures/fenner.ts';
 import { barding, caparison, gryphon } from './figures/gryphon.ts';
@@ -35,7 +35,7 @@ export interface FigureArt {
 /** Where a worn thing is on a body: x, y, size, and its place in the stack of cards. */
 export type Place = readonly [x: number, y: number, size: number, z: number];
 /** What sits elsewhere than on a plain body, and clothes for one whose own body shows none. */
-export interface Wears { pot?: Place; lens?: Place; drum?: Place; banner?: Place; coat?: (c: Inks) => string; plate?: (c: Inks) => string }
+export interface Wears { pot?: Place; lens?: Place; drum?: Place; banner?: Place; /** Null for a body without shoulders to put steel on. */ pauldron?: null; coat?: (c: Inks) => string; plate?: (c: Inks) => string }
 
 const sway: Pose = { cape: 3.5, head: 1.5, arm: 2, tail: 9, shield: 1.2, quiver: 1, lean: 1 };
 const figure = (draw: FigureArt['draw'], size: number, face: FigureArt['face'], poses: FigureArt['poses'], more: Partial<FigureArt> = {}): FigureArt => ({ draw, size, face, hover: 0, sway, wears: {}, ...more, poses: { rest: {}, ...poses } });
@@ -64,6 +64,12 @@ const mounted: People['fights'] = {
   bow: { ready: { lean: 7, bow: 4, draw: 3, head: 8, tail: 10 }, aim: { lean: 5, bow: 0, draw: 4, head: 5, tail: 8 }, loose: { lean: 0, bow: -6, draw: 9, head: 2, tail: -12, reach: -0.07 }, strike: { lean: -7, bow: -34, draw: -6, head: -12, rider: -6, tail: -30, reach: 0.46 }, cast: { lean: -4, bow: 4, draw: 6, head: -5, tail: -12, reach: 0.08 }, guard: { lean: 4, bow: -8, head: 6 } },
   staff: { ready: { lean: 8, arm: 24, head: 9, tail: 12, reach: -0.24 }, aim: { lean: 6, arm: 18, head: 7, tail: 10, reach: -0.14 }, loose: { lean: -5, arm: -60, head: -8, rider: -5, tail: -20, reach: 0.18 }, strike: { lean: -7, arm: -68, head: -12, rider: -7, tail: -28, reach: 0.46 }, cast: { lean: -4, arm: -44, head: -6, rider: -4, tail: -12, reach: 0.1 }, guard: { lean: 4, head: 6, arm: -5 } },
 };
+/** All of it goes down and then forward; what the brambles hold comes over the top. */
+const tusked: People['fights'] = {
+  axe: { ready: { lean: 9, head: 18, tusk: 18, arm: 26, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -12, tusk: -13, arm: -66, cape: 16, tail: -22, reach: 0.5 }, cast: { lean: -4, head: -7, tusk: -7, arm: -40, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 10, tusk: 10, arm: 8, cape: -4 } },
+  bow: { ready: { lean: 7, head: 14, tusk: 14, bow: 4, draw: 4, cape: -6, tail: 10 }, aim: { lean: 6, head: 12, tusk: 12, bow: 2, draw: 5, cape: -6, tail: 8 }, loose: { lean: 0, head: 4, tusk: 4, bow: -4, draw: 9, cape: 8, tail: -12, reach: -0.08 }, strike: { lean: -7, head: -13, tusk: -14, bow: -14, draw: -4, cape: 14, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -6, tusk: -6, bow: 4, draw: 6, cape: 9, tail: -10, reach: 0.08 }, guard: { lean: 3, head: 10, tusk: 10, bow: -4, cape: -4 } },
+  staff: { ready: { lean: 8, head: 16, tusk: 16, arm: 22, cape: -8, tail: 14, reach: -0.24 }, aim: { lean: 7, head: 14, tusk: 14, arm: 18, cape: -7, tail: 10, reach: -0.14 }, loose: { lean: -5, head: -8, tusk: -8, arm: -50, cape: 12, tail: -16, reach: 0.16 }, strike: { lean: -7, head: -12, tusk: -13, arm: -62, cape: 15, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -7, tusk: -7, arm: -38, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 10, tusk: 10, arm: 7, cape: -4 } },
+};
 /** One body for each people. `draw` takes the weapon in hand, `null` for empty hands, and nothing at all for the weapon a
  *  people is born with. `own` is how it fights with that; one that has none fights with its fists. */
 interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number }
@@ -80,10 +86,11 @@ const peoples: Record<string, People> = {
   'species.gryphon': { draw: gryphon, size: 0.98, face: [246, 74, 216], hover: 0.34, sway: { wing: 15, wing2: 13, tail: 10, head: 2.5, lean: 2, legs: 4, arm: 2.4, bow: 1.6, draw: 1.6 }, wears: { pot: [150, 316, 0.8, 0.6], lens: [214, 314, 0.9, 0.8], drum: [212, 322, 0.84, 0.8], banner: [64, 240, 0.9, -1.9], coat: caparison, plate: barding }, fights: winged, own: { size: 0.92, poses: {
     ready: { lean: 16, wing: -24, wing2: -18, head: 8, reach: -0.24 }, strike: { lean: -20, wing: 46, wing2: 34, head: -16, reach: 0.5 },
   } } },
-  'species.bramble-boar': { draw: () => brambleBoar, size: 0.98, face: [268, 128, 280], sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 }, own: { size: 0.98, poses: {
-    // Low and back on its haunches, then everything forward at once.
-    ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
-  } } },
+  'species.bramble-boar': { draw: brambleBoar, size: 1, face: [268, 128, 280], sway: { cape: 2.6, tail: 12, head: 1.6, tusk: 1.6, lean: 0.6, arm: 1.6, bow: 1.2, draw: 1.2 },
+    wears: { pot: [134, 336, 0.78, 1.25], lens: [266, 314, 0.95, 1.3], drum: [226, 322, 0.84, 1.3], banner: [104, 262, 0.94, -3.4], pauldron: null, coat: saddle, plate: mail }, fights: tusked, own: { size: 0.98, sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 }, poses: {
+      // Low and back on its haunches, then everything forward at once.
+      ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
+    } } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },
   } } },
@@ -110,7 +117,7 @@ export function figureOf(kind: string): FigureArt {
     if (!p) throw new Error(`There is no figure for '${kind}'.`);
     const held = heldOf(weapon ?? ''), { own, hover = 0, wears = {} } = p, size = weapon === undefined && own ? own.size : p.size, more = { hover, sway: p.sway, wears };
     const way = held?.way ?? 'axe', poses = Object.fromEntries(Object.entries({ ...fights[way], ...p.fights?.[way] }).map(([name, pose]) => [name, p.leans ? { ...pose, lean: (pose.lean ?? 0) * p.leans } : pose]));
-    art = held || !own ? figure(p.draw(held), size, p.face, poses, { ...more, bare: p.draw(null) }) : figure(p.draw(), size, p.face, own.poses, more);
+    art = held || !own ? figure(p.draw(held), size, p.face, poses, { ...more, bare: p.draw(null) }) : figure(p.draw(), size, p.face, own.poses, { ...more, sway: own.sway ?? p.sway });
     made.set(kind, art);
   }
   return art;

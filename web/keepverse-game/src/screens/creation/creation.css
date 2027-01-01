@@ -72,7 +72,7 @@
 /* Every text has the same place; the one that is told can be seen. */
 .gift, .words { display: grid; } .gift > p, .words > p { grid-area: 1 / 1; visibility: hidden; opacity: 0; } .gift > .told, .words > .told { visibility: visible; opacity: 1; transition: opacity .25s; }
 .gift { text-align: center; font-weight: 700; line-height: 1.22; align-items: center; } .gift > p { text-wrap: balance; }
-.turn { position: absolute; top: calc(var(--rem) * -1.5); left: calc(50% - var(--rem) * 8 - 44px); } .turn.on { left: calc(50% + var(--rem) * 8); }
+.turn { position: absolute; top: calc(var(--rem) * -1.5); left: calc(50% - var(--rem) * 9.4 - 44px); } .turn.on { left: calc(50% + var(--rem) * 9.4); }
 .troop { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--rem) * .9); margin-top: calc(var(--rem) * .5); padding-top: calc(var(--rem) * .55); border-top: 2px dashed rgba(86,77,99,.35); }
 .mates { display: flex; gap: calc(var(--rem) * .35); }
 .mate { position: relative; width: calc(var(--rem) * 4.6); min-height: 44px; text-align: center; transition: translate .22s cubic-bezier(.2,1.6,.4,1); }

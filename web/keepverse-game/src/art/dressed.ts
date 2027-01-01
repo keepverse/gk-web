@@ -38,7 +38,7 @@ export function dressedParts(species: string, outfit: Outfit, side: 'warband' | 
   const at = ([x, y, size]: readonly [number, number, number, ...unknown[]], worn: Worn) => `<g transform="translate(${x} ${y}) scale(${size})">${worn(own)}</g>`;
   for (const p of parts) {
     if (plated && p.name === 'body') p.body = plated.find(q => q.name === p.name)!.body;
-    if (plated && (p.name === 'arm' || p.name === 'bow')) p.body += at([p.pin[0] - 8, p.pin[1] + 2, 0.86], pauldron);
+    if (plated && wears.pauldron !== null && (p.name === 'arm' || p.name === 'bow')) p.body += at([p.pin[0] - 8, p.pin[1] + 2, 0.86], pauldron);
     if (clothes && p.name === 'body') p.body += clothes(inks);
   }
   const [x, y] = parts.find(p => p.name === 'body')?.pin ?? [210, 350];
