@@ -29,7 +29,7 @@
 .xp i { display: block; height: 100%; width: calc(var(--full) * 100%); background: linear-gradient(var(--gold-light), var(--gold)); animation: fill 1s .7s cubic-bezier(.3,1,.4,1) backwards; } @keyframes fill { from { width: 0; } }
 .xp small { position: absolute; inset: 0; text-align: center; color: #fff; font: 800 calc(var(--rem) * .88)/calc(var(--rem) * 1.25) var(--type-text); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
 
-.words { position: absolute; inset: 0; z-index: var(--z-overlay); pointer-events: none; }
+.words { position: absolute; inset: 0; z-index: calc(var(--z-hud) - 1); pointer-events: none; }
 .kv .say { position: absolute; transform: translate(-50%, -100%); max-width: calc(var(--rem) * 11.6); width: max-content; pointer-events: auto; text-align: center; filter: drop-shadow(0 2px 0 var(--paper-dark)) drop-shadow(0 8px 9px rgba(10,6,20,.5)); animation: say .42s cubic-bezier(.2,1.7,.4,1); transform-origin: 50% 100%; }
 .say i { position: absolute; inset: 0 0 -10px; background: var(--grain), linear-gradient(var(--paper-light), var(--paper)); clip-path: polygon(0 4%, 34% 0, 99% 3%, 100% calc(100% - 13px), 57% calc(100% - 10px), 51% 100%, 44% calc(100% - 10px), 1% calc(100% - 12px)); }
 .say span { position: relative; display: block; padding: .5em .95em .6em; font: 700 calc(var(--rem) * 1.1)/1.1 var(--type-display); text-wrap: balance; }
