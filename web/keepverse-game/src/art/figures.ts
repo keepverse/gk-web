@@ -72,7 +72,7 @@ export const armed = (kind: string, weapon?: string): string => `${kind}+${weapo
 export const weaponPictureOf = (base: string): string | null => {
   const what = holds[base];
   if (!what) return null;
-  const c = plainInks, [x, y, turn, size] = ({ axe: [128, 176, 42, 0.84], bow: [132, 164, 40, 0.78], staff: [128, 166, 42, 0.76] } as const)[what];
+  const c = plainInks, [x, y, turn, size] = ({ axe: [112, 182, 36, 0.8], bow: [132, 164, 40, 0.78], staff: [128, 166, 42, 0.76] } as const)[what];
   return picture(300, 300, held(what, c, x, y, turn, { size, reach: 150, pull: [-34, 0] }));
 };
 const heroes = new Map<string, FigureArt>();

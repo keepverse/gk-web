@@ -20,7 +20,7 @@ const plate = item('i6', 'base.plate', 'Stout Plate', 'Armour', 'plain', 2, gift
 const drum = item('i7', 'base.drum', "Captain's Drum", 'Charm', 'plain', 2, gift("Captain's Drum", '+1 body in your troop', 'flat'), gift('Captains', '10% more troop damage', 'increased', [], ['Command', 3, false]));
 const kettle = item('i8', 'unique.widows-kettle', "Widow's Kettle", 'Armour', 'fabled', 3, gift("Widow's Kettle", 'Burning heals you, and your footsteps burn', 'trigger', ['Fire']));
 
-export const title: TitleView = { saves: [{ id: 'save-1', hero: brief, note: 'Camp at Crow Ford' }], canStartNew: true };
+export const title: TitleView = { saves: [{ id: 'save-1', hero: brief, note: 'Camp at Crow Ford' }, { id: 'save-2', hero: { ...brief, name: 'Oskar Brandt-Halloway', species: 'species.korrin', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...brief, name: 'Ysolde', species: 'species.ashling', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true };
 
 export const creation: CreationView = {
   points: 5, maximum: 4, weapons: [axe, bow, staff], attributes: attributes.map(a => ({ ...a, score: 1 })),

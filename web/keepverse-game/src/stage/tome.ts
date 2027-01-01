@@ -28,7 +28,7 @@ export class Tome implements Layer {
     this.#candle.position.set(-13.5, 4.6, 5.5);
     this.root.add(this.#candle);
     this.#lights();
-    this.#air();
+    this.#air(book);
   }
 
   async furnish(stands: readonly Stand[]): Promise<void> {
@@ -169,7 +169,7 @@ export class Tome implements Layer {
   }
 
   /** Dust in the light, and the light itself falling from the window. */
-  #air(): void {
+  #air(shafts: boolean): void {
     const c = sketch(32, 32), g = c.createRadialGradient(16, 16, 0, 16, 16, 15), next = chance(33), spots = new Float32Array(90 * 3);
     g.addColorStop(0, 'rgba(255,240,210,1)'); g.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32);
     for (let i = 0; i < spots.length; i += 3) spots.set([(next() - 0.5) * 24, 0.5 + next() * 8, (next() - 0.6) * 18], i);
@@ -177,6 +177,7 @@ export class Tome implements Layer {
     geometry.setAttribute('position', new BufferAttribute(spots, 3));
     this.#dust = new Points(geometry, new PointsMaterial({ map: new CanvasTexture(c.canvas), color: '#ffdfae', size: 0.13, transparent: true, opacity: 0.75, blending: AdditiveBlending, depthWrite: false }));
     this.root.add(this.#dust);
+    if (!shafts) return;
     const r = sketch(128, 8), fade = r.createLinearGradient(0, 0, 128, 0);
     fade.addColorStop(0, 'rgba(255,220,160,0)'); fade.addColorStop(0.5, 'rgba(255,220,160,1)'); fade.addColorStop(1, 'rgba(255,220,160,0)'); r.fillStyle = fade; r.fillRect(0, 0, 128, 8);
     const map = new CanvasTexture(r.canvas);
