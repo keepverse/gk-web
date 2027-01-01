@@ -43,5 +43,8 @@ export function cuts(from: Stroke, to: Stroke, count: number, width: number, fil
 export const part = (name: string, pin: readonly [number, number], z: number, ...content: string[]) =>
   `<g data-part="${name}" data-pin="${pin[0]},${pin[1]}" data-z="${z}">${content.join('')}</g>`;
 
+/** Marks the drawing in a fist, so that `dressed` can put another thing there. Its grip is at 0,0, upright. */
+export const inHand = (drawing: string) => `<g data-held="">${drawing}</g><!--held-->`;
+
 export const picture = (width: number, height: number, ...content: string[]) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${content.join('')}</svg>`;

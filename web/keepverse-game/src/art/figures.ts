@@ -10,8 +10,11 @@ import { swordsman } from './figures/swordsman.ts';
 export type Pose = Readonly<Record<string, number>>;
 export type PoseName = 'rest' | 'ready' | 'strike' | 'aim' | 'loose' | 'cast' | 'guard';
 
+/** How a weapon is held. Figures that hold only one thing ignore it. */
+export type Grip = 'axe' | 'bow' | 'staff';
+
 export interface FigureArt {
-  draw: (inks: Inks) => string;
+  draw: (inks: Inks, grip?: Grip) => string;
   /** 1 is hero size. */
   size: number;
   /** Height above the page while idle, for things that fly. */
