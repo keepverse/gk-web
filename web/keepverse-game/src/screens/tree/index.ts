@@ -51,7 +51,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, say('common.back')) as HTMLButtonElement;
   const reset = sheet({ tag: 'button', seed: 8, corner: 10, className: 'act quiet' }, say('tree.reset')) as HTMLButtonElement;
   const word = h('p', { class: 'word', role: 'status' });
-  root.append(h('div', { class: 'page' }, field, plaque, plan, slip, h('footer', null, back, reset, word), live));
+  const foot = h('footer', null, back, reset, word);
+  root.append(h('div', { class: 'page' }, field, plaque, plan, slip, foot, live));
 
   let current: ContentId = view.nodes.find(n => n.state === 'open')?.id ?? view.nodes[0]!.id, busy = false, asked = 0;
   const seen = new Map<ContentId, Promise<readonly ChangeView[] | string>>();
@@ -86,6 +87,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       go ? h('div', { class: 'do' }, go) : null);
     slip.style.setProperty('--arm', armArtOf(n.arm).ink);
     slip.replaceChildren(paper);
+    slip.classList.remove('aside');
+    const box = slip.getBoundingClientRect(), spot = tags.get(n.id)!.button.querySelector('.hit')!.getBoundingClientRect();
+    if (spot.right > box.left && spot.bottom > box.top) { slip.style.setProperty('--foot', `${foot.offsetHeight}px`); slip.classList.add('aside'); }
   };
 
   /** The plan, or the invitation to make one. */
