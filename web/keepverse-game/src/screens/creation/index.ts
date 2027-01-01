@@ -32,13 +32,15 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   // ---- the page. The scene aims at the middle of what the two sides, the ideas and the plinth leave free.
   const NEAR = 0.74, PITCH = 0.5, main = h('main', { class: `make${settings.textScale > 1.12 ? ' large' : ''}` });
   root.append(main);
+  let sides = { from: 0, to: 0 };
   const free = () => {
     const ruler = h('i', { style: 'position:absolute;left:var(--mid);width:calc(100cqw - var(--arms) - var(--side));height:var(--rem)' });
     main.append(ruler);
     // With little room between the sides the plinth puts one thing under the other, and only the name one looks at is shown.
-    main.classList.toggle('tight', ruler.offsetWidth < ruler.getBoundingClientRect().height * 32);
+    main.classList.toggle('tight', ruler.offsetWidth < ruler.getBoundingClientRect().height * 36);
     const wide = root.clientWidth, high = Math.max(1, root.clientHeight), shape = wide / high, middle = ruler.offsetLeft / wide, room = ruler.offsetWidth / wide;
     ruler.remove();
+    sides = { from: (middle - room / 2) * wide, to: (middle + room / 2) * wide };
     // What must be seen, from the heads at the back to the feet in front, takes seven tenths of the page; with less room the eye steps back.
     const top = (hanging.offsetTop + hanging.offsetHeight) / high, foot = plinth.offsetTop / high - 0.012, near = NEAR * Math.max(1, Math.min(1.5, 0.64 / Math.max(0.1, foot - top)));
     const away = 30.5 * near * Math.max(1, 1.62 / shape), world = 2 * away * Math.tan(MathUtils.degToRad(13)) * shape, at = Volvelle.stand;
@@ -86,7 +88,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   /** One step along the wheel. */
   const step = (by: number) => { const all = view.species; change({ ...draft, species: all[(all.findIndex(s => s.id === draft.species) + by + all.length) % all.length]!.id }); };
   // The same as the arrow keys, for a hand without a keyboard.
-  const turns = ([[-1, 'mark.left'], [1, 'mark.right']] as const).map(([by, icon]) => h('button', { type: 'button', class: `round-act turn${by > 0 ? ' on' : ''}`, tabindex: '-1', 'aria-hidden': 'true', onclick: () => step(by) }, svg(iconOf(icon))));
+  const turns = ([[-1, 'mark.left', 'creation.before'], [1, 'mark.right', 'creation.after']] as const).map(([by, icon, name]) => h('button', { type: 'button', class: `round-act turn${by > 0 ? ' on' : ''}`, tabindex: '-1', 'aria-label': say(name), onclick: () => step(by) }, svg(iconOf(icon))));
 
   // ---- who marches along: the same page tells of the chosen people and of the stack
   const mates = view.stacks.map((s, i) => {
@@ -184,8 +186,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const volvelle = stage.add(new Volvelle(stage)), vfx = stage.add(new Vfx(stage.clock, { blot, star, puff }));
-  const fit = () => { const f = free(); volvelle.spread = f.spread; if (!done) stage.look(f.look); }, watch = new ResizeObserver(fit);
-  watch.observe(root);
+  const fit = () => { const f = free(); volvelle.spread = f.spread; if (!done) stage.rest(f.look); }, watch = new ResizeObserver(fit);
+  watch.observe(root); watch.observe(plinth);
   onLeave(() => watch.disconnect());
 
   // ---- numbers: what is, and what would be
@@ -265,7 +267,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     show(before);
     void count();
     if (next.species !== before.species && byHand) { volvelle.turned(next.species); sound.play('hover'); }
-    else if (next.species !== before.species) { volvelle.choose(next.species); sound.play('unfold'); void stage.clock.wait(330).then(() => vfx.dust(volvelle.feet(draft.species)!.setY(0.2), 5, 1.1)); } 
+    else if (next.species !== before.species) { volvelle.choose(next.species); sound.play('unfold'); void stage.clock.wait(330).then(() => vfx.dust(volvelle.feet(draft.species)!.setY(0.2), 5, 1.1)); }
     if (next.stack !== before.stack) { void volvelle.muster(next.stack, view.bodies); sound.play('rustle'); }
     if (next.weapon !== before.weapon) { void volvelle.arm(next.weapon); sound.play('swing', 0.7); }
     if (point) {
@@ -313,15 +315,15 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
 
   // ---- names ride on the wheel
-  const box = () => root.getBoundingClientRect(), rides = persons.map(() => ({ k: 0, lift: 0, tall: 0 }));
+  const box = () => root.getBoundingClientRect(), rides = persons.map(() => ({ k: 0, lift: 0, tall: 0, off: 0 }));
   stage.add({ update: dt => {
     // The chosen name settles on the edge of the plinth; the others stay over their heads, and none lies on another.
     const edge = plinth.offsetTop, middle = plinth.offsetLeft, soon = settings.reducedMotion ? 1 : Math.min(1, dt * 7);
     const tags = persons.flatMap((b, i) => {
       const id = view.species[i]!.id, feet = volvelle.feet(id), head = volvelle.head(id);
       if (!feet || !head) return [];
-      const top = stage.project(head), high = b.offsetHeight;
-      return [{ b, ride: rides[i]!, front: id === draft.species, x: top.x, y: top.y - high * 0.45, wide: b.offsetWidth * 0.94, high: high * 0.94, tall: Math.round(stage.project(feet).y - top.y) }];
+      const top = stage.project(head), high = b.offsetHeight, room = b.offsetWidth / 2;
+      return [{ b, ride: rides[i]!, front: id === draft.species, x: Math.max(sides.from + room, Math.min(sides.to - room, top.x)), y: top.y - high * 0.45, wide: b.offsetWidth * 0.86, high: high * 0.94, tall: Math.round(stage.project(feet).y - top.y) }];
     });
     const laid: { x: number; y: number; wide: number; high: number }[] = [];
     for (const t of tags.filter(t => !t.front).sort((p, q) => q.y - p.y)) {
@@ -334,6 +336,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       ride.k += ((front ? 1 : 0) - ride.k) * soon;
       b.style.transform = `translate(-50%, -50%) translate(${(x + (middle - x) * ride.k).toFixed(1)}px, ${(y + ride.lift + (edge - y - ride.lift) * ride.k).toFixed(1)}px)`;
       if (Math.abs(ride.tall - tall) > 2) { ride.tall = tall; b.style.setProperty('--tall', `${tall}px`); }
+      // What is said of someone at the side of the wheel leans to its middle, where there is room.
+      const off = Math.max(-1, Math.min(1, (x - middle) / (plinth.offsetWidth * 0.45)));
+      if (Math.abs(ride.off - off) > 0.05) { ride.off = off; b.style.setProperty('--off', off.toFixed(2)); }
     }
   } });
   root.addEventListener('pointermove', e => { const b = box(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }, { signal });

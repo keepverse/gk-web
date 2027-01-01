@@ -26,6 +26,7 @@
 /* ---------- ideas hang from a thread */
 .ideas { left: var(--mid); top: 0; transform: translateX(-50%); display: flex; gap: calc(var(--rem) * .8); align-items: flex-start; }
 .ideas::before { content: ''; position: absolute; left: -12%; right: -12%; top: calc(var(--rem) * .5); height: 3px; border-radius: 50%; background: #d8b36a; box-shadow: 0 2px 2px rgba(0,0,0,.5); }
+.ideas:is(:hover, :focus-within) { z-index: 6; }
 .ideas > small { position: absolute; left: 0; right: 0; top: calc(100% + .1em); text-align: center; color: var(--paper); font-weight: 700; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
 .idea { position: relative; margin-top: calc(var(--rem) * .3); width: calc(var(--rem) * 8.9); height: calc(var(--rem) * 4.1); transform-origin: 50% 0; animation: sway 3.8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); transition: margin .2s; filter: drop-shadow(0 5px 5px rgba(8,4,16,.5)); }
 .idea::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -5px; width: 8px; height: 15px; margin-left: -4px; background: #b98a4c; border: 1.5px solid var(--ink); border-radius: 2px; }
@@ -59,7 +60,7 @@
 .person > i { position: absolute; inset: 0; background: var(--grain), linear-gradient(var(--paper-light), var(--paper-shade)); filter: brightness(.93); transition: background .3s; }
 .person > em { position: relative; font-style: normal; }
 .person::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(44px, calc(var(--rem) * 4)); height: calc(var(--tall, 90px) + 1em); transform: translateX(-50%); }
-.person > .tip { top: calc(100% + var(--tall, 90px) * .8); } .make .person:is(:hover, :focus-visible) > .tip { top: calc(100% + var(--tall, 90px) * .9); }
+.person > .tip { top: calc(100% + var(--tall, 90px) * .8); } .make .person:is(:hover, :focus-visible) > .tip { top: calc(100% + var(--tall, 90px) * .9); } .person > .tip { transform: translateX(calc(-50% - var(--off, 0) * 38%)); }
 .make .person:is(:hover, :focus-visible):not([aria-checked=true]) { z-index: 4; font-size: calc(var(--rem) * 1.4); }
 .person:hover > i { background: var(--grain), linear-gradient(var(--gold-light), var(--gold)); }
 .make .person[aria-checked=true] { z-index: 3; font-size: calc(var(--rem) * 2.5); } .person[aria-checked=true]::before { display: none; }
@@ -153,12 +154,12 @@
 
 /* ---------- large text: the words that matter keep their room */
 .large .head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.large .ideas { gap: calc(var(--rem) * .4); } .large .idea { width: calc(var(--rem) * 7.2); } .large .idea-face { width: calc(var(--rem) * 2.5); } .large .idea b { left: calc(var(--rem) * 3); font-size: calc(var(--rem) * 1.15); }
+:is(.large, .tight) .ideas { gap: calc(var(--rem) * .4); } :is(.large, .tight) .idea { width: calc(var(--rem) * 7.2); } :is(.large, .tight) .idea-face { width: calc(var(--rem) * 2.5); } :is(.large, .tight) .idea b { left: calc(var(--rem) * 3); font-size: calc(var(--rem) * 1.15); }
 .large .row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .large .row > div { min-width: 0; } .large .row { padding-block: 0; }
 .large .points > div { padding-block: calc(var(--rem) * .4); } .large .number { min-height: calc(var(--rem) * 1.5); } .large .arms { transform: translateY(-50%); }
 
 /* ---------- little room between the two sides */
-.tight .plinth { width: calc(100cqw - var(--arms) - var(--side) - var(--rem) * .8); } .tight .plinth > div { padding: calc(var(--rem) * 1.75) var(--rem) calc(var(--rem) * .55); } .tight .gift { line-height: 1.14; }
+.tight .plinth { left: calc(var(--mid) + var(--rem) * .45); width: calc(100cqw - var(--arms) - var(--side) - var(--rem) * 4); } .tight .plinth > div { padding: calc(var(--rem) * 1.75) var(--rem) calc(var(--rem) * .55); } .tight .gift { line-height: 1.14; }
 .tight .troop { grid-template-columns: 1fr; gap: calc(var(--rem) * .3); margin-top: calc(var(--rem) * .35); padding-top: calc(var(--rem) * .4); }
 .tight .mates { justify-content: center; } .tight .mate { width: calc(var(--rem) * 6.4); } .tight .mate-face { width: calc(var(--rem) * 3); height: calc(var(--rem) * 2.6); } .tight .words { text-align: center; }
 .tight .troop-numbers { justify-content: center; } .tight .troop-numbers .number { min-height: calc(var(--rem) * 1.4); } .tight .troop-numbers :is(b, u) { font-size: calc(var(--rem) * 1.1); }

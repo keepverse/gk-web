@@ -200,6 +200,9 @@ export class Stage {
     for (const key of Object.keys(this.#view) as (keyof View)[]) this.#view[key].target = this.#calm ? this.#rest[key] : (view[key] ?? this.#rest[key]);
   }
 
+  /** Another view to rest in, for a page that was laid out anew. It is no motion, so calm scenes follow it too. */
+  rest(view: Partial<View>): void { Object.assign(this.#rest, view); this.look(view); }
+
   /** The pointer, -1 to 1, shifts the viewpoint a little so that depth is felt. */
   lean(x: number, y: number): void { if (!this.#calm) { this.#lean.x.target = x; this.#lean.y.target = y; } }
 
