@@ -225,6 +225,7 @@ class Run {
       this.s.held.push(who.id);
       this.s.queue.splice(this.s.turn, 1); this.s.queue.push(who.id); this.s.turn--; this.advance(); return;
     }
+    if (command.do === 'back') throw new Refused('It has not moved.');
     if (command.do === 'leave') throw new Refused('There is nowhere to go.');
     if (command.do === 'move') {
       const path = this.s.moved ? null : this.reach(who).get(hexKey(command.to));
@@ -250,10 +251,10 @@ class Run {
       const path = this.#runUp(who, at)!;
       if (path.length > 1) { this.next(); who.at = path.at(-1)!; this.say({ type: 'Moved', source: id, actor: who.id, path: path.slice(1), how: 'dash' }); this.next(); this.enter(who); }
     }
-    this.next(); this.say({ type: 'Acted', source: id, actor: who.id, skill: id, tags, at, area });
+    this.next(); this.say({ type: 'Acted', source: id, actor: who.id, skill: id, tags, at, area, target: this.at(at)?.id ?? null });
     this.next();
     if (id === 'skill.stone-oath') { const friend = this.at(at)!; friend.ward = 14; this.say({ type: 'Ward', source: id, actor: friend.id, ward: 14 }); this.status(friend, 'status.ward', id, 2); return; }
-    if (id === 'skill.rally') { const troop = this.s.actors.find(a => a.side === who.side && a.rank === 'troop')!; this.say({ type: 'Triggered', source: id, actor: troop.id, name: 'Rally' }); this.next(); this.say({ type: 'Acted', source: id, actor: troop.id, skill: 'skill.strike', tags: this.tags(troop, 'skill.strike'), at, area: [at] }); this.next(); this.strike(troop, this.at(at)!, skill.coef, this.tags(troop, 'skill.strike'), id); return; }
+    if (id === 'skill.rally') { const troop = this.s.actors.find(a => a.side === who.side && a.rank === 'troop')!; this.say({ type: 'Triggered', source: id, actor: troop.id, name: 'Rally' }); this.next(); this.say({ type: 'Acted', source: id, actor: troop.id, skill: 'skill.strike', tags: this.tags(troop, 'skill.strike'), at, area: [at], target: this.at(at)?.id ?? null }); this.next(); this.strike(troop, this.at(at)!, skill.coef, this.tags(troop, 'skill.strike'), id); return; }
     const from = who.at, struck = area.map(h => this.at(h)).filter((a): a is Body => !!a && a.side !== who.side);
     for (const foe of struck) this.strike(who, foe, skill.coef, tags, id);
     if (tags.includes('Fire')) for (const h of area) if (this.ground(h) === 'ground.brush') { this.s.tiles[hexKey(h)] = 'ground.ember'; this.say({ type: 'Ground', source: id, at: h, ground: 'ground.ember' }); }
@@ -291,6 +292,8 @@ const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Im
 export class ToyBattle {
   #state: State;
   #before: BattleView['before'] = null;
+  /** The state before the last move, while nothing came of that move and nothing was done since. */
+  #undo: State | null = null;
   constructor() {
     this.#state = opening();
     const from = this.view(), run = new Run(this.#state);
@@ -309,8 +312,8 @@ export class ToyBattle {
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {
-        actor: who.id, canLeave: false, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
-        skills: has.map((id): SkillChoice => { const s = skills[id]!, blocked = run.blocked(who, id); return { id, name: s.name, slot: s.slot, tags: run.tags(who, id), text: s.text, open: true, missing: [], ready: !blocked, blocked, cooldown: state.cooldown[`${who.id} ${id}`] ?? 0, targets: blocked ? [] : run.targets(who, id) }; }),
+        actor: who.id, canLeave: false, canTakeBack: !!this.#undo, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
+        skills: has.map((id): SkillChoice => { const s = skills[id]!, blocked = run.blocked(who, id); return { id, name: s.name, slot: s.slot, tags: run.tags(who, id), text: s.text, open: true, missing: [], ready: !blocked, blocked, cooldown: state.cooldown[`${who.id} ${id}`] ?? 0, targets: blocked ? [] : run.targets(who, id), reach: id === 'skill.strike' ? who.range : id === 'skill.stone-oath' ? 2 : id === 'skill.rally' ? 0 : id === 'skill.cinder-sweep' ? 1 : 3 }; }),
       } : null,
     };
   }
@@ -322,8 +325,8 @@ export class ToyBattle {
     const plans = new Map<string, IntentView>();
     for (const e of run.log) {
       if (!('actor' in e)) continue;
-      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, marks: [], leaves: false });
-      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, marks: [], leaves: false }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, marks: [], leaves: false, quick: null });
+      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, marks: [], leaves: false, quick: null }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
       if (e.type === 'Hit' && e.by && plans.has(e.by)) plans.set(e.by, { ...plans.get(e.by)!, amount: e.amount, target: e.actor });
     }
     return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy');
@@ -351,9 +354,15 @@ export class ToyBattle {
   }
 
   act(command: BattleCommand): BattleStep {
-    const copy = structuredClone(this.#state), run = new Run(copy);
+    if (command.do === 'back' && this.#undo) {
+      const who = new Run(this.#state).active!.id;
+      this.#state = this.#undo; this.#undo = null;
+      return { events: [{ beat: 1, source: 'move', type: 'Moved', actor: who, path: [this.#state.actors.find(a => a.id === who)!.at], how: 'back' }], view: this.view() };
+    }
+    const was = this.#state, copy = structuredClone(was), run = new Run(copy);
     run.do(command);
     run.settle();
+    this.#undo = command.do === 'move' && run.log.every(e => e.type === 'Moved') ? was : null;
     this.#state = copy; this.#before = null;
     return { events: run.log, view: this.view() };
   }

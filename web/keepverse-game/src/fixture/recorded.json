@@ -27,7 +27,7 @@
      },
      "save": "10000000000000000000000000000007"
     },
-    "note": "Contract done. 240 experience."
+    "note": "You won. 240 experience."
    }
   ],
   "canStartNew": true,
@@ -343,7 +343,7 @@
       "id": "skill.boars-run",
       "name": "Boar's Run",
       "slot": "Main",
-      "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run."
+      "text": "Lowers its head at someone two hexes off or more. When it acts again it runs down the whole line. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks."
      }
     ]
    }
@@ -1308,7 +1308,7 @@
    {
     "id": "troop/skill.strike/damage",
     "name": "Troops: Strike damage",
-    "value": "446",
+    "value": "421.1",
     "gifts": [
      {
       "from": "species.swordsman",
@@ -1890,8 +1890,8 @@
    }
   ],
   "notes": [
-   "Contract done. 240 experience.",
-   "Three new contracts are on the board."
+   "You won. 240 experience.",
+   "Three contracts are on the board."
   ],
   "news": {
    "won": true,
@@ -2219,7 +2219,7 @@
     {
      "kind": "species.bowman",
      "name": "Bowmen",
-     "bodies": 17,
+     "bodies": 16,
      "elite": false,
      "late": null,
      "facts": []
@@ -2227,7 +2227,7 @@
     {
      "kind": "species.ashling",
      "name": "Ashling",
-     "bodies": 17,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2243,7 +2243,7 @@
     {
      "kind": "species.fenner",
      "name": "Fenner",
-     "bodies": 16,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2251,7 +2251,7 @@
     {
      "kind": "species.gryphon",
      "name": "Gryphons",
-     "bodies": 16,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2259,7 +2259,7 @@
     {
      "kind": "species.cleric",
      "name": "Clerics",
-     "bodies": 16,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2267,7 +2267,7 @@
     {
      "kind": "species.swordsman",
      "name": "Swordsmen",
-     "bodies": 16,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2484,7 +2484,7 @@
     {
      "kind": "species.fenner",
      "name": "Fenner",
-     "bodies": 19,
+     "bodies": 17,
      "elite": false,
      "late": null,
      "facts": []
@@ -2492,7 +2492,7 @@
     {
      "kind": "species.bowman",
      "name": "Bowmen",
-     "bodies": 19,
+     "bodies": 18,
      "elite": false,
      "late": null,
      "facts": []
@@ -2500,7 +2500,7 @@
     {
      "kind": "species.korrin",
      "name": "Korrin",
-     "bodies": 19,
+     "bodies": 17,
      "elite": false,
      "late": null,
      "facts": []
@@ -2508,7 +2508,7 @@
     {
      "kind": "species.ashling",
      "name": "Ashling",
-     "bodies": 19,
+     "bodies": 17,
      "elite": false,
      "late": null,
      "facts": []
@@ -2516,7 +2516,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 19,
+     "bodies": 17,
      "elite": false,
      "late": null,
      "facts": []
@@ -2524,7 +2524,7 @@
     {
      "kind": "species.gryphon",
      "name": "Gryphons",
-     "bodies": 18,
+     "bodies": 17,
      "elite": false,
      "late": null,
      "facts": []
@@ -2532,7 +2532,7 @@
     {
      "kind": "species.lancer",
      "name": "Lancers",
-     "bodies": 18,
+     "bodies": 16,
      "elite": false,
      "late": null,
      "facts": []

@@ -22,8 +22,8 @@
    "covered": 34,
    "led": 0,
    "short": 0,
-   "control": 100,
-   "astray": null,
+   "control": 94.4,
+   "astray": 17.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -45,7 +45,7 @@
     },
     {
      "name": "Strike",
-     "value": "433.7 at range 1",
+     "value": "409.4 at range 1",
      "kind": null
     }
    ]
@@ -72,8 +72,8 @@
    "covered": 30,
    "led": 0,
    "short": 0,
-   "control": 100,
-   "astray": null,
+   "control": 94.4,
+   "astray": 17.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -95,7 +95,7 @@
     },
     {
      "name": "Strike",
-     "value": "352.1 at range 4",
+     "value": "332.4 at range 4",
      "kind": null
     }
    ]
@@ -122,8 +122,8 @@
    "covered": 14,
    "led": 0,
    "short": 0,
-   "control": 100,
-   "astray": null,
+   "control": 94.4,
+   "astray": 17.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -145,7 +145,7 @@
     },
     {
      "name": "Strike",
-     "value": "185.9 at range 1",
+     "value": "175.4 at range 1",
      "kind": null
     }
    ]
@@ -172,8 +172,8 @@
    "covered": 2,
    "led": 10,
    "short": 0,
-   "control": 100,
-   "astray": null,
+   "control": 94.4,
+   "astray": 17.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -195,7 +195,7 @@
     },
     {
      "name": "Strike",
-     "value": "174.5 at range 1",
+     "value": "164.7 at range 1",
      "kind": null
     }
    ]
@@ -222,8 +222,8 @@
    "covered": 0,
    "led": 4,
    "short": 0,
-   "control": 100,
-   "astray": null,
+   "control": 94.4,
+   "astray": 17.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -245,7 +245,7 @@
     },
     {
      "name": "Strike",
-     "value": "41.3 at range 3",
+     "value": "39 at range 3",
      "kind": null
     }
    ]
@@ -272,8 +272,8 @@
    "covered": 0,
    "led": 4,
    "short": 3,
-   "control": 57.2,
-   "astray": 2.3,
+   "control": 53.9968,
+   "astray": 2.2,
    "wild": false,
    "late": true,
    "leaves": 0,
@@ -295,7 +295,7 @@
     },
     {
      "name": "Strike",
-     "value": "56.7 at range 1",
+     "value": "53.5 at range 1",
      "kind": null
     }
    ]
@@ -322,11 +322,11 @@
    "covered": 0,
    "led": 0,
    "short": 4,
-   "control": 25,
-   "astray": 1.3,
+   "control": 10,
+   "astray": 1.1,
    "wild": true,
    "late": true,
-   "leaves": 50,
+   "leaves": 80,
    "facts": [
     {
      "name": "Armour",
@@ -345,7 +345,7 @@
     },
     {
      "name": "Strike",
-     "value": "11.6 at range 3",
+     "value": "4.6 at range 3",
      "kind": null
     }
    ]

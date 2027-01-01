@@ -1,13 +1,13 @@
 import { blot, groundOf, puff, star } from '#art';
-import { absent, boardCss, Cast, Field, noMarks, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
+import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
-import { onPage, place, Stage, Vfx } from '#stage';
+import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
 import { Guide } from './guide.ts';
 import type { AudioLayer, HudLayer, WorldLayer } from './layers.ts';
-import { Hud } from './layers/hud.ts';
+import { Hud, KEYS } from './layers/hud.ts';
 import { World } from './layers/world.ts';
 import { marksOf } from './reading.ts';
 import { Wishes } from './wishes.ts';
@@ -26,7 +26,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   // Enemies may have acted before the first choice: the page opens on what was, and plays what happened since.
   let view: BattleView = arrived.before?.from ?? arrived;
 
-  const stage = new Stage(scene, settings, { z: 1.45, y: 0.2, near: 0.95, pitch: 0.8 });
+  const stage = new Stage(scene, settings, { z: 1.2, y: 0, near: 1, pitch: PITCH });
   onLeave(() => stage.dispose());
   // For tools that film or test the scene; the game never reads it.
   (root as HTMLElement & { stage?: Stage }).stage = stage;
@@ -51,20 +51,19 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
+    back: () => takeBack(), hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
-  // The whole field lies between the line of turns and the cards, whatever its size and that of the letters.
+  // What lies over the board: the line of turns above, the hand below, a card and the buttons in the corners. All of it grows with the letters.
   const ruler = h('i', { style: 'position:absolute;height:var(--rem)' });
   root.append(ruler);
-  const fit = () => {
-    const rem = ruler.getBoundingClientRect().height, high = Math.max(1, root.clientHeight), line = rem * 5.1, hand = high - rem * 7.1, half = 1.5 * view.radius + 1;
-    overlay.under(line); stage.frame({ far: -half, near: half, top: line / high, bottom: hand / high }, 0.95);
-  }, watch = new ResizeObserver(fit);
-  watch.observe(root);
-  onLeave(() => watch.disconnect());
+  const framing = stage.add(new Framing(stage, spots, () => {
+    const rem = ruler.getBoundingClientRect().height, wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight);
+    overlay.under(rem * 5.1);
+    return { window: { left: 0.03, right: 0.97, top: (rem * 5.6) / high, bottom: 1 - (rem * 7.1) / high }, taken: [{ left: 0, right: (rem * 23.5) / wide, top: 1 - (rem * 15) / high, bottom: 1 }, { left: 1 - (rem * 11.6) / wide, right: 1, top: 1 - (rem * 15.4) / high, bottom: 1 }] };
+  }));
 
   // ---- the player's choice
   let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
@@ -145,11 +144,11 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const act = async (command: BattleCommand): Promise<void> => {
     if (busy || !view.choices) return;
-    own = command.do === 'move' || command.do === 'skill';
+    own = command.do === 'move' || command.do === 'skill' || command.do === 'back';
     wishes.watch(own ? view.choices.actor : null);
-    busy = true; hand.cursor = null; chosen = null;
+    busy = true; hand.cursor = null; chosen = null; warned = null;
     audio.play('select');
-    guide.did(command);
+    guide.did();
     refresh(); setPace();
     try {
       const step = await client.send('battle.act', command);
@@ -169,7 +168,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   /** Takes a skill in hand, or says why it stays where it is. */
   const pick = (id: ContentId | null): void => {
     const s = view.choices?.skills.find(s => s.id === id);
-    if (id && !s?.ready) { audio.play('denied'); hud.refuse(id); return; }
+    if (id && !(s?.open && !s.cooldown)) { audio.play('denied'); hud.refuse(id); return; }
+    // One that only lacks a target, or its turn, is taken in hand all the same: it says why, and so does every hex pointed at.
+    if (id && !s?.ready) hud.refuse(id);
     chosen = id;
     audio.play(id ? 'select' : 'hover');
     hand.take(id ? s!.targets[0] ?? null : null);
@@ -182,29 +183,47 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     hud.show(view);
     ground.doom(view.marks);
     if (view.result) { busy = true; hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
+    framing.show([...(view.choices?.move ?? []), ...(view.choices?.skills.flatMap(s => s.targets) ?? [])]);
     wishes.grant(view.choices?.actor ?? null, () => !busy);
     refresh();
   };
 
+  /** A walk that kills whoever walks is done only when it is pressed twice. */
+  let warned: string | null = null;
+  const walk = async (command: Extract<BattleCommand, { do: 'move' }>): Promise<void> => {
+    const key = JSON.stringify(command), { preview } = await ask(command);
+    if (busy) return;
+    if (warned !== key && preview?.outcomes.some(o => o.actor === view.choices?.actor && o.falls)) { warned = key; audio.play('denied'); explain(command.to, say('battle.deadly')); return; }
+    await act(command);
+  };
+  const takeBack = () => { if (!busy && view.choices?.canTakeBack) void act({ do: 'back' }); };
+
   const press = (at: Hex) => {
     const command = meaning(at), vain = command ? null : attempt(at);
-    if (command) { void act(command); return; }
+    if (command) { void (command.do === 'move' ? walk(command) : act(command)); return; }
     // The skill stays in hand: the player sees why this target will not do and can take another.
     audio.play('denied');
     if (vain) void ask(vain).then(a => { if (a.why && !busy) explain(at, a.why); });
   };
   const hand = new Pointing(stage, scene, {
     has: at => onPage(at, view.radius), from: () => view.actors.find(a => a.id === view.choices?.actor)?.at ?? null, free: () => !busy, press, later: at => wish('field', () => press(at)),
-    over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => hud.clear(x, y),
+    who: (x, y) => {
+      const id = overlay.at(x, y) ?? figures.at(x, y), a = typeof id === 'string' ? here().find(a => a.id === id) : undefined;
+      // A friend is no aim while no skill is in hand, so it does not stand in the way of a hex one could walk to. An enemy always counts.
+      if (a?.side === 'warband' && !chosen) { const p = stage.pick(x, y, 0.1), at = p && hexAt(p.x, p.z); if (at && view.choices?.move.some(m => sameHex(m, at))) return null; }
+      return a?.at ?? null;
+    },
+    over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => { hud.clear(x, y); const b = scene.getBoundingClientRect(); framing.turn(x - b.left, y - b.top); },
   }, signal);
 
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f') { faster(); e.preventDefault(); return; }
     if (busy && e.key === ' ' && !view.result) { skip(); e.preventDefault(); return; }
-    const c = view.choices, typed = e.key === '0' ? 10 : Number(e.key), skill = typed ? c?.skills[typed - 1] : undefined;
+    const c = view.choices, typed = e.code === 'Minus' ? KEYS.indexOf('-') : e.key.length === 1 ? KEYS.indexOf(e.key) : -1, skill = c?.skills[typed];
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
+    if (e.key === 'z' || e.key === 'Backspace') { takeBack(); e.preventDefault(); return; }
     if (e.key === 'h' && (busy || c?.canHold)) { wish('hold', () => void act({ do: 'hold' })); e.preventDefault(); return; }
     if (busy) return;
     if (hand.key(e.key, e.target === scene)) { /* The board took it. */ }
@@ -215,6 +234,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   // ---- the page opens
   hud.show(view); hud.choose(null, null, false, []); hud.pace(pace, false); ground.doom(view.marks);
+  framing.all(view.tiles.map(t => t.at));
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 900);

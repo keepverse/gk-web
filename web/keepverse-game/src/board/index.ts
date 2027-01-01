@@ -5,6 +5,7 @@ export * from './body.ts';
 export * from './boxes.ts';
 export * from './cast.ts';
 export * from './field.ts';
+export * from './framing.ts';
 export * from './layers.ts';
 export * from './overlay.ts';
 export * from './pointing.ts';

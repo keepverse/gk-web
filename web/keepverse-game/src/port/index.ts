@@ -103,7 +103,9 @@ export interface TileView { at: Hex; ground: ContentId }
 export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting'; /** It will do as it likes in that turn. */ astray: boolean }
 
 /** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** Hexes it will mark for a blow that lands when it acts again. */ marks: readonly Hex[]; /** It will go over the rim, alive. */ leaves: boolean }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** Hexes it will mark for a blow that lands when it acts again. */ marks: readonly Hex[]; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null }
+/** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
+export interface QuickIntent { skill: ContentId; target: string | null; hexes: readonly Hex[]; first: boolean }
 
 export interface SkillChoice extends SkillView {
   ready: boolean;
@@ -116,6 +118,8 @@ export interface SkillChoice extends SkillView {
   cooldown: number;
   /** Hexes the player may aim at. */
   targets: readonly Hex[];
+  /** How many hexes away it can be aimed now; 0 for one that is used on oneself. */
+  reach: number;
 }
 
 /** What the active player actor may do right now. */
@@ -126,6 +130,8 @@ export interface Choices {
   canHold: boolean;
   /** The rim is near enough to go over it this turn, alive. */
   canLeave: boolean;
+  /** Nothing came of the last move but the walking, and nothing was done since. */
+  canTakeBack: boolean;
 }
 
 export interface BattleView {
@@ -159,6 +165,8 @@ export type BattleCommand =
   | { do: 'move'; to: Hex }
   | { do: 'skill'; skill: ContentId; at: Hex }
   | { do: 'hold' }
+  /** Takes the last move back. */
+  | { do: 'back' }
   | { do: 'leave' }
   | { do: 'end' };
 
@@ -168,13 +176,13 @@ export type BattleEvent = { beat: number; source: string } & (
   | { type: 'Turn'; actor: string }
   /** A stack that enters late. */
   | { type: 'Arrived'; actor: string; at: Hex }
-  | { type: 'Acted'; actor: string; skill: ContentId; tags: readonly string[]; at: Hex; area: readonly Hex[] }
+  | { type: 'Acted'; actor: string; skill: ContentId; tags: readonly string[]; at: Hex; area: readonly Hex[]; /** Who stands on the hex it is aimed at. */ target: string | null }
   /** It gets ready for a blow that lands on these hexes when it acts again. */
   | { type: 'Prepared'; actor: string; skill: ContentId; tags: readonly string[]; area: readonly Hex[] }
   /** It went over the rim, alive. */
   | { type: 'Left'; actor: string; bodies: number }
   /** `path` holds the hexes entered, without the one it left. */
-  | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' | 'charge' }
+  | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' | 'charge' | 'swap' | 'back' }
   | { type: 'Hit'; actor: string; by: string | null; amount: number; hp: number; ward: number; tags: readonly string[]; boosts: readonly ContentId[] }
   | { type: 'Impact'; actor: string; into: Hex; amount: number; hp: number; ward: number }
   | { type: 'Tick'; actor: string; status: ContentId; amount: number; hp: number }
@@ -217,6 +225,8 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 
 export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
+export interface BornSkill { id: ContentId; name: string; slot: 'Main' | 'Quick'; text: string }
+
 export interface CreationView {
   species: readonly {
     id: ContentId; name: string; gift: string;
@@ -224,9 +234,11 @@ export interface CreationView {
     blow: { power: number; range: number; tags: readonly string[] };
     /** How many bodies of each stack would march with it: every warband is worth the same. */
     bodies: Readonly<Record<ContentId, number>>;
+    /** What it can do beside its Strike, from birth. */
+    skills: readonly BornSkill[];
   }[];
   /** Whose bodies may march along. */
-  stacks: readonly { kind: ContentId; name: string; text: string }[];
+  stacks: readonly { kind: ContentId; name: string; text: string; skills: readonly BornSkill[] }[];
   attributes: readonly AttributeView[];
   points: number;
   maximum: number;
@@ -264,7 +276,7 @@ export interface ContractView {
   changes: readonly ChangeView[];
 }
 
-export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean }
+export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean; /** What it cost that the hero fell, as a sentence; null when the hero stood. */ cost: string | null }
 
 export interface HeroView {
   hero: HeroBrief;

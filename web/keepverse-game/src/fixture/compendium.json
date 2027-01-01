@@ -53,7 +53,7 @@
       "Melee",
       "Travel"
      ],
-     "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run.",
+     "text": "Lowers its head at someone two hexes off or more. When it acts again it runs down the whole line. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
      "open": true,
      "needs": "",
      "missing": []
@@ -85,13 +85,25 @@
     {
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
-     "text": "Breaks when its owner dies against stone or a body. Fire does it no harm.",
+     "text": "Whole. It splits when its owner is run down or thrown to death against something.",
+     "have": 0
+    },
+    {
+     "id": "good.split-tusk",
+     "name": "Split Tusk",
+     "text": "Only from one that was run down, or thrown to death against something.",
      "have": 0
     },
     {
      "id": "good.boar-hide",
      "name": "Bramble Hide",
-     "text": "The hedge has grown into it. Nothing is left of it when fire kills its owner.",
+     "text": "The hedge has grown into it. Fire leaves nothing of it.",
+     "have": 0
+    },
+    {
+     "id": "good.bled-hide",
+     "name": "Bled Hide",
+     "text": "Only from one that was bleeding when it fell. Fire leaves nothing of it.",
      "have": 0
     }
    ],
@@ -100,9 +112,9 @@
      "id": "herd-1",
      "strength": "Safe",
      "level": 5,
-     "bodies": 7,
+     "bodies": 10,
      "met": 0,
-     "full": 7,
+     "full": 10,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -132,9 +144,9 @@
      "id": "herd-2",
      "strength": "Even",
      "level": 6,
-     "bodies": 16,
+     "bodies": 26,
      "met": 0,
-     "full": 16,
+     "full": 26,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -164,9 +176,9 @@
      "id": "herd-3",
      "strength": "Bold",
      "level": 7,
-     "bodies": 23,
+     "bodies": 37,
      "met": 0,
-     "full": 23,
+     "full": 37,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -225,6 +237,7 @@
      ],
      "ready": false,
      "owned": null,
+     "from": null,
      "changes": [
       {
        "name": "Health",
@@ -298,8 +311,8 @@
       },
       {
        "name": "Troops: Strike damage",
-       "before": "446",
-       "after": "433.7",
+       "before": "421.1",
+       "after": "409.4",
        "better": false,
        "of": "species.swordsman"
       },
@@ -393,6 +406,7 @@
      ],
      "ready": false,
      "owned": null,
+     "from": null,
      "changes": [
       {
        "name": "Health",

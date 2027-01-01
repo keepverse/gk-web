@@ -26,11 +26,16 @@ export class ToyLegion {
   /** Who is covered, who is led and who is neither, in their order. `has` is spent. */
   #led(stacks: readonly Troop[], has: Map<ContentId, number>): StackView[] {
     let free = this.#from.free.max;
-    return stacks.map(s => { const covered = s.tier < this.#from.freeBelow ? Math.min(free, s.bodies) : 0; free -= covered; return { s, covered }; }).map(({ s, covered }) => {
+    const shares = stacks.map(s => { const covered = s.tier < this.#from.freeBelow ? Math.min(free, s.bodies) : 0; free -= covered; return { s, covered }; }).map(({ s, covered }) => {
       const led = Math.max(0, Math.min(s.bodies - covered, ...s.asks.map(a => Math.floor((has.get(a.id) ?? 0) / a.amount))));
       for (const a of s.asks) has.set(a.id, (has.get(a.id) ?? 0) - led * a.amount);
-      const short = s.bodies - covered - led, control = short ? Math.max(25, Math.ceil((1000 * (covered + led)) / s.bodies) / 10) : 100;
-      return { ...s, covered, led, short, control, astray: short ? Math.round(1000 / (100 - control)) / 10 : null, wild: control < 50, late: control < 75, leaves: Math.ceil(Math.max(0, 50 - control) * 2) };
+      return { s, covered, led, short: s.bodies - covered - led, each: s.asks.reduce((n, a) => n + a.amount, 0) };
+    });
+    // Whoever has nobody to lead them troubles all the others.
+    const all = shares.reduce((n, x) => n + x.s.bodies * x.each, 0), unrest = all ? Math.round((10 * 75 * shares.reduce((n, x) => n + x.short * x.each, 0)) / all) / 10 : 0;
+    return shares.map(({ s, covered, led, short }) => {
+      const control = Math.max(10, Math.round(Math.ceil((1000 * (covered + led)) / s.bodies) * 10 * (100 - unrest)) / 10000);
+      return { ...s, covered, led, short, control, astray: control < 100 ? Math.round(1000 / (100 - control)) / 10 : null, wild: control < 50, late: control < 75, leaves: Math.ceil(Math.max(0, 50 - control) * 2) };
     });
   }
 
