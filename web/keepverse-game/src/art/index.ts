@@ -7,4 +7,5 @@ export * from './grounds.ts';
 export * from './icons.ts';
 export * from './items.ts';
 export * from './scenery.ts';
+export * from './spoils.ts';
 export * from './skills.ts';

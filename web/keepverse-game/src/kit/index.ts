@@ -1,4 +1,5 @@
 export * from './audio.ts';
+export * from './changes.ts';
 export * from './dom.ts';
 export * from './locale.ts';
 export * from './motion.ts';

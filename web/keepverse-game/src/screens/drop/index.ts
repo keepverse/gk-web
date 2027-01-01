@@ -1,19 +1,192 @@
-import { itemIconOf } from '#art';
-import { defineScreen, h, sheet, svg } from '#kit';
+import { blot, dressedParts, emblemInk, emblemOf, iconOf, portraitOf, puff, star } from '#art';
+import { defineScreen, elementOf, groupChanges, h, rim, sheet, svg, type ChangeGroup } from '#kit';
+import type { AttributeView, GiftView, HeroView, SkillView } from '#port';
+import { Stage, Vfx } from '#stage';
+import css from './drop.css?inline';
+import { Scene, type Places } from './scene.ts';
 
-/** Stub: three items with what each would change. To finish: the reveal (three folded papers that open) and the worn item beside each. */
-export const mount = defineScreen(`
-.finds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; padding: 0 6cqw; align-items: center; } .finds .sheet:not(.act) > .sheet-on { padding: 1.6em 1.2em; display: grid; gap: .8em; justify-items: center; text-align: center; }
-.finds .icon { width: 9em; height: 9em; padding: 2em; border-radius: 50%; background: var(--enemy); color: var(--paper-light); --cut: var(--enemy); } .finds .wrought .icon { background: var(--gold); --cut: var(--gold); } .finds .fabled .icon { background: var(--el-storm); }
-.better { color: var(--good); font-weight: 800; } .worse { color: var(--bad); font-weight: 800; }
-`, async ({ root, client, emit, say, sound }) => {
-  const view = await client.read('drop');
-  root.append(h('main', { class: 'spread' }, h('i', { class: 'leaf' }), h('header', null, h('h1', null, say('drop.title')), h('h2', null, say('drop.xp', { n: view.xp }), view.levelled ? `. ${say('drop.level')}` : '')),
-    h('div', { class: 'finds' }, ...view.items.map(({ item, changes }, i) => {
-      const take = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.take'));
-      take.addEventListener('click', () => { sound.play('ward'); void client.send('drop.take', { item: item.id }).then(a => emit({ type: 'go', place: a.place })); });
-      return h('div', { class: 'rise', style: `--wait:${i * 130}ms` }, sheet({ seed: i + 60, corner: 16, className: item.rarity }, h('h2', null, item.name), svg(itemIconOf(item.base), 'icon'),
-        h('ul', null, ...item.gifts.map(g => h('li', null, g.text))), h('ul', null, ...changes.map(c => h('li', { class: c.better === null ? '' : c.better ? 'better' : 'worse' }, `${c.name} ${c.before} \u2192 ${c.after}`))), take));
-    })), h('footer', null)));
+const arrow = '<svg viewBox="0 0 12 12"><path d="M6 0L12 11L6 8.5L0 11Z" fill="currentColor"/></svg>';
+const lock = '<svg viewBox="0 0 32 36"><path d="M7 15C4 -3 28 -3 25 15L30 16L29 35L3 35L2 16ZM11 15L21 15C22 4 10 4 11 15Z" fill="currentColor" fill-rule="evenodd"/></svg>';
+const order = { plain: 0, wrought: 1, fabled: 2 } as const;
+
+/** The reward: the fight pays, the parcels open from the plainest to the rarest, and the player takes one. */
+export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
+  const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
+  const scene = h('div', { class: 'scene' });
+  root.append(scene, cover);
+  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troop.kind, () => null)]);
+  if (signal.aborted) return;
+  const items = view.items.map(i => i.item);
+
+  // ---- the page
+  const card = ({ item, changes }: (typeof view.items)[number], i: number) => {
+    const groups = groupChanges(changes, hero.skills), told = groups.filter(g => g.words), counted = groups.filter(g => !g.words);
+    const wear = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.wear')), keep = sheet({ tag: 'button', seed: i + 13, corner: 7, className: 'act quiet' }, say('drop.keep'));
+    wear.addEventListener('click', e => { e.stopPropagation(); void take(i, true); }); keep.addEventListener('click', e => { e.stopPropagation(); void take(i, false); });
+    const now = hero.worn[item.slot], shut = item.gifts.filter(g => g.needs.some(n => !n.met));
+    const many = changes.length > 5;
+    const node = h('article', { class: `find ${item.rarity}${many ? ' many' : ''}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`drop.${item.rarity}`)}` },
+      h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`drop.${item.rarity}`)),
+      h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), now ? h('small', null, say('drop.instead', { name: now.name })) : null),
+        ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
+        h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop), h('div', { class: 'lines' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => h('span', { class: `line ${l.better === null ? 'same' : l.better ? 'better' : 'worse'}` }, `${l.label} `, h('span', { class: 'was' }, l.before), svg(arrow), h('b', null, l.after))))))),
+        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop)), say('drop.more', { n: counted.length - 3 })) : null,
+        groups.length ? null : h('p', null, say('drop.same')),
+        ...lockedOf(shut, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => need(n, say('common.short', { n: n.minimum - n.have })))))),
+        h('div', { class: 'choose' }, wear, keep)));
+    node.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') choose(i); });
+    node.addEventListener('focusin', () => choose(i));
+    node.addEventListener('click', () => choose(i));
+    return node;
+  };
+  const cards = view.items.map(card), finds = h('div', { class: 'finds' }, ...cards);
+  const rank = h('b', null, ''), badge = h('div', { class: 'rank' }, h('i', null), h('i', null), rank), bar = h('b', null), gained = h('span', null, say('drop.xp', { n: view.xp }));
+  const spend = h('p', null, [hero.hero.points ? say(hero.hero.points === 1 ? 'drop.point' : 'drop.points', { n: hero.hero.points }) : '', hero.hero.nodes ? say(hero.hero.nodes === 1 ? 'drop.node' : 'drop.nodes', { n: hero.hero.nodes }) : ''].filter(Boolean).join(', '));
+  const growth = h('div', { class: 'growth', role: 'status' }, badge, h('div', { class: 'xp' }, bar, gained), spend);
+  const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')));
+  root.append(h('div', { class: 'veil' }), title, growth, finds);
+
+  // ---- the stage
+  const stage = new Stage(scene, settings, { z: -1.2, y: 0.5, near: 0.64 });
+  onLeave(() => stage.dispose());
+  (root as HTMLElement & { stage?: Stage }).stage = stage;
+  const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff }));
+  const world = stage.add(new Scene(stage, vfx, items.map(i => i.rarity), hero.hero.species));
+  const places = (): Places => {
+    const all = scene.getBoundingClientRect(), high = all.height;
+    return {
+      hero: { x: growth.offsetLeft + growth.offsetWidth * 0.44, foot: high * 0.79, tall: high * 0.47 },
+      finds: cards.map(c => { const b = c.getBoundingClientRect(); return { x: b.left + b.width / 2 - all.left, foot: high * 0.475, tall: Math.min(high * 0.335, b.width * 0.84) }; }),
+    };
+  };
+  await Promise.all([vfx.load(), world.load(items, hero.hero.species, hero.worn)]);
+  if (signal.aborted) return;
+  world.place(places());
+  const watch = new ResizeObserver(() => world.place(places()));
+  watch.observe(scene);
+  onLeave(() => watch.disconnect());
+
+  // ---- choosing
+  let chosen = -1, ready = false, done = false, trying = 0;
+  const choose = (i: number) => {
+    if (!ready || done || i === chosen) return;
+    chosen = i;
+    sound.play('hover');
+    cards.forEach((c, n) => c.classList.toggle('on', n === i));
+    world.finds.forEach((f, n) => { f.chosen = n === i; });
+    const item = items[i]!, place = places().finds[i]!, above = place.foot - (cards[i]!.getBoundingClientRect().top - scene.getBoundingClientRect().top);
+    world.finds[i]!.lift = Math.max(0.12, Math.min(0.36, above / place.tall + 0.08));
+    clearTimeout(trying);
+    trying = setTimeout(() => { world.hero.shine = 1; void world.hero.wear(dressedParts(hero.hero.species, { ...hero.worn, [item.slot]: item })); }, 130);
+  };
+  const take = async (i: number, wear: boolean): Promise<void> => {
+    if (!ready || done) return;
+    done = true;
+    const item = items[i]!;
+    sound.play('select');
+    try {
+      const arrival = await client.send('drop.take', { item: item.id });
+      if (wear) await client.send('gear.wear', { item: item.id }).catch(() => null);
+      root.classList.add('taken'); cards[i]!.classList.add('mine');
+      sound.play('swing');
+      await Promise.all(world.finds.map((f, n) => n === i ? f.give(world.chest) : f.burn()));
+      sound.play(item.rarity === 'plain' ? 'ward' : 'won');
+      void vfx.sparks(world.chest, '#ffe08a', 40, 1.2); vfx.light(world.chest, '#ffd98a', 80, 700);
+      if (!wear) void world.hero.wear(dressedParts(hero.hero.species, hero.worn));
+      await world.hero.pose({ lean: -6, arm: -26, head: -4, cape: 12 }, 240);
+      await stage.clock.wait(340);
+      emit({ type: 'go', place: arrival.place });
+    } catch (error) {
+      done = false;
+      sound.play('denied');
+      const note = h('p', { class: 'hush', role: 'alert' }, error instanceof Error ? error.message : String(error));
+      root.append(note); setTimeout(() => note.remove(), 3200);
+    }
+  };
+
+  // Anything pressed while the page performs makes it hurry.
+  const hurry = () => { if (!ready) stage.clock.rate = 7; };
+  root.addEventListener('pointerdown', hurry, { signal });
+  root.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!ready) { hurry(); return; }
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, typed = Number(e.key);
+    if (step || (typed && cards[typed - 1])) { const to = typed ? typed - 1 : (chosen + step + cards.length) % cards.length; cards[to]!.focus(); }
+    else if (e.key === 'Enter' && cards.includes(e.target as HTMLElement)) void take(chosen, true);
+    else return;
+    e.preventDefault();
+  }, { signal });
+  root.addEventListener('pointermove', e => { const b = root.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }, { signal });
+  scene.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const at = cards.findIndex(c => { const b = c.getBoundingClientRect(); return e.clientX > b.left && e.clientX < b.right; }); if (at >= 0) choose(at); }, { signal });
+  scene.addEventListener('pointerdown', e => { const at = cards.findIndex(c => { const b = c.getBoundingClientRect(); return e.clientX > b.left && e.clientX < b.right; }); if (at >= 0) choose(at); }, { signal });
+
+  // ---- the page performs
+  const clock = stage.clock, fill = (k: number) => { bar.style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
+  const { level, xp, xpToNext } = hero.hero, full = xpToNext > 0 ? xp / xpToNext : 1;
+  const shout = (text: string, extra = '') => { const s = h('div', { class: `shout ${extra}`, 'aria-hidden': 'true' }, h('i', { style: `clip-path:${rim(31, 'torn')}` }), h('i', { style: `clip-path:${rim(33)}` }), h('span', null, text)); root.append(s); setTimeout(() => s.remove(), 2400); };
+  rank.textContent = view.levelled ? '' : String(level);
+  fill(view.levelled ? 0.35 : Math.max(0, (xp - view.xp) / Math.max(1, xpToNext)));
+  stage.start();
+  cover.classList.add('open');
+  setTimeout(() => cover.remove(), 800);
+  sound.play('unfold');
+  world.open();
+  await clock.wait(620);
+  const from = view.levelled ? 0.35 : Math.max(0, (xp - view.xp) / Math.max(1, xpToNext));
+  void Promise.all(world.finds.map((f, i) => clock.wait(i * 130).then(() => f.land()).then(() => sound.play('step'))));
+  await clock.tween(700, k => fill(from + ((view.levelled ? 1 : full) - from) * k));
+  if (view.levelled) {
+    rank.textContent = String(level);
+    badge.classList.add('up'); spend.classList.add('on');
+    shout(say('drop.newLevel', { n: level }));
+    sound.play('won');
+    void clock.wait(200).then(() => clock.tween(600, k => fill(full * k)));
+    await world.levelUp();
+  } else if (hero.hero.points || hero.hero.nodes) spend.classList.add('on');
+
+  for (const i of items.map((_, n) => n).sort((a, b) => order[items[a]!.rarity] - order[items[b]!.rarity])) {
+    const find = world.finds[i]!, rare = items[i]!.rarity === 'fabled';
+    if (rare) {
+      // The candle goes down, the book leans in, and only then the paper gives way.
+      sound.play('rustle');
+      stage.look({ x: find.root.position.x * 0.72, y: 1, z: -1.6, near: 0.47 });
+      await clock.tween(420, k => { stage.dim = 0.6 * k; });
+      await find.reveal().then(() => { shout(items[i]!.name, 'name'); });
+      sound.play('won');
+      await clock.tween(700, k => { stage.dim = 0.6 * (1 - k); });
+      await clock.wait(420);
+      stage.look();
+    } else { sound.play(items[i]!.rarity === 'wrought' ? 'rustle' : 'unfold'); await find.reveal(); if (items[i]!.rarity === 'wrought') sound.play('ward'); }
+  }
+  clock.rate = 1;
+  cards.forEach((c, i) => { c.style.animationDelay = `${i * 70}ms`; c.classList.add('out'); });
+  ready = true;
+  root.classList.add('choosing');
+  cards.forEach(c => c.setAttribute('tabindex', '0'));
+  // The rarest is offered first.
+  const first = items.reduce((best, item, i) => (order[item.rarity] > order[items[best]!.rarity] ? i : best), 0);
+  cards[first]!.focus({ preventScroll: true });
+  choose(first);
 });
 export default mount;
+
+/** The picture of what a change is about. */
+function subject(g: ChangeGroup<SkillView>, hero: HeroView, troop: string | null): HTMLElement {
+  if (g.skill) return h('i', { class: 'pic', style: `--el:${elementOf(g.skill.tags).ink}` }, svg(iconOf(g.skill.id, g.skill.tags)));
+  return h('i', { class: 'pic', style: `--el:${g.title ? '#1b8577' : '#e3a72c'}` }, h('img', { src: portraitOf(g.title && troop ? troop : hero.hero.species, 'warband'), alt: '' }));
+}
+
+interface Need { score: string; minimum: number; have: number }
+/** Closed gifts that wait for the same thing are told together. */
+function lockedOf(gifts: readonly GiftView[], attributes: readonly AttributeView[]): { text: string; needs: Need[] }[] {
+  const sets = new Map<string, { text: string; needs: Need[] }>();
+  for (const g of gifts) {
+    const needs = g.needs.filter(n => !n.met).map(n => ({ score: n.score, minimum: n.minimum, have: attributes.find(a => a.name === n.score || a.id === n.score)?.score ?? 0 })), key = JSON.stringify(needs), known = sets.get(key);
+    if (known) known.text += `, ${g.text}`; else sets.set(key, { text: g.text, needs });
+  }
+  return [...sets.values()];
+}
+
+function need(n: Need, short: string): HTMLElement {
+  return h('span', { class: 'need', style: `--at:${emblemInk(n.score)}`, title: `${n.score} ${n.minimum}` }, emblemOf(n.score) ? svg(emblemOf(n.score)!) : n.score, ...Array.from({ length: n.minimum }, (_, i) => h('i', { class: i < n.have ? 'have' : '' })), h('em', null, short));
+}
