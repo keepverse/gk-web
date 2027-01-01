@@ -40,7 +40,7 @@ export function coreFile(...parts: string[]): string {
   return path.join(coreRoot(), ...parts);
 }
 
-/** A path inside the gk-data pack. Private content: read it, never copy it into this repository. */
+/** A path inside the gk-data pack. Read it, never copy it into this repository. */
 export function dataFile(...parts: string[]): string {
   return path.join(dataRoot(), ...parts);
 }

@@ -45,7 +45,7 @@ jobs:
           repository: keepverse/gk-core
           path: gk-core
 
-      # gk-data is PRIVATE and stays private (A4). It is checked out with a key rather than
+      # gk-data is a repository of its own. It is checked out with a key rather than
       # vendored, and the absence of that key is a NAMED failure below - never a skipped step,
       # because src/i18n/leadNames.ts imports @gk-data at build time and a job that quietly
       # tested less than it claims to is precisely the failure this gate exists to prevent.
@@ -55,13 +55,13 @@ jobs:
           DATA_KEY: ${{ secrets.KEEPVERSE_DATA_SSH_KEY }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:DATA_KEY)) {
-            throw ("gk-web CI needs secrets.KEEPVERSE_DATA_SSH_KEY to check out the private " +
+            throw ("gk-web CI needs secrets.KEEPVERSE_DATA_SSH_KEY to check out the " +
                    "gk-data pack: src/i18n/leadNames.ts imports @gk-data/data/seed/narrative/" +
                    "_registry/names.en.v1.json, so neither `npm test` nor `npm run build` can run " +
                    "without it. This gate fails closed rather than skipping.")
           }
 
-      - name: Checkout gk-data (private sibling)
+      - name: Checkout gk-data (sibling)
         uses: actions/checkout@v4
         with:
           repository: keepverse/gk-data
