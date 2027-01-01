@@ -1,14 +1,18 @@
 import { attributeArtOf, blot, nodeIconOf, nodeRankOf, puff, star } from '#art';
 import { chance, defineScreen, h, rim, sheet, svg } from '#kit';
-import type { ChangeView, ContentId, TreeView } from '#port';
+import type { ChangeView, ContentId, HeroBrief, TreeView } from '#port';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import { Glade, Grove } from './grove.ts';
 import { needsOf, needsOfAll, Paths, type Need, type TreeNode } from './plan.ts';
 import css from './tree.css?inline';
 
-/** Goals of this visit to the book, by hero. They are a player's note, not a rule; the port does not keep them yet. */
-const dreams = new Map<string, ContentId[]>();
+/** The route a player has in mind, kept in this browser for each save. It is a note of the player's, not a rule, so the port knows nothing of it. */
+const notes = {
+  key: (hero: HeroBrief): string => `keepverse.route.${hero.save ?? hero.name}`,
+  read: (hero: HeroBrief): ContentId[] => { try { const kept: unknown = JSON.parse(localStorage.getItem(notes.key(hero)) ?? '[]'); return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []; } catch { return []; } },
+  write: (hero: HeroBrief, goals: readonly ContentId[]): void => { try { if (goals.length) localStorage.setItem(notes.key(hero), JSON.stringify(goals)); else localStorage.removeItem(notes.key(hero)); } catch { /* Then it holds for this visit. */ } },
+};
 
 export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
@@ -17,9 +21,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const [first, self] = await Promise.all([client.read('tree'), client.read('hero')]);
   if (signal.aborted) return;
   let view: TreeView = first, paths = new Paths(view, self.attributes);
-  const goals = dreams.get(self.hero.name) ?? [];
-  dreams.set(self.hero.name, goals);
-  for (const id of [...goals]) if (paths.nodes.get(id)?.state !== 'closed') goals.splice(goals.indexOf(id), 1);
+  const goals = notes.read(self.hero);
+  for (const id of [...goals]) if ((paths.nodes.get(id)?.state ?? 'owned') === 'owned') goals.splice(goals.indexOf(id), 1);
 
   const stage = new Stage(scene, settings, { x: 1.1, y: 5.9, z: -1.6, near: 0.955, pitch: 0.2 });
   onLeave(() => stage.dispose());
@@ -51,7 +54,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, say('common.back')) as HTMLButtonElement;
   const reset = sheet({ tag: 'button', seed: 8, corner: 10, className: 'act quiet' }, say('tree.reset')) as HTMLButtonElement;
   const word = h('p', { class: 'word', role: 'status' });
-  const foot = h('footer', null, back, reset, word);
+  const on = sheet({ tag: 'button', seed: 6, corner: 10, className: 'act' }, say('common.contracts')) as HTMLButtonElement;
+  on.addEventListener('click', () => emit({ type: 'go', place: 'contracts' }));
+  const foot = h('footer', null, reset, back, on, word);
   root.append(h('div', { class: 'page' }, field, plaque, plan, slip, foot, live));
 
   let current: ContentId = view.nodes.find(n => n.state === 'open')?.id ?? view.nodes[0]!.id, busy = false, asked = 0;
@@ -135,6 +140,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     purse.replaceChildren(...Array.from({ length: Math.min(9, view.points) }, (_, i) => h('i', { class: 'seed', style: `--i:${i}` }, svg(nodeIconOf('centre')))), h('span', null, view.points === 1 ? say('tree.point') : view.points ? say('tree.points', { n: view.points }) : say('tree.none')), h('small', null, say('tree.most', { n: view.nodes.filter(n => n.state === 'owned').length - 1, most: view.most })));
     reset.hidden = view.nodes.filter(n => n.state === 'owned').length < 2;
     draft(); wind();
+    notes.write(self.hero, goals);
     void tell();
   };
 

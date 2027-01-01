@@ -31,7 +31,7 @@ export function groupChanges<S extends { id: string; name: string }>(changes: re
 
 const arrow = '<svg viewBox="0 0 12 12"><path d="M6 0L12 11L6 8.5L0 11Z" fill="currentColor"/></svg>';
 /** "damage 23.8 > 33", green or red. */
-export const changeLine = (l: ChangeLine): HTMLElement => h('span', { class: `chg ${l.better === null ? 'same' : l.better ? 'better' : 'worse'}` }, `${l.label} `, h('span', { class: 'was' }, l.before), svg(arrow), h('b', null, l.after));
+export const changeLine = (l: ChangeLine): HTMLElement => h('span', { class: `chg ${l.better === null ? 'same' : l.better ? 'better' : 'worse'}` }, `${l.label} `, h('span', { class: 'chg-n' }, h('span', { class: 'was' }, l.before), svg(arrow), h('b', null, l.after)));
 
 export interface Need { score: string; minimum: number; have: number }
 /** What is still missing, told together for gifts that wait for the same thing. */

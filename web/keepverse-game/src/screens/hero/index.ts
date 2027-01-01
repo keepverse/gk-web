@@ -31,7 +31,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const disc = (ink: string, content: Node, extra = '') => h('i', { class: `disc ${extra}`, style: `--el:${ink}` }, content);
   const face = (kind: string) => h('img', { src: portraitOf(kind, 'warband'), alt: '' });
   const skillDisc = (s: SkillView) => disc(elementOf(s.tags).ink, svg(iconOf(s.id, s.tags)));
-  const thing = (i: ItemView, className = '') => h('img', { class: className, src: itemImage(i), alt: '' });
+  const thing = (i: ItemView, className = '') => h('img', { class: className, src: itemImage(i, i.rarity), alt: '' });
   const attributeDisc = (id: string) => { const art = attributeArtOf(id); return disc(art.ink, svg(art.icon)); };
   /** Who gave a gift, as a picture. */
   const giver = (g: GiftView): HTMLElement => {
@@ -50,15 +50,23 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the page
   const worn = h('section', { class: 'worn', 'aria-label': say('hero.worn') }), bag = h('div', { class: 'bag-row', role: 'group', 'aria-label': say('hero.bag') }), vitals = h('div', { class: 'vitals', role: 'group', 'aria-label': say('hero.numbers') });
   const crew = h('div', { class: 'crew' }), seals = h('div', { class: 'seals', role: 'group', 'aria-label': say('hero.attributes') }), points = h('p', { class: 'points', role: 'status' }), skills = h('ul', { class: 'skills', 'aria-label': say('hero.skills') }), slip = h('section', { class: 'slip', 'aria-live': 'polite' });
-  const way = (text: string, place: 'camp' | 'tree', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
-  const ways = h('nav', { class: 'ways' });
+  const way = (text: string, place: 'camp' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
+  const ways = h('nav', { class: 'ways' }), near = h('section', { class: 'near', 'aria-label': say('hero.near') });
   const name = h('header', { class: 'name' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h1', null, view.hero.name), h('div', { class: 'xp' }, h('b', { style: `width:${view.hero.xpToNext ? Math.min(100, (view.hero.xp / view.hero.xpToNext) * 100) : 100}%` }), h('span', null, say('common.level', { n: view.hero.level })))));
-  const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, ways));
+  const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, near, ways));
   root.append(name, worn, vitals, crew, h('section', { class: 'bag' }, svg(satchel(false), 'bag-back'), bag, svg(satchel(true), 'bag-front')), page);
 
   /** Anything above the one point everybody starts with can be taken back. */
   const spent = () => view.attributes.some(a => a.score > 1), reset = h('button', { class: 'reset', type: 'button' }, say('hero.reset'));
   reset.addEventListener('click', () => void again(() => client.send('attribute.reset', null), 'rustle'));
+
+  /** What waits for the fewest points: the reason to spend the next one. */
+  const reach = (): HTMLElement[] => {
+    const short = (list: readonly Need[]) => list.reduce((sum, n) => sum + Math.max(0, n.minimum - n.have), 0);
+    const all = [...view.skills.filter(s => !s.open).map(s => ({ picture: skillDisc(s), name: s.name, text: s.text, needs: skillNeeds(s), key: `skill:${s.id}` })),
+      ...view.locked.map(g => ({ picture: giver(g), name: g.source, text: g.text, needs: g.needs.map(n => ({ score: n.score, minimum: n.minimum, have: scoreOf(n.score) })), key: '' }))].sort((a, b) => short(a.needs) - short(b.needs)).slice(0, 3);
+    return all.length ? [h('h3', null, say('hero.near')), h('ul', null, ...all.map(x => h('li', null, x.picture, h('div', null, h('b', null, x.name), h('span', null, x.text), h('div', { class: 'near-needs' }, ...needs(x.needs.filter(n => n.have < n.minimum)))))))] : [];
+  };
 
   const draw = () => {
     const held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-key');
@@ -90,7 +98,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
         h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? null : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
-    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), way(say('hero.camp'), 'camp', false));
+    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false));
+    near.replaceChildren(...reach());
     if (held) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
 
