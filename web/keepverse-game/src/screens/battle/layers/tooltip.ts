@@ -50,8 +50,8 @@ export class Tooltip implements TooltipLayer {
       const p = this.#stage.project(new Vector3(spot.x, spot.tall + 0.2, spot.z));
       return [{ x: Math.max(s.w / 2 + 6, Math.min(wide - s.w / 2 - 6, p.x)), y: p.y - s.h, w: s.w, h: s.h, root: s.root }];
     });
-    // At the far end of the field they come down together, so none slides over another.
-    const laid = part(boxes, -1, 4), low = Math.max(0, 70 - Math.min(...laid.map(b => b.y)));
+    // At the far end of the field they lie over the line of turns, so that they hide nobody, and never over each other.
+    const laid = part(boxes, -1, 4), low = Math.max(0, 8 - Math.min(...laid.map(b => b.y)));
     for (const b of laid) b.root.style.transform = `translate(${b.x.toFixed(1)}px, ${(b.y + low).toFixed(1)}px) translate(-50%, 0)`;
   }
   dispose(): void { this.#page.remove(); this.#word.remove(); }
