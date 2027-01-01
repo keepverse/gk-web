@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   'mark.hold': icon(flat('M10 2L54 2L54 10L50 10C50 26 40 28 36 32C40 36 50 38 50 54L54 54L54 62L10 62L10 54L14 54C14 38 24 36 28 32C24 28 14 26 14 10L10 10Z', I), flat('M22 14L42 14C40 22 34 24 32 28C30 24 24 22 22 14ZM22 54C24 46 32 44 32 38C32 44 40 46 42 54Z', P)),
   'mark.end': icon(flat('M4 8C18 2 28 6 32 12C36 6 46 2 60 8L60 54C46 48 36 52 32 60C28 52 18 48 4 54Z', I), line('M32 14L32 54', P, 3), cuts([12, 18, 26, 18], [12, 40, 26, 42], 4, 1.5, P), flat('M40 24L52 32L40 40Z', P)),
   'mark.sound': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 20C48 26 48 38 42 44M50 12C62 24 62 40 50 52', 5)),
+  'mark.music': icon(flat('M24 8L56 2L56 16L24 22Z', I), bar('M26 12L26 50M53 8L53 44', 6), `<ellipse cx="18" cy="51" rx="12" ry="9" transform="rotate(-18 18 51)" fill="${I}"/><ellipse cx="45" cy="45" rx="12" ry="9" transform="rotate(-18 45 45)" fill="${I}"/>`),
   'mark.silent': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 22L60 42M60 22L42 42', 5)),
 };
 

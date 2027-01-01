@@ -45,6 +45,10 @@ const cues = {
 export type Cue = keyof typeof cues;
 export const isCue = (name: string): name is Cue => name in cues;
 
+/** Told when a player changes the volume on any screen, so that the whole book follows. */
+const loudness = new Set<(volume: number) => void>();
+export const onVolume = (heard: (volume: number) => void): (() => void) => { loudness.add(heard); return () => loudness.delete(heard); };
+
 export class Synth {
   #context: AudioContext | null = null;
   #out: GainNode | null = null;
@@ -73,8 +77,13 @@ export class Synth {
     this.#ambience(c);
   }
 
+  /** A way in for longer sound such as music; it follows the same volume. */
+  get context(): AudioContext | null { return this.#context; }
+  line(): GainNode | null { const line = this.#context?.createGain() ?? null; line?.connect(this.#out!); return line; }
+
   set volume(value: number) {
     this.#volume = value;
+    for (const heard of loudness) heard(value);
     if (this.#out && this.#context) this.#out.gain.setTargetAtTime(value * sound.master, this.#context.currentTime, 0.05);
   }
   get volume(): number { return this.#volume; }
