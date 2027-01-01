@@ -107,10 +107,12 @@ export class Hud implements HudLayer {
     this.#page.classList.add('over');
     const button = sheet({ tag: 'button', seed: 3, corner: 10, className: 'act' }, this.#say(result === 'won' ? 'battle.turnPage' : 'battle.retry'));
     button.addEventListener('click', () => this.#do.leave());
+    // Whoever was still pressing to skip must not turn the page by it.
+    (button as HTMLButtonElement).disabled = true;
+    setTimeout(() => { (button as HTMLButtonElement).disabled = false; button.focus({ preventScroll: true }); }, 1100);
     const end = h('div', { class: `ending ${result}`, role: 'dialog', 'aria-label': this.#say(`battle.${result}`) },
       h('div', { class: 'ending-rays', 'aria-hidden': 'true' }), h('div', { class: 'ending-scroll' }, h('i', { class: 'under', style: `clip-path:${rim(71, 'torn')}` }), h('i', { style: `clip-path:${rim(70, 'torn')}` }), h('h1', null, this.#say(`battle.${result}`))), button);
     this.#page.append(end);
-    button.focus({ preventScroll: true });
   }
 
   dispose(): void { this.#page.remove(); }

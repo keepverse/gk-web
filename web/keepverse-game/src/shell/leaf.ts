@@ -10,6 +10,8 @@ const LIGHT = { x: -0.56, z: 0.83 };
 export function turnPage(holder: HTMLElement, old: HTMLElement, calm: boolean, signal: AbortSignal): Promise<void> {
   const ms = calm ? 160 : motion.pageTurn;
   if (calm) { old.style.transition = `opacity ${ms}ms`; old.style.opacity = '0'; return new Promise(done => setTimeout(done, ms)); }
+  // Its own layer, so that peeling it does not draw it again.
+  old.style.willChange = 'clip-path, transform';
   const canvas = h('canvas', { style: 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3' });
   const wide = holder.clientWidth, high = holder.clientHeight, ratio = Math.min(devicePixelRatio, 1.5);
   canvas.width = wide * ratio; canvas.height = high * ratio;

@@ -43,7 +43,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => { if (!skipping) sound.play(cue, strength); } } : absent<AudioLayer>();
 
   // ---- time: the player sets the pace of the fight and may skip what is being shown.
-  let pace = 1, skipping = false, loud = settings.volume;
+  let pace = 1, skipping = false, left = false, loud = settings.volume;
   try { pace = Math.min(3, Math.max(1, Number(localStorage.getItem(PACE)) || 1)); } catch { /* No storage: start at normal speed. */ }
   const setPace = () => { stage.clock.rate = skipping ? SKIP : [1, 1.7, 2.8][pace - 1]!; hud.pace(pace, busy && opened); };
   const faster = () => { pace = (pace % 3) + 1; try { localStorage.setItem(PACE, String(pace)); } catch { /* Kept for this fight only. */ } audio.play('select'); setPace(); };
@@ -52,7 +52,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => { chosen = skill; audio.play(skill ? 'select' : 'hover'); cursor = null; refresh(); scene.focus({ preventScroll: true }); },
     hold: () => void act({ do: 'hold' }), end: () => void act({ do: 'end' }), faster, skip,
-    leave: () => { audio.play('page'); void client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place })); },
+    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
