@@ -18,8 +18,9 @@ const spots: readonly Slot[] = [[2.35, 2.3, -0.12], [3.55, 1.7, -0.2], [4.25, 3,
 /** The camp at dusk: a pop-up of one evening. Everything that grows with the hero is read from the pages, never counted here. */
 export class Camp extends Tome {
   readonly things = new Map<ThingName, Thing>();
-  /** Above the head of each who can speak. */
-  readonly voices: Vector3[] = [];
+  /** Where words come from. */
+  readonly voice = new Vector3();
+  #troop = 0;
   readonly #stage: Stage;
   readonly #vfx: Vfx;
   readonly #theme: Theme;
@@ -212,9 +213,10 @@ export class Camp extends Tome {
       return puppet.height;
     };
     const tall = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1);
-    this.voices.push(new Vector3(-2.3, tall * 0.96, 2.55));
     await Promise.all(spots.slice(0, troop.bodies).map(([x, z, turn], i) => body(troop.kind, x, z, turn, -1, 1.06, i * 3.1 + 2)));
-    for (const [x, z] of spots.slice(0, Math.min(3, troop.bodies))) this.voices.push(new Vector3(x, 2.35, z));
+    // The troop speaks from between the board and the tree; a hero alone speaks for himself.
+    if (troop.bodies) this.voice.set(3, 2.3, 2); else this.voice.set(-2.3, tall + (points ? 1 : 0), 2.55);
+    this.#troop = troop.bodies;
     const hero = this.#folk[0]!;
     this.things.set('self', { at: new Vector3(-2.45, 0, 2.55), wide: 1.9, tall: tall * 0.98, warm: on => hero.sheet('glow', on ? 0.22 : 0), hop: () => void hero.pose({ lean: 8, arm: 26, head: -4 }, 200).then(() => hero.pose({}, 420, ease.back)) });
     // Points not yet spent turn slowly over the hero.
@@ -243,8 +245,8 @@ export class Camp extends Tome {
     return Promise.all([super.open(), clock.wait(1500)]);
   }
 
-  /** Who speaks nods. */
-  speak(voice: number): void { const p = this.#folk[voice]; if (p) void p.pose({ lean: 4, head: -7 }, 180).then(() => p.pose({}, 380, ease.back)); }
+  /** Who speaks nods: one after another. */
+  speak(line: number): void { const p = this.#folk[this.#troop ? 1 + (line % Math.min(2, this.#troop)) : 0]; if (p) void p.pose({ lean: 4, head: -7 }, 180).then(() => p.pose({}, 380, ease.back)); }
 
   override update(dt: number, now: number): void {
     super.update(dt, now);

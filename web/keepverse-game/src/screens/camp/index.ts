@@ -23,7 +23,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   if (signal.aborted) return;
 
   // ---- the ways out
-  const ways = h('nav', { class: 'ways', 'aria-label': say('camp.scene') });
+  const ways = h('nav', { class: 'ways', tabindex: '-1', 'aria-label': say('camp.scene') });
   let leaving = false;
   const point = (name: ThingName, on: boolean) => {
     if (leaving) return;
@@ -66,13 +66,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   // ---- what the camp has to say, one line at a time, from whoever stands there
   const words = h('div', { class: 'words' }), all = h('ul', { class: 'sr' }, ...camp.notes.map(n => h('li', null, n)));
   root.append(ways, plate, words, all);
-  let line = 0, voice = 0, said: HTMLElement | null = null;
+  let line = 0, said: HTMLElement | null = null;
   const speak = () => {
     if (!camp.notes.length || leaving || signal.aborted) return;
     said?.classList.add('gone'); const old = said; setTimeout(() => old?.remove(), 260);
-    voice = land.voices.length > 1 ? 1 + (line % (land.voices.length - 1)) : 0;
     said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, camp.notes[line % camp.notes.length]!));
-    words.append(said); land.speak(voice); line++;
+    words.append(said); land.speak(line++);
     clearTimeout(next); next = setTimeout(speak, 5600);
   };
   let next: ReturnType<typeof setTimeout>;
@@ -86,8 +85,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       const half = Math.abs(side.x - low.x), x1 = Math.max(6, low.x - half), x2 = Math.min(wide - 6, low.x + half), y1 = Math.max(6, top.y), y2 = Math.min(high - 6, low.y);
       button.style.transform = `translate(${x1.toFixed(1)}px,${y1.toFixed(1)}px)`; button.style.width = `${Math.max(44, x2 - x1).toFixed(1)}px`; button.style.height = `${Math.max(44, y2 - y1).toFixed(1)}px`;
     }
-    const at = land.voices[voice];
-    if (said && at) { const p = stage.project(at), w = said.offsetWidth / 2 + 10; said.style.left = `${Math.min(wide - w, Math.max(w, p.x)).toFixed(1)}px`; said.style.top = `${p.y.toFixed(1)}px`; }
+    if (said) { const p = stage.project(land.voice), w = said.offsetWidth / 2 + 10; said.style.left = `${Math.min(wide - w, Math.max(w, p.x)).toFixed(1)}px`; said.style.top = `${p.y.toFixed(1)}px`; }
   };
   stage.add({ update: lay });
   root.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }, { signal });
@@ -104,7 +102,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   cover.classList.add('open'); setTimeout(() => cover.remove(), 900);
   root.classList.add('ready');
   sound.play('unfold');
-  exits[2]!.button.focus({ preventScroll: true });
+  ways.focus({ preventScroll: true });
   void land.open().then(() => { root.classList.add('settled'); speak(); });
 });
 export default mount;
