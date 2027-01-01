@@ -47,7 +47,7 @@ export class Director {
     await Promise.all(this.#settling.splice(0));
     this.#learn(step.view);
     for (const a of this.#shown.values()) { const p = place(a.at), s = this.#c.spots.get(a.id); if (s) Object.assign(s, { x: p.x, y: FLOOR, z: p.z }); this.#label(a.id); }
-    this.#c.figures.warm([], []);
+    this.#c.figures.warm([], new Map());
     if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
   }
 
@@ -324,7 +324,7 @@ export class Director {
     },
   };
 
-  #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); this.#c.figures.warm([], blockers(this.#c.spots, targets, this.#swing).filter(id => id !== by)); }
+  #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); this.#c.figures.warm([], new Map(blockers(this.#c.spots, targets, this.#swing).filter(id => id !== by).map(id => [id, 0.56]))); }
 
   async #once(key: string, play: () => unknown): Promise<void> { if (this.#said.has(key)) return; this.#said.add(key); await play(); }
 

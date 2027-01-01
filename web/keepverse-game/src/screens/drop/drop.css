@@ -47,3 +47,4 @@
 .hush { position: absolute; z-index: var(--z-tooltip); left: 61%; bottom: 1cqh; transform: translateX(-50%); padding: .5em 1em; background: var(--ink); color: var(--paper-light); }
 @container (max-width: 1240px) { .chg { white-space: normal; } .find h2 { font-size: calc(var(--rem) * 1.45); } }
 @container (max-aspect-ratio: 3/2) { .finds { left: 21cqw; gap: 1.2cqw; } .growth { width: 18cqw; } .find-on { padding-inline: calc(var(--rem) * .7); } }
+.find .chgs { min-width: 0; } .find .chg { white-space: normal; overflow-wrap: anywhere; }

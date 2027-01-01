@@ -24,7 +24,7 @@ export class Cast implements FigureLayer {
   /** Soft dark under every pair of feet, where no light reaches: one draw call for all. */
   readonly #under: InstancedMesh;
   #warm = new Set<string>();
-  #veiled = new Set<string>();
+  #veiled: ReadonlyMap<string, number> = new Map();
 
   constructor(stage: Stage, spots: ReadonlyMap<string, Spot>, sparks: Vfx | null) {
     this.#clock = stage.clock; this.#spots = spots; this.#sparks = sparks;
@@ -71,7 +71,7 @@ export class Cast implements FigureLayer {
       if (spot) t.holder.position.set(spot.x, spot.y, spot.z);
       const follow = 1 - Math.exp(-dt * 14);
       t.glow += ((this.#warm.has(id) ? 0.17 + Math.sin(now * 6) * 0.05 : 0) - t.glow) * follow;
-      t.veil += ((this.#veiled.has(id) ? 0.56 : 0) - t.veil) * follow;
+      t.veil += ((this.#veiled.get(id) ?? 0) - t.veil) * follow;
       for (const b of t.bodies) {
         b.update(now); b.sheet('glow', t.glow); b.sheet('veil', t.veil < 0.03 ? 0 : t.veil);
         if (b.root.visible && n < 64) this.#under.setMatrixAt(n++, m.compose(p.set(t.holder.position.x + b.root.position.x + 0.02, 0.17, t.holder.position.z + b.root.position.z + 0.04), q, s.setScalar(b.root.userData.shade as number)));
@@ -143,7 +143,7 @@ export class Cast implements FigureLayer {
     await Promise.all(t.bodies.map(b => b.fold(170, () => { if (!once) { once = true; between(); } })));
   }
 
-  warm(actors: readonly string[], veiled: readonly string[]): void { this.#warm = new Set(actors); this.#veiled = new Set(veiled); }
+  warm(actors: readonly string[], veiled: ReadonlyMap<string, number>): void { this.#warm = new Set(actors); this.#veiled = veiled; }
 
   dispose(): void { for (const t of this.#troupes.values()) for (const b of t.bodies) b.dispose(); }
 }

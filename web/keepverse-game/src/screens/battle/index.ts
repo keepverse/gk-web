@@ -91,7 +91,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       ground.mark(c ? marksOf(view, skill, cursor, command, p) : noMarks);
       tooltip.preview(blow ? p : null);
       // Whoever stands before the one who acts, or before a target, is printed thin.
-      figures.warm(aimed, c ? [...blockers(spots, [c.actor]).filter(id => !aimed.includes(id)), ...blockers(spots, aimed)] : []);
+      figures.warm(aimed, new Map(c ? [...blockers(spots, [c.actor]).filter(id => !aimed.includes(id)).map(id => [id, 0.3] as const), ...blockers(spots, aimed).map(id => [id, 0.56] as const)] : []));
       overlay.point(c?.actor ?? null, blow ? aimed : []);
       overlay.intents(c && !blow ? facesOf(view, p?.intents.length ? p.intents : view.intents) : []);
       const advice = c ? guide.advise(view, blow ? p : null) : null;

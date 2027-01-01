@@ -48,8 +48,8 @@ export interface FigureLayer extends Layer {
   wear(actor: string, statuses: readonly StatusView[], ward: number): void;
   /** Folds into the page, runs `between`, and stands up again. */
   fold(actor: string, between: () => void): Promise<unknown>;
-  /** Light on those who are pointed at; those who stand in front of them turn to dots. */
-  warm(actors: readonly string[], veiled: readonly string[]): void;
+  /** Light on those who are pointed at; those who stand in front of someone are printed thinner, by 0 to 1. */
+  warm(actors: readonly string[], veiled: ReadonlyMap<string, number>): void;
 }
 export interface HudLayer extends Layer {
   show(view: BattleView): void;

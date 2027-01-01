@@ -240,8 +240,8 @@ export class Field implements GroundLayer {
     k.burst.set(m.throws.flatMap(t => (t.into ? [new Matrix4().setPosition(place(t.path.at(-1)!, 0.23).lerp(place(t.into, 0.23), 0.5))] : [])));
     // A plan: dots along the walk, the walker's face where it stops, an arrow on to its target.
     const plans = m.plans.map(p => ({ ...p, end: p.path.at(-1)! }));
-    // A guess is paler, with more paper between the dots.
-    const pale = `#${new Color(this.#theme.enemy).lerp(new Color(this.#theme.paperLight), 0.45).getHexString()}`, tone = (p: { sure: boolean }) => (p.sure ? this.#theme.enemy : pale);
+    // A guess has lost its red, and has more paper between the dots.
+    const tone = (p: { sure: boolean }) => (p.sure ? this.#theme.enemy : this.#theme.inkSoft);
     const dots = plans.flatMap(p => [...along(p.path, p.sure ? 5 : 3), ...(p.target && !sameHex(p.target, p.end) ? along([p.end, p.target], p.sure ? 4 : 2.5, 0.3) : [])].map(at => ({ at, ink: tone(p) }))), aims = plans.filter(p => p.target && !sameHex(p.target, p.end));
     k.plan.set(dots.map(d => d.at), dots.map(d => d.ink));
     k.planEdge.set(aims.map(p => { const a = place(p.end, 0.225), b = place(p.target!, 0.225); return line(b.clone().lerp(a, 0.62 / a.distanceTo(b)), Math.atan2(-(b.z - a.z), b.x - a.x), 1.35); }), aims.map(tone));
