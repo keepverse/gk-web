@@ -42,7 +42,7 @@ test('the recorded board has captains, and each is drawn in its own colours with
   const captains = (await fixtureClient().read('contracts')).flatMap(c => c.foes.filter(f => f.elite).map(f => ({ ...f, item: c.promised })));
   expect(captains.length).toBeGreaterThan(0);
   for (const { kind, item, facts } of captains) {
-    expect(facts.map(f => f.name)).toEqual(expect.arrayContaining(['Trait', 'Points', 'Wears']));
+    expect(facts.map(f => f.kind)).toEqual(expect.arrayContaining(['trait', 'scores', 'carries']));
     const foe = dressed(kind, { [item.slot]: item }, 'enemy');
     expect(foe).not.toBe(dressed(kind, {}, 'enemy'));
     expect(foe).not.toBe(dressed(kind, { [item.slot]: item }));

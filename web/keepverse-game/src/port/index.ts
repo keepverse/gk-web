@@ -63,6 +63,10 @@ export interface WornBrief { base: ContentId; fabled: ContentId | null }
 
 export type Side = 'warband' | 'enemy';
 
+/** A short fact about someone. `kind` says what it is about when a page may show it apart: `trait` and `carries` read "Name: what it does",
+ *  `scores`, `skills` and `nodes` are one list of names each. */
+export interface Fact { name: string; value: string; kind: 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | null }
+
 export interface Meter { now: number; max: number }
 
 export interface StatusView { id: ContentId; stacks: number; left: number | null }
@@ -83,7 +87,7 @@ export interface ActorView {
   ward: number;
   statuses: readonly StatusView[];
   /** Short facts for the inspector: armour, move, what is special. */
-  facts: readonly { name: string; value: string }[];
+  facts: readonly Fact[];
   /** Base id of the weapon in hand, for the figure. */
   weapon: ContentId | null;
   /** All it wears; null for one without gear. */
@@ -232,7 +236,7 @@ export interface ContractView {
   offer: 'Safe' | 'Even' | 'Bold';
   level: number;
   title: string;
-  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null; /** What a captain is beyond its species. It wears and uses the promised item. */ facts: readonly { name: string; value: string }[] }[];
+  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null; /** What a captain is beyond its species. It wears and uses the promised item. */ facts: readonly Fact[] }[];
   grounds: readonly ContentId[];
   twists: readonly { id: ContentId; name: string; text: string }[];
   /** How the two sides will stand when it begins. */

@@ -1,28 +1,22 @@
 import { attributeArtOf, dagger, itemImage, nail, shaded, tack, twistArtOf } from '#art';
-import { changeLine, groupChanges, h, loudness, rim, sheet, svg, type Say } from '#kit';
-import type { ContractView, HeroView } from '#port';
+import { changeLine, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
+import type { ContractView, Fact, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
 const words = { Safe: 'contracts.safe', Even: 'contracts.even', Bold: 'contracts.bold' } as const;
 const rarities = { plain: 'item.plain', wrought: 'item.wrought', fabled: 'item.fabled' } as const;
 
 type Foe = ContractView['foes'][number];
-/** What a captain's facts are about, by the names the rules give them. */
-const about = { trait: 'Trait', points: 'Points', wears: 'Wears' } as const;
-const told = (foe: Foe | undefined, name: string) => foe?.facts.filter(f => f.name === name).map(f => f.value) ?? [];
-/** "Swift: Acts sooner" as a name and what it means. */
-const halves = (text: string): [name: string, means: string] => { const at = text.indexOf(': '); return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 2)]; };
-
+const told = (foe: Foe | undefined, kind: Fact['kind']) => foe?.facts.filter(f => f.kind === kind) ?? [];
 /** What a captain is good at, as seals beside it in the picture. */
 function scores(foe: Foe, hero: HeroView): HTMLElement | null {
-  const points = told(foe, about.points).flatMap(p => p.split(', ')).map(p => { const [, name = p, n = ''] = /^(.*\S)\s+(\d+)$/.exec(p) ?? [], id = hero.attributes.find(a => a.name === name)?.id; return h('span', { class: 'score', title: p }, id ? h('i', { style: `--at:${attributeArtOf(id).ink}` }, svg(attributeArtOf(id).icon)) : null, h('b', null, n), h('span', { class: id ? 'sr' : '' }, name)); });
+  const points = told(foe, 'scores').flatMap(f => f.value.split(', ')).map(p => { const [, name = p, n = ''] = /^(.*\S)\s+(\d+)$/.exec(p) ?? [], id = hero.attributes.find(a => a.name === name)?.id; return h('span', { class: 'score', title: p }, id ? h('i', { style: `--at:${attributeArtOf(id).ink}` }, svg(attributeArtOf(id).icon)) : null, h('b', null, n), h('span', { class: id ? 'sr' : '' }, name)); });
   return points.length ? h('p', { class: 'scores' }, ...points) : null;
 }
 /** The captain beyond its kind: what it is like, and anything else the rules tell of it. */
 function captain(foe: Foe): HTMLElement {
-  const others = [...new Set(foe.facts.map(f => f.name))].filter(n => !Object.values<string>(about).includes(n));
-  return h('div', { class: 'captain' }, ...told(foe, about.trait).map(t => { const [name, means] = halves(t); return h('p', null, h('b', null, name), means); }),
-    ...others.map(name => h('p', { title: told(foe, name).join('\n') }, h('b', null, name), told(foe, name).map(v => halves(v)[0]).join(', '))));
+  return h('div', { class: 'captain' }, ...told(foe, 'trait').map(f => { const [name, means] = halves(f.value); return h('p', null, h('b', null, name), means); }),
+    ...foe.facts.filter(f => f.kind === 'skills' || f.kind === 'nodes' || f.kind === null).map(f => h('p', null, h('b', null, f.name), f.value)));
 }
 
 /** The reward: what it is, what the captain does to you with it, what it would change on this hero now, what of it would sleep, and what it would replace. */
@@ -30,7 +24,7 @@ function prize({ promised: item, changes }: ContractView, by: Foe | undefined, h
   const worn = hero.worn[item.slot], nameOf = (id: string) => hero.attributes.find(a => a.id === id)?.name ?? id;
   const counted = groupChanges(changes, hero.skills, null).filter(g => !g.words).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).sort((a, b) => loudness(b) - loudness(a)).slice(0, 3);
   // What it does in the captain's hands is told once; without a captain the item tells its own rule.
-  const against = told(by, about.wears).map(w => halves(w)[1] || w);
+  const against = told(by, 'carries').map(f => halves(f.value)[1] || f.value);
   return h('section', { class: `prize ${item.rarity}` },
     h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),
     h('div', { class: 'prize-on' }, h('small', { class: 'by' }, by ? say('contracts.worn', { name: by.name }) : say('contracts.promise'), h('b', null, say(rarities[item.rarity]))), h('div', { class: 'prize-name' }, h('h3', null, item.name), h('small', { class: 'instead' }, worn ? say('contracts.instead', { item: worn.name }) : say('contracts.bare'))), against.length ? h('p', { class: 'against' }, against.join(' ')) : null,

@@ -13,6 +13,9 @@ export function loudness(c: ChangeView): number {
   return a === null || b === null ? (c.better === null ? 0.9 : 1) : Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9);
 }
 
+/** "Swift: Acts sooner" as a name and what it means. */
+export const halves = (text: string): [name: string, means: string] => { const at = text.indexOf(': '); return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 2)]; };
+
 const long = (c: ChangeView) => Math.max(c.before.length, c.after.length) > 26;
 
 /** Sorts a flat list of changes by what they are about, the loudest first. */
