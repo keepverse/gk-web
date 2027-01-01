@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../src",
+    "outDir": "../../dist/types",
+    "tsBuildInfoFile": "../../dist/types/fixture.tsbuildinfo"
+  },
+  "include": [
+    ".",
+    "./recorded.json"
+  ],
+  "references": [
+    {
+      "path": "../../src/port"
+    }
+  ]
+}

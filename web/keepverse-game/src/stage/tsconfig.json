@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../src",
+    "outDir": "../../dist/types",
+    "tsBuildInfoFile": "../../dist/types/stage.tsbuildinfo"
+  },
+  "include": [
+    "."
+  ],
+  "references": [
+    {
+      "path": "../../src/kit"
+    },
+    {
+      "path": "../../src/port"
+    }
+  ]
+}

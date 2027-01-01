@@ -1,0 +1,52 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../src",
+    "outDir": "../../dist/types",
+    "tsBuildInfoFile": "../../dist/types/shell.tsbuildinfo"
+  },
+  "include": [
+    "."
+  ],
+  "references": [
+    {
+      "path": "../../src/port"
+    },
+    {
+      "path": "../../src/art"
+    },
+    {
+      "path": "../../src/kit"
+    },
+    {
+      "path": "../../src/fixture"
+    },
+    {
+      "path": "../../src/remote"
+    },
+    {
+      "path": "../../src/screens/title"
+    },
+    {
+      "path": "../../src/screens/creation"
+    },
+    {
+      "path": "../../src/screens/camp"
+    },
+    {
+      "path": "../../src/screens/contracts"
+    },
+    {
+      "path": "../../src/screens/battle"
+    },
+    {
+      "path": "../../src/screens/drop"
+    },
+    {
+      "path": "../../src/screens/hero"
+    },
+    {
+      "path": "../../src/screens/tree"
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+/** The one door between the game client and whatever runs the rules.
+ *  Screens read views, ask for previews and send commands. They never compute an outcome. */
+
+export type ContentId = string;
+
+/** Axial hex on the battlefield. */
+export interface Hex { readonly q: number; readonly r: number }
+
+export type Place = 'title' | 'creation' | 'camp' | 'contracts' | 'battle' | 'drop' | 'hero' | 'tree';
+
+// ---------------------------------------------------------------- shared pieces
+
+/** A score an actor must reach, by attribute id. */
+export interface NeedView { score: ContentId; minimum: number; met: boolean }
+
+/** One gift an actor carries, as the actor platform reports it: who gave it, what it does, what it needs. */
+export interface GiftView {
+  /** Id of the record that gives it. */
+  from: ContentId;
+  source: string;
+  text: string;
+  op: 'flat' | 'increased' | 'more' | 'action' | 'trigger' | 'tag';
+  tags: readonly string[];
+  needs: readonly NeedView[];
+}
+
+export interface NumberView { id: ContentId; name: string; value: string; gifts: readonly GiftView[]; /** A skill, the troop's unit, or null for the hero. */ of: ContentId | null }
+
+/** What a choice would change, already computed by the rules. */
+export interface ChangeView { name: string; before: string; after: string; better: boolean | null; /** What it is about: a skill, the troop's unit, or null for the hero. */ of: ContentId | null }
+
+export type ItemSlot = 'Weapon' | 'Armour' | 'Charm';
+
+export interface ItemView {
+  id: string;
+  base: ContentId;
+  name: string;
+  slot: ItemSlot;
+  rarity: 'plain' | 'wrought' | 'fabled';
+  level: number;
+  gifts: readonly GiftView[];
+  /** Id of the named item it is, for a fabled one. */
+  fabled: ContentId | null;
+}
+
+export interface AttributeView { id: ContentId; name: string; score: number; gives: string }
+
+export interface SkillView {
+  id: ContentId;
+  name: string;
+  slot: 'Main' | 'Quick';
+  tags: readonly string[];
+  text: string;
+}
+
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null }
+
+/** Just enough of a worn item to draw it. */
+export interface WornBrief { base: ContentId; fabled: ContentId | null }
+
+// ---------------------------------------------------------------- battle
+
+export type Side = 'warband' | 'enemy';
+
+export interface Meter { now: number; max: number }
+
+export interface StatusView { id: ContentId; stacks: number; left: number | null }
+
+/** Name and meaning of something the rules refer to by id. */
+export interface Word { name: string; text: string }
+
+export interface ActorView {
+  id: string;
+  /** Content id of the species or unit. The art registry finds the figure by it. */
+  kind: ContentId;
+  name: string;
+  side: Side;
+  rank: 'hero' | 'troop' | 'elite';
+  at: Hex;
+  hp: Meter;
+  bodies: Meter;
+  ward: number;
+  statuses: readonly StatusView[];
+  /** Short facts for the inspector: armour, move, what is special. */
+  facts: readonly { name: string; value: string }[];
+  /** Base id of the weapon in hand, for the figure. */
+  weapon: ContentId | null;
+  /** All a hero wears; null for anyone else. */
+  worn: Readonly<Record<ItemSlot, WornBrief | null>> | null;
+}
+
+export interface TileView { at: Hex; ground: ContentId }
+
+export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
+
+/** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean }
+
+export interface SkillChoice extends SkillView {
+  ready: boolean;
+  /** Learnt: its need is met. */
+  open: boolean;
+  /** Every need, met or not. */
+  missing: readonly NeedView[];
+  /** Why it cannot be used now; null when ready. */
+  blocked: string | null;
+  cooldown: number;
+  /** Hexes the player may aim at. */
+  targets: readonly Hex[];
+}
+
+/** What the active player actor may do right now. */
+export interface Choices {
+  actor: string;
+  move: readonly Hex[];
+  skills: readonly SkillChoice[];
+  canHold: boolean;
+}
+
+export interface BattleView {
+  title: string;
+  round: number;
+  lastRound: number;
+  radius: number;
+  tiles: readonly TileView[];
+  actors: readonly ActorView[];
+  order: readonly TurnView[];
+  intents: readonly IntentView[];
+  choices: Choices | null;
+  result: 'won' | 'lost' | null;
+  /** Rules this contract adds. */
+  twists: readonly ({ id: ContentId } & Word)[];
+  /** Ground that will be struck when its owner acts again. */
+  marks: readonly { actor: string; skill: ContentId; hexes: readonly Hex[] }[];
+  /** Words for every ground and status, and for every source or boost an event may name. */
+  words: Readonly<Record<ContentId, Word>>;
+  contract: { level: number; offer: string } | null;
+  /** How the two sides stand when it begins. */
+  opening: { id: ContentId } & Word;
+  /** What happened before the player's first choice. Show `from`, play `events`, and this view is reached. */
+  before: { from: BattleView; events: readonly BattleEvent[] } | null;
+}
+
+export type BattleCommand =
+  | { do: 'move'; to: Hex }
+  | { do: 'skill'; skill: ContentId; at: Hex }
+  | { do: 'hold' }
+  | { do: 'end' };
+
+/** Events that share a beat happen at the same moment; beats play in order. */
+export type BattleEvent = { beat: number; source: string } & (
+  | { type: 'RoundStart'; round: number }
+  | { type: 'Turn'; actor: string }
+  /** A stack that enters late. */
+  | { type: 'Arrived'; actor: string; at: Hex }
+  | { type: 'Acted'; actor: string; skill: ContentId; tags: readonly string[]; at: Hex; area: readonly Hex[] }
+  /** `path` holds the hexes entered, without the one it left. */
+  | { type: 'Moved'; actor: string; path: readonly Hex[]; how: 'walk' | 'fly' | 'dash' | 'leap' | 'pushed' }
+  | { type: 'Hit'; actor: string; by: string | null; amount: number; hp: number; ward: number; tags: readonly string[]; boosts: readonly ContentId[] }
+  | { type: 'Impact'; actor: string; into: Hex; amount: number; hp: number; ward: number }
+  | { type: 'Tick'; actor: string; status: ContentId; amount: number; hp: number }
+  | { type: 'Status'; actor: string; status: StatusView; gone: boolean }
+  | { type: 'Ground'; at: Hex; ground: ContentId }
+  | { type: 'Healed'; actor: string; amount: number; hp: number; bodies: number }
+  | { type: 'Ward'; actor: string; ward: number }
+  | { type: 'Triggered'; actor: string; name: string }
+  | { type: 'BodyFell'; actor: string; bodies: number }
+  | { type: 'ActorFell'; actor: string }
+  | { type: 'Ended'; result: 'won' | 'lost' }
+);
+
+/** The whole result of a command, seen before it is given. */
+export interface BattlePreview {
+  path: readonly Hex[];
+  area: readonly Hex[];
+  outcomes: readonly ActorOutcome[];
+  grounds: readonly TileView[];
+  intents: readonly IntentView[];
+  /** The very events that giving the command would return, up to the next enemy turn. */
+  events: readonly BattleEvent[];
+}
+
+export interface ActorOutcome {
+  actor: string;
+  hp: { before: number; after: number };
+  bodies: { before: number; after: number };
+  /** Where it ends up, when it is displaced. */
+  to: Hex | null;
+  falls: boolean;
+  statuses: readonly StatusView[];
+  /** Ready-to-read notes such as "Impact" or "Parting blow". */
+  notes: readonly string[];
+}
+
+export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
+
+// ---------------------------------------------------------------- the other pages
+
+export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
+
+export interface CreationView {
+  species: readonly { id: ContentId; name: string; gift: string; troop: { kind: ContentId; name: string } }[];
+  attributes: readonly AttributeView[];
+  points: number;
+  maximum: number;
+  weapons: readonly ItemView[];
+  presets: readonly { id: ContentId; name: string; text: string; draft: HeroDraft }[];
+}
+
+export interface HeroDraft { name: string; species: ContentId; weapon: ContentId; attributes: Readonly<Record<ContentId, number>> }
+
+export interface CampView {
+  hero: HeroBrief;
+  troop: { kind: ContentId; name: string; bodies: number };
+  /** What the camp wants to say today, one line each. */
+  notes: readonly string[];
+  /** How the last contract ended, until the next one is taken. */
+  news: { won: boolean; xp: number; levelled: boolean } | null;
+}
+
+export interface ContractView {
+  id: string;
+  offer: 'Safe' | 'Even' | 'Bold';
+  level: number;
+  title: string;
+  foes: readonly { kind: ContentId; name: string; bodies: number; elite: boolean; /** The round it enters, when it is not there from the start. */ late: number | null }[];
+  grounds: readonly ContentId[];
+  twists: readonly { id: ContentId; name: string; text: string }[];
+  /** How the two sides will stand when it begins. */
+  opening: { id: ContentId } & Word;
+  promised: ItemView;
+  xp: number;
+  /** For its grounds. */
+  words: Readonly<Record<ContentId, Word>>;
+  /** What wearing the promised item would change now. */
+  changes: readonly ChangeView[];
+}
+
+export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean }
+
+export interface HeroView {
+  hero: HeroBrief;
+  attributes: readonly AttributeView[];
+  numbers: readonly NumberView[];
+  skills: readonly (SkillView & { open: boolean; needs: string; missing: readonly NeedView[] })[];
+  worn: Readonly<Record<ItemSlot, ItemView | null>>;
+  bag: readonly ItemView[];
+  /** Gifts carried but not in force yet. */
+  locked: readonly GiftView[];
+}
+
+export interface TreeView {
+  points: number;
+  /** How many nodes a hero can ever own. */
+  most: number;
+  nodes: readonly { id: ContentId; name: string; text: string; x: number; y: number; state: 'owned' | 'open' | 'closed'; needs: string; missing: readonly NeedView[]; arm: ContentId | null }[];
+  links: readonly (readonly [ContentId, ContentId])[];
+}
+
+// ---------------------------------------------------------------- the port
+
+export interface Views {
+  title: TitleView;
+  creation: CreationView;
+  camp: CampView;
+  contracts: readonly ContractView[];
+  battle: BattleView;
+  drop: DropView;
+  hero: HeroView;
+  tree: TreeView;
+}
+
+/** Everything a player can do: what goes in, what a preview shows, what comes back. */
+export interface Commands {
+  'save.open': { give: { save: string }; preview: null; result: Arrival };
+  'hero.create': { give: HeroDraft; preview: readonly NumberView[]; result: Arrival };
+  'contract.take': { give: { contract: string }; preview: null; result: Arrival };
+  'battle.act': { give: BattleCommand; preview: BattlePreview; result: BattleStep };
+  'battle.leave': { give: null; preview: null; result: Arrival };
+  'drop.take': { give: { item: string }; preview: readonly ChangeView[]; result: Arrival };
+  'gear.wear': { give: { item: string }; preview: readonly ChangeView[]; result: HeroView };
+  'gear.remove': { give: { slot: ItemSlot }; preview: readonly ChangeView[]; result: HeroView };
+  /** Takes every attribute point back, free, at camp. */
+  'attribute.reset': { give: null; preview: null; result: HeroView };
+  'attribute.raise': { give: { attribute: ContentId }; preview: readonly ChangeView[]; result: HeroView };
+  'tree.open': { give: { node: ContentId }; preview: readonly ChangeView[]; result: TreeView };
+  'tree.reset': { give: null; preview: null; result: TreeView };
+}
+
+/** Where the player stands after a command. The shell goes there; a screen only reports it. */
+export interface Arrival { place: Place }
+
+export interface GameClient {
+  read<P extends keyof Views>(page: P): Promise<Views[P]>;
+  preview<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['preview']>;
+  send<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['result']>;
+}
+
+/** A command the rules refuse. Screens show the message as it is. */
+export class Refused extends Error {}
+
+export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
+export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;

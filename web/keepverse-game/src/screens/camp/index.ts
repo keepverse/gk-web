@@ -1,0 +1,109 @@
+import { blot, puff, star } from '#art';
+import { defineScreen, h, sheet } from '#kit';
+import type { Place } from '#port';
+import { Stage, Vfx } from '#stage';
+import { Vector3 } from 'three';
+import css from './camp.css?inline';
+import { Camp, type ThingName } from './camp.ts';
+
+interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
+
+/** Home between fights. The ways out are things in the scene; each has a button lying over it. */
+export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+  const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
+  root.append(scene, cover);
+  const [camp, contracts, hero, tree] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree')]);
+  if (signal.aborted) return;
+
+  // A narrow screen steps back, so that the whole camp stays in view.
+  const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));
+  const stage = new Stage(scene, settings, { x: -0.15, y: 2.02, z: 0, near, pitch: 0.215 });
+  onLeave(() => stage.dispose());
+  (root as HTMLElement & { stage?: Stage }).stage = stage;
+  const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
+  await land.load({ camp, contracts, hero, tree });
+  if (signal.aborted) return;
+
+  // ---- the ways out
+  const ways = h('nav', { class: 'ways', tabindex: '-1', 'aria-label': say('camp.scene') });
+  let leaving = false;
+  const point = (name: ThingName, on: boolean) => {
+    if (leaving) return;
+    land.things.get(name)?.warm(on);
+    if (name === 'hero') land.things.get('self')?.warm(on); else if (name === 'self') land.things.get('hero')?.warm(on);
+    const t = land.things.get(name)!;
+    stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
+    if (on) { sound.play('hover'); t.hop(); }
+  };
+  const go = (name: ThingName, place: Place): void => {
+    if (leaving) return;
+    leaving = true;
+    sound.play('select');
+    root.classList.add('leaving');
+    const t = land.things.get(name)!;
+    t.hop();
+    // The camera walks there while the next page is being laid under this one.
+    stage.look({ x: t.at.x, y: Math.min(2.4, t.tall * 0.5), z: t.at.z, near: 0.4 });
+    emit({ type: 'go', place });
+  };
+  const exit = (name: ThingName, place: Place, text: string, news: string | null): Exit => {
+    const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
+      sheet({ seed: text.length, corner: 7, className: 'way-name' }, h('b', null, text), news ? h('em', null, news) : null));
+    return { name, place, button };
+  };
+  const exits = [
+    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('contracts', 'contracts', say('camp.contracts'), null),
+    exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
+  ];
+  // The hero is a second way to the same page, for the pointer only.
+  const self = exits[1]!.button; self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren();
+  ways.append(...exits.map(e => e.button));
+
+  // ---- who you are
+  const { level, xp, xpToNext } = camp.hero, full = xpToNext > 0 ? Math.min(1, xp / xpToNext) : 1;
+  const plate = h('header', { class: 'plate' }, sheet({ seed: 12, kind: 'torn' }, h('h1', null, camp.hero.name), h('div', { class: 'plate-row' }, h('strong', null, say('common.level', { n: level })),
+    h('span', { class: 'xp', role: 'img', 'aria-label': say('camp.xp', { now: xp, next: xpToNext }) }, h('i', { style: `--full:${full}` }), h('small', null, xpToNext > 0 ? `${xp} / ${xpToNext}` : `${xp}`)))));
+
+  // ---- what the camp has to say, one line at a time, from whoever stands there
+  const words = h('div', { class: 'words' }), all = h('ul', { class: 'sr' }, ...camp.notes.map(n => h('li', null, n)));
+  root.append(ways, plate, words, all);
+  let line = 0, said: HTMLElement | null = null;
+  const speak = () => {
+    if (!camp.notes.length || leaving || signal.aborted) return;
+    said?.classList.add('gone'); const old = said; setTimeout(() => old?.remove(), 260);
+    said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, camp.notes[line % camp.notes.length]!));
+    words.append(said); land.speak(line++);
+    clearTimeout(next); next = setTimeout(speak, 5600);
+  };
+  let next: ReturnType<typeof setTimeout>;
+  onLeave(() => clearTimeout(next));
+
+  // ---- buttons and words follow the scene
+  const lay = () => {
+    const wide = scene.clientWidth, high = scene.clientHeight;
+    for (const { name, button } of exits) {
+      const t = land.things.get(name)!, low = stage.project(t.at.clone().setY(-0.1)), top = stage.project(t.at.clone().setY(t.tall)), side = stage.project(new Vector3(t.at.x + t.wide / 2, 0, t.at.z));
+      const half = Math.abs(side.x - low.x), x1 = Math.max(6, low.x - half), x2 = Math.min(wide - 6, low.x + half), y1 = Math.max(6, top.y), y2 = Math.min(high - 6, low.y);
+      button.style.transform = `translate(${x1.toFixed(1)}px,${y1.toFixed(1)}px)`; button.style.width = `${Math.max(44, x2 - x1).toFixed(1)}px`; button.style.height = `${Math.max(44, y2 - y1).toFixed(1)}px`;
+    }
+    if (said) { const p = stage.project(land.voice), w = said.offsetWidth / 2 + 10; said.style.left = `${Math.min(wide - w, Math.max(w, p.x)).toFixed(1)}px`; said.style.top = `${p.y.toFixed(1)}px`; }
+  };
+  stage.add({ update: lay });
+  root.addEventListener('pointermove', e => { const b = scene.getBoundingClientRect(); stage.lean(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }, { signal });
+  root.addEventListener('keydown', e => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    const list = exits.filter(x => x.name !== 'self').map(x => x.button), now = list.indexOf((root.getRootNode() as ShadowRoot).activeElement as HTMLButtonElement);
+    list[(now < 0 ? 1 : now + step + list.length) % list.length]!.focus();
+    e.preventDefault();
+  }, { signal });
+
+  // ---- the page opens
+  stage.start();
+  cover.classList.add('open'); setTimeout(() => cover.remove(), 900);
+  root.classList.add('ready');
+  sound.play('unfold');
+  ways.focus({ preventScroll: true });
+  void land.open().then(() => { root.classList.add('settled'); speak(); });
+});
+export default mount;

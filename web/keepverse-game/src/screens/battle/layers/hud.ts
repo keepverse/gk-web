@@ -1,0 +1,137 @@
+import { elementOf, h, rim, sheet, svg, type Say } from '#kit';
+import { iconOf, inkOf, portraitOf } from '#art';
+import type { ActorView, BattleView, Choices, ContentId, SkillChoice, TurnView } from '#port';
+import { bodyOf, standing } from '../body.ts';
+import type { HudLayer } from '../layers.ts';
+
+export interface HudActions { choose(skill: ContentId): void; hold(): void; end(): void; leave(): void; mute(): boolean; faster(): void; skip(): void }
+
+/** What lies on the edge of the book: the line of turns, one actor's card, the skills as bookmarks. */
+export class Hud implements HudLayer {
+  readonly #page: HTMLElement;
+  readonly #say: Say;
+  readonly #do: HudActions;
+  readonly #order = h('ol', { class: 'order' });
+  readonly #card = h('section', { class: 'card' });
+  readonly #hand = h('div', { class: 'hand', role: 'toolbar' });
+  readonly #round = h('span', { class: 'round' });
+  readonly #title = h('h2', null);
+  readonly #twists = h('ul', { class: 'twists' });
+  readonly #speed: HTMLButtonElement;
+  readonly #end: HTMLButtonElement;
+  readonly #hold: HTMLButtonElement;
+  #view: BattleView | null = null;
+  #cardKey = '';
+  #handKey = '';
+  #marks = new Map<ContentId, HTMLButtonElement>();
+
+  constructor(holder: HTMLElement, say: Say, actions: HudActions, silent: boolean) {
+    this.#say = say; this.#do = actions;
+    this.#hand.setAttribute('aria-label', say('battle.skills')); this.#order.setAttribute('aria-label', say('battle.order'));
+    this.#end = sheet({ tag: 'button', seed: 12, corner: 9, className: 'act end' }, svg(iconOf('mark.end')), say('battle.end')) as HTMLButtonElement;
+    this.#hold = sheet({ tag: 'button', seed: 15, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.hold')), say('battle.hold')) as HTMLButtonElement;
+    this.#hold.title = say('battle.holdHint');
+    this.#end.addEventListener('click', () => this.#do.end()); this.#hold.addEventListener('click', () => this.#do.hold());
+    const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' });
+    const hear = (silent: boolean) => { sound.setAttribute('aria-pressed', String(!silent)); sound.replaceChildren(svg(iconOf(silent ? 'mark.silent' : 'mark.sound'))); };
+    hear(silent);
+    sound.addEventListener('click', () => hear(this.#do.mute()));
+    this.#speed = h('button', { class: 'speed', type: 'button' });
+    this.#speed.addEventListener('click', () => this.#do.faster());
+    const skip = sheet({ tag: 'button', seed: 22, corner: 8, className: 'act quiet skip' }, svg(iconOf('mark.skip')), say('battle.skip'));
+    skip.addEventListener('click', () => this.#do.skip());
+    this.#page = h('div', { class: 'hud' },
+      h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, this.#title, this.#round), this.#twists),
+      h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), this.#card,
+      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
+    holder.append(this.#page);
+  }
+
+  show(view: BattleView): void { this.#view = view; this.#title.textContent = view.title; this.#twists.replaceChildren(...view.twists.map(t => h('li', { tabindex: '0' }, t.name, h('span', { role: 'tooltip' }, t.text)))); this.turn(view.order, view.round); this.inspect(null); }
+
+  turn(order: readonly TurnView[], round: number): void {
+    this.#round.textContent = this.#say('battle.round', { n: round, last: this.#view?.lastRound ?? '' });
+    const actors = new Map(this.#view?.actors.filter(standing).map(a => [a.id, a]));
+    let seenNext = false;
+    this.#order.replaceChildren(...order.filter(t => t.state !== 'done').slice(0, 11).flatMap((t, i) => {
+      const a = actors.get(t.actor);
+      if (!a) return [];
+      const token = h('li', { class: `token ${a.side} ${t.state} ${t.round}`, style: `--i:${i}`, title: a.name }, h('i', { style: `clip-path:${rim(i + a.id.length * 5, 'cut', 7)}` }), h('img', { src: portraitOf(bodyOf(a), a.side), alt: a.name }), a.bodies.max > 1 ? h('em', null, a.bodies.now) : null);
+      if (t.round === 'next' && !seenNext) { seenNext = true; return [h('li', { class: 'fold', 'aria-label': this.#say('battle.next') }), token]; }
+      return [token];
+    }));
+  }
+
+  clear(x: number, y: number): void { const b = this.#card.getBoundingClientRect(); this.#card.classList.toggle('aside', x > b.left && x < b.right && y > b.top && y < b.bottom); }
+
+  pace(speed: number, watching: boolean): void {
+    this.#speed.replaceChildren(...Array.from({ length: speed }, () => svg(iconOf('mark.play'))));
+    this.#speed.setAttribute('aria-label', this.#say('battle.speed', { n: speed }));
+    this.#page.classList.toggle('watching', watching);
+  }
+
+  choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void {
+    this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
+    this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold;
+    this.#page.classList.toggle('waiting', !choices);
+    if (!choices) { for (const b of this.#marks.values()) b.disabled = true; return; }
+    // A bookmark is made anew only when the skill itself has changed, so a press is never cut in half by a redraw.
+    const key = JSON.stringify(choices.skills.map(s => [s.id, s.ready, s.blocked, s.cooldown, s.open, s.tags]));
+    if (key !== this.#handKey) {
+      this.#handKey = key;
+      this.#hand.style.setProperty('--count', String(choices.skills.reduce((n, s) => n + (s.open ? 1 : 0.4), 0)));
+      this.#marks = new Map(choices.skills.map((s, i) => [s.id, this.#mark(s, i)]));
+      this.#hand.replaceChildren(...this.#marks.values());
+    }
+    for (const [id, b] of this.#marks) { b.disabled = false; b.classList.toggle('picked', id === chosen); b.setAttribute('aria-pressed', String(id === chosen)); b.classList.toggle('kept', kept.includes(id)); }
+  }
+
+  #mark(s: SkillChoice, i: number): HTMLButtonElement {
+    const el = elementOf(s.tags);
+    const button = h('button', { type: 'button', class: `mark ${!s.open ? 'shut ' : ''}${s.slot.toLowerCase()}${s.cooldown ? ' resting' : ''}`, style: `--el:${el.ink};--el-deep:${el.deep};--n:${i}`, 'aria-label': `${s.name}. ${s.text} ${s.blocked ?? ''}`, 'aria-disabled': String(!s.ready) },
+      h('i', { class: 'mark-back' }), h('i', { class: 'mark-face', style: `clip-path:${rim(i * 3 + 5, 'cut', 10)}` }),
+      h('span', { class: 'mark-disc' }, svg(iconOf(s.id, s.tags))), h('span', { class: 'mark-name' }, s.name), h('kbd', null, i + 1),
+      s.cooldown ? h('span', { class: 'mark-rest' }, s.cooldown) : null,
+      h('span', { class: 'mark-tip', role: 'tooltip' }, h('b', null, s.name), h('span', null, s.text), s.blocked ? h('small', null, s.cooldown ? this.#say('battle.cooldown', { n: s.cooldown }) : s.blocked) : null));
+    button.addEventListener('click', () => this.#do.choose(s.id));
+    return button;
+  }
+
+  refuse(skill: ContentId): void {
+    const b = this.#marks.get(skill);
+    if (!b) return;
+    b.classList.remove('told'); void b.offsetWidth; b.classList.add('told');
+    setTimeout(() => b.classList.remove('told'), 1900);
+  }
+
+  inspect(actor: ActorView | null): void {
+    const view = this.#view, a = actor ?? view?.actors.find(x => x.id === (view.choices?.actor ?? view.order.find(t => t.state === 'active')?.actor)) ?? null;
+    if (!a) { this.#card.replaceChildren(); this.#cardKey = ''; return; }
+    const key = JSON.stringify(a);
+    if (key === this.#cardKey) return;
+    this.#cardKey = key;
+    this.#card.className = `card ${a.side}${this.#card.classList.contains('aside') ? ' aside' : ''}`;
+    this.#card.replaceChildren(
+      h('i', { class: 'card-back', style: `clip-path:${rim(a.id.length + 60, 'torn')}` }), h('i', { class: 'card-face', style: `clip-path:${rim(a.id.length + 20, 'cut', 14)}` }),
+      h('div', { class: 'card-bust' }, h('img', { src: portraitOf(bodyOf(a), a.side), alt: '' })),
+      h('div', { class: 'card-on' }, h('h3', null, a.name),
+        h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
+        h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
+        h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(f => h('li', null, f.value.length < 24 ? h('b', null, `${f.name}: `) : null, f.value))),
+        a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
+  }
+
+  end(result: 'won' | 'lost'): void {
+    this.#page.classList.add('over');
+    const button = sheet({ tag: 'button', seed: 3, corner: 10, className: 'act' }, this.#say(result === 'won' ? 'battle.turnPage' : 'battle.retry'));
+    button.addEventListener('click', () => this.#do.leave());
+    // Whoever was still pressing to skip must not turn the page by it.
+    (button as HTMLButtonElement).disabled = true;
+    setTimeout(() => { (button as HTMLButtonElement).disabled = false; button.focus({ preventScroll: true }); }, 1100);
+    const end = h('div', { class: `ending ${result}`, role: 'dialog', 'aria-label': this.#say(`battle.${result}`) },
+      h('div', { class: 'ending-rays', 'aria-hidden': 'true' }), h('div', { class: 'ending-scroll' }, h('i', { class: 'under', style: `clip-path:${rim(71, 'torn')}` }), h('i', { style: `clip-path:${rim(70, 'torn')}` }), h('h1', null, this.#say(`battle.${result}`))), button);
+    this.#page.append(end);
+  }
+
+  dispose(): void { this.#page.remove(); }
+}

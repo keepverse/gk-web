@@ -21,6 +21,24 @@ concurrency:
 # through gkRoots' coreRoot(); it had kept a pre-split relative hop and pointed inside gk-web
 # while vite writes to gk-core.
 jobs:
+  # The game stands alone: no sibling repository, no build order.
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web/keepverse-game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/keepverse-game/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   web:
     runs-on: windows-latest
     timeout-minutes: 45

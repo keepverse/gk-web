@@ -1,7 +1,7 @@
 # gk-web
 
-The browser control room: the lawn view, character and item sheets, progression
-surfaces, and the live game HUD.
+The browser clients: the Keepverse game, and the older control room with its lawn
+view, sheets and live HUD.
 
 - **Working rules:** [AGENTS.md](AGENTS.md)
 - **Design:** `gk-workflow/docs/design/`
@@ -10,6 +10,7 @@ surfaces, and the live game HUD.
 
 | Path | What it is |
 |---|---|
+| `web/keepverse-game/` | The game, drawn as a pop-up book. TypeScript and three.js, no framework. Every screen mounts alone in any page; its [README](web/keepverse-game/README.md) says how. |
 | `web/fusion-rpg-web/src/` | React + TypeScript. Routes, components, the Phaser lawn scene. |
 | `web/fusion-rpg-web/scripts/` | Build and verification scripts (card rendering, bundle checks). |
 | `web/fusion-rpg-web/package.json` | Node toolchain, **developer only** — never shipped. |
@@ -20,7 +21,16 @@ surfaces, and the live game HUD.
 - **Injector/host code** → `gk-fusion`.
 - **Content data** → `gk-content`, `gk-data`.
 
-## Build
+## Build the game
+
+```bash
+cd web/keepverse-game
+npm ci
+npm run dev       # plays in the browser on a built-in fight, no server needed
+npm run build     # what Keepverse.Server in gk-core serves
+```
+
+## Build the control room
 
 The build needs `gk-core`, `gk-data` and `gk-workflow` checked out around this repository.
 

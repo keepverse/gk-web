@@ -1,0 +1,88 @@
+{
+  "name": "keepverse-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "Keepverse in a pop-up book: a standalone game client with one port to any server.",
+  "scripts": {
+    "dev": "vite --mode fixture",
+    "play": "vite",
+    "check": "tsc -b",
+    "test": "vitest run",
+    "build": "tsc -b && vite build && vite build -c vite.lib.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "6.0.3",
+    "@fontsource/grenze-gotisch": "6.0.3",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "imports": {
+    "#port": "./src/port/index.ts",
+    "#kit": "./src/kit/index.ts",
+    "#stage": "./src/stage/index.ts",
+    "#art": "./src/art/index.ts",
+    "#fixture": "./src/fixture/index.ts",
+    "#remote": "./src/remote/index.ts",
+    "#screens/*": "./src/screens/*/index.ts"
+  },
+  "exports": {
+    "./game": {
+      "types": "./dist/types/shell/index.d.ts",
+      "default": "./dist/lib/game.js"
+    },
+    "./kit": {
+      "types": "./dist/types/kit/index.d.ts",
+      "default": "./dist/lib/kit.js"
+    },
+    "./fixture": {
+      "types": "./dist/types/fixture/index.d.ts",
+      "default": "./dist/lib/fixture.js"
+    },
+    "./port": {
+      "types": "./dist/types/port/index.d.ts"
+    },
+    "./title": {
+      "types": "./dist/types/screens/title/index.d.ts",
+      "default": "./dist/lib/title.js"
+    },
+    "./creation": {
+      "types": "./dist/types/screens/creation/index.d.ts",
+      "default": "./dist/lib/creation.js"
+    },
+    "./camp": {
+      "types": "./dist/types/screens/camp/index.d.ts",
+      "default": "./dist/lib/camp.js"
+    },
+    "./contracts": {
+      "types": "./dist/types/screens/contracts/index.d.ts",
+      "default": "./dist/lib/contracts.js"
+    },
+    "./battle": {
+      "types": "./dist/types/screens/battle/index.d.ts",
+      "default": "./dist/lib/battle.js"
+    },
+    "./drop": {
+      "types": "./dist/types/screens/drop/index.d.ts",
+      "default": "./dist/lib/drop.js"
+    },
+    "./hero": {
+      "types": "./dist/types/screens/hero/index.d.ts",
+      "default": "./dist/lib/hero.js"
+    },
+    "./tree": {
+      "types": "./dist/types/screens/tree/index.d.ts",
+      "default": "./dist/lib/tree.js"
+    },
+    "./remote": {
+      "types": "./dist/types/remote/index.d.ts",
+      "default": "./dist/lib/remote.js"
+    }
+  }
+}
