@@ -3,6 +3,7 @@ import {
   Raycaster, Scene, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Object3D,
 } from 'three';
 import { Clock, Spring, type Settings } from '#kit';
+import { sheetTime } from './paper.ts';
 
 /** A part of the picture that can be swapped or left out on its own. */
 export interface Layer { root?: Object3D; update?(dt: number, now: number): void; dispose?(): void }
@@ -121,6 +122,14 @@ export class Stage {
     this.resize();
   }
 
+  /** Light of an hour of the day. */
+  mood(m: { sun: string; power: number; from: readonly [number, number, number]; sky: string; ground: string; fill: number; rim: string; shade: string }): void {
+    this.sun.color.set(m.sun); this.sun.intensity = m.power; this.sun.position.set(...m.from);
+    this.sky.color.set(m.sky); this.sky.groundColor.set(m.ground); this.sky.intensity = m.fill;
+    this.rim.color.set(m.rim);
+    (this.#pass.final.uniforms.uShade!.value as Color).set(m.shade);
+  }
+
   add<L extends Layer>(layer: L): L { this.#layers.add(layer); if (layer.root) this.scene.add(layer.root); return layer; }
 
   /** Starts drawing. Without it, `step` can drive the scene by hand. */
@@ -146,6 +155,7 @@ export class Stage {
 
   step(ms: number): void {
     this.clock.tick(ms);
+    sheetTime(this.clock.now / 1000);
     const dt = Math.min(ms, 50) / 1000;
     for (const layer of this.#layers) layer.update?.(dt, this.clock.now / 1000);
     this.#aim(dt);

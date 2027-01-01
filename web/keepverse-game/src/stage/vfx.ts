@@ -59,7 +59,7 @@ export class Vfx implements Layer {
   readonly #scraps: Swarm;
   readonly #sparks: Swarm;
   readonly #flash = new PointLight('#ffffff', 0, 14, 1.6);
-  readonly #sources = new Map<string, { at: Vector3; colour: Color }>();
+  readonly #sources = new Map<string, { at: { x: number; y: number; z: number }; colour: Color }>();
   readonly #art: VfxArt;
   #blots: CanvasTexture[] = [];
   #puffs: Cutout[] = [];
@@ -93,7 +93,7 @@ export class Vfx implements Layer {
     this.#sparks.update(dt, now);
     this.#owed += dt * this.#sources.size * 3.2;
     const list = [...this.#sources.values()];
-    while (this.#owed > 1 && list.length) { this.#owed--; const s = list[Math.floor(this.#dice() * list.length)]!; this.#spark(s.at, s.colour, 0.7, 0.7); }
+    while (this.#owed > 1 && list.length) { this.#owed--; const s = list[Math.floor(this.#dice() * list.length)]!; this.#spark(new Vector3(s.at.x, s.at.y + 0.2, s.at.z), s.colour, 0.6, 0.7); }
   }
 
   /** Scraps of paper knocked loose. `away` is the direction of the blow. */
@@ -114,8 +114,8 @@ export class Vfx implements Layer {
   }
   sparks(at: Vector3, colour: string, count: number, power = 1): void { const c = new Color(colour); for (let i = 0; i < count; i++) this.#spark(at, c, 0.45, power); }
 
-  /** A place that keeps giving off sparks until it is taken away. */
-  smoulder(key: string, at: Vector3 | null, colour = '#ff9a3c'): void { if (at) this.#sources.set(key, { at, colour: new Color(colour) }); else this.#sources.delete(key); }
+  /** A place that keeps giving off sparks until it is taken away. It may move. */
+  smoulder(key: string, at: { x: number; y: number; z: number } | null, colour = '#ff9a3c'): void { if (at) this.#sources.set(key, { at, colour: new Color(colour) }); else this.#sources.delete(key); }
 
   /** Ink thrown on the page. It soaks in and fades. */
   ink(at: Vector3, colour: string, size: number): void {
@@ -168,6 +168,30 @@ export class Vfx implements Layer {
     await this.#clock.tween(ms * 0.8, k => { material.uniforms.uTail!.value = k * 1.3; }, ease.in);
     geometry.dispose();
     this.#drop(arc);
+  }
+
+  /** A line drawn through the air: it runs from the first point to the last, stays for `hold`, and goes after itself. */
+  async thread(points: readonly Vector3[], colour: string, edge: string, width: number, ms: number, options: { jag?: number; hold?: number; shine?: number } = {}): Promise<void> {
+    const way: Vector3[] = [], d = this.#dice, jag = options.jag ?? 0;
+    points.forEach((p, i) => { if (!i) { way.push(p); return; } const a = points[i - 1]!, n = jag ? 7 : 12; for (let k = 1; k <= n; k++) way.push(a.clone().lerp(p, k / n).add(new Vector3(0, jag && k < n ? (d() - 0.5) * jag * 2 : 0, jag && k < n ? (d() - 0.5) * jag : 0))); });
+    const position = new Float32Array(way.length * 6), uv = new Float32Array(way.length * 4), index: number[] = [], eye = new Vector3(0, 0.6, 0.8);
+    way.forEach((p, i) => {
+      const side = way[Math.min(way.length - 1, i + 1)]!.clone().sub(way[Math.max(0, i - 1)]!).cross(eye).normalize().multiplyScalar(width * (jag ? 0.6 + d() * 0.8 : 1)), k = i / (way.length - 1);
+      position.set([p.x + side.x, p.y + side.y, p.z + side.z, p.x - side.x, p.y - side.y, p.z - side.z], i * 6); uv.set([k, 0, k, 1], i * 4);
+      if (i) index.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
+    });
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(position, 3)); geometry.setAttribute('uv', new BufferAttribute(uv, 2)); geometry.setIndex(index);
+    const material = new ShaderMaterial({
+      side: DoubleSide, uniforms: { uHead: { value: 0 }, uTail: { value: 0 }, uInk: { value: new Color(colour) }, uEdge: { value: new Color(edge).multiplyScalar(options.shine ?? 1) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec2 vUv; uniform float uHead, uTail; uniform vec3 uInk, uEdge; void main(){ if (vUv.x > uHead || vUv.x < uTail) discard; gl_FragColor = vec4(mix(uEdge, uInk, smoothstep(.22,.34, abs(vUv.y-.5))), 1.); }',
+    });
+    const line = new Mesh(geometry, material);
+    line.frustumCulled = false;
+    this.root.add(line);
+    await this.#clock.tween(ms, k => { material.uniforms.uHead!.value = k * 1.01; }, ease.out);
+    void this.#clock.wait(options.hold ?? 120).then(() => this.#clock.tween(ms * 1.2, k => { material.uniforms.uTail!.value = k * 1.02; }, ease.in)).then(() => { geometry.dispose(); this.#drop(line); });
   }
 
   /** A card springs up from the page, stands for `ms`, then folds or burns away. */
