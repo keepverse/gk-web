@@ -21,6 +21,9 @@ export class Overlay implements OverlayLayer {
   readonly #flying = new Set<Flying>();
   readonly #hint = h('div', { class: 'hint', role: 'status' });
   #beside: string | null = null;
+  #hintSize = { w: 0, h: 0 };
+  /** Which of the places around somebody the hint lies in. */
+  #hintAt = 0;
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>) { this.#stage = stage; this.#spots = spots; this.#page.append(this.#hint); holder.append(this.#page); }
 
@@ -113,11 +116,14 @@ export class Overlay implements OverlayLayer {
   hint(text: string | null, beside: string | null): void {
     this.#beside = beside;
     this.#hint.classList.toggle('on', !!text);
-    if (text) { this.#hint.replaceChildren(h('i', { style: `clip-path:${rim(text.length, 'torn')}` }), h('span', null, text)); this.#hint.dataset.at = beside ?? ''; }
+    if (text) { this.#hint.replaceChildren(h('i', { style: `clip-path:${rim(text.length, 'torn')}` }), h('span', null, text)); this.#hint.dataset.at = beside ?? ''; this.#hintSize = { w: this.#hint.offsetWidth, h: this.#hint.offsetHeight }; this.#hintAt = 0; }
+    // Beside a button it has a place of its own; beside somebody one is looked for first.
+    this.#hint.style.visibility = beside === 'end' ? 'visible' : 'hidden';
   }
 
   update(dt: number): void {
-    const s = this.#stage, width = s.canvas.clientWidth, heads: (Flying & { t: Tag })[] = [];
+    const s = this.#stage, width = s.canvas.clientWidth, heads: (Flying & { t: Tag })[] = [], labels: Flying[] = [];
+    let beside: { x: number; y: number; wide: number; top: number } | null = null;
     for (const [id, t] of this.#tags) {
       const spot = this.#spots.get(id);
       if (!spot) continue;
@@ -127,8 +133,10 @@ export class Overlay implements OverlayLayer {
       t.size ??= { w: t.head.offsetWidth, h: t.head.offsetHeight };
       const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
       heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });
-      if (this.#beside === id) this.#hint.style.transform = `translate(${Math.max(150, Math.min(width - 150, foot.x)).toFixed(1)}px, ${(foot.y + wide * 0.42).toFixed(1)}px) translate(-50%, 0)`;
+      labels.push({ x: foot.x, y: foot.y - wide * 0.45, w: wide * 0.66, h: wide * 0.45 });
+      if (this.#beside === id) beside = { x: foot.x, y: foot.y, wide, top: head.y };
     }
+    if (beside) this.#lay(beside, labels, width);
     // Only words over the heads can be longer than a hex; they make room for one another.
     const follow = 1 - Math.exp(-Math.max(dt, 0.001) * 16);
     for (const b of part(heads, -1)) {
@@ -136,6 +144,17 @@ export class Overlay implements OverlayLayer {
       b.t.lift += (b.y - from.y - b.t.lift) * follow;
       b.t.head.style.transform = `translate(${b.x.toFixed(1)}px, ${(from.y + b.t.lift).toFixed(1)}px) translate(-50%, 0)`;
     }
+  }
+
+  /** Lays the hint near the one it is about, where it covers nobody's label. Where there is no such place it is not shown. */
+  #lay(by: { x: number; y: number; wide: number; top: number }, labels: readonly Flying[], width: number): void {
+    const { w, h } = this.#hintSize, high = this.#stage.canvas.clientHeight, side = w / 2 + by.wide * 0.6, middle = (by.y + by.top) / 2 - h / 2;
+    const places = [[by.x, by.y + by.wide * 0.3], [by.x, by.top - h - by.wide * 0.3], [by.x + side, middle], [by.x - side, middle], [by.x + side, by.y], [by.x - side, by.y], [by.x + side, by.top - h], [by.x - side, by.top - h]] as const;
+    const free = ([x, y]: readonly [number, number]) => x - w / 2 > 6 && x + w / 2 < width - 6 && y > high * 0.12 && y + h < high * 0.84 && !labels.some(l => Math.abs(l.x - x) < (l.w + w) / 2 + 4 && y < l.y + l.h + 4 && y + h + 4 > l.y);
+    if (!places[this.#hintAt] || !free(places[this.#hintAt]!)) this.#hintAt = places.findIndex(free);
+    const at = places[this.#hintAt];
+    this.#hint.style.visibility = at ? 'visible' : 'hidden';
+    if (at) this.#hint.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, 0)`;
   }
   dispose(): void { this.#page.remove(); }
 }
