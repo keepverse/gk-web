@@ -6,7 +6,8 @@ export type ContentId = string;
 /** Axial hex on the battlefield. */
 export interface Hex { readonly q: number; readonly r: number }
 
-export type Place = 'title' | 'creation' | 'camp' | 'contracts' | 'battle' | 'drop' | 'hero' | 'tree';
+/** Every page is a place the player can be at. A system adds its own to `Views` and `Commands` from a file beside this one. */
+export type Place = keyof Views;
 
 // ---------------------------------------------------------------- shared pieces
 

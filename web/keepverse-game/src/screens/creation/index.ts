@@ -353,5 +353,5 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   void volvelle.rise();
   await stage.clock.wait(420);
   main.classList.add('in');
-});
+}, 'cover');
 export default mount;

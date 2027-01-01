@@ -124,5 +124,5 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   if (root.contains(buttons[0]!)) buttons[0]!.focus({ preventScroll: true });
   void (tales.length ? show([known(view.saves[0]!.hero)], alone) : showNobody());
   book.eager = 0;
-});
+}, 'cover');
 export default mount;
