@@ -1,33 +1,30 @@
 {
  "hero": {
   "name": "Maren Vale",
-  "species": "species.korrin",
-  "level": 6,
-  "xp": 137,
-  "xpToNext": 475,
-  "points": 6,
-  "nodes": 3,
+  "species": "species.ashling",
+  "level": 2,
+  "xp": 50,
+  "xpToNext": 175,
+  "points": 2,
+  "nodes": 1,
   "worn": {
    "Weapon": {
-    "base": "base.hook-axe",
+    "base": "base.ember-staff",
     "fabled": null
    },
    "Armour": {
     "base": "base.coat",
     "fabled": null
    },
-   "Charm": {
-    "base": "base.drum",
-    "fabled": null
-   }
+   "Charm": null
   },
-  "save": "53609a509b5644e2a1b043f27b0654d4"
+  "save": "d36a89cfa6a8467db070a1884183eef9"
  },
  "creatures": [
   {
    "kind": "species.bramble-boar",
    "name": "Bramble Boars",
-   "text": "Lower their heads along a line, then run down all of it. Hard to push. Those who are badly hurt leave.",
+   "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
    "habit": "They sleep in brush and drink every third day. They fear nothing that stands still.",
    "skills": [
     {
@@ -39,7 +36,7 @@
       "Melee",
       "Strike"
      ],
-     "text": "Hit one target with what you hold, or with what you were born with.",
+     "text": "Hit one target with your weapon.",
      "open": true,
      "needs": "",
      "missing": []
@@ -53,7 +50,7 @@
       "Melee",
       "Travel"
      ],
-     "text": "Lowers its head along a line. When it acts again it runs down all of it: whoever still stands there is struck and pushed along. Stone ends the run.",
+     "text": "Lowers its head along a line. When it acts again it runs down all of it. Whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
      "open": true,
      "needs": "",
      "missing": []
@@ -62,77 +59,55 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1.8",
-     "kind": null
+     "value": "1"
     },
     {
      "name": "Move",
-     "value": "4",
-     "kind": null
+     "value": "4"
     },
     {
      "name": "Speed",
-     "value": "9",
-     "kind": null
+     "value": "9"
     },
     {
      "name": "Strike",
-     "value": "17.5 at range 1",
-     "kind": null
+     "value": "10 at range 1"
     }
    ],
    "parts": [
     {
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
-     "text": "Breaks when its owner is thrown or runs into something. Fire does it no harm.",
-     "have": 7
+     "text": "Whole. It splits when its owner is run down or thrown to death against something.",
+     "have": 3
+    },
+    {
+     "id": "good.split-tusk",
+     "name": "Split Tusk",
+     "text": "Only from one that was run down, or thrown to death against something.",
+     "have": 5
     },
     {
      "id": "good.boar-hide",
      "name": "Bramble Hide",
      "text": "The hedge has grown into it. Fire leaves nothing of it.",
-     "have": 7
+     "have": 4
+    },
+    {
+     "id": "good.bled-hide",
+     "name": "Bled Hide",
+     "text": "Only from one that was bleeding when it fell. Fire leaves nothing of it.",
+     "have": 1
     }
    ],
    "herds": [
     {
-     "id": "herd-5",
+     "id": "herd-1",
      "strength": "Safe",
-     "level": 5,
-     "bodies": 6,
+     "level": 1,
+     "bodies": 3,
      "met": 0,
-     "grounds": [
-      "ground.brush",
-      "ground.stone",
-      "ground.water"
-     ],
-     "opening": {
-      "id": "opening.both-sides",
-      "name": "From Both Sides",
-      "text": "They stand on two sides of you and close in."
-     },
-     "words": {
-      "ground.brush": {
-       "name": "Brush",
-       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-      },
-      "ground.stone": {
-       "name": "Stone",
-       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-      },
-      "ground.water": {
-       "name": "Water",
-       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
-      }
-     }
-    },
-    {
-     "id": "herd-2",
-     "strength": "Even",
-     "level": 2,
-     "bodies": 6,
-     "met": 0,
+     "full": 5,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -159,11 +134,44 @@
      }
     },
     {
+     "id": "herd-2",
+     "strength": "Even",
+     "level": 1,
+     "bodies": 2,
+     "met": 1,
+     "full": 2,
+     "grounds": [
+      "ground.brush",
+      "ground.stone",
+      "ground.water"
+     ],
+     "opening": {
+      "id": "opening.head-on",
+      "name": "Head On",
+      "text": "They come straight for you. The fast ones wait for the rest before they strike."
+     },
+     "words": {
+      "ground.brush": {
+       "name": "Brush",
+       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+      },
+      "ground.stone": {
+       "name": "Stone",
+       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+      },
+      "ground.water": {
+       "name": "Water",
+       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
+      }
+     }
+    },
+    {
      "id": "herd-3",
      "strength": "Bold",
-     "level": 3,
-     "bodies": 11,
+     "level": 2,
+     "bodies": 7,
      "met": 0,
+     "full": 7,
      "grounds": [
       "ground.brush",
       "ground.stone",
@@ -192,19 +200,19 @@
    ],
    "recipes": [
     {
-     "id": "recipe.tusk-ram",
+     "id": "recipe.split-ram",
      "makes": {
-      "id": "made-recipe.tusk-ram",
-      "base": "base.tusk-ram",
-      "name": "Tusk Ram",
+      "id": "made-recipe.split-ram",
+      "base": "base.split-ram",
+      "name": "Split Ram",
       "slot": "Charm",
       "rarity": "wrought",
-      "level": 6,
+      "level": 1,
       "gifts": [
        {
-        "from": "base.tusk-ram",
-        "source": "Tusk Ram",
-        "text": "You learn the Boar's Run.",
+        "from": "base.split-ram",
+        "source": "Split Ram",
+        "text": "You learn the Boar's Run. A charge that fells someone gives your action back, once a round.",
         "op": "action",
         "tags": [],
         "needs": []
@@ -214,40 +222,20 @@
      },
      "needs": [
       {
-       "good": "good.boar-tusk",
-       "name": "Boar Tusk",
-       "needs": 6,
-       "have": 7
+       "good": "good.split-tusk",
+       "name": "Split Tusk",
+       "needs": 5,
+       "have": 5
       }
      ],
      "ready": true,
-     "worn": false,
+     "owned": null,
+     "from": "Tusk Ram",
      "changes": [
-      {
-       "name": "Troops: Bodies",
-       "before": "4",
-       "after": "3",
-       "better": false,
-       "of": "species.swordsman"
-      },
-      {
-       "name": "Troops: Health",
-       "before": "324",
-       "after": "243",
-       "better": false,
-       "of": "species.swordsman"
-      },
-      {
-       "name": "Troops: Strike damage",
-       "before": "71.4",
-       "after": "57.1",
-       "better": false,
-       "of": "species.swordsman"
-      },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "45.9",
+       "after": "35.3",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -261,7 +249,7 @@
       {
        "name": "Boar's Run push",
        "before": "none",
-       "after": "4",
+       "after": "2",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -275,7 +263,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "13.6",
+       "after": "8.4",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -285,6 +273,13 @@
        "after": "Iron Melee Travel",
        "better": null,
        "of": "skill.boars-run"
+      },
+      {
+       "name": "Split Ram",
+       "before": "none",
+       "after": "You learn the Boar's Run. A charge that fells someone gives your action back, once a round.",
+       "better": null,
+       "of": null
       },
       {
        "name": "Boar's Run",
@@ -303,12 +298,12 @@
       "name": "Bramble Coat",
       "slot": "Armour",
       "rarity": "wrought",
-      "level": 6,
+      "level": 1,
       "gifts": [
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "+5.3 armour",
+        "text": "+3 armour",
         "op": "flat",
         "tags": [],
         "needs": []
@@ -316,7 +311,7 @@
        {
         "from": "base.bramble-coat",
         "source": "Bramble Coat",
-        "text": "Whoever steps next to you bleeds.",
+        "text": "Whoever comes next to you bleeds.",
         "op": "trigger",
         "tags": [],
         "needs": []
@@ -329,23 +324,17 @@
        "good": "good.boar-hide",
        "name": "Bramble Hide",
        "needs": 6,
-       "have": 7
+       "have": 4
       }
      ],
-     "ready": true,
-     "worn": false,
+     "ready": false,
+     "owned": null,
+     "from": null,
      "changes": [
       {
-       "name": "Health",
-       "before": "142",
-       "after": "127",
-       "better": false,
-       "of": null
-      },
-      {
        "name": "Armour",
-       "before": "3.1",
-       "after": "5.3",
+       "before": "2",
+       "after": "3",
        "better": true,
        "of": null
       },
@@ -357,30 +346,9 @@
        "of": null
       },
       {
-       "name": "Stone Oath Ward",
-       "before": "28.4",
-       "after": "25.4",
-       "better": false,
-       "of": "skill.stone-oath"
-      },
-      {
-       "name": "Red Thread healing",
-       "before": "42.6",
-       "after": "38.1",
-       "better": false,
-       "of": "skill.red-thread"
-      },
-      {
-       "name": "Leeching",
-       "before": "Every hit heals you for part of its damage.",
-       "after": "none",
-       "better": null,
-       "of": null
-      },
-      {
        "name": "Bramble Coat",
        "before": "none",
-       "after": "Whoever steps next to you bleeds.",
+       "after": "Whoever comes next to you bleeds.",
        "better": null,
        "of": null
       }
@@ -391,17 +359,17 @@
  ],
  "last": {
   "won": true,
-  "fell": 4,
-  "escaped": 0,
+  "fell": 2,
+  "escaped": 2,
   "lost": 0,
-  "dodged": 1,
+  "dodged": 2,
   "walled": 0,
-  "notable": [
-   "won-8"
-  ],
+  "notable": [],
   "parts": {
-   "good.boar-hide": 4,
-   "good.boar-tusk": 4
+   "good.boar-tusk": 1,
+   "good.split-tusk": 1,
+   "good.boar-hide": 1,
+   "good.bled-hide": 1
   }
  }
 }

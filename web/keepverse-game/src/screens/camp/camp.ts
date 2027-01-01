@@ -1,14 +1,14 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, figureOf, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent } from '#art';
+import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
-import type { CampView, ContractView, HeroView, ItemView, TreeView } from '#port';
+import type { CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView } from '#port';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -67,7 +67,7 @@ export class Camp extends Tome {
     const { hero, troop } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), troop, hero.points), this.#way()]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#band(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), troop, hero.points), this.#way(), this.#fieldBook(pages.compendium)]);
   }
 
   async #ground(): Promise<void> {
@@ -233,6 +233,16 @@ export class Camp extends Tome {
     const at = new Vector3(6.75, 0, 1.1), { hinge, materials, tall } = await this.#stand(signpost(), at.x, at.z, 0.98, 420, -0.22);
     this.#thing('title', at, 1.6, tall, { hinge, materials });
     this.#cast(at.x, at.z, 0.6, 1.6);
+  }
+
+  /** The way out to the wild creatures: their book on a stump, and prints that pass it. */
+  async #fieldBook(view: CompendiumView | null): Promise<void> {
+    const kind = view?.creatures[0]?.kind;
+    if (!kind) return;
+    const at = new Vector3(5.05, 0, 4.6), size = 0.9, { hinge, materials, tall } = await this.#stand(fieldBook(kind), at.x, at.z, size, 460, -0.2), prints = layFlat(await cut(tracks(), { thick: 3, margin: 1, paper: '#2c2130' }), FLOOR + 0.02, 0.9);
+    prints.position.x = at.x - 1.95; prints.position.z += at.z + 0.3; this.root.add(prints);
+    this.#thing('compendium', at, 1.75 * size, tall, { hinge, materials });
+    this.#cast(at.x, at.z, 1.4, 1.2);
   }
 
   override open(): Promise<unknown> {

@@ -32,6 +32,6 @@ export function made(recipe: string): CompendiumView {
   const gone = compendium.creatures.flatMap(c => c.recipes).find(r => r.id === recipe)!, spent = (good: string) => gone.needs.find(n => n.good === good)?.needs ?? 0;
   return { ...compendium, creatures: compendium.creatures.map(c => ({
     ...c, parts: c.parts.map(p => ({ ...p, have: Math.max(0, p.have - spent(p.id)) })),
-    recipes: c.recipes.map(r => ({ ...r, worn: r.worn || r.id === recipe, ready: false, needs: r.needs.map(n => ({ ...n, have: Math.max(0, n.have - spent(n.good)) })) })),
+    recipes: c.recipes.map(r => ({ ...r, owned: r.id === recipe ? compendium.hero.level : r.owned, ready: false, needs: r.needs.map(n => ({ ...n, have: Math.max(0, n.have - spent(n.good)) })) })),
   })) };
 }

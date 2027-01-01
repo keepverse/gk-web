@@ -65,7 +65,7 @@ export type Side = 'warband' | 'enemy';
 
 /** A short fact about someone. `kind` says what it is about when a page may show it apart: `trait` and `carries` read "Name: what it does",
  *  `scores`, `skills` and `nodes` are one list of names each. */
-export interface Fact { name: string; value: string; kind: 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | null }
+export interface Fact { name: string; value: string; kind: 'level' | 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | null }
 
 export interface Meter { now: number; max: number }
 
