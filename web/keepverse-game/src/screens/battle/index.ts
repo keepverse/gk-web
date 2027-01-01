@@ -1,5 +1,5 @@
 import { blot, groundOf, puff, star } from '#art';
-import { absent, boardCss, Cast, Field, noMarks, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
+import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
 import { onPage, place, Stage, Vfx } from '#stage';
@@ -26,7 +26,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   // Enemies may have acted before the first choice: the page opens on what was, and plays what happened since.
   let view: BattleView = arrived.before?.from ?? arrived;
 
-  const stage = new Stage(scene, settings, { z: 1.45, y: 0.2, near: 0.95, pitch: 0.8 });
+  const stage = new Stage(scene, settings, { z: 1.2, y: 0, near: 1, pitch: PITCH });
   onLeave(() => stage.dispose());
   // For tools that film or test the scene; the game never reads it.
   (root as HTMLElement & { stage?: Stage }).stage = stage;
@@ -40,6 +40,8 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const figures: FigureLayer = on('figures') ? stage.add(new Cast(stage, spots, sparks, theme)) : absent<FigureLayer>();
   const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots)) : absent<OverlayLayer>();
   const tooltip: TooltipLayer = on('tooltip') ? stage.add(new Tooltip(root, stage, spots, say)) : absent<TooltipLayer>();
+  // What lies over the board: the plaque and the line of turns above, the hand below, a card and the buttons in the corners.
+  const framing = stage.add(new Framing(stage, spots, () => ({ window: { left: 0.03, right: 0.97, top: 0.115, bottom: 0.86 }, taken: [{ left: 0, right: 0.26, top: 0.78, bottom: 1 }, { left: 0.86, right: 1, top: 0.82, bottom: 1 }] })));
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => { if (!skipping) sound.play(cue, strength); } } : absent<AudioLayer>();
 
   // ---- time: the player sets the pace of the fight and may skip what is being shown.
@@ -139,7 +141,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     wishes.watch(own ? view.choices.actor : null);
     busy = true; hand.cursor = null; chosen = null;
     audio.play('select');
-    guide.did(command);
+    guide.did();
     refresh(); setPace();
     try {
       const step = await client.send('battle.act', command);
@@ -159,7 +161,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   /** Takes a skill in hand, or says why it stays where it is. */
   const pick = (id: ContentId | null): void => {
     const s = view.choices?.skills.find(s => s.id === id);
-    if (id && !s?.ready) { audio.play('denied'); hud.refuse(id); return; }
+    if (id && !(s?.open && !s.cooldown)) { audio.play('denied'); hud.refuse(id); return; }
+    // One that only lacks a target, or its turn, is taken in hand all the same: it says why, and so does every hex pointed at.
+    if (id && !s?.ready) hud.refuse(id);
     chosen = id;
     audio.play(id ? 'select' : 'hover');
     hand.take(id ? s!.targets[0] ?? null : null);
@@ -172,6 +176,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     hud.show(view);
     ground.doom(view.marks.flatMap(m => m.hexes));
     if (view.result) { busy = true; hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
+    framing.show([...(view.choices?.move ?? []), ...(view.choices?.skills.flatMap(s => s.targets) ?? [])]);
     wishes.grant(view.choices?.actor ?? null, () => !busy);
     refresh();
   };
@@ -185,7 +190,8 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   };
   const hand = new Pointing(stage, scene, {
     has: at => onPage(at, view.radius), from: () => view.actors.find(a => a.id === view.choices?.actor)?.at ?? null, free: () => !busy, press, later: at => wish('field', () => press(at)),
-    over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => hud.clear(x, y),
+    who: (x, y) => { const id = overlay.at(x, y) ?? figures.at(x, y), a = typeof id === 'string' ? here().find(a => a.id === id) : undefined; return a?.at ?? null; },
+    over: at => { if (at && meaning(at)) audio.play('hover'); refresh(); }, moved: (x, y) => { hud.clear(x, y); const b = scene.getBoundingClientRect(); framing.turn(x - b.left, y - b.top); },
   }, signal);
 
   root.addEventListener('keydown', e => {

@@ -77,7 +77,7 @@ export class Director {
   #focus(a: Vector3, b: Vector3, near: number): void {
     const dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
     this.#swing = flat > 0.5 && Math.abs(dx) < Math.abs(dz) * 1.4 ? 0.4 * Math.sign(-dz * (dx || 1)) : 0;
-    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing, pitch: 0.74 });
+    this.#c.stage.look({ x: (a.x + b.x) * 0.47, z: (a.z + b.z) * 0.46, y: 0.95, near: Math.max(near, flat * 0.085), swing: this.#swing, pitch: 0.84 });
   }
 
   /** Steps aside before a blow by hand, so that the one who is struck stays in sight. Returns the way back. */
@@ -119,7 +119,7 @@ export class Director {
       this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active' }, ...rest] };
       c.hud.turn(this.#view.order, this.#view.round);
       c.overlay.point(e.actor, []);
-      if (a.side === 'warband') { c.audio.play('turn'); this.#swing = 0; c.stage.look({ near: 0.94 }); return; }
+      if (a.side === 'warband') { c.audio.play('turn'); this.#swing = 0; c.stage.look(); return; }
       await c.stage.clock.wait(170);
     },
 

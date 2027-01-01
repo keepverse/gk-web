@@ -122,7 +122,7 @@ export class Overlay implements OverlayLayer {
   }
 
   update(dt: number): void {
-    const s = this.#stage, width = s.canvas.clientWidth, heads: (Flying & { t: Tag })[] = [], labels: Flying[] = [];
+    const s = this.#stage, width = s.canvas.clientWidth, heads: (Flying & { t: Tag })[] = [], labels: Flying[] = [], people: Flying[] = [];
     let beside: { x: number; y: number; wide: number; top: number } | null = null;
     for (const [id, t] of this.#tags) {
       const spot = this.#spots.get(id);
@@ -134,9 +134,10 @@ export class Overlay implements OverlayLayer {
       const head = s.project(new Vector3(spot.x, spot.y + spot.tall * 0.93, spot.z - spot.tall * 0.36));
       heads.push({ x: Math.max(t.size.w / 2 + 4, Math.min(width - t.size.w / 2 - 4, head.x)), y: Math.max(64, head.y) - t.size.h, w: t.size.w, h: t.size.h, t });
       labels.push({ x: foot.x, y: foot.y - wide * 0.45, w: wide * 0.66, h: wide * 0.45 });
+      people.push({ x: foot.x, y: head.y, w: wide * 0.8, h: foot.y - head.y });
       if (this.#beside === id) beside = { x: foot.x, y: foot.y, wide, top: head.y };
     }
-    if (beside) this.#lay(beside, labels, width);
+    if (beside) this.#lay(beside, labels, people, width);
     // Only words over the heads can be longer than a hex; they make room for one another.
     const follow = 1 - Math.exp(-Math.max(dt, 0.001) * 16);
     for (const b of part(heads, -1)) {
@@ -147,10 +148,12 @@ export class Overlay implements OverlayLayer {
   }
 
   /** Lays the hint near the one it is about, where it covers nobody's label. Where there is no such place it is not shown. */
-  #lay(by: { x: number; y: number; wide: number; top: number }, labels: readonly Flying[], width: number): void {
+  #lay(by: { x: number; y: number; wide: number; top: number }, labels: readonly Flying[], people: readonly Flying[], width: number): void {
     const { w, h } = this.#hintSize, high = this.#stage.canvas.clientHeight, side = w / 2 + by.wide * 0.6, middle = (by.y + by.top) / 2 - h / 2;
     const places = [[by.x, by.y + by.wide * 0.3], [by.x, by.top - h - by.wide * 0.3], [by.x + side, middle], [by.x - side, middle], [by.x + side, by.y], [by.x - side, by.y], [by.x + side, by.top - h], [by.x - side, by.top - h]] as const;
-    const free = ([x, y]: readonly [number, number]) => x - w / 2 > 6 && x + w / 2 < width - 6 && y > high * 0.12 && y + h < high * 0.84 && !labels.some(l => Math.abs(l.x - x) < (l.w + w) / 2 + 4 && y < l.y + l.h + 4 && y + h + 4 > l.y);
+    const clear = (of: readonly Flying[]) => ([x, y]: readonly [number, number]) => x - w / 2 > 6 && x + w / 2 < width - 6 && y > high * 0.12 && y + h < high * 0.84 && !of.some(l => Math.abs(l.x - x) < (l.w + w) / 2 + 4 && y < l.y + l.h + 4 && y + h + 4 > l.y);
+    // Best beside everybody, else at least beside every label.
+    const free = places.some(clear(people)) ? clear(people) : clear(labels);
     if (!places[this.#hintAt] || !free(places[this.#hintAt]!)) this.#hintAt = places.findIndex(free);
     const at = places[this.#hintAt];
     this.#hint.style.visibility = at ? 'visible' : 'hidden';
