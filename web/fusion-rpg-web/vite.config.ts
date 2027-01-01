@@ -41,16 +41,7 @@ export default defineConfig({
     // that does not exist, so a successful build would have delivered the web to a repository
     // the server never reads. gk-core gitignores **/wwwroot/, so the output is not committed.
     outDir: path.join(coreRoot(), "src", "FusionRpg.Server", "wwwroot"),
-    emptyOutDir: true,
-    // MPA: the shell app (index.html) plus standalone screens that open directly by
-    // URL (legion.html) — a screen hosted only inside the shell cannot be navigated
-    // to on its own, so each direct-open screen is its own entry here.
-    rollupOptions: {
-      input: {
-        main: path.resolve(rootDir, "index.html"),
-        legion: path.resolve(rootDir, "legion.html")
-      }
-    }
+    emptyOutDir: true
   },
   test: {
     environment: "jsdom",
