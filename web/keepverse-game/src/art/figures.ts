@@ -1,7 +1,11 @@
 import { enemyInks, plainInks, type Inks } from './draw.ts';
+import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
+import { fenner } from './figures/fenner.ts';
 import { gryphon } from './figures/gryphon.ts';
+import type { Held } from './figures/held.ts';
 import { hero } from './figures/hero.ts';
+import { korrin } from './figures/korrin.ts';
 import { reedWitch } from './figures/reed-witch.ts';
 import { spearman } from './figures/spearman.ts';
 import { swordsman } from './figures/swordsman.ts';
@@ -21,6 +25,8 @@ export interface FigureArt {
   face: readonly [number, number, number];
   /** Parts that sway while idle, in degrees. Names it has not got are ignored. */
   sway: Pose;
+  /** The same figure with empty hands, for a clear face. */
+  bare?: (inks: Inks) => string;
 }
 
 const sway: Pose = { cape: 3.5, head: 1.5, arm: 2, tail: 9, shield: 1.2, quiver: 1, lean: 1 };
@@ -46,10 +52,38 @@ const figures: Record<string, FigureArt> = {
   }),
 };
 
+// ---- heroes: one body per species, one way to fight per weapon.
+type Draw = (weapon: Held) => FigureArt['draw'];
+const holds: Record<string, Exclude<Held, null>> = { 'base.hook-axe': 'axe', 'base.long-bow': 'bow', 'base.ember-staff': 'staff' };
+const fights: Record<Exclude<Held, null>, FigureArt['poses']> = {
+  axe: { ready: { lean: 14, arm: 64, head: -7, tail: -10, cape: -12, reach: -0.24 }, strike: { lean: -19, arm: -58, head: 8, tail: 16, cape: 22, reach: 0.42 }, cast: { lean: -10, arm: -34, head: 4, tail: 10, cape: 16, reach: 0.1 }, guard: { lean: -6, arm: 18, tail: 6, cape: -5 } },
+  bow: { ready: { lean: 9, bow: 18, draw: 8, tail: -8, cape: -8 }, aim: { lean: 7, bow: 10, draw: 10, head: 4, tail: -6, cape: -6 }, loose: { lean: 2, bow: 3, draw: 36, head: 2, tail: 12, cape: 14, reach: -0.07 }, strike: { lean: -15, bow: -32, draw: 20, tail: 14, cape: 18, reach: 0.34 }, cast: { lean: -8, bow: 24, draw: 30, tail: 10, cape: 14, reach: 0.08 }, guard: { lean: -5, bow: -8, tail: 6 } },
+  staff: { ready: { lean: 12, arm: 38, head: -6, tail: -8, cape: -10, reach: -0.16 }, aim: { lean: 10, arm: 30, head: -5, tail: -8, cape: -8, reach: -0.12 }, loose: { lean: -13, arm: -36, head: 6, tail: 12, cape: 18, reach: 0.16 }, strike: { lean: -18, arm: -56, head: 8, tail: 14, cape: 22, reach: 0.38 }, cast: { lean: -11, arm: -30, head: 5, tail: 12, cape: 20, reach: 0.1 }, guard: { lean: -5, arm: 16, tail: 5, cape: -5 } },
+};
+const species: Record<string, { draw: Draw; size: number; face: FigureArt['face']; usual: string; sway: Pose }> = {
+  'species.korrin': { draw: korrin, size: 1.06, face: [148, 72, 220], usual: 'base.hook-axe', sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
+  'species.ashling': { draw: ashling, size: 0.94, face: [92, -22, 236], usual: 'base.ember-staff', sway: { cape: 4.5, hair: 3.4, head: 1.4, arm: 1.8, arm2: 1.5, lean: 1.3 } },
+  'species.fenner': { draw: fenner, size: 1, face: [112, 46, 256], usual: 'base.long-bow', sway: { tail: 5, gill: 4, head: 2, arm: 2, arm2: 2, lean: 1.2 } },
+};
+/** The kind of a hero with a weapon in hand, for every function here. Without a weapon the hands are empty.
+ *  A species alone holds its usual weapon. */
+export const armed = (kind: string, weapon?: string): string => `${kind}+${weapon ?? ''}`;
+const heroes = new Map<string, FigureArt>();
+function heroOf(kind: string): FigureArt | undefined {
+  const [who = '', weapon] = kind.split('+'), s = species[who];
+  if (!s) return undefined;
+  let art = heroes.get(kind);
+  if (!art) {
+    const held: Held = weapon === '' ? null : (holds[weapon ?? s.usual] ?? holds[s.usual]!);
+    heroes.set(kind, (art = figure(s.draw(held), s.size, s.face, fights[held ?? 'axe'], { sway: s.sway, bare: s.draw(null) })));
+  }
+  return art;
+}
+
 /** Any species without its own picture wears the hero's; an unknown unit stands in as a spearman. */
-export const figureOf = (kind: string): FigureArt => figures[kind] ?? (kind.startsWith('species.') ? figures.hero! : figures['unit.spearman']!);
+export const figureOf = (kind: string): FigureArt => heroOf(kind) ?? figures[kind] ?? (kind.startsWith('species.') ? figures.hero! : figures['unit.spearman']!);
 export const inksOf = (side: 'warband' | 'enemy'): Inks => (side === 'enemy' ? enemyInks : plainInks);
-export const figureKinds = Object.keys(figures);
+export const figureKinds = [...Object.keys(figures), ...Object.keys(species)];
 
 const portraits = new Map<string, string>();
 /** The whole figure as an image address. */
@@ -60,7 +94,7 @@ export function portraitOf(kind: string, side: 'warband' | 'enemy', box = figure
   let url = portraits.get(key);
   if (!url) {
     const art = figureOf(kind), [x, y, size] = box;
-    url = `data:image/svg+xml,${encodeURIComponent(art.draw(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`))}`;
+    url = `data:image/svg+xml,${encodeURIComponent((box === art.face && art.bare ? art.bare : art.draw)(inksOf(side)).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${size > 300 ? 560 : 240}" height="${size > 300 ? 560 : 240}"`))}`;
     portraits.set(key, url);
   }
   return url;
