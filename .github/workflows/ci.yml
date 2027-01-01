@@ -25,6 +25,8 @@ jobs:
   web:
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      KEEPVERSE_WORKFLOW_ROOT: ${{ github.workspace }}/gk-workflow
     defaults:
       run:
         # Relative to the WORKSPACE ROOT, which holds gk-web/, gk-core/ and gk-data/ as siblings
@@ -52,6 +54,13 @@ jobs:
         with:
           repository: keepverse/gk-data
           path: gk-data
+
+      # The design tokens, recipes and theme packs that tests compare against live here.
+      - name: Checkout gk-workflow (sibling)
+        uses: actions/checkout@v4
+        with:
+          repository: keepverse/gk-workflow
+          path: gk-workflow
 
       - name: Setup Node
         uses: actions/setup-node@v4
