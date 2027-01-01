@@ -28,6 +28,9 @@ export class Clock {
 
   constructor(calm = false) { this.calm = calm; }
 
+  /** Something is on its way to an end. What only repeats does not count. */
+  get busy(): boolean { return this.#running.size > 0; }
+
   /** Runs `run` from 0 to 1 over `ms`; resolves at the end. */
   tween(ms: number, run: (k: number) => void, curve: Ease = ease.inOut): Promise<void> {
     const length = this.calm ? Math.min(ms, 120) : ms;

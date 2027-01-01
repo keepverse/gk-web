@@ -8,5 +8,5 @@ const query = new URLSearchParams(location.search);
 mountGame(document.querySelector<HTMLElement>('#game')!, {
   client: import.meta.env.MODE === 'fixture' || query.has('fixture') ? fixtureClient() : remoteClient(),
   start: (query.get('page') ?? 'title') as Place,
-  settings: { ...(query.has('calm') ? { reducedMotion: true } : {}), ...(query.has('text') ? { textScale: Number(query.get('text')) } : {}), off: query.get('off')?.split(',') ?? [] },
+  settings: { ...(query.has('still') ? { still: true, reducedMotion: true, music: 0, quality: query.get('still') === 'high' ? 'high' : 'low' } : query.has('calm') ? { reducedMotion: true } : {}), ...(query.has('text') ? { textScale: Number(query.get('text')) } : {}), off: query.get('off')?.split(',') ?? [] },
 });

@@ -1,10 +1,10 @@
 import { crest, elementArtOf, figureOf, groundOf, iconOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
+import { bodyOf, standing, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot } from '#board';
 import { chance, ease, elementOf, isCue, motion, type Theme } from '#kit';
 import type { ActorView, BattleStep, BattleView, Hex, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
-import { bodyOf, standing } from './body.ts';
-import type { AudioLayer, FigureLayer, GroundLayer, HudLayer, OverlayLayer, Spot } from './layers.ts';
+import type { AudioLayer, HudLayer } from './layers.ts';
 import { lengthOfAll, score, type Cue, type Walk } from './score.ts';
 
 export interface Stagehands {

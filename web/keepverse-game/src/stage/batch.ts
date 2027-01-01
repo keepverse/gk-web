@@ -38,14 +38,14 @@ export interface Kind extends Life { card: Card }
 /** One placed piece. Move `object` like anything in the scene while `awake`. */
 export interface Piece { readonly object: Object3D; awake: boolean; remove(): void }
 
-/** Any number of standing and lying cards in one draw call. All kinds are given at the start. */
+/** Any number of standing and lying cards in one draw call. All kinds are given at the start; pieces come and go. */
 export class Batch {
   readonly mesh: BatchedMesh;
   readonly material: PaperMaterial;
   readonly #kinds: number[];
   readonly #pieces = new Map<number, Piece>();
 
-  constructor(kinds: readonly Kind[], most: number, shadow = true) {
+  constructor(kinds: readonly Kind[], shadow = true) {
     const sheet = atlas(kinds.map(k => k.card.map.image as HTMLCanvasElement));
     this.material = paper({ map: sheet.map, binding: 'batched' });
     const shapes = kinds.map((k, i) => {
@@ -56,7 +56,7 @@ export class Batch {
       g.boundingSphere = g.boundingBox.getBoundingSphere(new Sphere(new Vector3()));
       return g;
     });
-    this.mesh = new BatchedMesh(most, shapes.reduce((sum, g) => sum + g.getAttribute('position').count, 0), 0, this.material);
+    this.mesh = new BatchedMesh(64, shapes.reduce((sum, g) => sum + g.getAttribute('position').count, 0), 0, this.material);
     this.mesh.castShadow = shadow;
     this.mesh.receiveShadow = true;
     this.mesh.sortObjects = false;
@@ -66,6 +66,7 @@ export class Batch {
 
   /** Adds a piece of one kind under a parent of your own. */
   put(kind: number, parent: Object3D): Piece {
+    if (this.#pieces.size >= this.mesh.maxInstanceCount) this.mesh.setInstanceCount(this.mesh.maxInstanceCount * 2);
     const id = this.mesh.addInstance(this.#kinds[kind]!), object = new Object3D();
     parent.add(object);
     const piece: Piece = { object, awake: true, remove: () => { if (this.#pieces.delete(id)) { this.mesh.deleteInstance(id); object.removeFromParent(); } } };

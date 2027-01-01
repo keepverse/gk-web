@@ -15,6 +15,10 @@ npm run build    # type check, dist/app (the game), dist/lib (one file per scree
 `/embed/element.html` is one as a custom element inside a host with hostile styles. In the built app `?fixture` needs no server.
 `tools/record.py URL SAVE` records the fixture anew from a real game.
 
+`?still` is for pictures and tests: time runs as fast as it can and a scene is drawn only when asked, so a browser without
+a graphics card gives a picture in seconds (`?still=high` with everything on). `tools/play.py` plays that way from the command line:
+`open`, `look`, `click`, `key`, a picture after each. Its `--help` says the rest.
+
 ## Who may import what
 
 | Folder | Holds | May import |
@@ -23,7 +27,8 @@ npm run build    # type check, dist/app (the game), dist/lib (one file per scree
 | `src/kit` | tokens, mount contract, paper, motion, sound, text | port |
 | `src/stage` | three.js: cut-outs, puppets, book, camera, effects | kit, port |
 | `src/art` | every drawing and how it moves, by content id | nothing |
-| `src/screens/*` | one screen each | port, kit, stage, art. **Never another screen** |
+| `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
+| `src/screens/*` | one screen each | port, kit, stage, art, board. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
 
@@ -45,6 +50,8 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **An attribute:** one record in `attributes.ts`: seal, inks, wood of its arm, and who moves when a point goes in.
 - **A tree node:** an emblem and its rank in `nodes.ts`. Without them it is a plain leaf.
 - **A land or an hour:** `places.ts`, chosen by the words of a contract's title, the same on the board and in the fight.
+- **A screen with a board:** put `boardCss` before its own styles, add the layers it wants to a `Stage`, and give `Pointing` a `Hand`. Marks and pieces
+  make room by themselves, and shadows follow the camera: 640 hexes are 14 draw calls.
 - **A ground, status or element:** an entry in `grounds.ts`, `icons.ts` or `effects.ts` (ink in `kit/tokens.ts`).
 - **A skill:** an icon in `icons.ts` and how it is performed in `skills.ts`. Without them it follows its tags.
 - **An effect:** a method in `stage/vfx.ts`, called from `screens/battle/director.ts`, which has one entry per port event.

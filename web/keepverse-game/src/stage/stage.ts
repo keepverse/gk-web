@@ -55,6 +55,9 @@ export class Stage {
   dim = 0;
   #renderer: WebGLRenderer;
   #layers = new Set<Layer>();
+  readonly #sunFrom = new Vector3(-11, 12.5, 7);
+  /** How much of the page has shadows now; 1 is the whole field of a fight. */
+  #span = 0;
   #rest: View;
   #view: Record<keyof View, Spring>;
   #lean = { x: new Spring(0, 40, 12), y: new Spring(0, 40, 12) };
@@ -67,12 +70,15 @@ export class Stage {
   #watch: ResizeObserver;
   #soft: boolean;
   #calm: boolean;
+  readonly #still: boolean;
+  #gone = false;
   /** Drawing size, lowered by itself on a machine that cannot keep up. */
   #scale = 1;
   #slow = 0;
 
   constructor(holder: HTMLElement, settings: Settings, rest: Partial<View> = {}) {
     this.#calm = settings.reducedMotion;
+    this.#still = settings.still;
     this.#soft = settings.quality === 'high';
     this.clock = new Clock(settings.reducedMotion);
     this.#rest = { x: 0, y: 0, z: 0, near: 1, swing: 0, pitch: 0.635, ...rest };
@@ -88,17 +94,15 @@ export class Stage {
     holder.append(this.canvas);
 
     this.scene.background = new Color('#17132a');
-    this.sun.position.set(-11, 12.5, 7);
     this.sun.castShadow = true;
     const shadow = this.sun.shadow;
     shadow.mapSize.setScalar(this.#soft ? 2048 : 1024);
     shadow.radius = 3.2; shadow.normalBias = 0.03; shadow.bias = -0.0006; shadow.intensity = 0.86;
-    Object.assign(shadow.camera, { left: -15, right: 15, top: 13, bottom: -11, near: 2, far: 44 });
     this.rim.position.set(7, 7, -12);
     this.scene.add(this.sun, this.sun.target, this.sky, this.rim);
 
     const target = (depth: boolean) => {
-      const t = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, samples: depth ? 4 : 0, depthBuffer: depth });
+      const t = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, samples: depth && !(this.#still && !this.#soft) ? 4 : 0, depthBuffer: depth });
       if (depth) t.depthTexture = new DepthTexture(1, 1, UnsignedIntType);
       return t;
     };
@@ -124,7 +128,7 @@ export class Stage {
 
   /** Light of an hour of the day. */
   mood(m: { sun: string; power: number; from: readonly [number, number, number]; sky: string; ground: string; fill: number; rim: string; shade: string }): void {
-    this.sun.color.set(m.sun); this.sun.intensity = m.power; this.sun.position.set(...m.from);
+    this.sun.color.set(m.sun); this.sun.intensity = m.power; this.#sunFrom.set(...m.from); this.#span = 0;
     this.sky.color.set(m.sky); this.sky.groundColor.set(m.ground); this.sky.intensity = m.fill;
     this.rim.color.set(m.rim);
     (this.#pass.final.uniforms.uShade!.value as Color).set(m.shade);
@@ -134,6 +138,7 @@ export class Stage {
 
   /** Starts drawing. Without it, `step` can drive the scene by hand. */
   start(): void {
+    if (this.#still) { void this.#settle(); return; }
     const loop = (now: number) => {
       this.#frame = requestAnimationFrame(loop);
       const ms = this.#last ? now - this.#last : 16;
@@ -143,6 +148,18 @@ export class Stage {
       this.draw();
     };
     this.#frame = requestAnimationFrame(loop);
+  }
+
+  /** Lets time run without drawing. A tool that wants a picture asks for one with the event `keepverse:draw`. */
+  async #settle(): Promise<void> {
+    const draw = () => this.draw();
+    addEventListener('keepverse:draw', draw);
+    while (!this.#gone) {
+      const moved = this.clock.busy;
+      this.step(50);
+      await new Promise(done => setTimeout(done, moved ? 0 : 30));
+    }
+    removeEventListener('keepverse:draw', draw);
   }
 
   #pace(ms: number): void {
@@ -202,8 +219,24 @@ export class Stage {
     this.camera.lookAt(target);
     this.camera.translateX(k.x.value * 0.1); this.camera.translateY(k.y.value * 0.1); this.camera.rotateZ(k.roll.value * 0.1);
     this.camera.updateMatrixWorld();
+    this.#shade(target, Math.max(1, Math.ceil(v.near.value * wide * 4) / 4));
     this.#pass.final.uniforms.uFocus!.value = away;
     this.#pass.final.uniforms.uRange!.value = 7.2 * wide;
+  }
+
+  /** Shadows belong to the part of the page that is looked at. They move by whole grains of the shadow map, as seen
+   *  from the sun, so that a shadow does not crawl while the camera travels. */
+  #shade(at: Vector3, span: number): void {
+    const { shadow, target, position } = this.sun;
+    if (span !== this.#span) {
+      this.#span = span;
+      Object.assign(shadow.camera, { left: -15 * span, right: 15 * span, top: 13 * span, bottom: -11 * span, near: 1, far: 20 + 26 * span });
+      shadow.camera.updateProjectionMatrix();
+    }
+    const back = this.#sunFrom.clone().normalize(), side = new Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(side), grain = (30 * span) / shadow.mapSize.x;
+    const snap = (axis: Vector3) => Math.round(at.dot(axis) / grain) * grain;
+    target.position.copy(side).multiplyScalar(snap(side)).addScaledVector(up, snap(up)).addScaledVector(back, at.dot(back));
+    position.copy(target.position).addScaledVector(back, this.#sunFrom.length() * span);
   }
 
   draw(): void {
@@ -236,6 +269,7 @@ export class Stage {
   get cost(): { calls: number; triangles: number } { return { calls: this.#renderer.info.render.calls, triangles: this.#renderer.info.render.triangles }; }
 
   dispose(): void {
+    this.#gone = true;
     cancelAnimationFrame(this.#frame);
     this.#watch.disconnect();
     for (const layer of this.#layers) layer.dispose?.();
