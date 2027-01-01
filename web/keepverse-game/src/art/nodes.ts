@@ -3,7 +3,7 @@ import { dot, flat, line } from './draw.ts';
 /** The emblems of the tree, by content id: 64 x 64, one dark shape `i` with light cuts `c`, so they read when small. */
 type Emblem = (i: string, c: string) => string;
 
-/** How loud a node is drawn: `gift` is more of something, `turn` is a new way to play, `crown` is the end of an arm. */
+/** How loud a node is drawn: `gift` is the first step of an arm, `turn` is a new way to play, `crown` is the end of an arm. */
 export type NodeRank = 'seed' | 'gift' | 'turn' | 'crown';
 
 const ring = (x: number, y: number, r: number, ink: string, w: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${ink}" stroke-width="${w}"/>`;
@@ -30,13 +30,15 @@ const nodes: Record<string, { rank: NodeRank; draw: Emblem }> = {
     + line('M8 20L52 56', c, 3) + line('M12 30L19 22M21 37L28 29M37 51L43 43', c, 2.6) },
 
   // ---- Command
-  'node.drilled': { rank: 'gift', draw: (i, c) => [12, 32, 52].map((x, k) => line(`M${x} ${k === 1 ? 14 : 20}L${x} 62`, i, 5) + flat(`M${x} ${k === 1 ? 0 : 6}L${x + 8} ${k === 1 ? 16 : 22}L${x} ${k === 1 ? 21 : 27}L${x - 8} ${k === 1 ? 16 : 22}Z`, i)).join('') + flat('M3 36L61 36L61 47L3 47Z', i) + line('M8 41.5L56 41.5', c, 2.5) },
+  'node.drilled': { rank: 'gift', draw: (i, c) => [[62, 6], [62, 27], [42, 2]].map(([x, y]) => turned(45, x!, y!, line(`M${x} ${y! + 12}L${x} ${y! + 54}`, i, 5) + flat(`M${x} ${y! - 2}L${x! + 8} ${y! + 13}L${x} ${y! + 19}L${x! - 8} ${y! + 13}Z`, i))).join('')
+    + line('M2 22L38 22L38 43C38 53 30 60 20 65C10 60 2 53 2 43Z', c, 5) + flat('M2 22L38 22L38 43C38 53 30 60 20 65C10 60 2 53 2 43Z', i) + line('M8 30L17 38L13 44L24 56', c, 3.4) + line('M17 38L27 34', c, 3) },
   'node.quick-march': { rank: 'turn', draw: (i, c) => flat('M22 4L42 4L41 32C46 38 60 38 61 48L61 54L20 54Z', i) + flat('M19 57L61 57L61 62L19 62Z', i) + line('M24 12L40 12M30 40L36 34M37 45L42 39', c, 3) + flat('M20 14L2 8C3 15 7 20 13 22L5 22C7 28 12 31 20 32Z', i) + line('M2 42L14 42M6 52L14 52', i, 5) },
   'node.one-will': { rank: 'crown', draw: (i, c) => around(5, () => flat('M32 25L42 8L36 8L36 -4L28 -4L28 8L22 8Z', i) + line('M32 -1L32 15', c, 2.6)) + dot(32, 32, 9, i) + dot(32, 32, 4, c) },
   'node.crossed-lines': { rank: 'turn', draw: (i, c) => [45, -45].map(a => turned(a, 32, 32, flat('M29.5 2L34.5 2L34.5 62L29.5 62Z', i) + flat('M32 -10L40 6L24 6Z', i) + flat('M34 50L42 58L42 72L34 66ZM30 50L22 58L22 72L30 66Z', i))).join('') + dot(32, 32, 12, i) + ring(32, 32, 7.5, c, 2.6) + dot(32, 32, 2.6, c) },
 
   // ---- Finesse
-  'node.true-aim': { rank: 'gift', draw: (i, c) => dot(28, 36, 26, i) + ring(28, 36, 18.5, c, 4) + ring(28, 36, 9.5, c, 4) + line('M28 36L54 10', c, 10) + line('M28 36L56 8', i, 5) + flat('M50 2L62 2L62 14L52 20L44 20L44 12Z', i) },
+  'node.true-aim': { rank: 'gift', draw: (i, c) => dot(26, 34, 26, i) + ring(26, 34, 18.5, c, 4) + ring(26, 34, 9.5, c, 4) + line('M26 34L54 8', c, 10) + line('M26 34L56 6', i, 5) + flat('M50 0L62 0L62 12L52 18L44 18L44 10Z', i)
+    + line('M48 34C54 44 60 48 60 55C60 62 55 66 48 66C41 66 36 62 36 55C36 48 42 44 48 34Z', c, 5) + flat('M48 34C54 44 60 48 60 55C60 62 55 66 48 66C41 66 36 62 36 55C36 48 42 44 48 34Z', i) + line('M42 55C42 58 44 60 47 60.5', c, 2.6) },
   'node.soft-step': { rank: 'turn', draw: (i, c) => flat('M32 30C44 30 53 42 51 53C49 62 39 60 32 58C25 60 15 62 13 53C11 42 20 30 32 30Z', i) + [[11, 28, -24], [24, 14, -8], [40, 14, 8], [53, 28, 24]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="10.5" transform="rotate(${a} ${x} ${y})" fill="${i}"/>`).join('') + line('M22 50C25 41 39 41 42 50', c, 3) },
   'node.open-season': { rank: 'crown', draw: (i, c) => flat('M32 63C26 62 25 54 23 48C21 42 18 39 11 37C17 33 23 34 27 36L37 36C41 34 47 33 53 37C46 39 43 42 41 48C39 54 38 62 32 63Z', i) + line('M28 42L29 46M36 42L35 46', c, 3)
     + line('M27 37C25 27 11 29 8 9M12 22L2 17M20 29L21 13M27 33L29 20', i, 5) + line('M37 37C39 27 53 29 56 9M52 22L62 17M44 29L43 13M37 33L35 20', i, 5) },
