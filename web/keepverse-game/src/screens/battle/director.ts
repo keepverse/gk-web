@@ -31,6 +31,8 @@ export class Director {
   #settling: Promise<unknown>[] = [];
   #said = new Set<string>();
   #swing = 0;
+  /** Who was named as the cause of what comes next. */
+  #cause: string | null = null;
 
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
@@ -146,7 +148,9 @@ export class Director {
     Swing: async e => {
       const c = this.#c, name = c.name(e.source), to = this.#spot(e.target), art = skillArtOf('', e.tags);
       this.#blow = { art: { ...art, weight: 0.75 }, tags: e.tags, from: this.#spot(e.actor), by: e.actor, source: e.source, last: null };
-      if (name) c.overlay.caption(e.actor, name);
+      // A trigger has already said its name.
+      if (name && this.#cause !== e.actor) c.overlay.caption(e.actor, name);
+      this.#cause = null;
       this.#focus(this.#spot(e.actor), to, 0.58);
       this.#aim(e.actor, [e.target]);
       await this.#swingAt(e.actor, to, { ...art, weight: 0.75 }, true);
@@ -280,6 +284,7 @@ export class Director {
     Triggered: async e => {
       const c = this.#c;
       c.overlay.caption(e.actor, e.name);
+      this.#cause = e.actor;
       await this.#once(`${e.actor} ${e.name}`, () => { c.audio.play('select'); return c.stage.clock.wait(190); });
     },
 
