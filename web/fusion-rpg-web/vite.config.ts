@@ -5,27 +5,29 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { lingui } from "@lingui/vite-plugin";
-import { coreRoot, dataRoot, workflowRoot } from "./gkRoots.mjs";
+import { gkDataPacks } from "./gkDataPacks.mjs";
+import { coreRoot, workflowRoot } from "./gkRoots.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [
+    gkDataPacks(),
     react({ babel: { plugins: ["macros"] } }),
     lingui(),
     tailwindcss()
   ],
   base: "./",
   resolve: {
-    // @gk-core / @gk-data / @gk-workflow resolve through gkRoots, which walks up to the
+    // @gk-data is resolved by gkDataPacks, across every pack in KEEPVERSE_PACKS.
+    // @gk-core / @gk-workflow resolve through gkRoots, which walks up to the
     // workspace and honours KEEPVERSE_*_ROOT. They replace relative specifiers such as
     // `../../../../../data/tuning/x.json`, which named the monorepo root and, after the
     // split, pointed inside gk-web at a file that does not exist. tsconfig.json carries the
-    // same three names so `tsc --noEmit` resolves what vite resolves.
+    // same names for `tsc --noEmit`; its @gk-data is the corpus pack, which types every file.
     alias: {
       "@": path.resolve(rootDir, "src"),
       "@gk-core": coreRoot(),
-      "@gk-data": dataRoot(),
       "@gk-workflow": workflowRoot()
     }
   },

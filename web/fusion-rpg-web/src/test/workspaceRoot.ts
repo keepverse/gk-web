@@ -9,7 +9,7 @@
 // the move to gk-web it resolved to gk-web/src/... - a path that does not exist. Six hops is not
 // a fact about the world; it is a fact about where this file used to live.
 
-export { coreRoot, dataRoot, workflowRoot, allRoots, DEFAULT_PACK } from "../../gkRoots.mjs";
+export { coreRoot, dataRoot, workflowRoot, allRoots, CORPUS_PACK } from "../../gkRoots.mjs";
 
 import path from "node:path";
 import { coreRoot, dataRoot, workflowRoot } from "../../gkRoots.mjs";
@@ -37,15 +37,15 @@ export function webRoot(): string {
  * without any compiler or test noticing.
  */
 export function coreFile(...parts: string[]): string {
-  return [coreRoot(), ...parts].join("\\");
+  return path.join(coreRoot(), ...parts);
 }
 
 /** A path inside the gk-data pack. Private content: read it, never copy it into this repository. */
 export function dataFile(...parts: string[]): string {
-  return [dataRoot(), ...parts].join("\\");
+  return path.join(dataRoot(), ...parts);
 }
 
 /** A path inside gk-workflow - the developer documentation and the GUI theme/recipe packs. */
 export function workflowDoc(...parts: string[]): string {
-  return [workflowRoot(), ...parts].join("\\");
+  return path.join(workflowRoot(), ...parts);
 }

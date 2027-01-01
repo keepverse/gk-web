@@ -8,7 +8,7 @@ import { Button } from "@/ui";
 /**
  * The first-run copy that names a lead. The article is an ICU `select` arm on the registry's own tag
  * (plan D2) — never code that concatenates "the" onto a name — so renaming a lead stays one row edit
- * in `gk-data/packs/fusion/data/seed/narrative/_registry/names.en.v1.json`.
+ * in `gk-data/packs/sunpetal/data/seed/narrative/_registry/names.en.v1.json`.
  */
 const FIRST_RUN_MEET = msg({
   id: "sanctum.focus.firstRun.meet",

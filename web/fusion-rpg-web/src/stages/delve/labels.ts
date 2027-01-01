@@ -71,7 +71,7 @@ export function partyBannerLabel(partyIndex: number): string {
  *
  * Wording is §8's own literal prose (`spec-delve-stage.md:169`: "*One descent only* · *Open
  * ground*"), not `bands.v1.json`'s differently-keyed, differently-worded `entry` band
- * (`gk-data/packs/fusion/data/seed/dungeon/_registry/bands.v1.json`: `once`→"Single Descent", `many`→"Open Ground") —
+ * (`gk-data/packs/sunpetal/data/seed/dungeon/_registry/bands.v1.json`: `once`→"Single Descent", `many`→"Open Ground") —
  * that registry is seed-content authoring/validation vocabulary, keyed by the pre-adapter engine
  * ids the web client never receives; nothing under `web/` reads any `_registry/*.json` file
  * (confirmed by grep), so it has no read path here to begin with.

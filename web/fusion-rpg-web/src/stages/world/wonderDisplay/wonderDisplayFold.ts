@@ -7,7 +7,7 @@ import { formatMagnitude } from "@/i18n/magnitude";
  * empire-wonder-surfaces `wonder-display` (plan Task 4D.4, spec §Design 1) — the sector-card
  * fold. Pure data, no paint, no copy: it joins the slot's `SlotView` + the catalog-wire Wonder
  * facet (4A.4: `wonderScope`/`wonderRarity` on the slot, live counts + `wonderUpkeep` operand on
- * the sector) + the display catalog (`gk-data/packs/fusion/data/seed/display/wonder-display.v1.json`, imported
+ * the sector) + the display catalog (`gk-data/packs/sunpetal/data/seed/display/wonder-display.v1.json`, imported
  * directly — the `element-catalog.v1.json` precedent) and returns one closed reading per card.
  *
  * Wire reason strings are translated into catalog keys here — they never render raw (GG-23). Cap

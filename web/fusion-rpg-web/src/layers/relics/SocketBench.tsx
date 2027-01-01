@@ -41,7 +41,7 @@ import { RecipeField, WorkbenchRefusal, WorkbenchResult, useWorkbenchFeedback } 
 
 /**
  * ⏸ The one honest reason `socket-imbue` is not offered. Verified against the shipped corpus
- * (`gk-data/packs/fusion/data/seed/items/recipes/recipes.json`: 30 rows across forge, upcycle, elevate, temper,
+ * (`gk-data/packs/sunpetal/data/seed/items/recipes/recipes.json`: 30 rows across forge, upcycle, elevate, temper,
  * reroll-one, reroll-all, bore and socket — and no `imbue`), not inferred from a comment. The route
  * exists and would refuse every call with `material.recipe-unknown`.
  */

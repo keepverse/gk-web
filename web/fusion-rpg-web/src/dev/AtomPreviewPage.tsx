@@ -8,7 +8,7 @@ import { Banner, Button, HelpText, Panel } from "@/ui";
 /**
  * item-content module `atom-preview` (T9) — **what a container renders as, before it is saved**.
  *
- * The workflow this replaces was: hand-edit JSON under `gk-data/packs/fusion/data/seed/items/**`, run a console validator,
+ * The workflow this replaces was: hand-edit JSON under `gk-data/packs/sunpetal/data/seed/items/**`, run a console validator,
  * read a text report, and never actually see the sentence a player would read. This page posts the
  * definition to `POST /api/items/preview/card` and draws the answer with the same `ItemCard`
  * component the live item surfaces use.

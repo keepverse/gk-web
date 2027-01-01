@@ -5,7 +5,7 @@
 // to judge in ~90 seconds. Imports the SHIPPED `formatMagnitude` contract directly (§5.4: "one
 // implementation of the magnitude contract, not two" — a second renderer in Python or C# would be
 // a second source of truth for how a number reaches a person, the exact defect
-// `gk-data/packs/fusion/data/seed/derived-stats/catalog.json`'s `_meta` already refuses for channel expansion).
+// `gk-data/packs/sunpetal/data/seed/derived-stats/catalog.json`'s `_meta` already refuses for channel expansion).
 //
 // Offline by construction (H6 verification: "a card renders from a fixture corpus with no
 // network"): every input is a local file this process reads with node:fs. No fetch, no XHR, no
@@ -106,7 +106,7 @@ export function loadLot(catalogDir, treeIds = null) {
   return files.map(loadTree);
 }
 
-/** Species anchors (`gk-data/packs/fusion/data/seed/creatures/species/**`) keyed by `speciesId`, for the `reason`/`traits`
+/** Species anchors (`gk-data/packs/sunpetal/data/seed/creatures/species/**`) keyed by `speciesId`, for the `reason`/`traits`
  * panel (§5.2 rule 4). Skips any `_`-prefixed file on purpose — `_needs-review.json`'s stale
  * duplicate (spec-tree-review.md §7) must never win a species id over the indexed copy, and the
  * only safe way to guarantee that here is to never read one. That is `tree-review`'s own

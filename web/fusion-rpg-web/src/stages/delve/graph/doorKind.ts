@@ -6,7 +6,7 @@ import type { DelveDoorState } from "@/contract/types";
  * door this is — there is no boolean `oneWay`/`gated`/`hidden` field on the wire at all.
  *
  * **This is a named, deliberate client-side reading of a small closed server registry, not a wire
- * contract field — say so plainly.** `gk-data/packs/fusion/data/seed/dungeon/_registry/door-kinds.v1.json` (verified this
+ * contract field — say so plainly.** `gk-data/packs/sunpetal/data/seed/dungeon/_registry/door-kinds.v1.json` (verified this
  * session, byte for byte) names exactly four door-kind ids and their flags: passage (nothing set),
  * gated (gated), one-way (oneWay), secret (hidden).
  *

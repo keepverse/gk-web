@@ -36,7 +36,7 @@ export type ActorDefinition = {
   /**
    * The lead token this actor's name comes from (`docs/architecture/narrative-seed-ideal.md` §6.5b).
    * The name itself is never authored here: it is registry data, so renaming a lead is one row edit
-   * in `gk-data/packs/fusion/data/seed/narrative/_registry/names.en.v1.json` and no file in this directory changes.
+   * in `gk-data/packs/sunpetal/data/seed/narrative/_registry/names.en.v1.json` and no file in this directory changes.
    */
   nameToken: LeadToken;
   /** Player-facing name, resolved from the names registry through `nameToken`. Fiction only — never

@@ -21,7 +21,7 @@
     "paths": {
       "@/*": ["src/*"],
       "@gk-core/*": ["../../../gk-core/*"],
-      "@gk-data/*": ["../../../gk-data/packs/fusion/*"],
+      "@gk-data/*": ["../../../gk-data/packs/sunpetal/*"],
       "@gk-workflow/*": ["../../../gk-workflow/*"]
     }
   },

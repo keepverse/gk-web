@@ -2,7 +2,7 @@ import namesEnJson from "@gk-data/data/seed/narrative/_registry/names.en.v1.json
 
 /**
  * The web reader for the lead names registry
- * (`gk-data/packs/fusion/data/seed/narrative/_registry/names.en.v1.json`), the file the C# side reads through
+ * (`gk-data/packs/sunpetal/data/seed/narrative/_registry/names.en.v1.json`), the file the C# side reads through
  * `FusionRpg.Core.Narrative.LeadNames` and the server configures at boot.
  *
  * The story grammar names an entity by **token** — `{lead_summoner}`, `{lead_companion}`,

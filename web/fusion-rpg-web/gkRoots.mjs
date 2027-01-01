@@ -31,8 +31,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The pack the corpus ships as. Kept in step with KeepverseRoots.DefaultPack. */
-export const DEFAULT_PACK = "fusion";
+/** The packs the client is built from when nothing selects others. In step with KeepverseRoots.DefaultPacks. */
+export const DEFAULT_PACKS = ["fantasy"];
+
+/** The full corpus that tests and scripts read. In step with KeepverseRoots.CorpusPack. */
+export const CORPUS_PACK = "sunpetal";
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -79,9 +82,9 @@ export function coreRoot() {
   return root("core", "KEEPVERSE_CORE_ROOT", "gk-core");
 }
 
-/** gk-data's pack: the authored seed corpus. Private - never copied into this repository. */
+/** The corpus pack's root. What the client is BUILT from is packRoots() below. */
 export function dataRoot() {
-  const pack = env("KEEPVERSE_PACK") ?? DEFAULT_PACK;
+  const pack = env("KEEPVERSE_PACK") ?? CORPUS_PACK;
   const dir = root("data", "KEEPVERSE_DATA_ROOT", "gk-data", "packs", pack);
   if (!fs.existsSync(dir)) {
     throw new Error(
@@ -90,6 +93,19 @@ export function dataRoot() {
     );
   }
   return dir;
+}
+
+/** The content packs this build reads, in order: KEEPVERSE_PACKS, the same list the server takes. */
+export function packRoots() {
+  const named = (env("KEEPVERSE_PACKS") ?? "").split(/[,;+]/).map((id) => id.trim()).filter(Boolean);
+  const ids = named.length > 0 ? named : process.env.VITEST ? [CORPUS_PACK] : DEFAULT_PACKS;
+  return ids.map((id) => {
+    const dir = path.join(root("data", "KEEPVERSE_PACKS_ROOT", "gk-data", "packs"), id);
+    if (!fs.existsSync(path.join(dir, "pack.json"))) {
+      throw new Error(`Content pack '${id}' has no pack.json at '${dir}'. KEEPVERSE_PACKS lists the packs to build from.`);
+    }
+    return { id, dir };
+  });
 }
 
 /** gk-workflow: the developer-facing documentation the GUI theme packs live in. */

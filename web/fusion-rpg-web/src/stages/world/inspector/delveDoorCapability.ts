@@ -11,7 +11,7 @@ import type { SlotView } from "@/contract/types";
  * `DomainRow.Theme` (`Delve/Domains/DomainRow.cs:23`) is Core-only content — `DomainOffers.For`
  * (`Delve/Domains/DomainOffers.cs:95-103`) builds `DomainOfferDto` field-by-field and never copies
  * `Theme` onto it, so no domain "theme" value ever reaches this file; there is nothing on the wire to
- * read. And the six real domain seed files that do exist (`gk-data/packs/fusion/data/seed/dungeon/domains/*.json`) carry a
+ * read. And the six real domain seed files that do exist (`gk-data/packs/sunpetal/data/seed/dungeon/domains/*.json`) carry a
  * `theme` shaped like a creature-species reference (e.g. `domain.fire-001.json`'s own
  * `"theme": "creature.scaredyshroom"`), not an English word a slot kind could sensibly match against —
  * there is no live or content-authored link from a world-map slot kind to a specific domain anywhere
