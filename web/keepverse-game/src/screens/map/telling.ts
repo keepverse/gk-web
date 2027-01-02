@@ -276,6 +276,7 @@ export class Telling {
       case 'watched': return say('map.toldWatched', { what });
       case 'willing': return say('map.toldWilling', { what });
       case 'fled': return say('map.toldFled', { what });
+      case 'held': return say('map.toldHeld', { what });
       case 'foretold': return say('map.toldForetold', { what: name, when: say(t.numbers.days === 1 ? 'map.omenOne' : 'map.omenDays', { n: t.numbers.days ?? 0 }) });
       case 'came': return name && say('map.toldCame', { what: name });
       case 'averted': return say('map.toldAverted', { what: name });

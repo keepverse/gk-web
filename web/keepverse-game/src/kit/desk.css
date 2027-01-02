@@ -8,4 +8,4 @@
 
 .bar { position: absolute; z-index: 6; left: 2.2cqw; right: 2.2cqw; top: 0; height: 6.6cqh; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: none; }
 .bar .title { color: var(--paper-light); text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink), 0 4px 10px #000; font: 700 calc(var(--rem) * 1.6)/1 var(--type-display); }
-.home { justify-self: start; pointer-events: auto; } .other { justify-self: end; pointer-events: auto; } .home .sheet-on, .other .sheet-on { font-size: calc(var(--rem) * 1.12); padding: .55em 1.1em .6em; }
+.home { justify-self: start; pointer-events: auto; } .bar .ways { justify-self: start; display: flex; gap: calc(var(--rem) * .6); } .other { pointer-events: auto; } .home .sheet-on, .other .sheet-on { font-size: calc(var(--rem) * 1.12); padding: .55em 1.1em .6em; }

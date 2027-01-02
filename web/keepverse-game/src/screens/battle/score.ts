@@ -49,7 +49,9 @@ function lengthOf(c: Cue): number {
     case 'ActorFell': return 300;
     case 'PutDown': return 560;
     case 'LeftBehind': return 330;
-    case 'Spoiled': return 640;
+    case 'TakenUp': return 640;
+    case 'Dropped': return 330;
+    case 'CarriedOff': return 300;
     case 'Arrived': return 900;
     case 'Tick': case 'Healed': case 'Ward': return 270;
     case 'Triggered': case 'Ground': return 190;

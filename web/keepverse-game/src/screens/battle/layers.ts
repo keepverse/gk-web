@@ -19,17 +19,17 @@ export interface HudLayer extends Layer {
   /** The pointer is here: whatever lies over the field at this place steps aside. */
   clear(x: number, y: number): void;
 }
-/** Packs on the ground, each under the name of whoever bore it. */
+/** Packs on the ground, each under the name of whoever bore it. Over an enemy who has one on its back stands in how many turns it is gone. */
 export interface PileLayer extends Layer {
-  /** Everything that lies there now. */
+  /** Everything there is now; only what lies on the ground is drawn. */
   show(piles: readonly PileView[]): void;
   has(owner: string): boolean;
   /** Where one lies, a little above the page. */
   where(owner: string): Vector3;
   /** One more comes down, from a back. */
   fall(pile: PileView, from: Vector3): Promise<unknown>;
-  /** Somebody has been at it. */
-  spoil(owner: string, left: number): Promise<unknown>;
+  /** Somebody takes it, and it goes to this place. */
+  lift(owner: string, to: Vector3): Promise<unknown>;
   /** What others mean to do to them. */
   threaten(intents: readonly IntentView[]): void;
 }
