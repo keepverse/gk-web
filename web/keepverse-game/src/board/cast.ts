@@ -1,10 +1,10 @@
 import { figureOf, statusArtOf, type FigureArt, type PoseName } from '#art';
 import { chance, ease, type Clock, type Theme } from '#kit';
-import type { ActorView, StatusView } from '#port';
+import type { StatusView } from '#port';
 import { assemble, cut, extent, hexShape, Puppet, sketch, type Cutout, type Stage, type Vfx } from '#stage';
 import { CanvasTexture, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type IUniform, type Material } from 'three';
 import { bodyOf, pictureOfBody } from './body.ts';
-import type { FigureLayer, Spot } from './layers.ts';
+import type { Figured, FigureLayer, Guise, Spot } from './layers.ts';
 import { Stamp } from './stamp.ts';
 import { veil } from './veil.ts';
 
@@ -24,8 +24,11 @@ const DEEP = { warband: '#15806f', enemy: '#a3213f' } as const;
  *  are is told by the first. More than three are only counted; the label says how many. */
 const files: readonly (readonly [number, number])[] = [[-0.09, 0.3], [0.06, 0.13], [0.21, -0.04]];
 
+/** Somebody who is there and seen. */
+export const inTheFlesh = (a: Figured, theme: Theme): Guise => ({ art: figureOf(bodyOf(a)), picture: pictureOfBody(a), edge: EDGE[a.side], deep: DEEP[a.side], plate: theme[a.side] });
+
 interface Sign { group: Group; spin: boolean; bob: number }
-interface Troupe { view: ActorView; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number; /** How much its wings let through. */ clear: IUniform<number>[]; /** It is at something: then they are whole. */ acts: boolean }
+interface Troupe { view: Figured; guise: Guise; plate: Color | null; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number; /** How much its wings let through. */ clear: IUniform<number>[]; /** It is at something: then they are whole. */ acts: boolean }
 
 /** Every actor as paper figures, one per body. They stand where the director puts their spot. */
 export class Cast implements FigureLayer {
@@ -39,8 +42,11 @@ export class Cast implements FigureLayer {
   readonly #under: Stamp;
   /** The side an actor is on, as the colour of its hex. */
   readonly #sides: Stamp;
-  readonly #inks: Record<'warband' | 'enemy', Color>;
+  readonly #theme: Theme;
+  /** How much larger than on a field everybody stands, for an eye that is far away. */
+  size = 1;
   #warm = new Set<string>();
+  #gone = false;
 
   constructor(stage: Stage, spots: ReadonlyMap<string, Spot>, sparks: Vfx | null, theme: Theme) {
     this.#stage = stage; this.#clock = stage.clock; this.#spots = spots; this.#sparks = sparks;
@@ -48,15 +54,16 @@ export class Cast implements FigureLayer {
     g.addColorStop(0, 'rgba(24,12,34,.85)'); g.addColorStop(0.5, 'rgba(24,12,34,.4)'); g.addColorStop(1, 'rgba(24,12,34,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);
     this.#under = new Stamp(new PlaneGeometry(1.25, 0.66).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: new CanvasTexture(c.canvas), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 6);
-    this.#inks = { warband: new Color(theme.warband), enemy: new Color(theme.enemy) };
+    this.#theme = theme;
     this.#sides = new Stamp(hexShape(0.95), new MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), 1);
     this.root.add(this.#under.mesh, this.#sides.mesh);
   }
 
-  async enter(actors: readonly ActorView[]): Promise<void> {
+  async enter(actors: readonly Figured[], guised = (a: Figured): Guise => inTheFlesh(a, this.#theme)): Promise<void> {
     await Promise.all(actors.map(async view => {
-      const art = figureOf(bodyOf(view)), cutout = await cut(pictureOfBody(view), { thick: 10, margin: 7, band: { ink: EDGE[view.side], wide: 11 } }), holder = new Group();
-      const troupe: Troupe = { view, art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, clear: [], acts: false, ...this.#measure(view, art, cutout) };
+      const guise = guised(view), { art, edge, plate } = guise, cutout = await cut(guise.picture, { thick: 10, margin: 7, band: { ink: edge, wide: 11 } }), holder = new Group();
+      if (this.#gone) return;
+      const troupe: Troupe = { view, guise, plate: plate === null ? null : new Color(plate), art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, clear: [], acts: false, ...this.#measure(view, guise, cutout) };
       const spot = this.#spots.get(view.id);
       if (spot) spot.tall = (art.stands ?? extent(cutout)).top * troupe.size - troupe.sink + art.hover * 0.3;
       for (let i = 0; i < Math.min(files.length, view.bodies.now); i++) this.#body(troupe, i);
@@ -68,8 +75,8 @@ export class Cast implements FigureLayer {
   }
 
   /** The largest size at which the figure stays inside its room, and where its middle is. */
-  #measure(view: ActorView, art: FigureArt, cutout: Cutout): { size: number; middle: number; sink: number } {
-    const e = art.stands ?? extent(cutout), room = ROOM[view.rank], tall = room.tall * art.grand - art.hover * 0.3, size = Math.min((room.wide - (view.bodies.max > 1 ? 0.3 : 0)) / (e.right - e.left), tall / (1 - SUNK) / e.top);
+  #measure(view: Figured, { art, sunk = SUNK }: Guise, cutout: Cutout): { size: number; middle: number; sink: number } {
+    const e = art.stands ?? extent(cutout), room = ROOM[view.rank], tall = room.tall * art.grand - art.hover * 0.3, size = Math.min((room.wide - (view.bodies.max > 1 ? 0.3 : 0)) / (e.right - e.left), tall / (1 - sunk) / e.top);
     return { size, middle: (e.left + e.right) / 2, sink: Math.max(0, e.top * size - tall) };
   }
 
@@ -78,7 +85,7 @@ export class Cast implements FigureLayer {
     const puppet = new Puppet(t.cutout, { size: t.size, middle: t.middle, lean: LEAN, sink: t.sink, hover: t.art.hover * 0.3, sway: t.art.sway, seed: i * 3.7 + t.view.id.length, facing: this.#spots.get(t.view.id)?.facing ?? 1 }, this.#clock);
     puppet.root.position.set(x, 0, z);
     puppet.root.rotation.y = (chance(i + 3)() - 0.5) * 0.1;
-    if (i) puppet.dye(DEEP[t.view.side], 0.92);
+    if (i) puppet.dye(t.guise.deep, 0.92);
     puppet.root.userData.shade = t.size * (t.art.hover ? 1.35 : 1);
     if (t.art.veils.length) t.clear.push(veil(puppet, t.cutout, t.art.veils));
     t.holder.add(puppet.root);
@@ -91,8 +98,9 @@ export class Cast implements FigureLayer {
   update(dt: number, now: number): void {
     const q = new Quaternion(), s = new Vector3(), p = new Vector3(), feet: Matrix4[] = [], sides: Matrix4[] = [], inks: Color[] = [];
     for (const [id, t] of this.#troupes) {
-      const spot = this.#spots.get(id);
-      if (spot) { t.holder.position.set(spot.x, spot.y, spot.z); if (t.bodies.length) { inks.push(this.#inks[t.view.side]); sides.push(new Matrix4().makeTranslation(spot.x, 0.16, spot.z)); } }
+      const spot = this.#spots.get(id), size = this.size * (spot?.size ?? 1);
+      t.holder.scale.setScalar(size);
+      if (spot) { t.holder.position.set(spot.x, spot.y, spot.z); if (t.bodies.length && t.plate) { inks.push(t.plate); sides.push(new Matrix4().makeTranslation(spot.hex?.x ?? spot.x, 0.16, spot.hex?.z ?? spot.z)); } }
       const follow = 1 - Math.exp(-dt * 14);
       t.glow += ((this.#warm.has(id) ? 0.17 + Math.sin(now * 6) * 0.05 : 0) - t.glow) * follow;
       if (t.clear.length && spot) {
@@ -101,7 +109,7 @@ export class Cast implements FigureLayer {
       }
       for (const b of t.bodies) {
         b.update(now); b.sheet('glow', t.glow);
-        if (b.root.visible) feet.push(new Matrix4().compose(p.set(t.holder.position.x + b.root.position.x + 0.02, 0.17, t.holder.position.z + b.root.position.z + 0.04), q, s.setScalar(b.root.userData.shade as number)));
+        if (b.root.visible) feet.push(new Matrix4().compose(p.set(t.holder.position.x + b.root.position.x * size + 0.02, 0.17, t.holder.position.z + b.root.position.z * size + 0.04), q, s.setScalar((b.root.userData.shade as number) * size)));
       }
       for (const [i, g] of t.signs.entries()) { g.group.position.y = (g.group.userData.y as number) + Math.sin(now * 2.6 + i * 2) * g.bob; if (g.spin) g.group.rotation.y = Math.sin(now * 3.4) * 0.9; }
     }
@@ -193,5 +201,9 @@ export class Cast implements FigureLayer {
 
   warm(actors: readonly string[]): void { this.#warm = new Set(actors); }
 
-  dispose(): void { for (const t of this.#troupes.values()) for (const b of t.bodies) b.dispose(); }
+  dispose(): void {
+    this.#gone = true;
+    for (const t of this.#troupes.values()) { for (const b of t.bodies) b.dispose(); for (const s of t.signs) this.#drop(s.group); }
+    this.#under.dispose(); this.#sides.dispose();
+  }
 }

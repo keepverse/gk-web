@@ -44,7 +44,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     t.hop();
     // The camera walks there while the next page is being laid under this one.
     stage.look({ x: t.at.x, y: Math.min(2.4, t.tall * 0.5), z: t.at.z, near: 0.4 });
-    emit({ type: 'go', place });
+    if (name !== 'land') { emit({ type: 'go', place }); return; }
+    // Who goes out onto the land is there only when the rules say so.
+    client.send('land.enter', undefined).then(to => emit({ type: 'go', place: to.place }), (error: unknown) => {
+      leaving = false; root.classList.remove('leaving'); stage.look({}); sound.play('denied');
+      speak(error instanceof Error ? error.message : String(error));
+    });
   };
   const exit = (name: ThingName, place: Place, text: string, news: string | null): Exit => {
     const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
@@ -54,7 +59,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
   const exits = [
-    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('contracts', 'contracts', say('camp.contracts'), null),
+    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say('camp.unruly', { n: unruly }) : null),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
@@ -72,12 +77,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   const words = h('div', { class: 'words' }), all = h('ul', { class: 'sr' }, ...camp.notes.map(n => h('li', null, n)));
   root.append(ways, plate, words, all);
   let line = 0, said: HTMLElement | null = null;
-  const speak = () => {
-    if (!camp.notes.length || leaving || signal.aborted) return;
+  const speak = (own?: string) => {
+    if (!(own || camp.notes.length) || leaving || signal.aborted) return;
     said?.classList.add('gone'); const old = said; setTimeout(() => old?.remove(), 260);
-    said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, camp.notes[line % camp.notes.length]!));
-    words.append(said); land.speak(line++);
-    clearTimeout(next); next = setTimeout(speak, 5600);
+    said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, own ?? camp.notes[line % camp.notes.length]!));
+    words.append(said); land.speak(own ? line : line++);
+    clearTimeout(next); next = setTimeout(() => speak(), 5600);
   };
   let next: ReturnType<typeof setTimeout>;
   onLeave(() => clearTimeout(next));

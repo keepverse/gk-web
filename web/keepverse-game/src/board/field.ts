@@ -1,4 +1,4 @@
-import { groundOf, groundIds, picture, portraitOf, shape } from '#art';
+import { groundOf, groundIds, picture, portraitOf, shape, type GroundArt } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import { hexKey, sameHex, type ContentId, type Hex, type TileView } from '#port';
 import { Batch, cut, hexShape, Hinge, layFlat, place, sketch, type Kind, type Piece, type Stage, type Vfx } from '#stage';
@@ -7,9 +7,20 @@ import {
 } from 'three';
 import type { GroundLayer, Marks } from './layers.ts';
 import { Stamp } from './stamp.ts';
+import { along, turned } from './steps.ts';
 
 const TILES = 3, CUTS = 2, LOW = 0.74;
 interface Tile { at: Hex; ground: ContentId; group: Group; flip: Group; pieces: Piece[]; props: Hinge[] }
+/** Which grounds can lie on a field and how each is drawn. */
+export interface Prints {
+  ids: readonly ContentId[];
+  of(id: ContentId): GroundArt;
+  /** Layers of cut paper under the field. A page that is printed itself needs none. */
+  plates: boolean;
+  /** Ground that lies there already when the page opens. */
+  rests?(id: ContentId): boolean;
+}
+const ofBattle: Prints = { ids: groundIds, of: groundOf, plates: true };
 
 /** Faces printed on the page: one sheet of portraits, one draw call. */
 class Seals {
@@ -46,6 +57,7 @@ class Seals {
     }
     return cell;
   }
+  dispose(): void { this.#map.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as MeshBasicMaterial).dispose(); this.mesh.dispose(); }
   set(list: readonly { at: Vector3; kind: ContentId; side: 'warband' | 'enemy'; size: number }[], edge: (side: 'warband' | 'enemy') => string): void {
     const n = Math.min(list.length, 24);
     this.mesh.count = n; this.mesh.visible = n > 0;
@@ -60,11 +72,15 @@ export class Field implements GroundLayer {
   readonly #stage: Stage;
   readonly #theme: Theme;
   readonly #sparks: Vfx | null;
+  readonly #prints: Prints;
+  /** What moves the pieces. The batch alone is drawn, so this hangs in no scene. */
+  readonly #tray = new Group();
   readonly #dice = chance(17);
   readonly #tiles = new Map<string, Tile>();
   readonly #tileKind = new Map<ContentId, number[]>();
   readonly #propKind = new Map<ContentId, number[][]>();
   #batch: Batch | null = null;
+  #gone = false;
   #moving = 0;
   readonly #fires = Array.from({ length: 2 }, () => new PointLight('#ff8a24', 0, 6.5, 1.5));
   readonly #gold: MeshStandardMaterial;
@@ -75,8 +91,8 @@ export class Field implements GroundLayer {
   readonly #seat: Mesh;
   #want = new Vector3();
 
-  constructor(stage: Stage, theme: Theme, sparks: Vfx | null) {
-    this.#stage = stage; this.#sparks = sparks; this.#theme = theme;
+  constructor(stage: Stage, theme: Theme, sparks: Vfx | null, prints = ofBattle) {
+    this.#stage = stage; this.#sparks = sparks; this.#theme = theme; this.#prints = prints;
     const gold = (this.#gold = new MeshStandardMaterial({ color: theme.gold, metalness: 0.35, roughness: 0.3, emissive: theme.gold, emissiveIntensity: 0.75 }));
     const wash = (c: string, opacity: number) => new MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false }), ink = (c = '#ffffff') => new MeshBasicMaterial({ color: c });
     const dash = new PlaneGeometry(0.34, 0.15).rotateX(-Math.PI / 2), dot = new PlaneGeometry(0.2, 0.11).rotateX(-Math.PI / 2), head = new ShapeGeometry(new Shape([[0.34, 0], [-0.2, 0.3], [-0.08, 0], [-0.2, -0.3]].map(([x, y]) => new Vector2(x, y)))).rotateX(-Math.PI / 2);
@@ -98,26 +114,32 @@ export class Field implements GroundLayer {
   async lay(tiles: readonly TileView[]): Promise<void> {
     // Any ground may come during a fight, so all of them are cut and printed on one sheet before it starts.
     const kinds: Kind[] = [], many = <T>(n: number, make: () => T) => Array.from({ length: n }, make), d = this.#dice;
-    const [, ...prints] = await Promise.all([this.#plates(), ...groundIds.map(async id => {
-      const art = groundOf(id);
+    const [, ...prints] = await Promise.all([this.#prints.plates ? this.#plates() : null, ...this.#prints.ids.map(async id => {
+      const art = this.#prints.of(id);
       return { id, art, tiles: await Promise.all(many(TILES, () => cut(art.tile(d), { margin: 0.5, thick: 22, detail: 1.5, paper: art.paper ?? '#f3e4c0' }))), props: await Promise.all(art.props.map(p => Promise.all(many(CUTS, () => cut(p.draw(d), { margin: p.margin ?? 6, thick: 8, detail: Math.min(1.4, p.size * 1.3) }))))) };
     })]);
+    // The player may have left while it was being cut.
+    if (this.#gone) return;
     for (const p of prints) {
       this.#tileKind.set(p.id, p.tiles.map(t => kinds.push({ card: t.cards[0]! }) - 1));
       this.#propKind.set(p.id, p.props.map((cuts, k) => cuts.map(c => kinds.push({ card: c.cards[0]!, sway: p.art.props[k]!.sway, glow: p.art.props[k]!.glow ?? 0, drift: p.id === 'ground.water' ? 1 : 0 }) - 1)));
     }
     this.#batch = new Batch(kinds);
     this.root.add(this.#batch.mesh);
-    for (const t of tiles) {
-      const group = new Group(), tile: Tile = { at: t.at, ground: t.ground, group, flip: new Group(), pieces: [], props: [] };
-      group.position.copy(place(t.at));
-      this.root.add(group);
-      this.#tiles.set(hexKey(t.at), tile);
-      this.#dress(tile, t.ground);
-      group.scale.setScalar(0.001);
-    }
+    for (const t of tiles) this.#put(t, !this.#prints.rests?.(t.ground));
     this.#batch.update();
     this.#kindle();
+  }
+
+  /** One more hex on the page, still `shut` or standing. */
+  #put({ at, ground }: TileView, shut: boolean): Tile {
+    const group = new Group(), tile: Tile = { at, ground, group, flip: new Group(), pieces: [], props: [] };
+    group.position.copy(place(at));
+    this.#tray.add(group);
+    this.#tiles.set(hexKey(at), tile);
+    this.#dress(tile, ground);
+    if (shut) group.scale.setScalar(0.001); else for (const p of tile.props) p.stand(1);
+    return tile;
   }
 
   /** Layers of cut paper under the field, like the heights on a map. */
@@ -130,7 +152,7 @@ export class Field implements GroundLayer {
   }
 
   #dress(tile: Tile, ground: ContentId): void {
-    const art = groundOf(ground), d = this.#dice, batch = this.#batch!, known = this.#tileKind.has(ground) ? ground : 'ground.open', flip = new Group(), card = new Group();
+    const art = this.#prints.of(ground), d = this.#dice, batch = this.#batch!, known = this.#tileKind.has(ground) ? ground : 'ground.open', flip = new Group(), card = new Group();
     tile.ground = ground;
     flip.rotation.set(-Math.PI / 2, 0, (d() - 0.5) * 0.03);
     flip.scale.setScalar(2.1);
@@ -153,18 +175,22 @@ export class Field implements GroundLayer {
   /** Pieces are only followed while something on the field moves. */
   async #while<T>(work: Promise<T>): Promise<T> { this.#moving++; const done = await work; this.#moving--; if (!this.#moving) this.#batch?.settle(); return done; }
 
-  open(): Promise<unknown> {
-    const clock = this.#stage.clock;
-    return this.#while(Promise.all([...this.#tiles.values()].map(async t => {
-      await clock.wait(100 + (Math.hypot(t.group.position.x, t.group.position.z) + 1) * 34);
-      await clock.tween(320, k => { t.group.scale.setScalar(Math.max(0.001, k)); t.group.position.y = (1 - k) * 0.9; }, ease.back);
-      await Promise.all(t.props.map((p, i) => p.rise(clock, 560, i * 40)));
+  open(from: Hex = { q: 0, r: 0 }): Promise<unknown> {
+    const o = place(from);
+    return this.#while(Promise.all([...this.#tiles.values()].filter(t => t.group.scale.x < 1).map(async t => {
+      await this.#stage.clock.wait(100 + (Math.hypot(t.group.position.x - o.x, t.group.position.z - o.z) + 1) * 34);
+      await this.#rise(t);
     })));
+  }
+  async #rise(t: Tile): Promise<void> {
+    const clock = this.#stage.clock;
+    await clock.tween(320, k => { t.group.scale.setScalar(Math.max(0.001, k)); t.group.position.y = (1 - k) * 0.9; }, ease.back);
+    await Promise.all(t.props.map((p, i) => p.rise(clock, 560, i * 40)));
   }
 
   async change(at: Hex, ground: ContentId): Promise<void> {
     const tile = this.#tiles.get(hexKey(at));
-    if (tile) await this.#while(this.#change(tile, ground));
+    await this.#while(tile ? this.#change(tile, ground) : this.#rise(this.#put({ at, ground }, true)));
   }
   async #change(tile: Tile, ground: ContentId): Promise<void> {
     const clock = this.#stage.clock, { props, pieces, flip } = tile;
@@ -182,8 +208,8 @@ export class Field implements GroundLayer {
 
   /** Puts the few real lights where the fire is, and lets every burning hex give off sparks. */
   #kindle(): void {
-    const burning = [...this.#tiles.values()].filter(t => groundOf(t.ground).light);
-    for (const t of this.#tiles.values()) this.#sparks?.smoulder(hexKey(t.at), groundOf(t.ground).light ? place(t.at, 0.3) : null);
+    const burning = [...this.#tiles.values()].filter(t => this.#prints.of(t.ground).light);
+    for (const t of this.#tiles.values()) this.#sparks?.smoulder(hexKey(t.at), this.#prints.of(t.ground).light ? place(t.at, 0.3) : null);
     this.#fires.forEach((light, i) => {
       const group = burning.filter((_, j) => j % this.#fires.length === i);
       light.userData.power = group.length ? 3.2 + Math.min(6, group.length) * 0.9 : 0;
@@ -202,13 +228,12 @@ export class Field implements GroundLayer {
 
   mark(m: Marks): void {
     const flat = (h: Hex, y: number, scale = 1) => new Matrix4().compose(place(h, y), new Quaternion(), new Vector3(scale, 1, scale));
-    const line = (h: Vector3, angle: number, scale = 1) => new Matrix4().compose(h, new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), angle), new Vector3(scale, 1, scale));
     const inside = new Set(m.reach.map(hexKey)), edges: Matrix4[] = [], k = this.#marks;
     for (const h of m.reach) [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].forEach(([q, r]) => {
       const beyond = { q: h.q + q!, r: h.r + r! };
       if (inside.has(hexKey(beyond)) || (m.active && sameHex(beyond, m.active))) return;
       const a = place(h), b = place(beyond), way = b.clone().sub(a);
-      edges.push(line(a.add(way.clone().multiplyScalar(0.5)).setY(0.19), Math.atan2(-way.z, way.x) + Math.PI / 2));
+      edges.push(turned(a.add(way.clone().multiplyScalar(0.5)).setY(0.19), Math.atan2(-way.z, way.x) + Math.PI / 2));
     });
     k.fill.set(m.reach.map(h => flat(h, 0.165)));
     k.edge.set(edges);
@@ -217,8 +242,7 @@ export class Field implements GroundLayer {
     k.change.set(m.grounds.map(g => flat(g.at, 0.2)), m.grounds.map(g => groundOf(g.ground).light?.colour ?? groundOf(g.ground).chip));
     const ink = new Color(m.ink).multiplyScalar(1.25);
     for (const s of [k.target, k.area, k.push, k.burst]) s.material.color = ink;
-    const along = (path: readonly Hex[], step: number, short = 0): Matrix4[] => path.slice(1).flatMap((h, i) => { const a = place(path[i]!, 0.215), b = place(h, 0.215), angle = Math.atan2(-(b.z - a.z), b.x - a.x), last = i === path.length - 2 ? 1 - short : 1, n = Math.max(1, Math.round((a.distanceTo(b) / 1.732) * step * last)); return Array.from({ length: n }, (_, j) => line(a.clone().lerp(b, ((j + 0.6) / n) * last), angle)); });
-    const tip = (path: readonly Hex[], scale: number, at = 0.82) => { const a = place(path.at(-2)!, 0.225), b = place(path.at(-1)!, 0.225); return line(a.clone().lerp(b, at), Math.atan2(-(b.z - a.z), b.x - a.x), scale); };
+    const tip = (path: readonly Hex[], scale: number, at = 0.82) => { const a = place(path.at(-2)!, 0.225), b = place(path.at(-1)!, 0.225); return turned(a.clone().lerp(b, at), Math.atan2(-(b.z - a.z), b.x - a.x), scale); };
     k.step.set(along(m.path, 3));
     const thrown = m.throws.filter(t => t.path.length > 1);
     k.push.set(thrown.map(t => tip(t.path, 1.9, 0.5)));
@@ -230,7 +254,7 @@ export class Field implements GroundLayer {
     const tone = (p: { sure: boolean; side: string; friend: boolean }) => (p.side === 'warband' && !p.friend ? this.#theme.warbandDeep : p.sure ? this.#theme.enemy : this.#theme.inkSoft);
     const dots = plans.flatMap(p => [...along(p.path, p.sure ? 5 : 3), ...(p.target && !sameHex(p.target, p.end) ? along([p.end, p.target], p.sure ? 4 : 2.5, 0.3) : [])].map(at => ({ at, ink: tone(p) }))), aims = plans.filter(p => p.target && !sameHex(p.target, p.end));
     k.plan.set(dots.map(d => d.at), dots.map(d => d.ink));
-    k.planEdge.set(aims.map(p => { const a = place(p.end, 0.225), b = place(p.target!, 0.225); return line(b.clone().lerp(a, 0.62 / a.distanceTo(b)), Math.atan2(-(b.z - a.z), b.x - a.x), 1.35); }), aims.map(tone));
+    k.planEdge.set(aims.map(p => { const a = place(p.end, 0.225), b = place(p.target!, 0.225); return turned(b.clone().lerp(a, 0.62 / a.distanceTo(b)), Math.atan2(-(b.z - a.z), b.x - a.x), 1.35); }), aims.map(tone));
     this.#seals.set([...plans.filter(p => p.path.length > 1).map(p => ({ at: place(p.end, 0.24), kind: p.kind, side: p.side, size: p.sure ? 1.15 : 0.9 })), ...thrown.map(t => ({ at: place(t.path.at(-1)!, 0.245), kind: t.kind, side: t.side, size: 1.3 }))], side => (side === 'enemy' ? this.#theme.enemy : this.#theme.warband));
     this.#draw(m.shape, ink);
     this.#cursor.visible = !!m.cursor; this.#seat.visible = !!m.active;
@@ -273,5 +297,12 @@ export class Field implements GroundLayer {
     this.#marks.area.material.opacity = 0.46 + Math.sin(now * 5) * 0.12 * calm;
     for (const s of [this.#marks.doom, this.#marks.rush]) s.material.color.set(this.#theme.enemy).multiplyScalar(1.25 + Math.sin(now * 5) * 0.45 * calm);
   }
-  dispose(): void { this.#batch?.dispose(); }
+  dispose(): void {
+    this.#gone = true;
+    this.#batch?.dispose();
+    for (const m of Object.values(this.#marks)) m.dispose();
+    for (const m of [this.#trace, this.#cursor, this.#seat]) m.geometry.dispose();
+    for (const light of this.#fires) light.dispose();
+    this.#trace.material.dispose(); this.#gold.dispose(); this.#seals.dispose();
+  }
 }
