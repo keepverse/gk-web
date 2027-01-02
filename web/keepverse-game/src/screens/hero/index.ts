@@ -102,6 +102,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     }));
     // Two rows at most, so that there is always room for the slip below.
     skills.style.setProperty('--across', String(Math.max(5, Math.ceil(view.skills.length / 2))));
+    skills.classList.toggle('many', view.skills.length > 10);
     skills.replaceChildren(...view.skills.map(s => {
       const n = damageOf(s);
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },

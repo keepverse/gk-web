@@ -76,7 +76,8 @@ export interface OverlayLayer extends Layer {
   /** Says how the fight begins. */
   announce(name: string, text: string): void;
   leave(actor: string): void;
-  intents(list: readonly IntentView[]): void;
+  /** What others will do: at rest only what it does to the player's people, and all of it for the one pointed at. */
+  intents(list: readonly IntentView[], pointed?: string | null): void;
   /** Words stay under this height of the canvas, in CSS pixels: over it lies something of the screen. */
   under(height: number): void;
   /** Who acts now and who is aimed at. */

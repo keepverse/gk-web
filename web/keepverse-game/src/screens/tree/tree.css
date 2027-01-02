@@ -23,7 +23,7 @@
 .node.here .name { scale: 1.1; } .node.here .name > i { opacity: 1; }
 .node.seed .name { display: none; }
 .step { position: absolute; left: calc(var(--r) * .62); top: calc(var(--r) * -1.02); width: 1.55em; height: 1.55em; border-radius: 50%; display: grid; place-items: center; font: 800 calc(var(--rem) * .9)/1 var(--type-text); background: var(--gold-light); color: var(--ink); border: 2px solid var(--ink); scale: 0; transition: scale .25s cubic-bezier(.2,1.8,.4,1); }
-.on-way .step { scale: 1; } .goal .step { background: var(--enemy); color: #fff; }
+.on-way .step { scale: 1; } .node .next-press { padding: .2em .8em .28em; background: linear-gradient(var(--gold-light), var(--gold)); color: var(--ink); font-size: 1.15em; box-shadow: 0 0 0 2px var(--ink); animation: next-press .7s ease-in-out infinite alternate; } .calm .next-press { animation: none; } @keyframes next-press { to { transform: scale(1.08); } } .goal .step { background: var(--enemy); color: #fff; }
 .flag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .4em; padding: .15em .9em .25em .5em; font: 700 calc(var(--rem) * 1.2)/1 var(--type-display); color: #fff; background: var(--grain), var(--arm); clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%); }
 .flag.left { flex-direction: row-reverse; padding: .15em .5em .25em .9em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, .5em 50%); }
 .flag b { font-size: 1.25em; }
