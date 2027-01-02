@@ -17,7 +17,7 @@ export interface MapView {
   camp: Hex;
   /** Parts of the land whose name is known; `seen` is false where it is only told of. */
   names: readonly { name: string; at: Hex; seen: boolean }[];
-  legions: readonly LegionView[];
+  legions: readonly LandLegion[];
   pieces: readonly LandPiece[];
   /** `fight` is what a fight costs of a day's effort, `creep` how many times dearer every step is for who creeps, `crouch` what getting down costs. */
   costs: Readonly<Record<'fight' | 'creep' | 'crouch', number>>;
@@ -29,7 +29,7 @@ export interface MapView {
 }
 
 /** One of the player's legions. `effort` is what is left of today's, and what it has every morning; `goal` is where it is on its way to. */
-export interface LegionView {
+export interface LandLegion {
   id: string;
   name: string;
   species: ContentId;

@@ -1,5 +1,5 @@
 import { remembered } from '#art';
-import type { Hex, LandPiece, LegionView, MapView, TileView } from '#port';
+import type { Hex, LandPiece, LandLegion, MapView, TileView } from '#port';
 
 /** Reading the rows of a land. Nothing here decides anything: it only finds what the port has told. */
 export const hexOf = (i: number, wide: number): Hex => { const r = Math.floor(i / wide); return { q: (i % wide) - (r >> 1), r }; };
@@ -37,7 +37,7 @@ export function blanks(map: MapView, most: number, least: number): { at: Hex; fa
 }
 
 /** Legions that could still do something today and have no order. */
-export const idle = (map: MapView): LegionView[] => map.legions.filter(l => l.effort.now > 0 && !l.goal);
+export const idle = (map: MapView): LandLegion[] => map.legions.filter(l => l.effort.now > 0 && !l.goal);
 /** What a piece is to the player: in sight, seen earlier today, seen on another day, or only told of. */
 export type Known = 'now' | 'today' | 'old' | 'told';
 export const knownOf = (map: MapView, p: LandPiece): Known => (p.hearsay ? 'told' : p.ago ? 'old' : ageAt(map, p.at) ? 'today' : 'now');

@@ -20,7 +20,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const optional = <T>(read: Promise<T>) => read.catch(() => null);
   const [first, camp, tree] = await Promise.all([client.read('hero'), optional(client.read('camp')), optional(client.read('tree'))]);
   if (signal.aborted) return;
-  let view: HeroView = first, troop = camp?.troop ?? null, busy = true;
+  let view: HeroView = first, troop = camp?.troops[0] ?? null, busy = true;
   const isOf = (n: NumberView, s: SkillView) => n.of === s.id, isTroop = (n: NumberView) => n.of !== null && !view.skills.some(s => s.id === n.of);
   const damageOf = (s: SkillView) => view.numbers.find(n => !isTroop(n) && isOf(n, s));
   const itemOf = (a: Aim): ItemView | null => a.on === 'slot' ? view.worn[a.slot] : a.on === 'bag' ? view.bag.find(b => b.id === a.item) ?? null : null;
@@ -50,7 +50,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the page
   const worn = h('section', { class: 'worn', 'aria-label': say('hero.worn') }), bag = h('div', { class: 'bag-row', role: 'group', 'aria-label': say('hero.bag') }), vitals = h('div', { class: 'vitals', role: 'group', 'aria-label': say('hero.numbers') });
   const crew = h('div', { class: 'crew' }), seals = h('div', { class: 'seals', role: 'group', 'aria-label': say('hero.attributes') }), points = h('p', { class: 'points', role: 'status' }), skills = h('ul', { class: 'skills', 'aria-label': say('hero.skills') }), slip = h('section', { class: 'slip', 'aria-live': 'polite' });
-  const way = (text: string, place: 'camp' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
+  const way = (text: string, place: 'camp' | 'map' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
   const ways = h('nav', { class: 'ways' }), near = h('section', { class: 'near', 'aria-label': say('hero.near') });
   const name = h('header', { class: 'name' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h1', null, view.hero.name), h('div', { class: 'xp' }, h('b', { style: `width:${view.hero.xpToNext ? Math.min(100, (view.hero.xp / view.hero.xpToNext) * 100) : 100}%` }), h('span', null, say('common.level', { n: view.hero.level })))));
   const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, near, ways));
@@ -77,7 +77,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
         h('span', { class: 'tag-name' }, item?.name ?? say(`hero.${slot}`)), shut.length ? h('span', { class: 'tag-lock' }, svg(lock), ...needs(shut[0]!.needs, false)) : null));
     }));
     bag.replaceChildren(...[...view.bag].reverse().map((item, i) => h('button', { class: `loose ${item.rarity}`, type: 'button', style: `--i:${i}`, 'data-key': `bag:${item.id}`, 'aria-label': item.name }, thing(item), item.gifts.some(g => g.needs.some(n => !n.met)) ? svg(lock, 'loose-lock') : null)), ...(view.bag.length ? [] : [h('p', null, say('hero.bagEmpty'))]));
-    const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = view.numbers.filter(isTroop);
+    const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = troop ? view.numbers.filter(isTroop) : [];
     const sign = (n: NumberView, title: string) => h('button', { class: 'vital', type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
     vitals.replaceChildren(...own.map(n => sign(n, n.name)));
     crew.hidden = !theirs.length;
@@ -98,7 +98,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
         h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? null : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
-    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false));
+    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), ...(view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
     near.replaceChildren(...reach());
     if (held) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
@@ -209,7 +209,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     for (const s of opened) root.querySelector(`[data-key="skill:${CSS.escape(s.id)}"]`)?.classList.add('born');
     if (opened.length) sound.play('turn');
     if (a?.on === 'attribute') root.querySelector(`[data-key="${CSS.escape(keyOf(a))}"]`)?.classList.add('pressed');
-    troop = (await optional(client.read('camp')))?.troop ?? troop;
+    troop = (await optional(client.read('camp')))?.troops[0] ?? null;
     if (!signal.aborted && troop) void world.troop(troop.bodies);
   };
 

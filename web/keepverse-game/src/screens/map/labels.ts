@@ -2,7 +2,7 @@ import { landSign } from '#art';
 import type { Spot } from '#board';
 import { h, svg, type Say } from '#kit';
 import { place, type Layer, type Stage } from '#stage';
-import type { LandPiece, LegionView, MapView, WayPreview } from '#port';
+import type { LandPiece, LandLegion, MapView, WayPreview } from '#port';
 import { Vector3 } from 'three';
 import { knownOf } from './chart.ts';
 import { CAMP } from './company.ts';
@@ -74,7 +74,7 @@ export class Labels implements Layer {
     return this.#button(p.id, `${p.kind} ${known}`, [wild ? `${p.bodies} ${p.name}` : p.name, age, wild ? level : p.state ?? ''].filter(Boolean).join(', '),
       h('b', null, wild ? h('em', null, p.bodies) : null, p.name), h('small', null, (wild ? [known === 'now' ? null : age, level] : [p.state, known === 'now' ? null : age]).filter(Boolean).join(' \u00b7 ')));
   }
-  #legion(l: LegionView): HTMLElement {
+  #legion(l: LandLegion): HTMLElement {
     const words = this.#say('map.effortOf', { n: l.effort.now, max: l.effort.max });
     return this.#button(l.id, 'ours', `${l.name}, ${words}`, h('b', null, l.name), h('small', null, svg(landSign('effort')), l.effort.now));
   }

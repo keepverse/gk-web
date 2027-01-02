@@ -1,6 +1,6 @@
 import { goodPicture, iconOf, landSign, portraitOf, type LandSign } from '#art';
 import { h, rim, sheet, svg, type Say } from '#kit';
-import type { GoodView, LegionView, MapView } from '#port';
+import type { GoodView, LandLegion, MapView } from '#port';
 import { idle } from './chart.ts';
 
 export interface HudActions { find(legion: string): void; creep(legion: string, on: boolean): void; halt(legion: string): void; end(): void; camp(): void; rise(by: number): void; whole(): void; skip(): void; open(page: 'hero' | 'tree' | 'compendium'): void }
@@ -70,7 +70,7 @@ export class Hud {
     this.#bag.replaceChildren(...goods.map(g => h('li', { title: g.text, 'aria-label': this.#say('map.gives', { n: g.have, name: g.name }) }, h('img', { src: url(goodPicture(g.id)), alt: '' }), h('b', null, g.have))));
   }
 
-  #legion(l: LegionView, map: MapView): HTMLElement {
+  #legion(l: LandLegion, map: MapView): HTMLElement {
     const say = this.#say, { now, max } = l.effort, order = l.goal ? 'map.onWay' : l.atCamp ? 'map.atCamp' : 'map.noOrder';
     const left = say('map.effortOf', { n: now, max });
     const creep = h('button', { type: 'button', class: 'creep', 'aria-pressed': String(l.creeps), title: say('map.creepHint', { n: map.costs.creep, crouch: map.costs.crouch }), onclick: () => this.#do.creep(l.id, !l.creeps) }, svg(landSign('creep')), say('map.creep'), !l.creeps && map.costs.crouch ? h('span', { class: 'price', 'aria-label': say('map.effort', { n: map.costs.crouch }) }, svg(landSign('effort')), map.costs.crouch) : null, key('S'));

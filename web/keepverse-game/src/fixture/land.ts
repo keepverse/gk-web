@@ -1,4 +1,4 @@
-import type { Hex, LegionView, MapReport, MapView, Told, WayPreview } from '#port';
+import type { Hex, LandLegion, MapReport, MapView, Told, WayPreview } from '#port';
 import climb from './climb.json';
 import recorded from './map.json';
 
@@ -37,10 +37,10 @@ export class ToyLand {
     return { told: [used, ...sighted], map: this.#map };
   }
 
-  get #us(): LegionView { return this.#map.legions[0]!; }
-  #change(now: Partial<LegionView>): void { this.#map = { ...this.#map, legions: [{ ...this.#us, ...now }] }; }
+  get #us(): LandLegion { return this.#map.legions[0]!; }
+  #change(now: Partial<LandLegion>): void { this.#map = { ...this.#map, legions: [{ ...this.#us, ...now }] }; }
 
-  #walk(now: Partial<LegionView>): MapReport {
+  #walk(now: Partial<LandLegion>): MapReport {
     this.#change(now);
     const told: Told[] = [], path = this.#path(this.#us.goal!);
     for (const at of path) {

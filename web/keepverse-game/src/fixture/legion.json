@@ -1,0 +1,461 @@
+{
+ "stacks": [
+  {
+   "id": "stack-1",
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "text": "Friends beside them take 20% less from hits. Hard to push.",
+   "bodies": 34,
+   "tier": 2,
+   "asks": [
+    {
+     "id": "might",
+     "name": "Might",
+     "amount": 12.0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "amount": 18.0
+    }
+   ],
+   "covered": 34,
+   "led": 0,
+   "short": 0,
+   "control": 94.4,
+   "astray": 17.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "5.3",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "2",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "6",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "409.4 at range 1",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-2",
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "text": "Shoot across the field.",
+   "bodies": 30,
+   "tier": 1,
+   "asks": [
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "amount": 14
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "amount": 6
+    }
+   ],
+   "covered": 30,
+   "led": 0,
+   "short": 0,
+   "control": 94.4,
+   "astray": 17.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "0",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "3",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "12",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "332.4 at range 4",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-3",
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+   "bodies": 14,
+   "tier": 1,
+   "asks": [
+    {
+     "id": "might",
+     "name": "Might",
+     "amount": 12
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "amount": 8
+    }
+   ],
+   "covered": 14,
+   "led": 0,
+   "short": 0,
+   "control": 94.4,
+   "astray": 17.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "3.5",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "3",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "9",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "175.4 at range 1",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-4",
+   "kind": "species.lancer",
+   "name": "Lancers",
+   "text": "Shoulder Charge. Hit 15% harder for each hex travelled this turn, up to 3.",
+   "bodies": 12,
+   "tier": 4,
+   "asks": [
+    {
+     "id": "might",
+     "name": "Might",
+     "amount": 28
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "amount": 12
+    }
+   ],
+   "covered": 2,
+   "led": 10,
+   "short": 0,
+   "control": 94.4,
+   "astray": 17.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "5.3",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "4",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "11",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "164.7 at range 1",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-5",
+   "kind": "species.cleric",
+   "name": "Clerics",
+   "text": "Red Thread every other turn.",
+   "bodies": 4,
+   "tier": 3,
+   "asks": [
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "amount": 12.0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "amount": 18.0
+    }
+   ],
+   "covered": 0,
+   "led": 4,
+   "short": 0,
+   "control": 94.4,
+   "astray": 17.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "1.8",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "3",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "8",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "39 at range 3",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-6",
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "text": "Fly over everything. Answer every melee hit at 50%.",
+   "bodies": 7,
+   "tier": 3,
+   "asks": [
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "amount": 12.0
+    },
+    {
+     "id": "might",
+     "name": "Might",
+     "amount": 18.0
+    }
+   ],
+   "covered": 0,
+   "led": 4,
+   "short": 3,
+   "control": 53.9968,
+   "astray": 2.2,
+   "wild": false,
+   "late": true,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "1.8",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "5",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "14",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "53.5 at range 1",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-7",
+   "kind": "species.reed-witch",
+   "name": "Reed Witches",
+   "text": "Frost Strikes that flood Open ground. The next one freezes it.",
+   "bodies": 4,
+   "tier": 3,
+   "asks": [
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "amount": 9.0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "amount": 21.0
+    }
+   ],
+   "covered": 0,
+   "led": 0,
+   "short": 4,
+   "control": 10,
+   "astray": 1.1,
+   "wild": true,
+   "late": true,
+   "leaves": 80,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "0",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "3",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "10",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "4.6 at range 3",
+     "kind": null
+    }
+   ]
+  }
+ ],
+ "places": 8,
+ "free": {
+  "now": 80,
+  "max": 80
+ },
+ "freeBelow": 5,
+ "leadership": [
+  {
+   "id": "might",
+   "name": "Might",
+   "has": 900,
+   "used": 352.0
+  },
+  {
+   "id": "finesse",
+   "name": "Finesse",
+   "has": 100,
+   "used": 96.0
+  },
+  {
+   "id": "wits",
+   "name": "Wits",
+   "has": 200,
+   "used": 0.0
+  },
+  {
+   "id": "vigour",
+   "name": "Vigour",
+   "has": 600,
+   "used": 192.0
+  },
+  {
+   "id": "command",
+   "name": "Command",
+   "has": 200,
+   "used": 0
+  }
+ ],
+ "others": [
+  {
+   "id": "legion-1",
+   "name": "The Mill Watch",
+   "stacks": [
+    {
+     "id": "stack-8",
+     "kind": "species.spearman",
+     "name": "Spearmen",
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+     "bodies": 10,
+     "tier": 1,
+     "asks": [
+      {
+       "id": "might",
+       "name": "Might",
+       "amount": 12
+      },
+      {
+       "id": "vigour",
+       "name": "Vigour",
+       "amount": 8
+      }
+     ],
+     "covered": 10,
+     "led": 0,
+     "short": 0,
+     "control": 100,
+     "astray": null,
+     "wild": false,
+     "late": false,
+     "leaves": 0,
+     "facts": []
+    }
+   ]
+  }
+ ],
+ "splitOff": 10,
+ "after": {
+  "fell": [
+   {
+    "kind": "species.swordsman",
+    "name": "Swordsmen",
+    "bodies": 2
+   },
+   {
+    "kind": "species.bowman",
+    "name": "Bowmen",
+    "bodies": 3
+   },
+   {
+    "kind": "species.lancer",
+    "name": "Lancer",
+    "bodies": 1
+   }
+  ],
+  "left": [
+   {
+    "kind": "species.korrin",
+    "name": "Korrin",
+    "bodies": 4
+   }
+  ],
+  "yielded": {
+   "kind": "species.fenner",
+   "name": "Fenner",
+   "bodies": 6
+  }
+ }
+}

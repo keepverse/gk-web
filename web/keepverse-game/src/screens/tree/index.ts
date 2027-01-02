@@ -51,7 +51,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   });
   const purse = h('div', { class: 'purse' }), plaque = h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(4, 'torn')}` }), h('div', null, h('h1', null, say('tree.title')), purse));
   const plan = h('section', { class: 'plan' }), slip = h('section', { class: 'about' });
-  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, say('common.back')) as HTMLButtonElement;
+  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, say(self.hero.place === 'map' ? 'common.backLand' : 'common.back')) as HTMLButtonElement;
   const reset = sheet({ tag: 'button', seed: 8, corner: 10, className: 'act quiet' }, say('tree.reset')) as HTMLButtonElement;
   const word = h('p', { class: 'word', role: 'status' });
   const on = sheet({ tag: 'button', seed: 6, corner: 10, className: 'act' }, say('common.contracts')) as HTMLButtonElement;
@@ -176,7 +176,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     root.classList.remove('growing');
   };
 
-  back.addEventListener('click', () => emit({ type: 'go', place: 'camp' }));
+  back.addEventListener('click', () => emit({ type: 'go', place: self.hero.place }));
   reset.title = say('tree.resetHint');
   reset.addEventListener('click', () => void (async () => {
     if (busy) return;

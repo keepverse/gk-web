@@ -304,11 +304,11 @@ export class ToyBattle {
   view(state = this.#state): BattleView {
     const run = new Run(state), who = run.active, mine = who?.side === 'warband' && !state.result;
     const has = who?.rank === 'hero' ? Object.keys(skills) : ['skill.strike'];
-    const turns = (ids: readonly string[], round: 'now' | 'next') => ids.filter(id => state.actors.some(a => a.id === id)).map(id => ({ actor: id, round, state: round === 'next' ? 'waiting' as const : id === who?.id ? 'active' as const : state.queue.indexOf(id) < state.turn ? 'done' as const : 'waiting' as const }));
+    const turns = (ids: readonly string[], round: 'now' | 'next') => ids.filter(id => state.actors.some(a => a.id === id)).map(id => ({ actor: id, round, astray: false, state: round === 'next' ? 'waiting' as const : id === who?.id ? 'active' as const : state.queue.indexOf(id) < state.turn ? 'done' as const : 'waiting' as const }));
     return {
       title: 'The Toll at Crow Ford', twists: [], marks: [], before: this.#before, opening: { id: 'opening.meeting', name: 'They wait', text: 'Nobody has moved yet.' }, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null })),
+      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {
@@ -325,8 +325,8 @@ export class ToyBattle {
     const plans = new Map<string, IntentView>();
     for (const e of run.log) {
       if (!('actor' in e)) continue;
-      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null });
-      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [] });
+      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null, harms: [] }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
       if (e.type === 'Hit' && e.by && plans.has(e.by)) plans.set(e.by, { ...plans.get(e.by)!, amount: e.amount, target: e.actor });
     }
     return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy');

@@ -1,7 +1,7 @@
 import { between, blot, hoursOfLand, isRemembered, landIds, landOf, puff, star } from '#art';
 import { boardCss, Field, noMarks, PITCH, Pointing } from '#board';
 import { defineScreen, ease, h, type Say } from '#kit';
-import { hexKey, sameHex, type Arrival, type Hex, type LandPiece, type LegionView, type MapReport, type MapView, type WayPreview } from '#port';
+import { hexKey, sameHex, type Arrival, type Hex, type LandPiece, type LandLegion, type MapReport, type MapView, type WayPreview } from '#port';
 import { place, Stage, Vfx } from '#stage';
 import { Card, type Deed } from './card.ts';
 import { ageAt, apart, groundAt, idle, indexOf, seenTiles } from './chart.ts';
@@ -60,7 +60,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   // ---- what the player is at
   let stuck: { at: Hex; title: string; why: string } | null = null;
   let busy = true, left = false, chosen: string | null = null, mine = map.legions[0]?.id ?? '', asked = 0, resting = 0;
-  const us = (): LegionView | null => map.legions.find(l => l.id === mine) ?? map.legions[0] ?? null;
+  const us = (): LandLegion | null => map.legions.find(l => l.id === mine) ?? map.legions[0] ?? null;
   const pieceAt = (at: Hex | null): LandPiece | null => (at && [...map.pieces].sort((a, b) => a.kind.localeCompare(b.kind)).reverse().find(p => sameHex(p.at, at))) || null;
   const pieceOf = (id: string | null): LandPiece | null => map.pieces.find(p => p.id === id) ?? null;
 

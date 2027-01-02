@@ -2,7 +2,7 @@ import { campArt, faded, goalArt, pencilled, plainInks, tallOf, thingArt, type F
 import { Cast, inTheFlesh, type Figured, type Guise, type Spot } from '#board';
 import { ease, type Theme } from '#kit';
 import { place, type Layer, type Stage, type Vfx } from '#stage';
-import { sameHex, type Hex, type LandPiece, type LegionView, type MapView } from '#port';
+import { sameHex, type Hex, type LandPiece, type LandLegion, type MapView } from '#port';
 import { knownOf } from './chart.ts';
 
 export const CAMP = 'camp';
@@ -88,7 +88,7 @@ export class Company implements Layer {
     return { who, guise, at: p.at, seat: wild ? [0, 0.08] : [0.26, -0.34], size: wild ? 1 : tallOf(p.what), look: [p.what, known === 'today' ? 'old' : known, Math.min(3, p.bodies), full].join(' ') };
   }
 
-  #legion(l: LegionView, map: MapView): Member[] {
+  #legion(l: LandLegion, map: MapView): Member[] {
     const worn = l.species === map.hero.species ? map.hero.worn : null, lead = someone(l.id, l.species, 'warband', 'hero', 1, worn), flesh = inTheFlesh(lead, this.#theme);
     // Whoever shares a hex with something steps in front of it, and to the side.
     const shares = [map.camp, ...map.pieces.map(p => p.at)].some(h => sameHex(h, l.at)), [x, z] = shares ? [-0.4, 0.42] : [-0.06, 0.24];
