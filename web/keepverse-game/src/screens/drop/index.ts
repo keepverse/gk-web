@@ -1,7 +1,7 @@
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
-import { farewell, peopleCss, readBond } from '#people';
+import { farewell, peopleCss, readBond, toMourn } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -16,6 +16,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, cover);
   const [view, hero, bond, legion, altar, troop] = await Promise.all([client.read('drop'), client.read('hero'), readBond(client), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
   if (signal.aborted) return;
+  // Whoever died comes before everything that was won.
+  if (toMourn(bond.wounds).length) { emit({ type: 'go', place: 'parting' }); return; }
   const items = view.items.map(i => i.item);
 
   // ---- the page

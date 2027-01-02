@@ -12,6 +12,7 @@
     { "path": "src/screens/hero" },
     { "path": "src/screens/legion" },
     { "path": "src/screens/map" },
+    { "path": "src/screens/parting" },
     { "path": "src/screens/people" },
     { "path": "src/screens/person" },
     { "path": "src/screens/title" },

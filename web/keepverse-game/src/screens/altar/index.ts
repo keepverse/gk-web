@@ -2,12 +2,11 @@ import { blot, figureOf, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, 
 import { defineScreen, elementOf, grouped, h, rim, sheet, svg } from '#kit';
 import { changesOf, peopleCss, personHead, stepper, traitsOf, warning } from '#people';
 import type { AltarView, BodyOffer, LegionView, PersonView } from '#port';
-import { seen, Stage, Vfx, type View, type Window } from '#stage';
-import type { Vector3 } from 'three';
+import { LOW, lowEye } from '#places';
+import { Stage, Vfx } from '#stage';
 import css from './altar.css?inline';
 import { Gate, seenFrom } from './gate.ts';
 
-const PITCH = 0.17;
 const percent = (n: number) => `${n < 10 ? Math.round(n * 10) / 10 : Math.round(n)}%`;
 
 /** Where the dead answer. Souls of those who fell call people with a name, or bodies for the line. */
@@ -28,26 +27,16 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   main.append(h('header', { class: 'head' }, back, h('h1', null, say('altar.title')), purse), said, names, met, aside, strip, note, skip);
   root.append(main);
 
-  const stage = new Stage(scene, settings, { y: 1.9, near: 0.5, pitch: PITCH });
+  const stage = new Stage(scene, settings, { y: 1.9, near: 0.5, pitch: LOW });
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), gate = stage.add(new Gate(stage, vfx, sound));
 
   // ---- the eye
   let looks: Parameters<typeof seenFrom>[0] = 'gate';
-  /** The closest view from low down that has all points in a part of the picture. */
-  const close = (points: readonly Vector3[], w: Window, aspect: number): Partial<View> => {
-    const v = { x: 0, y: 1.9, z: 0, near: 0.5, pitch: PITCH };
-    for (let n = 0; n < 16; n++) {
-      const at = seen(points, v, aspect, stage.camera.fov), xs = at.map(p => p.x), ys = at.map(p => p.y), tall = 61 * v.near * Math.max(1, 1.62 / aspect) * Math.tan((stage.camera.fov * Math.PI) / 360), [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      v.x += ((l + r) / 2 - (w.left + w.right) / 2) * tall * aspect; v.y -= ((t + b) / 2 - (w.top + w.bottom) / 2) * tall;
-      v.near *= Math.max((r - l) / (w.right - w.left), (b - t) / (w.bottom - w.top));
-    }
-    return v;
-  };
   const frame = () => {
     const wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight), free = looks === 'call' ? 0.99 : aside.offsetLeft / wide - 0.01;
-    stage.rest(close(seenFrom(looks, came.some(p => figureOf(p.kind).grand > 1)), { left: 0.01, right: free, top: looks === 'call' ? 0.04 : looks === 'gate' ? 0.1 : 0.06, bottom: looks === 'gate' ? (strip.offsetTop - said.offsetHeight - (names.firstElementChild instanceof HTMLElement ? names.firstElementChild.offsetHeight * (names.classList.contains('crowd') ? 2 : 1) + 8 : 0)) / high : looks === 'call' ? 0.96 : 0.87 }, wide / high));
+    stage.rest(lowEye(stage, seenFrom(looks, came.some(p => figureOf(p.kind).grand > 1)), { left: 0.01, right: free, top: looks === 'call' ? 0.04 : looks === 'gate' ? 0.1 : 0.06, bottom: looks === 'gate' ? (strip.offsetTop - said.offsetHeight - (names.firstElementChild instanceof HTMLElement ? names.firstElementChild.offsetHeight * (names.classList.contains('crowd') ? 2 : 1) + 8 : 0)) / high : looks === 'call' ? 0.96 : 0.87 }));
   };
   const look = (at: typeof looks) => { looks = at; frame(); };
 

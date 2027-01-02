@@ -1,7 +1,7 @@
 import { blot, puff, star } from '#art';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, peopleCss, readBond, toll, untold, woundOf } from '#people';
+import { farewell, peopleCss, readBond, toll, toMourn, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
@@ -15,6 +15,9 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, cover);
   const [camp, contracts, hero, tree, compendium, legion, altar, people, bond] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), readBond(client)]);
   if (signal.aborted) return;
+
+  // Whoever died comes before everything else.
+  if (toMourn(bond.wounds).length) { emit({ type: 'go', place: 'parting' }); return; }
 
   // A narrow screen steps back, so that the whole camp stays in view.
   const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));

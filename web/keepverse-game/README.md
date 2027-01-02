@@ -32,7 +32,7 @@ a change to a screen's beginning or end, to `stage` or to the shell. What a scre
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
 | `src/people` | who obeys and why, the difference between two legions, how many: shared by the screens that deal with stacks | port, kit, art |
-| `src/places` | pieces of the world that several screens show: the fire | port, kit, stage, art |
+| `src/places` | pieces of the world that several screens show: the fire, the gate of the dead with its linen | port, kit, stage, art |
 | `src/screens/*` | one screen each | port, kit, stage, art, board, people, places. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |

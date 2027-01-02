@@ -4,11 +4,6 @@
 .head { position: absolute; z-index: 4; left: calc(var(--rem) * 1.1); top: calc(var(--rem) * .8); display: flex; align-items: center; gap: .7em; font-weight: 700; text-shadow: 0 1px 5px #000; } .others { position: absolute; z-index: 4; left: calc(100cqw - var(--side) - var(--rem) * 8.5); top: calc(var(--rem) * .8); display: flex; gap: .4em; }
 .kv .round-act { flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--paper-light); background: rgba(27,24,48,.85); --cut: transparent; transition: transform .2s cubic-bezier(.2,1.6,.4,1); } .round-act svg { width: 20px; height: 20px; margin: 12px; } .round-act:hover { transform: scale(1.12); }
 
-/* ---------- the cord, and the hand that holds the other end */
-.rope { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 5px 4px rgba(0,0,0,.45)); } .rope .would { animation: would .8s ease-in-out infinite alternate; } @keyframes would { to { opacity: .45; } } .rope.slack { opacity: .6; filter: saturate(.5); }
-.knots b { position: absolute; transform: translate(-50%, calc(var(--rem) * 1.1)); padding: .1em .5em .18em; font: 700 calc(var(--rem) * 1.02)/1 var(--type-display); color: #cbb89a; text-shadow: 0 1px 4px #000, 0 0 8px #000; white-space: nowrap; } .knots .tied { color: var(--gold-light); } .knots .near { color: #fff; } 
-.palm { position: absolute; right: calc(var(--side) + var(--rem) * 1); bottom: calc(var(--rem) * 1.2); width: calc(var(--rem) * 5); height: calc(var(--rem) * 5); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 32%, #cfe8d8, #6fa58f); box-shadow: 0 0 0 4px var(--gold), 0 0 0 7px var(--ink), 0 8px 14px rgba(0,0,0,.5); } .palm img { width: 100%; height: 100%; }
-
 /* ---------- who they are, in words */
 .side { position: absolute; z-index: 3; right: 0; top: 0; bottom: 0; width: var(--side); display: flex; flex-direction: column; gap: calc(var(--rem) * .7); padding: calc(var(--rem) * 1.1) calc(var(--rem) * 1.5) calc(var(--rem) * 1.1) calc(var(--rem) * 1); text-shadow: 0 1px 4px rgba(0,0,0,.8); } .side > * { flex: none; }
 .talk .person-name input { min-height: 52px; font-size: calc(var(--rem) * 2.9); color: var(--gold-light); border-bottom-color: rgba(255,224,138,.3); text-shadow: 0 2px 0 #3a1a10, 0 5px 14px #000; } .talk .person-name svg { color: #cbb89a; --cut: transparent; }
