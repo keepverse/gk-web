@@ -66,7 +66,7 @@ export class Card {
       ...(d.becomes ? [h('span', { class: 'becomes' }, h('img', { src: tileOf(d.becomes.was), alt: '' }), svg(landSign('next')), h('span', null, h('img', { src: tileOf(d.becomes.now), alt: '' }), h('em', null, d.becomes.name)))] : []),
       h('span', { class: 'deed-on' }, h('span', { class: 'deed-line' }, h('b', null, d.name), d.key ? h('kbd', { 'aria-hidden': 'true' }, d.key) : null,
         ...d.gives.map(g => h('span', { class: 'gives' }, h('img', { src: url(goodPicture(g.id)), alt: '' }), this.#say('map.gives', { n: g.have, name: g.name }))),
-        d.souls === null ? null : h('span', { class: 'cost' }, svg(soul('currentColor')), this.#say('altar.costs', { n: d.souls })), d.cost ? h('span', { class: 'cost' }, svg(landSign('effort')), d.cost) : null), ...words));
+        d.souls === null ? null : h('span', { class: 'cost' }, svg(soul('currentColor')), this.#say('camp.souls', { n: d.souls })), d.cost ? h('span', { class: 'cost' }, svg(landSign('effort')), d.cost) : null), ...words));
     button.setAttribute('aria-disabled', String(!!d.why));
     button.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') this.#aim(d); });
     button.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') this.#aim(null); });
