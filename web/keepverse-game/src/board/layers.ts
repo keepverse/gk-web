@@ -59,6 +59,8 @@ export interface FigureLayer extends Layer {
   fold(actor: string, between: () => void): Promise<unknown>;
   /** Walks out of the page: it is gone, and not dead. */
   leave(actor: string): Promise<unknown>;
+  /** What somebody has on the back, as a picture; null takes it off. */
+  bear(actor: string, pack: string | null): void;
   /** Light on those who are pointed at. */
   warm(actors: readonly string[]): void;
   /** Whose figure is seen at a place of the window; the one in front counts. */

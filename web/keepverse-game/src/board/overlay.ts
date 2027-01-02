@@ -96,7 +96,7 @@ export class Overlay implements OverlayLayer {
       // What it will do itself is told when somebody asks, and always of a friend who turns on his own.
       const plan = list.find(i => i.actor === id), betrays = own(id) && !!plan?.harms.some(m => m.actor !== id && own(m.actor)), told = betrays || (pointed !== null && shown.some(i => i.actor === id)), strikes = told && !!plan?.skill;
       // Whom it is aimed at is drawn on the page; here stands only what it will do, also when that is aimed at nobody: a Ward, an order.
-      const main = !told || !plan ? [] : plan.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan.leaves || plan.path.length || !plan.quick ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = told && plan?.quick ? [svg(iconOf(plan.quick.skill))] : [];
+      const main = !told || !plan ? [] : plan.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan.leaves || plan.path.length || !plan.quick ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = [...(told && plan?.quick ? [svg(iconOf(plan.quick.skill))] : []), ...(told && plan?.spoils.length ? [svg(iconOf('mark.pack'))] : [])];
       t.plan.replaceChildren(...(plan?.quick?.first ? [...quick, ...main] : [...main, ...quick]));
       t.plan.className = `tag-plan${strikes ? ' on' : told && plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan!.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}${betrays ? ' betrays' : ''}`;
       t.under = null;

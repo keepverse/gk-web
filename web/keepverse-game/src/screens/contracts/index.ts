@@ -31,7 +31,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
       setTimeout(() => note.classList.remove('said'), 3200);
     }
   };
-  const notices = offers.map((c, i) => makeNotice(c, i, hero, burden?.goods ?? [], say, () => void take(i)));
+  const notices = offers.map((c, i) => makeNotice(c, i, hero, say, () => void take(i)));
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))) as HTMLButtonElement;
   const leave = (place: 'camp' | 'legion' | 'burden' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   // Before a fight is the time to hear that somebody will not do as told.

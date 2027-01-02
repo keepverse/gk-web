@@ -10,7 +10,7 @@ npm test         # a few seconds
 npm run build    # type check, dist/app (the game), dist/lib (one file per screen)
 ```
 
-`?page=battle` opens one screen. `?off=vfx,hud` leaves layers out (`world ground figures vfx hud overlay tooltip audio`).
+`?page=battle` opens one screen. `?off=vfx,hud` leaves layers out (`world ground figures piles vfx hud overlay tooltip audio`).
 `?calm` and `?text=1.3` try reduced motion and larger text. `/embed/alone.html?page=camp` is that screen alone in an empty page;
 `/embed/element.html` is one as a custom element inside a host with hostile styles. In the built app `?fixture` needs no server.
 `tools/record.py URL SAVE` records the fixture anew from a real game.
@@ -56,6 +56,7 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **An item:** its picture in `src/art/items` and a line in `items.ts`. A weapon is drawn once, upright around the grip, for hand and shelf.
 - **A good:** one entry of 240 x 240 in `goods.ts`. A pack is a picture in `packs.ts` with the places where goods show on it; where a body wears it
   is `pack` in its `wears`. Something else that is borne hangs on a puppet's `hook`.
+  A level of burden that makes a pack larger is a line in `sizes`; how one looks on the ground is `pilePicture`.
 - **A peddler:** a face, a hat and colours in `peddlers.ts`, by name. A name without them borrows somebody's.
 - **An attribute:** one record in `attributes.ts`: seal, inks, wood of its arm, and who moves when a point goes in.
 - **A tree node:** an emblem and its rank in `nodes.ts`. Without them it is a plain leaf.

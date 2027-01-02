@@ -2,9 +2,9 @@ import type { BattleView } from '#port';
 import { expect, test } from 'vitest';
 import { Guide } from './guide.ts';
 
-const view = (move: number, prey: boolean) => ({
+const view = (move: number, prey: boolean, spoils: readonly object[] = []) => ({
   actors: [{ id: 'hero', side: 'warband', rank: 'hero', at: { q: 0, r: 0 }, hp: { now: 9, max: 9 } }, { id: 'foe', side: 'enemy', rank: 'troop', at: { q: 1, r: 0 }, hp: { now: 9, max: 9 } }],
-  intents: [{ actor: 'foe', path: [{ q: 0, r: 1 }], target: 'hero', skill: null, amount: 1, sure: true }],
+  intents: [{ actor: 'foe', path: [{ q: 0, r: 1 }], target: 'hero', skill: null, amount: 1, sure: true, spoils }],
   marks: [],
   choices: { actor: 'hero', move: Array.from({ length: move }, (_, q) => ({ q, r: 2 })), skills: [{ id: 's', ready: true, targets: prey ? [{ q: 1, r: 0 }] : [] }], canHold: true },
 }) as unknown as BattleView;
@@ -20,4 +20,6 @@ test('a hint stays for the choice it helps with and never comes back, not even a
   const said = new Set<string>();
   for (let n = 0; n < 9; n++) { const a = new Guide(memory).advise(view(n % 2, n % 3 === 0), null); if (a) { expect(said.has(a.text)).toBe(false); said.add(a.text); } }
   expect(new Guide(memory).advise(view(3, true), null)).toBeNull();
+  // Somebody goes for a pack for the first time.
+  expect(new Guide(memory).advise(view(3, true, [{ owner: 'hero', at: { q: 0, r: 1 }, left: 50 }]), null)).toEqual({ text: 'battle.hint.pack', beside: 'foe' });
 });
