@@ -1,10 +1,10 @@
 {
  "hero": {
-  "name": "Dunstan",
-  "species": "species.swordsman",
-  "level": 6,
-  "xp": 288,
-  "xpToNext": 475,
+  "name": "Harl",
+  "species": "species.spearman",
+  "level": 1,
+  "xp": 0,
+  "xpToNext": 100,
   "points": 0,
   "nodes": 0,
   "worn": {
@@ -12,14 +12,14 @@
    "Armour": null,
    "Charm": null
   },
-  "save": "a0000000000000000000000000000001",
+  "save": "rich34",
   "place": "camp"
  },
  "attributes": [
   {
    "id": "might",
    "name": "Might",
-   "score": 7,
+   "score": 4,
    "gives": "6% more Melee damage for each point"
   },
   {
@@ -37,7 +37,7 @@
   {
    "id": "vigour",
    "name": "Vigour",
-   "score": 10,
+   "score": 3,
    "gives": "8% more health for each point"
   },
   {
@@ -51,12 +51,12 @@
   {
    "id": "hero/health",
    "name": "Health",
-   "value": "107",
+   "value": "64",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+59.5 health",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+52 health",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -64,7 +64,7 @@
     {
      "from": "vigour",
      "source": "Vigour",
-     "text": "80% more health",
+     "text": "24% more health",
      "op": "more",
      "tags": [],
      "needs": []
@@ -75,12 +75,12 @@
   {
    "id": "hero/armour",
    "name": "Armour",
-   "value": "5.3",
+   "value": "2",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+5.3 armour",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+2 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -94,17 +94,9 @@
    "value": "3",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+2 move",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "trait.swift",
-     "source": "Swift",
-     "text": "+1 move",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+3 move",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -115,20 +107,20 @@
   {
    "id": "hero/speed",
    "name": "Speed",
-   "value": "11",
+   "value": "6",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+6 speed",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+9 speed",
      "op": "flat",
      "tags": [],
      "needs": []
     },
     {
-     "from": "trait.swift",
-     "source": "Swift",
-     "text": "+4 speed",
+     "from": "burden.laden",
+     "source": "Laden",
+     "text": "-4 speed",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -147,12 +139,12 @@
   {
    "id": "hero/load",
    "name": "Load",
-   "value": "15",
+   "value": "10",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+15 load",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+10 load",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -163,12 +155,12 @@
   {
    "id": "hero/slots",
    "name": "Slots",
-   "value": "3",
+   "value": "4",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+3 slots",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+4 slots",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -179,33 +171,31 @@
   {
    "id": "hero/skill.strike/damage",
    "name": "Strike damage",
-   "value": "37.4",
+   "value": "13.4",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+21 weapon power",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+12 weapon power",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "burden.laden",
+     "source": "Laden",
+     "text": "10% less damage",
+     "op": "more",
      "tags": [],
      "needs": []
     },
     {
      "from": "might",
      "source": "Might",
-     "text": "42% more Melee damage",
+     "text": "24% more Melee damage",
      "op": "more",
      "tags": [
       "Melee"
-     ],
-     "needs": []
-    },
-    {
-     "from": "node.bone-to-blade",
-     "source": "Bone to Blade",
-     "text": "+5 Strike% of health added to damage",
-     "op": "flat",
-     "tags": [
-      "Strike"
      ],
      "needs": []
     }
@@ -215,20 +205,28 @@
   {
    "id": "hero/skill.shoulder-charge/damage",
    "name": "Shoulder Charge damage",
-   "value": "16.4",
+   "value": "7.4",
    "gifts": [
     {
-     "from": "species.swordsman",
-     "source": "Swordsmen",
-     "text": "+21 weapon power",
+     "from": "species.spearman",
+     "source": "Spearmen",
+     "text": "+12 weapon power",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "burden.laden",
+     "source": "Laden",
+     "text": "10% less damage",
+     "op": "more",
      "tags": [],
      "needs": []
     },
     {
      "from": "might",
      "source": "Might",
-     "text": "42% more Melee damage",
+     "text": "24% more Melee damage",
      "op": "more",
      "tags": [
       "Melee"
@@ -241,170 +239,18 @@
   {
    "id": "troop/bodies",
    "name": "Troops: Bodies",
-   "value": "24",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+24 bodies",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/health",
-   "name": "Troops: Health",
-   "value": "1296",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+49.2 health",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "command",
-     "source": "Command",
-     "text": "9% more health",
-     "op": "more",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+24 bodies",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/armour",
-   "name": "Troops: Armour",
    "value": "0",
    "gifts": [
     {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+0 armour",
+     "from": "species.swordsman",
+     "source": "Swordsmen",
+     "text": "+0 bodies",
      "op": "flat",
      "tags": [],
      "needs": []
     }
    ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/move",
-   "name": "Troops: Move",
-   "value": "3",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+3 move",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/speed",
-   "name": "Troops: Speed",
-   "value": "12",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+12 speed",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/load",
-   "name": "Troops: Load",
-   "value": "9",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+9 load",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/slots",
-   "name": "Troops: Slots",
-   "value": "6",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+6 slots",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
-  },
-  {
-   "id": "troop/skill.strike/damage",
-   "name": "Troops: Strike damage",
-   "value": "289.1",
-   "gifts": [
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+22.6 weapon power",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "command",
-     "source": "Command",
-     "text": "9% more damage",
-     "op": "more",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "+24 bodies",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "species.bowman",
-     "source": "Bowmen",
-     "text": "24 bodies hit as hard as 12.5",
-     "op": "more",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "of": "species.bowman"
+   "of": "species.swordsman"
   }
  ],
  "skills": [
@@ -423,13 +269,11 @@
    "missing": []
   },
   {
-   "id": "skill.take-the-blow",
-   "name": "Take the Blow",
+   "id": "skill.set-spears",
+   "name": "Set Spears",
    "slot": "Quick",
-   "tags": [
-    "Guard"
-   ],
-   "text": "Until your next turn, hits on a friend beside you land on you instead.",
+   "tags": [],
+   "text": "Plant your spears where you have walked. Until your next turn, Strike everyone who steps next to you, at 50%. You cannot move after this.",
    "open": true,
    "needs": "",
    "missing": []
@@ -604,13 +448,13 @@
     "Guard"
    ],
    "text": "Heal you or a friend for 30% of your health and clear bad statuses.",
-   "open": true,
+   "open": false,
    "needs": "Vigour 4",
    "missing": [
     {
      "score": "vigour",
      "minimum": 4,
-     "met": true
+     "met": false
     }
    ]
   }
@@ -622,17 +466,17 @@
  },
  "bag": [
   {
-   "id": "spare",
+   "id": "i1-even",
    "base": "base.long-bow",
-   "name": "Keen Long-bow",
+   "name": "Smouldering Long-bow",
    "slot": "Weapon",
-   "rarity": "plain",
-   "level": 6,
+   "rarity": "wrought",
+   "level": 1,
    "gifts": [
     {
      "from": "base.long-bow",
      "source": "Long-bow",
-     "text": "+21 weapon power",
+     "text": "+19 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -658,67 +502,95 @@
      "needs": []
     },
     {
-     "from": "affix.keen",
-     "source": "Keen",
-     "text": "18% increased damage",
+     "from": "affix.smouldering",
+     "source": "Smouldering",
+     "text": "20% increased status strength",
      "op": "increased",
      "tags": [],
      "needs": []
+    },
+    {
+     "from": "affix.farcast",
+     "source": "Farcast",
+     "text": "+1 Ranged range",
+     "op": "flat",
+     "tags": [
+      "Ranged"
+     ],
+     "needs": [
+      {
+       "score": "finesse",
+       "minimum": 4,
+       "met": false
+      }
+     ]
+    },
+    {
+     "from": "affix.forking",
+     "source": "Forking",
+     "text": "+1 Ranged chain",
+     "op": "flat",
+     "tags": [
+      "Ranged"
+     ],
+     "needs": [
+      {
+       "score": "wits",
+       "minimum": 4,
+       "met": false
+      }
+     ]
     }
    ],
    "fabled": null
   },
   {
-   "id": "i2-bold",
-   "base": "base.ember-staff",
-   "name": "Keen Ember-staff",
-   "slot": "Weapon",
+   "id": "i2-even",
+   "base": "base.pack-coat",
+   "name": "Brisk Pack Coat",
+   "slot": "Armour",
    "rarity": "wrought",
-   "level": 8,
+   "level": 2,
    "gifts": [
     {
-     "from": "base.ember-staff",
-     "source": "Ember-staff",
-     "text": "+24.6 weapon power",
+     "from": "base.pack-coat",
+     "source": "Pack Coat",
+     "text": "+1.2 armour",
      "op": "flat",
      "tags": [],
      "needs": []
     },
     {
-     "from": "base.ember-staff",
-     "source": "Ember-staff",
-     "text": "+3 Strike range",
+     "from": "base.pack-coat",
+     "source": "Pack Coat",
+     "text": "+20 load",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.pack-coat",
+     "source": "Pack Coat",
+     "text": "+8 slots",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.brisk",
+     "source": "Brisk",
+     "text": "-1 Quick cooldown",
      "op": "flat",
      "tags": [
-      "Strike"
+      "Quick"
      ],
-     "needs": []
-    },
-    {
-     "from": "base.ember-staff",
-     "source": "Ember-staff",
-     "text": "Strikes burn.",
-     "op": "tag",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
-    },
-    {
-     "from": "base.ember-staff",
-     "source": "Ember-staff",
-     "text": "25% increased status strength",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "affix.keen",
-     "source": "Keen",
-     "text": "24% increased damage",
-     "op": "increased",
-     "tags": [],
-     "needs": []
+     "needs": [
+      {
+       "score": "finesse",
+       "minimum": 3,
+       "met": false
+      }
+     ]
     },
     {
      "from": "affix.leeching",
@@ -727,30 +599,38 @@
      "op": "trigger",
      "tags": [],
      "needs": []
+    },
+    {
+     "from": "affix.stout",
+     "source": "Stout",
+     "text": "12% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
     }
    ],
    "fabled": null
   },
   {
-   "id": "i3-even",
-   "base": "base.plate",
-   "name": "Stout Plate",
+   "id": "i4-safe",
+   "base": "base.coat",
+   "name": "Stout Coat",
    "slot": "Armour",
-   "rarity": "plain",
+   "rarity": "wrought",
    "level": 7,
    "gifts": [
     {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "+7.6 armour",
+     "from": "base.coat",
+     "source": "Coat",
+     "text": "+3.8 armour",
      "op": "flat",
      "tags": [],
      "needs": []
     },
     {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "-4 speed",
+     "from": "base.coat",
+     "source": "Coat",
+     "text": "+1 move",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -762,55 +642,20 @@
      "op": "increased",
      "tags": [],
      "needs": []
-    }
-   ],
-   "fabled": null
-  },
-  {
-   "id": "i5-even",
-   "base": "base.hook-axe",
-   "name": "Leeching Hook-axe",
-   "slot": "Weapon",
-   "rarity": "wrought",
-   "level": 7,
-   "gifts": [
+    },
     {
-     "from": "base.hook-axe",
-     "source": "Hook-axe",
-     "text": "+28.5 weapon power",
-     "op": "flat",
+     "from": "affix.plated",
+     "source": "Plated",
+     "text": "30% increased armour",
+     "op": "increased",
      "tags": [],
-     "needs": []
-    },
-    {
-     "from": "base.hook-axe",
-     "source": "Hook-axe",
-     "text": "+1 Strike range",
-     "op": "flat",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
-    },
-    {
-     "from": "base.hook-axe",
-     "source": "Hook-axe",
-     "text": "Shoves with every Strike.",
-     "op": "tag",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
-    },
-    {
-     "from": "base.hook-axe",
-     "source": "Hook-axe",
-     "text": "+1 Strike push",
-     "op": "flat",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
+     "needs": [
+      {
+       "score": "might",
+       "minimum": 3,
+       "met": true
+      }
+     ]
     },
     {
      "from": "affix.leeching",
@@ -819,67 +664,10 @@
      "op": "trigger",
      "tags": [],
      "needs": []
-    },
-    {
-     "from": "affix.heavy-handed",
-     "source": "Heavy-handed",
-     "text": "+1 Melee push",
-     "op": "flat",
-     "tags": [
-      "Melee"
-     ],
-     "needs": [
-      {
-       "score": "might",
-       "minimum": 4,
-       "met": true
-      }
-     ]
-    },
-    {
-     "from": "affix.smouldering",
-     "source": "Smouldering",
-     "text": "40% increased status strength",
-     "op": "increased",
-     "tags": [],
-     "needs": []
     }
    ],
    "fabled": null
   }
  ],
- "locked": [
-  {
-   "from": "node.bone-to-blade",
-   "source": "Bone to Blade",
-   "text": "+3 Strike% of health added to damage",
-   "op": "flat",
-   "tags": [
-    "Strike"
-   ],
-   "needs": [
-    {
-     "score": "vigour",
-     "minimum": 13,
-     "met": false
-    }
-   ]
-  },
-  {
-   "from": "node.bone-to-blade",
-   "source": "Bone to Blade",
-   "text": "+6 Strike% of health added to damage",
-   "op": "flat",
-   "tags": [
-    "Strike"
-   ],
-   "needs": [
-    {
-     "score": "vigour",
-     "minimum": 20,
-     "met": false
-    }
-   ]
-  }
- ]
+ "locked": []
 }

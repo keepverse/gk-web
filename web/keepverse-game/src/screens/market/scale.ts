@@ -7,7 +7,7 @@ const pic = (name: string, picture: string) => h('img', { class: name, src: url(
 /** How many pieces of one line are seen in a pan, and how many a row of them holds from the bottom up. */
 const MOST = 7, rows = [5, 4, 3, 2, 1];
 
-interface Pan { root: HTMLElement; heap: HTMLElement; tag: HTMLElement; swing: Spring; list: string }
+interface Pan { root: HTMLElement; heap: HTMLElement; swing: Spring; list: string }
 /** A balance that tips to the heavier side. Lengths are in the page's own unit, `--u`. */
 export class Scale {
   readonly root: HTMLElement;
@@ -21,21 +21,19 @@ export class Scale {
   constructor(calm: boolean, image: (id: string) => string, press: (side: 'give' | 'take', id: string) => void) {
     this.#calm = calm; this.#image = image;
     const pan = (side: 'give' | 'take'): Pan => {
-      const heap = h('div', { class: 'heap', onclick: (e: Event) => { const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id'); if (id) press(side, id); } }), tag = h('p', { class: 'sum' });
-      return { root: h('div', { class: `pan ${side}`, 'data-pan': side }, pic('chains', balance.chains()), heap, pic('dish', balance.dish()), tag), heap, tag, swing: new Spring(0, 60, 3.4), list: '' };
+      const heap = h('div', { class: 'heap', onclick: (e: Event) => { const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id'); if (id) press(side, id); } });
+      return { root: h('div', { class: `pan ${side}`, 'data-pan': side }, pic('chains', balance.chains()), heap, pic('dish', balance.dish())), heap, swing: new Spring(0, 60, 3.4), list: '' };
     };
     this.#pans = { give: pan('give'), take: pan('take') };
     this.root = h('div', { class: 'scale' }, pic('post', balance.post()), this.#pans.give.root, this.#pans.take.root, this.#beam);
   }
 
-  /** What lies in both pans and how they stand: `gives` and `asks` are what they weigh. Tells whether anything new came down. */
-  lay(give: readonly LineView[], take: readonly LineView[], gives: number, asks: number): boolean {
-    const most = Math.max(gives, asks, 1);
-    this.#tilt.target = Math.max(-1, Math.min(1, ((asks - gives) / most) * 1.6));
+  /** What lies in both pans, how far it tips and to which side: `tips` is the rules' own, below 0 to theirs. Tells whether anything new came down. */
+  lay(give: readonly LineView[], take: readonly LineView[], tips: number, level: boolean): boolean {
+    this.#tilt.target = Math.max(-1, Math.min(1, -tips / 62)); this.root.classList.toggle('even', level);
     const a = this.#fill('give', give), b = this.#fill('take', take);
     return a || b;
   }
-  sums(give: string, take: string, level: boolean): void { this.#pans.give.tag.textContent = give; this.#pans.take.tag.textContent = take; this.root.classList.toggle('even', level); }
 
   #fill(side: 'give' | 'take', lines: readonly LineView[]): boolean {
     const pan = this.#pans[side], list = lines.map(l => `${l.id} ${l.n}`).join(), had = new Map([...pan.heap.children].map(c => [c.getAttribute('data-key')!, c as HTMLElement]));

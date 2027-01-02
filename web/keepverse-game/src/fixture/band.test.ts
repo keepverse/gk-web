@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { BurdenView } from '#port';
+import type { BackView, BurdenView } from '#port';
 import { fixtureClient } from './index.ts';
-import { burden as recorded, contracts, market } from './pages.ts';
+import { burden as recorded, contracts, hauls, legion, market } from './pages.ts';
 
 const all = (v: BurdenView): Record<string, number> => { const sum: Record<string, number> = {}; for (const t of [...v.line.flatMap(b => b.pack), ...v.ground]) sum[t.id] = (sum[t.id] ?? 0) + t.n; return sum; };
 
@@ -14,8 +14,17 @@ test('the recorded band has something on a back, on the ground and on a cart', (
   for (const c of contracts) expect(c.foes.some(f => f.facts.some(x => recorded.goods.some(g => g.id === x.kind)))).toBe(true);
 });
 
+test('the board tells of every contract what its people carry, beside the others, and no page tells what anything is worth', () => {
+  expect(hauls.contracts.map(c => c.contract)).toEqual(contracts.map(c => c.id));
+  expect(Math.max(...hauls.contracts.map(c => c.share))).toBe(100);
+  expect(hauls.peddler.name).toBe(recorded.after!.name);
+  for (const page of [recorded, market, hauls]) expect(JSON.stringify(page)).not.toMatch(/"(worth|asks|gives|price|next)":\d/);
+  // Who is lent for a fight is told apart, and the same on both pages of the legion.
+  for (const b of recorded.line.filter(x => !x.named)) expect([b.bodies, b.lent]).toEqual(legion.stacks.filter(s => s.id === b.id).map(s => [s.bodies, s.lent])[0]);
+});
+
 test('moving a load by hand loses nothing, and a preview does nothing', async () => {
-  const client = fixtureClient(), before = await client.read('burden'), from = before.line.find(b => b.share > 50)!, good = from.pack.find(p => !p.gear && p.n > 2)!;
+  const client = fixtureClient(), before = await client.read('burden'), many = (b: BackView) => b.pack.find(p => !p.gear && p.n > 2), from = before.line.find(b => b.share > 50 && many(b))!, good = many(from)!;
   const seen = await client.preview('band.move', { good: good.id, n: 2, from: from.id, to: 'ground' });
   expect(all(seen)).toEqual(all(before));
   expect(await client.read('burden')).toEqual(before);

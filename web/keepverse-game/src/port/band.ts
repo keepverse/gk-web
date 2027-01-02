@@ -16,6 +16,8 @@ export interface BackView {
   /** One person, not a stack. */
   named: boolean;
   bodies: number;
+  /** So many more go into a fight, because something worn lends them, and they carry as well; less than nothing for those it sends home. */
+  lent: number;
   /** Percent full: of its load or its slots, whichever is more. */
   share: number;
   level: LevelView;
@@ -35,7 +37,6 @@ export interface WareView {
   n: number;
   weight: number;
   perSlot: number;
-  worth: number;
   tags: readonly string[];
   /** Everyone in the line, whoever holds most of it first. `each`: how many one of its bodies holds when full. */
   best: readonly { back: string; name: string; each: number }[];
@@ -48,20 +49,18 @@ export interface ThingView { id: string; name: string; n: number; item?: ItemVie
 /** What lies on the ground until the next fight begins: of the spoils of the last one, or what was the band's own before.
  *  `byHand`: the player put it there, so it stays; anything else is picked up as soon as there is room. */
 export interface LyingView extends ThingView { from: 'spoils' | 'yours'; byHand: boolean; gear: boolean }
-/** What the last fight did to what is carried: taken from the backs of the beaten and from their bodies, lost on the field, gone with those who left. */
-export interface BroughtView { won: boolean; taken: readonly ThingView[]; parts: readonly ThingView[]; lost: readonly ThingView[]; gone: readonly ThingView[] }
+/** What the last fight did to what is carried: taken from the backs of the beaten and from their bodies, carried off by an enemy (also in a fight that was won), left behind on a lost field, gone with those who left. */
+export interface BroughtView { won: boolean; taken: readonly ThingView[]; parts: readonly ThingView[]; stolen: readonly ThingView[]; lost: readonly ThingView[]; gone: readonly ThingView[] }
 
 export interface GoodName { id: ContentId; name: string }
-/** Who comes to barter. They give `craved` percent of its worth for what they crave, and `had` percent for what they have enough of. */
+/** Who comes to barter. What a thing is worth is nowhere told: only what they crave, what they have enough of, and how things stand to each other. */
 export interface PeddlerView {
   name: string;
   /** Fights that must end before they come; 0 while they are here. */
   fights: number;
   craves: readonly GoodName[];
-  craved: number;
   enough: readonly GoodName[];
-  had: number;
-  /** After so many units of one good they give a tenth less for the next. */
+  /** After so many units of one good they give less for the next. */
   step: number;
 }
 
@@ -75,41 +74,81 @@ export interface BurdenView {
   levels: readonly LevelView[];
   /** The last fight, until the next one begins. */
   last: BroughtView | null;
+  /** Who is here, or comes next. */
   peddler: PeddlerView;
+  /** Who comes after the one who is here; null while nobody is. */
+  after: PeddlerView | null;
 }
 
-/** A good of the player's and what the peddler gives for the next unit of it. */
-export interface YoursView { id: ContentId; name: string; have: number; /** Percent of its worth they give at first. */ want: number; why: 'craved' | 'enough' | 'plain'; next: number; /** Units they took already. */ given: number; /** Units left before they give less. */ until: number }
+/** How a peddler takes a good: `tiring` when they have had some already, or so many that they give less for the last. Empty for a good like any other. */
+export type Why = 'craved' | 'enough' | 'tiring';
+/** One thing in a price told in kind. `all`: it is all there is of it. */
+export interface PayView { id: string; name: string; n: number; all: boolean }
+/** What they would take for something: a few ways, each in full, that can be paid out of what is carried; none when nothing can. */
+export type Ways = readonly (readonly PayView[])[];
+/** A good of the player's. `share` is how much they give for the next unit, in percent of the best thing that is carried. */
+export interface YoursView { id: ContentId; name: string; have: number; why: readonly Why[]; share: number; /** Units they took already. */ given: number; /** Units left before they give less. */ until: number }
 export interface MarketView {
   peddler: PeddlerView;
+  after: PeddlerView | null;
   /** They are in camp now. What is carried has its price before that too. */
   here: boolean;
-  gear: readonly { item: ItemView; asks: number; /** What wearing it would change. */ changes: readonly ChangeView[] }[];
-  /** Bodies who would march along; `asks` is for one of them. */
-  people: readonly { kind: ContentId; name: string; text: string; bodies: number; asks: number }[];
+  gear: readonly { item: ItemView; ways: Ways; /** What wearing it would change. */ changes: readonly ChangeView[] }[];
+  /** Bodies who would march along; `ways` is for one of them. */
+  people: readonly { kind: ContentId; name: string; text: string; bodies: number; ways: Ways }[];
   yours: readonly YoursView[];
-  spare: readonly { item: ItemView; worth: number }[];
+  /** `share` as of a good. */
+  spare: readonly { item: ItemView; share: number }[];
 }
 
 /** What lies on both pans. Items by their id, goods by id and number, bodies by species and number. */
 export interface Barter { give: { goods: Readonly<Record<ContentId, number>>; items: readonly string[] }; take: { items: readonly string[]; bodies: Readonly<Record<ContentId, number>> } }
-/** One line on the scale and why it is worth that: `tiring` when some of it is worth less than the first. */
-export interface LineView extends ThingView { worth: number; why: readonly ('craved' | 'enough' | 'tiring')[] }
+/** One line on the scale, or on the backs of the people of a contract. */
+export interface LineView extends ThingView { why: readonly Why[] }
 export interface ScaleView {
   give: readonly LineView[];
   take: readonly LineView[];
-  gives: number;
-  asks: number;
   /** They would agree. */
   level: boolean;
+  /** `over`: they would agree, and some of it could stay. */
+  stand: 'far' | 'nearly' | 'level' | 'over';
+  /** How far it tips and to which side, in percent of the heavier one: below 0 to theirs, above to yours. */
+  tips: number;
   /** The least to add, or the most to take back while the scale still holds. Null when nothing has to change, or nothing would help. */
   even: { add: readonly ThingView[]; back: readonly ThingView[] } | null;
   /** What would lie on the ground afterwards. */
   ground: readonly LyingView[];
 }
 
+/** All backs taken together, as if they were one. */
+export interface WholeView { share: number; level: LevelView }
+/** What the people of one contract carry, and what it would make of the band. */
+export interface HaulView {
+  /** The id of the contract on the board. */
+  contract: ContentId;
+  /** Each with how the peddler would take it on top of what is carried already. */
+  goods: readonly LineView[];
+  /** What they would give for all of it, in percent of the best of the contracts. */
+  share: number;
+  /** Everyone with all of it packed. */
+  line: readonly BackView[];
+  band: WholeView;
+  /** What would stay behind, of this or of the band's own. */
+  left: readonly ThingView[];
+}
+/** What there is to win on the board. */
+export interface HaulsView {
+  /** Who is there next once a contract is taken. */
+  peddler: PeddlerView;
+  /** As it is now. */
+  band: WholeView;
+  /** In their order; here `takes` is what a level does to anyone. */
+  levels: readonly LevelView[];
+  contracts: readonly HaulView[];
+}
+
 declare module './index.ts' {
-  interface Views { burden: BurdenView; market: MarketView }
+  interface Views { burden: BurdenView; market: MarketView; hauls: HaulsView }
   interface Commands {
     /** By hand: `from` and `to` are a back, or `ground`. A preview shows the whole page as it would be. */
     'band.move': { give: { good: ContentId; n: number; from: string; to: string } | { item: string; from: string; to: string }; preview: BurdenView; result: BurdenView };

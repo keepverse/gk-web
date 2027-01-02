@@ -1,7 +1,7 @@
 import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, tack, twistArtOf } from '#art';
-import { borneBy, gathered, things } from '#band';
+import { haulOf } from '#band';
 import { changeLine, elementOf, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
-import type { ContractView, Fact, HeroView } from '#port';
+import type { ContractView, Fact, HaulsView, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
 const words = { Safe: 'contracts.safe', Even: 'contracts.even', Bold: 'contracts.bold' } as const;
@@ -27,26 +27,22 @@ function captain(foe: Foe, hero: HeroView): HTMLElement {
 /** The reward: what it is, what the captain does to you with it, what it would change on this hero now, what of it would sleep, and what it would replace. */
 function prize({ promised: item, changes }: ContractView, by: Foe | undefined, hero: HeroView, say: Say): HTMLElement {
   const worn = hero.worn[item.slot], nameOf = (id: string) => hero.attributes.find(a => a.id === id)?.name ?? id;
-  const counted = groupChanges(changes, hero.skills, null).filter(g => !g.words).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).sort((a, b) => loudness(b) - loudness(a)).slice(0, 3);
+  // Everything it changes, what it costs as well: the loudest first, and a rule that would be lost is struck out.
+  const groups = groupChanges(changes, hero.skills, null), lost = groups.filter(g => g.words).flatMap(g => g.lines).filter(l => l.after.length < l.before.length), counted = groups.filter(g => !g.words).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).sort((a, b) => loudness(b) - loudness(a));
   // What it does in the captain's hands is told once; without a captain the item tells its own rule.
   const against = told(by, 'carries').map(f => halves(f.value)[1] || f.value);
   return h('section', { class: `prize ${item.rarity}` },
     h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),
     h('div', { class: 'prize-on' }, h('small', { class: 'by' }, by ? say('contracts.worn', { name: by.name }) : say('contracts.promise'), h('b', null, say(rarities[item.rarity]))), h('div', { class: 'prize-name' }, h('h3', null, item.name), h('small', { class: 'instead' }, worn ? say('contracts.instead', { item: worn.name }) : say('contracts.bare'))), against.length ? h('p', { class: 'against' }, against.join(' ')) : null,
-      h('ul', null, ...(against.length ? [] : item.gifts).filter(g => ['tag', 'trigger', 'action'].includes(g.op) && g.needs.every(n => n.met)).slice(0, item.fabled ? 2 : 1).map(g => h('li', { class: 'rule' }, g.text)), ...counted.map(l => h('li', null, changeLine(l))),
+      h('ul', null, ...(against.length ? [] : item.gifts).filter(g => ['tag', 'trigger', 'action'].includes(g.op) && g.needs.every(n => n.met)).map(g => h('li', { class: 'rule' }, g.text)), ...lost.map(l => h('li', { class: 'rule gone' }, l.before)), ...counted.map(l => h('li', { class: 'count' }, changeLine(l))),
         ...item.gifts.filter(g => g.needs.some(n => !n.met)).map(g => { const need = g.needs.find(n => !n.met)!; return h('li', { class: 'asleep' }, g.text, h('em', null, say('common.need', { what: `${nameOf(need.score)} ${need.minimum}` }))); }))));
-}
-
-/** What all of them have on their backs, which is the winner's. The rules tell it of each of them, under the id of the good. */
-function haul(c: ContractView, say: Say): HTMLElement | null {
-  const all = gathered(c.foes.flatMap(f => borneBy(f.facts).goods));
-  return all.length ? h('p', { class: 'haul' }, h('span', { class: 'sr' }, `${say('contracts.carry')}: `), things(all)) : null;
 }
 
 export interface Notice { root: HTMLElement; take: HTMLButtonElement; id: string }
 
-export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say, take: () => void): Notice {
-  const elite = c.foes.find(f => f.elite), pin = { Safe: tack, Even: nail, Bold: dagger }[c.offer]();
+/** `hauls` tells what there is to win with each contract; without it that corner of the picture is empty. */
+export function makeNotice(c: ContractView, i: number, hero: HeroView, hauls: HaulsView | null, say: Say, take: () => void): Notice {
+  const haul = hauls?.contracts.find(x => x.contract === c.id), elite = c.foes.find(f => f.elite), pin = { Safe: tack, Even: nail, Bold: dagger }[c.offer]();
   const button = sheet({ tag: 'button', seed: i + 2, corner: 9, className: 'act take' }, h('span', null, say('contracts.take')), h('kbd', null, `${i + 1}`)) as HTMLButtonElement;
   button.addEventListener('click', take);
   button.setAttribute('aria-describedby', `notice${i}`);
@@ -54,7 +50,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say,
     h('i', { class: 'under', style: `clip-path:${rim(i + 130, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(i + 40, 'torn')}` }),
     h('div', { class: 'on' },
       h('header', null, h('div', { class: 'offer' }, h('b', null, say(words[c.offer])), h('span', null, say('common.level', { n: c.level }))), h('h2', { id: `name${i}` }, c.title)),
-      h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null, haul(c, say)),
+      h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null, haul ? haulOf(haul, hauls!, say) : null),
       h('div', { class: 'tell', id: `notice${i}` },
         h('ul', { class: 'foes' }, ...[...c.foes].sort((a, b) => Number(b.elite) - Number(a.elite)).map(f => h('li', { class: f.elite ? 'elite' : null }, f.bodies > 1 ? h('b', null, `${f.bodies}`) : null, f.name, f.late ? h('small', null, say('contracts.late', { n: f.late })) : null))),
         elite ? captain(elite, hero) : null,

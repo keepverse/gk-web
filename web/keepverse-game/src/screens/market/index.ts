@@ -1,7 +1,7 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
-import { bandCss, carrying, comes, looksOf, sent, told, wants } from '#band';
+import { bandCss, carrying, comes, following, inKind, looksOf, sent, share, told, wants } from '#band';
 import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
-import type { Barter, BurdenView, Commands, MarketView, Place, ThingView } from '#port';
+import type { Barter, BurdenView, Commands, MarketView, Place, ThingView, Ways } from '#port';
 import css from './market.css?inline';
 import { Scale } from './scale.ts';
 
@@ -9,8 +9,6 @@ type Seen = Commands['market.barter']['preview'];
 const url = (picture: string) => `data:image/svg+xml,${encodeURIComponent(picture)}`;
 const pic = (name: string, src: string, style = '') => h('img', { class: name, src, alt: '', draggable: 'false', style });
 const nothing = (): { goods: Record<string, number>; items: string[]; bought: string[]; bodies: Record<string, number> } => ({ goods: {}, items: [], bought: [], bodies: {} });
-/** Worths have a tenth at most. */
-const worth = (n: number) => String(Math.round(n * 10) / 10);
 
 /** Somebody with a cart, and a real scale between their things and yours. They say what they would take; nothing is reckoned here. */
 export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
@@ -32,7 +30,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     if (typeof answer === 'string') { deal = structuredClone(kept); refuse(answer); draw(); return; }
     seen = answer; kept = structuredClone(deal);
     const s = answer?.scale;
-    if (scale.lay(s?.give ?? [], s?.take ?? [], s?.gives ?? 0, s?.asks ?? 0)) sound.play('pan'); else sound.play('rustle');
+    if (scale.lay(s?.give ?? [], s?.take ?? [], s?.tips ?? 0, !!s?.level && s.take.length > 0)) sound.play('pan'); else sound.play('rustle');
     draw();
   };
   const change = (how: () => void) => { if (busy || !view.here) return; how(); void weigh(); };
@@ -59,45 +57,46 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     if (why) refuse(why);
     if (!why || JSON.stringify(now) !== JSON.stringify(view)) {
       view = now; deal = nothing(); kept = nothing(); seen = null; lies = (await client.read('burden').catch(() => null))?.ground ?? [];
-      scale.lay([], [], 0, 0); if (!why) sound.play('won');
+      scale.lay([], [], 0, false); if (!why) sound.play('won');
     }
     busy = false; room.classList.remove('agreed'); draw();
   };
 
-  // ---- yours: what it is worth to this one, best first, and how much of it lies on the scale
-  const order = new Map([...first.yours].sort((a, b) => b.next - a.next).map((y, i) => [y.id, i]));
+  // ---- yours: how this one takes it, the best first, and how much of it lies on the scale. No amount is told, for nobody knows one.
+  const order = new Map([...first.yours].sort((a, b) => b.share - a.share).map((y, i) => [y.id, i]));
   const some = (n: number, less: () => void, more: (() => void) | null, what: string) => h('span', { class: 'some' }, h('button', { type: 'button', 'aria-label': say('market.less', { name: what }), onclick: (e: Event) => { e.stopPropagation(); less(); } }, '\u2212'), h('b', null, n), h('button', { type: 'button', disabled: !more, 'aria-label': say('market.more', { name: what }), onclick: (e: Event) => { e.stopPropagation(); more?.(); } }, '+'));
   const yours = h('section', { class: 'side yours', 'aria-labelledby': 'yours' }), theirs = h('section', { class: 'side theirs', 'aria-labelledby': 'theirs' });
   const papers = (seed: number) => [h('i', { class: 'under', style: `clip-path:${rim(seed, 'torn')}` }), h('i', { style: `clip-path:${rim(seed + 1)}` })];
   const drawYours = () => {
     const now = new Map((seen?.market ?? view).yours.map(y => [y.id, y]));
     const goods = [...view.yours].sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99)).map(y => {
-      const on = deal.goods[y.id] ?? 0, left = y.have - on, at = now.get(y.id) ?? y, line = seen?.scale.give.find(l => l.id === y.id), hand = Math.min(at.until, left), why = y.why === 'craved' ? 'market.craved' : y.why === 'enough' ? 'market.had' : null;
+      const on = deal.goods[y.id] ?? 0, left = y.have - on, at = now.get(y.id) ?? y, line = seen?.scale.give.find(l => l.id === y.id), hand = Math.min(at.until, left), whys = at.why.map(w => ({ craved: 'market.craved', enough: 'market.had', tiring: 'market.tiring' } as const)[w]), kind = y.why.find(w => w !== 'tiring') ?? 'plain';
       // A press puts down as many as have the same worth, so that the next press shows a new one.
       const add = () => change(() => put(deal.goods, y.id, on + hand, y.have));
-      return h('li', { class: `mine ${y.why}${on ? ' on' : ''}${left ? '' : ' none'}` }, h('button', { type: 'button', class: 'give', 'data-give': y.id, disabled: !view.here, 'aria-label': `${y.have} ${y.name}, ${why ? `${say(why)}, ` : ''}${worth(at.next)} ${say(hand === 1 ? 'market.forOne' : 'market.for', { n: hand })}`, onclick: add },
-        h('span', { class: 'pile' }, h('img', { src: looks(y.id), alt: '', draggable: 'false' }), h('b', null, left)), h('span', { class: 'of' }, h('b', null, y.name), why ? h('em', null, say(why)) : null),
-        h('span', { class: 'next' }, left ? [h('b', null, worth(at.next)), h('small', null, say(hand === 1 ? 'market.forOne' : 'market.for', { n: hand }))] : h('small', null, '\u2013'))),
-        on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.goods, y.id, on - 1, y.have)), left ? () => change(() => put(deal.goods, y.id, on + 1, y.have)) : null, y.name), h('b', null, `= ${line ? worth(line.worth) : ''}`), line?.why.includes('tiring') ? h('em', null, say('market.tiring')) : null) : null);
+      return h('li', { class: `mine ${kind}${on ? ' on' : ''}${left ? '' : ' none'}` }, h('button', { type: 'button', class: 'give', 'data-give': y.id, disabled: !view.here, 'aria-label': [`${y.have} ${y.name}`, ...whys.map(w => say(w)), say('market.share', { n: at.share })].join(', '), onclick: add },
+        h('span', { class: 'pile' }, h('img', { src: looks(y.id), alt: '', draggable: 'false' }), h('b', null, left)), h('span', { class: 'of' }, h('b', null, y.name), ...whys.map(w => h('em', { class: w === 'market.tiring' ? 'tires' : null }, say(w))), view.after?.craves.some(g => g.id === y.id) ? h('em', { class: 'later' }, say('market.later', { name: view.after.name.split(' ')[0]! })) : null),
+        h('span', { class: 'next' }, left ? share(at.share, say('market.share', { n: at.share })) : null)),
+        on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.goods, y.id, on - 1, y.have)), left ? () => change(() => put(deal.goods, y.id, on + 1, y.have)) : null, y.name), line?.why.includes('tiring') ? h('em', null, say('market.tiring')) : null) : null);
     });
-    const gear = view.spare.map(({ item, worth: n }) => { const on = deal.items.includes(item.id); return h('li', { class: `mine gear${on ? ' on none' : ''}` }, h('button', { type: 'button', class: 'give', 'data-give': item.id, disabled: !view.here, 'aria-pressed': String(on), onclick: () => change(() => toggle(deal.items, item.id)) }, h('span', { class: 'pile' }, h('img', { src: looks(item.id), alt: '', draggable: 'false' })), h('span', { class: 'of' }, h('b', null, item.name)), h('span', { class: 'next' }, h('b', null, worth(n))))); });
+    const gear = view.spare.map(({ item, share: n }) => { const on = deal.items.includes(item.id); return h('li', { class: `mine gear${on ? ' on none' : ''}` }, h('button', { type: 'button', class: 'give', 'data-give': item.id, disabled: !view.here, 'aria-pressed': String(on), onclick: () => change(() => toggle(deal.items, item.id)) }, h('span', { class: 'pile' }, h('img', { src: looks(item.id), alt: '', draggable: 'false' })), h('span', { class: 'of' }, h('b', null, item.name)), h('span', { class: 'next' }, share(n, say('market.share', { n }))))); });
     const old = yours.querySelector('ul')?.scrollTop ?? 0, held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-give');
     yours.replaceChildren(...papers(271), h('div', null, h('h2', { id: 'yours' }, say(view.here ? 'market.yours' : 'market.yoursNot')), goods.length || gear.length ? h('ul', null, ...goods, ...gear) : h('p', { class: 'hint' }, say('burden.nothing'))));
     yours.querySelector('ul')?.scrollTo(0, old);
     if (held) yours.querySelector<HTMLElement>(`[data-give="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
 
-  // ---- theirs: gear with what wearing it changes, and people
+  // ---- theirs: gear with what wearing it changes, and people, each with what they would take for it
+  const price = (ways: Ways, one: boolean) => h('span', { class: `ways${ways.length ? '' : ' none'}` }, ways.length ? [h('small', null, say(one ? 'market.takeOne' : 'market.take')), ...ways.map((w, i) => h('b', null, i ? say('market.or', { what: inKind(w, say) }) : inKind(w, say)))] : h('small', null, say('market.cannot')));
   const drawTheirs = () => {
     const slots = { Weapon: 'hero.Weapon', Armour: 'hero.Armour', Charm: 'hero.Charm' } as const;
-    const gear = view.gear.map(({ item, asks, changes }) => {
+    const gear = view.gear.map(({ item, ways, changes }) => {
       const on = deal.bought.includes(item.id), worn = hero.worn[item.slot], lines = groupChanges(changes, hero.skills, null).filter(g => !g.words).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, 3), rules = item.gifts.filter(g => ['tag', 'trigger', 'action'].includes(g.op)).slice(0, 2);
       return h('li', { class: `ware ${item.rarity}${on ? ' on' : ''}` }, h('button', { type: 'button', class: 'take', 'data-take': item.id, 'aria-pressed': String(on), onclick: () => change(() => toggle(deal.bought, item.id)) },
-        h('span', { class: 'medal' }, h('img', { src: itemImage(item), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('small', null, `${say(`item.${item.rarity}`)} ${say(slots[item.slot])}`, worn ? h('i', null, say('contracts.instead', { item: worn.name })) : null), h('b', null, item.name), ...rules.map(g => h('span', { class: 'rule' }, g.text)), lines.length ? h('span', { class: 'chgs' }, ...lines.map(changeLine)) : rules.length ? null : h('span', null, say('market.changes'))), h('span', { class: 'asks' }, worth(asks))));
+        h('span', { class: 'medal' }, h('img', { src: itemImage(item), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('small', null, `${say(`item.${item.rarity}`)} ${say(slots[item.slot])}`, worn ? h('i', null, say('contracts.instead', { item: worn.name })) : null), h('b', null, item.name), ...rules.map(g => h('span', { class: 'rule' }, g.text)), lines.length ? h('span', { class: 'chgs' }, ...lines.map(changeLine)) : rules.length ? null : h('span', null, say('market.changes')), price(ways, false))));
     });
-    const people = view.people.map(p => { const on = deal.bodies[p.kind] ?? 0, left = p.bodies - on, add = () => change(() => put(deal.bodies, p.kind, on + 1, p.bodies)); return h('li', { class: `ware folk${on ? ' on' : ''}${left ? '' : ' none'}`, style: `--of:${homeOf(p.kind).pale}` }, h('button', { type: 'button', class: 'take', 'data-take': p.kind, onclick: add }, h('span', { class: 'medal' }, h('img', { src: portraitOf(p.kind, 'warband'), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('b', null, `${left} ${p.name}`), h('span', null, p.text)), h('span', { class: 'asks' }, worth(p.asks), h('small', null, say('market.each')))), on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.bodies, p.kind, on - 1, p.bodies)), left ? add : null, p.name), h('b', null, `= ${worth(seen?.scale.take.find(l => l.id === p.kind)?.worth ?? 0)}`)) : null); });
+    const people = view.people.map(p => { const on = deal.bodies[p.kind] ?? 0, left = p.bodies - on, add = () => change(() => put(deal.bodies, p.kind, on + 1, p.bodies)); return h('li', { class: `ware folk${on ? ' on' : ''}${left ? '' : ' none'}`, style: `--of:${homeOf(p.kind).pale}` }, h('button', { type: 'button', class: 'take', 'data-take': p.kind, onclick: add }, h('span', { class: 'medal' }, h('img', { src: portraitOf(p.kind, 'warband'), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('b', null, `${left} ${p.name}`), h('span', null, p.text), price(p.ways, p.bodies > 1))), on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.bodies, p.kind, on - 1, p.bodies)), left ? add : null, p.name)) : null); });
     const old = theirs.querySelector('ul')?.scrollTop ?? 0, held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-take');
-    theirs.replaceChildren(...papers(281), h('div', null, h('h2', { id: 'theirs' }, say(view.here ? 'market.theirs' : 'market.wants')), !view.here ? h('div', { class: 'unknown' }, wants(view.peddler, say), h('p', { class: 'hint' }, say('market.keep', { n: view.peddler.step })), h('p', { class: 'hint' }, say('market.unknown'))) : gear.length || people.length ? h('ul', null, ...gear, ...people) : h('p', { class: 'hint' }, say('market.bought'))));
+    theirs.replaceChildren(...papers(281), h('div', null, h('h2', { id: 'theirs' }, say(view.here ? 'market.theirs' : 'market.wants')), !view.here ? h('div', { class: 'unknown' }, wants(view.peddler, say), h('p', { class: 'hint' }, say('market.keep', { n: view.peddler.step })), h('p', { class: 'hint' }, say('market.unknown'))) : gear.length || people.length ? h('ul', null, ...gear, ...people) : h('p', { class: 'hint' }, say('market.bought')), view.after ? following(view.after, say) : null));
     theirs.querySelector('ul')?.scrollTo(0, old);
     if (held) theirs.querySelector<HTMLElement>(`[data-take="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
@@ -107,10 +106,9 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   evenly.addEventListener('click', even, { signal }); agree.addEventListener('click', () => void shake(), { signal });
   const drawMiddle = () => {
     const s = seen?.scale, e = s?.even, list = (t: readonly ThingView[]) => told(t, say), much = (g: BurdenView['ground']) => g.reduce((n, t) => n + t.n, 0), down = s && much(s.ground) > much(lies) ? s.ground : null;
-    scale.sums(s ? worth(s.gives) : '', s ? worth(s.asks) : '', !!s?.level && s.asks > 0);
-    evenly.disabled = !e; agree.disabled = !s?.level || busy; agree.classList.toggle('ready', !agree.disabled);
+    evenly.disabled = !e; agree.disabled = !s?.level || busy; agree.classList.toggle('ready', s?.stand === 'level' && !busy); evenly.classList.toggle('urged', s?.stand === 'over' && s.take.length > 0);
     const way = e ? say('market.both', { a: [e.add.length ? say('market.add', { what: list(e.add) }) : '', e.back.length ? say('market.takeBack', { what: list(e.back) }) : ''].filter(Boolean).join('. '), b: '' }).trim() : '';
-    words.replaceChildren(...(!view.here ? [] : !s ? [say('market.pick')] : [h('b', { class: s.level ? 'good' : 'bad' }, say(!s.asks ? 'market.nothingFor' : s.level ? 'market.agree' : s.even || !s.gives ? 'market.short' : 'market.cannot')), ' ', way, ...(down ? [h('em', null, ' ', say('market.lies', { what: list(down) }))] : [])]));
+    words.replaceChildren(...(!view.here ? [] : !s ? [say('market.pick')] : [h('b', { class: s.stand === 'level' ? 'good' : 'bad' }, say(!s.take.length ? 'market.nothingFor' : s.level || s.even ? ({ far: 'market.far', nearly: 'market.nearly', level: 'market.agree', over: 'market.over' } as const)[s.stand] : 'market.cannot')), ' ', way, ...(down ? [h('em', null, ' ', say('market.lies', { what: list(down) }))] : [])]));
   };
   const draw = () => { drawYours(); drawTheirs(); drawMiddle(); };
 

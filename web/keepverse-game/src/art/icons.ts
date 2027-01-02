@@ -47,6 +47,10 @@ const icons: Record<string, string> = {
   'mark.move': icon(flat('M14 2L36 2C36 18 40 26 54 32C62 36 62 46 60 50L12 50ZM10 54L60 54L60 61L10 61Z', I), cuts([20, 10, 20, 40], [30, 10, 32, 40], 3, 1.8, P)),
   'mark.falls': icon(flat('M32 2C12 2 4 16 6 30C8 40 14 42 16 46L16 56L48 56L48 46C50 42 56 40 58 30C60 16 52 2 32 2Z', I), flat('M14 26C16 18 28 20 28 30C26 38 14 36 14 26ZM50 26C48 18 36 20 36 30C38 38 50 36 50 26ZM29 42L32 36L35 42Z', P), line('M24 48L24 56M32 48L32 56M40 48L40 56', P, 3)),
   // A pack, and one that is put down.
+  // What weighs, and what takes up room: a weight with its ring, and a chest of four drawers.
+  'mark.load': icon(flat('M32 2C40 2 46 8 46 16C46 18 45.500 20 45 22L50 22L60 60L4 60L14 22L19 22C18.500 20 18 18 18 16C18 8 24 2 32 2ZM32 9C28 9 25 12 25 16C25 18.500 26 20.500 27.500 22L36.500 22C38 20.500 39 18.500 39 16C39 12 36 9 32 9Z', I), line('M22 42L42 42', P, 5)),
+  'mark.slots': icon(flat('M4 8L60 6L60 58L4 60Z', I), flat('M10 14L29 13L29 30L10 30ZM35 13L54 12L54 30L35 30ZM10 36L29 36L29 53L10 54ZM35 36L54 36L54 52L35 53Z', P), line('M16 20L23 20M41 20L48 20M16 43L23 43M41 43L48 43', I, 4)),
+  'mark.craved': icon(flat('M32 2L41 22L62 24L46 38L51 60L32 48L13 60L18 38L2 24L23 22Z', I)),
   'mark.pack': icon(flat('M16 22C14 16 18 12 24 12L40 12C46 12 50 16 48 22L52 52C52 58 48 62 42 62L22 62C16 62 12 58 12 52Z', I), flat('M12 10C10 4 14 1 20 1L44 1C50 1 54 4 52 10C50 15 14 15 12 10Z', I), line('M17 32C26 38 38 38 47 32M24 34L24 44M40 34L40 44', P, 3.4)),
   'mark.down': icon(flat('M32 30L17 14L26 14L26 0L38 0L38 14L47 14Z', I), flat('M14 36C18 34 24 34 27 36L32 41L37 36C40 34 46 34 50 36L56 54C57 60 54 62 50 62L14 62C10 62 7 60 8 54Z', I), line('M15 48C26 54 38 54 49 48', P, 3.2)),
   'mark.hold': icon(flat('M10 2L54 2L54 10L50 10C50 26 40 28 36 32C40 36 50 38 50 54L54 54L54 62L10 62L10 54L14 54C14 38 24 36 28 32C24 28 14 26 14 10L10 10Z', I), flat('M22 14L42 14C40 22 34 24 32 28C30 24 24 22 22 14ZM22 54C24 46 32 44 32 38C32 44 40 46 42 54Z', P)),
@@ -77,7 +81,7 @@ const byTag: Record<string, string> = { Fire: 'skill.cinder-sweep', Frost: 'skil
 /** Art by id; a skill without its own picture borrows one from its tags. */
 export const iconOf = (id: string, tags: readonly string[] = []): string => icons[id] ?? icons[byTag[tags.find(t => byTag[t]) ?? ''] ?? 'skill.strike']!;
 
-const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.health', armour: 'skill.stone-oath', move: 'mark.move', speed: 'mark.speed', bodies: 'mark.bodies', damage: 'skill.strike' };
+const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.health', armour: 'skill.stone-oath', move: 'mark.move', speed: 'mark.speed', load: 'mark.load', slots: 'mark.slots', bodies: 'mark.bodies', damage: 'skill.strike' };
 /** The picture of one number, by its id: `hero/health`, `hero/skill.strike/damage`. A skill's number wears the skill. */
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 

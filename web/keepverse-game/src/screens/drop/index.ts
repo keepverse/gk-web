@@ -1,8 +1,8 @@
-import { afterFight, bandCss, gathered, things } from '#band';
+import { afterFight, bandCss, gathered, losses, things } from '#band';
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
-import { farewell, peopleCss } from '#people';
+import { farewell, peopleCss, untold } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -24,20 +24,15 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     const groups = groupChanges(changes, hero.skills, troop?.name ?? null), own = item.gifts.filter(g => item.fabled !== null && g.from === item.fabled),
       // A named find says its rule in one sentence; the pieces of that rule are not told again.
       told = groups.filter(g => g.words && !own.some(o => o.source === g.title)), counted = groups.filter(g => !g.words).map(g => { const loss = g.lines.find(l => l.better === false), gain = g.lines.find(l => l.better !== false), front = [gain, loss].filter(l => l !== undefined); return { ...g, lines: [...front, ...g.lines.filter(l => !front.includes(l))] }; });
-    // Folded it shows three, each with its best and its worst: a card must not hide what is lost.
-    const first = counted.findIndex(g => g.lines.some(l => l.better === false)); if (first > 2) counted.splice(2, 0, ...counted.splice(first, 1));
-    const worse = counted.slice(3).filter(g => g.lines.some(l => l.better === false)).length;
     const wear = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.wear')), keep = sheet({ tag: 'button', seed: i + 13, corner: 7, className: 'act quiet' }, say('drop.keep'));
     wear.addEventListener('click', e => { e.stopPropagation(); void take(i, true); }); keep.addEventListener('click', e => { e.stopPropagation(); void take(i, false); });
     const now = hero.worn[item.slot];
-    const many = changes.length > 5;
-    const node = h('article', { class: `find ${item.rarity}${many ? ' many' : ''}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`item.${item.rarity}`)}` },
+    const node = h('article', { class: `find ${item.rarity}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`item.${item.rarity}`)}` },
       h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`item.${item.rarity}`)),
       h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), now ? h('small', null, say('drop.instead', { name: now.name })) : null),
         ...own.map(g => h('p', { class: 'rule' }, g.text)),
         ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
         h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop?.kind ?? null), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
-        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop?.kind ?? null)), say('drop.more', { n: counted.length - 3 }), worse ? h('em', null, say('drop.worse', { n: worse })) : null) : null,
         groups.length ? null : h('p', null, say('drop.same')),
         ...waiting(item.gifts, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => needPips(n, attributeArtOf(n.score), say('common.short', { n: n.minimum - n.have })))))),
         h('div', { class: 'choose' }, wear, keep)));
@@ -74,7 +69,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   onLeave(() => watch.disconnect());
 
   // ---- choosing
-  let chosen = -1, ready = false, done = false, quiet = !!legion, trying = 0;
+  const goods = losses(burden?.last, say);
+  let chosen = -1, ready = false, done = false, quiet = !!legion && untold(legion, altar?.last ?? [], goods), trying = 0;
   const choose = (i: number) => {
     if (!ready || done || i === chosen) return;
     chosen = i;
@@ -137,11 +133,11 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 800);
-  if (legion) {
+  if (legion && quiet) {
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
     await farewell(root, legion, altar?.last ?? [], {
-      say, signal, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
+      say, signal, goods, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });
     if (signal.aborted) return;

@@ -1,6 +1,7 @@
-import type { AltarView, BurdenView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, MarketView, NumberView, PersonView, QuestsView, TitleView } from '#port';
+import type { AltarView, BurdenView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HaulsView, HeroDraft, HeroView, LegionView, MarketView, NumberView, PersonView, QuestsView, TitleView } from '#port';
 import souls from './altar.json';
 import carried from './burden.json';
+import won from './hauls.json';
 import creatures from './compendium.json';
 import band from './legion.json';
 import cart from './market.json';
@@ -17,6 +18,7 @@ export const compendium = creatures as unknown as CompendiumView;
 export const legion = band as unknown as LegionView;
 export const burden = carried as unknown as BurdenView;
 export const market = cart as unknown as MarketView;
+export const hauls = won as unknown as HaulsView;
 export const altar = souls as unknown as AltarView;
 export const chronicle = told as unknown as ChronicleView;
 export const quests = asked as unknown as QuestsView;
