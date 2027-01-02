@@ -226,11 +226,12 @@ export class Field implements GroundLayer {
     // A plan: dots along the walk, the walker's face where it stops, an arrow on to its target.
     const plans = m.plans.map(p => ({ ...p, end: p.path.at(-1)! }));
     // A guess has lost its red, and has more paper between the dots.
-    const tone = (p: { sure: boolean }) => (p.sure ? this.#theme.enemy : this.#theme.inkSoft);
+    // One of the player's own who goes its own way has the colour of its side, until it means a friend.
+    const tone = (p: { sure: boolean; side: string; friend: boolean }) => (p.side === 'warband' && !p.friend ? this.#theme.warbandDeep : p.sure ? this.#theme.enemy : this.#theme.inkSoft);
     const dots = plans.flatMap(p => [...along(p.path, p.sure ? 5 : 3), ...(p.target && !sameHex(p.target, p.end) ? along([p.end, p.target], p.sure ? 4 : 2.5, 0.3) : [])].map(at => ({ at, ink: tone(p) }))), aims = plans.filter(p => p.target && !sameHex(p.target, p.end));
     k.plan.set(dots.map(d => d.at), dots.map(d => d.ink));
     k.planEdge.set(aims.map(p => { const a = place(p.end, 0.225), b = place(p.target!, 0.225); return line(b.clone().lerp(a, 0.62 / a.distanceTo(b)), Math.atan2(-(b.z - a.z), b.x - a.x), 1.35); }), aims.map(tone));
-    this.#seals.set([...plans.filter(p => p.path.length > 1).map(p => ({ at: place(p.end, 0.24), kind: p.kind, side: 'enemy' as const, size: p.sure ? 1.15 : 0.9 })), ...thrown.map(t => ({ at: place(t.path.at(-1)!, 0.245), kind: t.kind, side: t.side, size: 1.3 }))], side => (side === 'enemy' ? this.#theme.enemy : this.#theme.warband));
+    this.#seals.set([...plans.filter(p => p.path.length > 1).map(p => ({ at: place(p.end, 0.24), kind: p.kind, side: p.side, size: p.sure ? 1.15 : 0.9 })), ...thrown.map(t => ({ at: place(t.path.at(-1)!, 0.245), kind: t.kind, side: t.side, size: 1.3 }))], side => (side === 'enemy' ? this.#theme.enemy : this.#theme.warband));
     this.#draw(m.shape, ink);
     this.#cursor.visible = !!m.cursor; this.#seat.visible = !!m.active;
     if (m.cursor) { const p = place(m.cursor, 0.24); if (!this.#cursor.userData.seen) this.#cursor.position.copy(p); this.#cursor.userData.seen = true; this.#want.copy(p); }

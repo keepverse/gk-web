@@ -36,6 +36,8 @@ export class Director {
   /** Who was named as the cause of what comes next, and the name that was said. */
   #cause: string | null = null;
   #named: string | null = null;
+  /** The turn that is played is its owner's own. */
+  #stray = false;
 
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
@@ -49,12 +51,15 @@ export class Director {
     const places = new Map([...this.#shown.values()].map(a => [a.id, a.at]));
     this.#view = { ...step.view, order: this.#view.order, round: this.#view.round };
     const cues = score(step.events, places), { clock } = this.#c.stage;
+    // A turn one of the player's own takes for itself is watched like an enemy's.
+    const strays = (k: number) => cues.slice(k, k + 3).flat().some(e => e.type === 'Triggered' && e.source === 'astray' && e.actor === (cues[k]![0] as { actor?: string }).actor), theirs = (k: number) => cues[k]![0]?.type === 'Turn' && (this.#shown.get((cues[k]![0] as { actor: string }).actor)?.side === 'enemy' || strays(k));
     for (const [n, together] of cues.entries()) {
       const turn = together[0]?.type === 'Turn' ? this.#shown.get(together[0].actor) : undefined;
-      if (turn?.side === 'warband') clock.hurry = 1;
+      if (turn) this.#stray = strays(n);
+      if (turn?.side === 'warband' && !this.#stray) clock.hurry = 1;
       // Everything the enemies do until the player's next turn fits into a few seconds, however many they are.
-      if (turn?.side === 'enemy' && clock.hurry === 1) {
-        const end = cues.findIndex((c, k) => k > n && c[0]?.type === 'Turn' && this.#shown.get(c[0].actor)?.side === 'warband');
+      if (turn && theirs(n) && clock.hurry === 1) {
+        const end = cues.findIndex((c, k) => k > n && c[0]?.type === 'Turn' && !theirs(k));
         clock.hurry = Math.min(3.2, Math.max(1, (lengthOfAll(cues.slice(n, end < 0 ? undefined : end)) + 450) / ENEMIES));
       }
       await Promise.all(together.map((e, i) => this.#one(e, i)));
@@ -71,7 +76,7 @@ export class Director {
 
   #spot(id: string): Vector3 { const s = this.#c.spots.get(id); return s ? new Vector3(s.x, s.y, s.z) : new Vector3(); }
   #chest(id: string): Vector3 { return this.#spot(id).add(new Vector3(0, (this.#c.spots.get(id)?.tall ?? 2) * 0.5, 0.35)); }
-  #label(id: string): void { const a = this.#shown.get(id); if (!a) return; this.#c.overlay.set(id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses.filter(s => s.id !== 'status.ward') }); this.#c.figures.wear(id, a.statuses, a.ward); }
+  #label(id: string): void { const a = this.#shown.get(id); if (!a) return; this.#c.overlay.set(id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses.filter(s => s.id !== 'status.ward'), control: a.control }); this.#c.figures.wear(id, a.statuses, a.ward); }
   #at(h: Hex): string | null { const p = place(h); for (const [id, s] of this.#c.spots) if (this.#shown.has(id) && Math.hypot(s.x - p.x, s.z - p.z) < 0.6) return id; return null; }
   #why(ids: readonly string[]): string | undefined { return [...new Set(ids.map(b => this.#c.name(b)).filter(n => n && n !== this.#named))].join(', ') || undefined; }
 
@@ -117,11 +122,11 @@ export class Director {
       const a = this.#shown.get(e.actor), c = this.#c;
       if (!a) return;
       const order = this.#view.order, at = order.findIndex(t => t.actor === e.actor && t.state !== 'done');
-      const rest = [...order.slice(at + 1).filter(t => this.#shown.has(t.actor)), ...(order.length < 12 ? [...this.#shown.keys()].map(actor => ({ actor, round: 'next' as const, state: 'waiting' as const })) : [])];
-      this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active' }, ...rest] };
+      const rest = [...order.slice(at + 1).filter(t => this.#shown.has(t.actor)), ...(order.length < 12 ? [...this.#shown.keys()].map(actor => ({ actor, round: 'next' as const, state: 'waiting' as const, astray: false })) : [])];
+      this.#view = { ...this.#view, order: [{ actor: e.actor, round: 'now', state: 'active', astray: this.#stray }, ...rest] };
       c.hud.turn(this.#view.order, this.#view.round);
       c.overlay.point(e.actor, []);
-      if (a.side === 'warband') { c.audio.play('turn'); this.#swing = 0; c.stage.look(); return; }
+      if (a.side === 'warband' && !this.#stray) { c.audio.play('turn'); this.#swing = 0; c.stage.look(); return; }
       await c.stage.clock.wait(170);
     },
 
@@ -359,7 +364,9 @@ export class Director {
 
     Triggered: async e => {
       const c = this.#c;
-      c.overlay.caption(e.actor, e.name);
+      const stray = e.source === 'astray';
+      c.overlay.caption(e.actor, e.name, stray || e.source === 'leaderless' ? 'threat' : 'gold');
+      if (stray) { void c.figures.pose(e.actor, 'guard', 160); await c.stage.clock.wait(420); }
       this.#cause = e.actor; this.#named = e.name;
       await this.#once(`${e.actor} ${e.name}`, () => { c.audio.play('select'); return c.stage.clock.wait(190); });
     },

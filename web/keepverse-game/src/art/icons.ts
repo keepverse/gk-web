@@ -39,6 +39,7 @@ const icons: Record<string, string> = {
   'status.chilled': icon(bar('M32 4L32 60M8 18L56 46M56 18L8 46M24 8L32 16L40 8M24 56L32 48L40 56', 6)),
   'status.charged': icon(flat('M36 0L10 34L26 34L14 64L54 24L36 26L48 0Z', I)),
   'status.staggered': icon(flat('M32 2L38 22L58 14L44 30L62 42L40 40L36 62L28 42L6 50L20 34L2 20L24 24Z', I)),
+  'status.leaderless': icon(bar('M6 10C18 10 20 24 26 30M58 54C46 54 44 40 38 34', 7), flat('M30 12L36 24L30 28L40 40L34 52L24 36L30 32L22 20Z', I), bar('M8 54L18 44M46 20L56 10', 5)),
   'status.ward': icon(flat('M8 8C24 10 40 10 56 8C58 32 52 52 32 63C12 52 6 32 8 8Z', I), flat('M18 18C26 20 38 20 46 18C46 34 42 44 32 51C22 44 18 34 18 18Z', P)),
   'mark.move': icon(flat('M14 2L36 2C36 18 40 26 54 32C62 36 62 46 60 50L12 50ZM10 54L60 54L60 61L10 61Z', I), cuts([20, 10, 20, 40], [30, 10, 32, 40], 3, 1.8, P)),
   'mark.falls': icon(flat('M32 2C12 2 4 16 6 30C8 40 14 42 16 46L16 56L48 56L48 46C50 42 56 40 58 30C60 16 52 2 32 2Z', I), flat('M14 26C16 18 28 20 28 30C26 38 14 36 14 26ZM50 26C48 18 36 20 36 30C38 38 50 36 50 26ZM29 42L32 36L35 42Z', P), line('M24 48L24 56M32 48L32 56M40 48L40 56', P, 3)),
@@ -54,6 +55,9 @@ const icons: Record<string, string> = {
   'mark.bodies': icon(flat('M32 6C40 6 44 14 42 22C40 30 24 30 22 22C20 14 24 6 32 6ZM14 60C12 42 20 32 32 32C44 32 52 42 50 60Z', I), flat('M11 16C17 16 19 22 18 27C17 32 7 32 5 27C4 22 6 16 11 16ZM1 56C0 42 6 36 13 36C9 42 8 50 8 56ZM53 16C59 16 61 22 60 27C59 32 48 32 46 27C45 22 48 16 53 16ZM63 56C64 42 58 36 51 36C55 42 56 50 56 56Z', I)),
   'mark.speed': icon(flat('M2 40C22 38 34 26 40 4C52 10 62 26 60 44C50 42 42 46 36 54C26 58 12 54 2 40Z', I), cuts([44, 16, 20, 44], [56, 34, 34, 50], 4, 1.8, P)),
   'mark.quill': icon(flat('M60 2C30 4 14 22 12 46L4 62L10 62L18 50C40 48 58 30 60 2Z', I), line('M52 12C36 22 26 34 18 48', P, 3)),
+  // A rein nobody holds, a way that bends off on its own, and a heart with a blade in it.
+  'mark.rein': icon(bar('M4 10C22 8 14 46 30 50C44 53 42 34 52 36', 7), bar('M52 36L62 30M52 36L63 38M52 36L60 46', 4)), 'mark.astray': icon(bar('M6 58C6 34 20 22 34 26C48 30 42 48 32 44C22 40 32 20 48 14', 7), flat('M40 2L62 8L50 26Z', I)),
+  'mark.wild': icon(flat('M32 60C10 44 2 32 4 18C6 4 24 2 32 16C40 2 58 4 60 18C62 32 54 44 32 60Z', I), flat('M44 4L50 10L36 30L40 36L24 52L28 38L22 32Z', P)),
   'mark.left': icon(flat('M42 4L50 14L32 32L50 50L42 60L14 32Z', I)),
   'mark.right': icon(flat('M22 4L14 14L32 32L14 50L22 60L50 32Z', I)),
   'mark.sound': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 20C48 26 48 38 42 44M50 12C62 24 62 40 50 52', 5)),
@@ -70,5 +74,5 @@ const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.heal
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
 /** Flat ink per status, for badges and words on the field. */
-const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a' };
+const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';

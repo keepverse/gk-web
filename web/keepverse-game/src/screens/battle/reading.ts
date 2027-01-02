@@ -12,7 +12,7 @@ export function marksOf(view: BattleView, chosen: SkillChoice | null, cursor: He
   const marks: Marks = { ...noMarks, active: me.at, cursor, ink: elementOf(tags).ink, reach: chosen ? [] : c.move, targets: chosen ? chosen.targets : c.skills.find(s => s.ready && s.targets.length && s.tags.includes('Strike'))?.targets ?? [] };
   const moving = command?.do === 'move' ? command.to : null, intents = preview?.intents.length ? preview.intents : view.intents;
   // While a skill is being aimed the page belongs to the skill; otherwise it tells what the enemies plan.
-  const plans = chosen || command?.do === 'skill' ? [] : over?.side === 'enemy' ? intents.filter(i => i.actor === over.id) : over ? intents.filter(i => i.target === over.id) : intents;
+  const plans = chosen || command?.do === 'skill' ? [] : over?.side === 'enemy' ? intents.filter(i => i.actor === over.id) : over ? intents.filter(i => i.target === over.id || i.actor === over.id || i.harms.some(x => x.actor === over.id)) : intents;
   return {
     ...marks, plans: plans.flatMap(i => planOf(i, actors, me.id, moving)),
     ...(moving && preview ? { path: [me.at, ...preview.path] } : {}),
@@ -25,7 +25,7 @@ function planOf(i: IntentView, actors: readonly ActorView[], me: string, moving:
   // A quick skill that carries its owner is a part of the way; the port gives its steps apart.
   const steps = i.quick && ['go', 'leap'].includes(skillArtOf(i.quick.skill, []).form) ? i.quick.hexes : [], path = i.quick?.first ? [...steps, ...i.path] : [...i.path, ...steps];
   if (!who || (!path.length && !target)) return [];
-  return [{ actor: i.actor, kind: bodyOf(who), path: [who.at, ...path], target: target ? (target.id === me && moving ? moving : target.at) : null, sure: i.sure }];
+  return [{ actor: i.actor, kind: bodyOf(who), side: who.side, friend: who.side === 'warband' && target?.side === 'warband', path: [who.at, ...path], target: target ? (target.id === me && moving ? moving : target.at) : null, sure: i.sure }];
 }
 
 function blowOf(command: Extract<BattleCommand, { do: 'skill' }>, me: ActorView, actors: readonly ActorView[], skill: SkillChoice | null, preview: BattlePreview): Partial<Marks> {

@@ -20,7 +20,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const optional = <T>(read: Promise<T>) => read.catch(() => null);
   const [first, camp, tree] = await Promise.all([client.read('hero'), optional(client.read('camp')), optional(client.read('tree'))]);
   if (signal.aborted) return;
-  let view: HeroView = first, troop = camp?.troop ?? null, busy = true;
+  let view: HeroView = first, troop = camp?.troops[0] ?? null, busy = true;
   const isOf = (n: NumberView, s: SkillView) => n.of === s.id, isTroop = (n: NumberView) => n.of !== null && !view.skills.some(s => s.id === n.of);
   const damageOf = (s: SkillView) => view.numbers.find(n => !isTroop(n) && isOf(n, s));
   const itemOf = (a: Aim): ItemView | null => a.on === 'slot' ? view.worn[a.slot] : a.on === 'bag' ? view.bag.find(b => b.id === a.item) ?? null : null;
@@ -77,7 +77,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
         h('span', { class: 'tag-name' }, item?.name ?? say(`hero.${slot}`)), shut.length ? h('span', { class: 'tag-lock' }, svg(lock), ...needs(shut[0]!.needs, false)) : null));
     }));
     bag.replaceChildren(...[...view.bag].reverse().map((item, i) => h('button', { class: `loose ${item.rarity}`, type: 'button', style: `--i:${i}`, 'data-key': `bag:${item.id}`, 'aria-label': item.name }, thing(item), item.gifts.some(g => g.needs.some(n => !n.met)) ? svg(lock, 'loose-lock') : null)), ...(view.bag.length ? [] : [h('p', null, say('hero.bagEmpty'))]));
-    const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = view.numbers.filter(isTroop);
+    const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = troop ? view.numbers.filter(isTroop) : [];
     const sign = (n: NumberView, title: string) => h('button', { class: 'vital', type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
     vitals.replaceChildren(...own.map(n => sign(n, n.name)));
     crew.hidden = !theirs.length;
@@ -209,7 +209,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     for (const s of opened) root.querySelector(`[data-key="skill:${CSS.escape(s.id)}"]`)?.classList.add('born');
     if (opened.length) sound.play('turn');
     if (a?.on === 'attribute') root.querySelector(`[data-key="${CSS.escape(keyOf(a))}"]`)?.classList.add('pressed');
-    troop = (await optional(client.read('camp')))?.troop ?? troop;
+    troop = (await optional(client.read('camp')))?.troops[0] ?? null;
     if (!signal.aborted && troop) void world.troop(troop.bodies);
   };
 

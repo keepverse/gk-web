@@ -92,15 +92,19 @@ export interface ActorView {
   weapon: ContentId | null;
   /** All it wears; null for one without gear. */
   worn: Readonly<Record<ItemSlot, WornBrief | null>> | null;
+  /** Percent of the player's will it carries out; 100 when it obeys. */
+  control: number;
+  /** How near the next turn of its own is, out of 100. */
+  tug: number;
 }
 
 export interface TileView { at: Hex; ground: ContentId }
 
-export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting' }
+export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' | 'active' | 'waiting'; /** It will do as it likes in that turn. */ astray: boolean }
 
-/** What an enemy will do if nobody interferes. `path` holds the hexes it enters, without the one it stands on. */
-/** A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null }
+/** What an enemy, or one of the player's own who will do as it likes, does if nobody interferes. `path` holds the hexes it enters, without the one it stands on.
+ *  A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt, of either side, and by how much. */ harms: readonly { actor: string; amount: number }[] }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
 export interface QuickIntent { skill: ContentId; target: string | null; hexes: readonly Hex[]; first: boolean }
 
@@ -248,7 +252,8 @@ export interface HeroDraft { name: string; species: ContentId; /** The species w
 
 export interface CampView {
   hero: HeroBrief;
-  troop: { kind: ContentId; name: string; bodies: number };
+  /** Those who march with the hero, in their order. It may be empty. */
+  troops: readonly { kind: ContentId; name: string; bodies: number }[];
   /** What the camp wants to say today, one line each. */
   notes: readonly string[];
   /** How the last contract ended, until the next one is taken. */
@@ -340,3 +345,4 @@ export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './compendium.ts';
+export type * from './legion.ts';

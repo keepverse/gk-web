@@ -22,7 +22,11 @@ const points = () => picture(260, 150, ...([[46, 34, -34], [102, 14, -12], [158,
 const arrow = () => picture(90, 200, line('M58 20L40 190', '#1b1830', 15) + line('M58 20L40 190', '#8a5a32', 7), shape('M58 4L84 24L76 66L54 50L36 62L36 20Z', '#fbf1da', 6), flat('M58 8L60 48L76 62L82 26Z', '#d98a6a'));
 const buckler = () => picture(150, 150, shape('M75 8A67 67 0 1 1 74.9 8Z', '#2f6f9a', 8), line('M75 26A49 49 0 1 1 74.9 26', '#f6e3b4', 7), shape('M75 54A21 21 0 1 1 74.9 54Z', '#e6ab2f', 6));
 
+/** A banner that nobody holds upright any more. */
+const lowered = () => picture(170, 190, line('M30 182L96 22', '#1b1830', 15) + line('M30 182L96 22', '#8a5a32', 7), shape('M92 30C116 40 132 66 128 104C126 128 136 146 128 168C112 158 104 166 92 156C98 132 82 116 84 92C84 66 80 52 92 30Z', '#6a4f86', 6), flat('M108 44C124 62 130 80 128 104C126 128 136 146 128 168C118 162 112 162 106 161C114 130 104 88 108 44Z', '#3f2c58'), shape('M88 22L98 6L108 24L98 34Z', '#e6ab2f', 5));
+
 const statuses: Record<string, StatusArt> = {
+  'status.leaderless': { card: { draw: lowered, place: 'front', size: 0.42, glow: 0.1, most: 1 }, dye: ['#5d5676', 0.34] },
   'status.set-spears': { card: { draw: points, place: 'front', size: 0.62, glow: 0.1, most: 1 } },
   'status.pinned': { card: { draw: arrow, place: 'feet', size: 0.5, glow: 0.1, most: 1 } },
   'status.covered': { card: { draw: buckler, place: 'front', size: 0.42, glow: 0.2, most: 1 } },

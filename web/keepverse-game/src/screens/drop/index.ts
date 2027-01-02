@@ -1,6 +1,7 @@
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
+import { farewell, peopleCss } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -9,11 +10,11 @@ const lock = '<svg viewBox="0 0 32 36"><path d="M7 15C4 -3 28 -3 25 15L30 16L29 
 const order = { plain: 0, wrought: 1, fabled: 2 } as const;
 
 /** The reward: the fight pays, the parcels open from the plainest to the rarest, and the player takes one. */
-export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('camp').then(c => c.troop, () => null)]);
+  const [view, hero, legion, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('legion').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
   if (signal.aborted) return;
   const items = view.items.map(i => i.item);
 
@@ -69,7 +70,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   onLeave(() => watch.disconnect());
 
   // ---- choosing
-  let chosen = -1, ready = false, done = false, trying = 0;
+  let chosen = -1, ready = false, done = false, quiet = !!legion, trying = 0;
   const choose = (i: number) => {
     if (!ready || done || i === chosen) return;
     chosen = i;
@@ -107,10 +108,11 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   };
 
   // Anything pressed while the page performs makes it hurry.
-  const hurry = () => { if (!ready) stage.clock.rate = 7; };
+  const hurry = () => { if (!ready && !quiet) stage.clock.rate = 7; };
   root.addEventListener('pointerdown', hurry, { signal });
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (quiet) return;
     if (!ready) { hurry(); return; }
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, typed = Number(e.key);
     if (step || (typed && cards[typed - 1])) { const to = typed ? typed - 1 : (chosen + step + cards.length) % cards.length; cards[to]!.focus(); }
@@ -131,6 +133,17 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 800);
+  if (legion) {
+    // First those it cost, and those who would come. The rest waits.
+    stage.dim = 0.5;
+    await farewell(root, legion, {
+      say, signal, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
+      take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
+    });
+    if (signal.aborted) return;
+    quiet = false;
+    void clock.tween(500, k => { stage.dim = 0.5 * (1 - k); });
+  }
   sound.play('unfold');
   world.open();
   await clock.wait(620);
