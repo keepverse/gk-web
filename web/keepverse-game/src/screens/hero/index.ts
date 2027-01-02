@@ -97,6 +97,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2)))] : []));
     points.replaceChildren(h('span', null, view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : ''), ...(spent() ? [reset] : []));
     points.classList.toggle('still', !view.hero.points);
+    seals.classList.toggle('dozen', view.attributes.length > 6);
     seals.replaceChildren(...view.attributes.map(a => {
       // What one more step, or a few, would open: the reason to branch out.
       const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.id && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
