@@ -112,7 +112,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
       tooltip.preview(blow ? p : null);
       figures.warm(aimed);
       overlay.point(c?.actor ?? (own ? view.choices?.actor ?? null : null), blow ? aimed : []);
-      overlay.intents(c && !blow ? p?.intents.length ? p.intents : view.intents : []);
+      overlay.intents(c ? (p ?? view).intents : [], skill ? null : over?.id ?? null);
       const advice = c ? guide.advise(view, blow ? p : null) : null;
       overlay.hint(advice ? say(advice.text) : null, advice?.beside ?? null);
     };

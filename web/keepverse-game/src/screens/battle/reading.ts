@@ -10,9 +10,9 @@ export function marksOf(view: BattleView, chosen: SkillChoice | null, cursor: He
   if (!c || !me) return noMarks;
   const used = command?.do === 'skill' ? c.skills.find(s => s.id === command.skill) ?? null : chosen, tags = used?.tags ?? c.skills[0]?.tags ?? [], over = cursor ? actors.find(a => sameHex(a.at, cursor)) : undefined;
   const marks: Marks = { ...noMarks, active: me.at, cursor, ink: elementOf(tags).ink, reach: chosen ? [] : c.move, targets: chosen ? chosen.targets : c.skills.find(s => s.ready && s.targets.length && s.tags.includes('Strike'))?.targets ?? [] };
-  const moving = command?.do === 'move' ? command.to : null, intents = preview?.intents.length ? preview.intents : view.intents;
-  // While a skill is being aimed the page belongs to the skill; otherwise it tells what the enemies plan.
-  const plans = chosen || command?.do === 'skill' ? [] : over?.side === 'enemy' ? intents.filter(i => i.actor === over.id) : over ? intents.filter(i => i.target === over.id || i.actor === over.id || i.harms.some(x => x.actor === over.id)) : intents;
+  const moving = command?.do === 'move' ? command.to : null, { intents } = preview ?? view;
+  // Lines are drawn for the one pointed at, and for nobody else: those of all together cannot be told apart. While a skill is in hand the page belongs to it.
+  const plans = chosen ? [] : over?.side === 'enemy' ? intents.filter(i => i.actor === over.id) : over ? intents.filter(i => i.target === over.id || i.actor === over.id || i.harms.some(x => x.actor === over.id)) : [];
   return {
     ...marks, plans: plans.flatMap(i => planOf(i, actors, me.id, moving)),
     ...(moving && preview ? { path: [me.at, ...preview.path] } : {}),
