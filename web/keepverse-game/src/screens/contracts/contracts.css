@@ -70,6 +70,7 @@
 .prize .rule { font-weight: 800; } .foes small { margin-left: .4em; color: var(--enemy); }
 .prize .asleep { color: #6c5f66; } .asleep::before { background: none !important; box-shadow: inset 0 0 0 1.5px #8a7b74; } .asleep em { color: var(--enemy); font-style: normal; font-weight: 800; margin-left: .4em; white-space: nowrap; } .prize .instead { font-weight: 500; display: block; }
 
+.foot:has(.wait).foot { grid-template-columns: auto auto 1fr; } .wait b { display: flex; align-items: center; gap: .1em; } .wait b svg { width: .8em; height: .8em; filter: drop-shadow(0 0 1px #0c4a48) drop-shadow(0 0 1px #0c4a48); }
 .foot { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--rem) * .8); } .xp { display: grid; justify-items: center; line-height: .95; } .xp b { font: 700 calc(var(--rem) * 1.9)/.9 var(--type-display); color: var(--offer-deep); } .xp small { font-size: calc(var(--rem) * .82); font-weight: 700; color: var(--ink-soft); } .Bold .xp b { font-size: calc(var(--rem) * 2.4); }
 .take { width: 100%; } .take > .sheet-on { display: flex; justify-content: center; align-items: center; gap: .6em; padding-inline: .6em; } .take kbd { font: 800 calc(var(--rem) * .8)/1 var(--type-text); opacity: .65; border: 1.5px solid currentColor; border-radius: 3px; padding: .12em .38em; }
 .Bold .take .sheet-face { background: var(--grain), linear-gradient(170deg, #dd5670, var(--enemy) 55%, var(--enemy-deep)); } .Bold .take .sheet-under { background: var(--grain), var(--enemy-deep); } .Bold .take { color: #fff; }

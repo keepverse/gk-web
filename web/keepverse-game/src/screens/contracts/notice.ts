@@ -1,5 +1,5 @@
-import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, tack, twistArtOf } from '#art';
-import { changeLine, elementOf, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
+import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, soul, tack, twistArtOf } from '#art';
+import { changeLine, elementOf, groupChanges, grouped, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
 import type { ContractView, Fact, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
@@ -38,7 +38,7 @@ function prize({ promised: item, changes }: ContractView, by: Foe | undefined, h
 
 export interface Notice { root: HTMLElement; take: HTMLButtonElement; id: string }
 
-export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say, take: () => void): Notice {
+export function makeNotice(c: ContractView, i: number, hero: HeroView, souls: number | null, say: Say, take: () => void): Notice {
   const elite = c.foes.find(f => f.elite), pin = { Safe: tack, Even: nail, Bold: dagger }[c.offer]();
   const button = sheet({ tag: 'button', seed: i + 2, corner: 9, className: 'act take' }, h('span', null, say('contracts.take')), h('kbd', null, `${i + 1}`)) as HTMLButtonElement;
   button.addEventListener('click', take);
@@ -54,7 +54,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say,
         h('p', { class: 'begin' }, h('b', null, c.opening.name), c.opening.text),
         ...c.twists.map(t => h('p', { class: 'twist' }, svg(twistArtOf(t.id)), h('span', null, h('b', null, t.name), t.text))),
         prize(c, elite, hero, say)),
-      h('div', { class: 'foot' }, h('p', { class: 'xp' }, h('b', null, `+${c.xp}`), h('small', null, say('contracts.xp'))), button)),
+      h('div', { class: 'foot' }, h('p', { class: 'xp' }, h('b', null, `+${c.xp}`), h('small', null, say('contracts.xp'))), souls ? h('p', { class: 'xp wait' }, h('b', null, svg(soul()), grouped(souls)), h('small', null, say('contracts.souls'))) : null, button)),
     h('div', { class: 'pin' }, h('img', { src: `data:image/svg+xml,${encodeURIComponent(shaded(pin, 3, 6, 3, 0.5))}`, alt: '' })));
   return { root, take: button, id: c.id };
 }
