@@ -19,7 +19,7 @@ export interface HudLayer extends Layer {
   /** The pointer is here: whatever lies over the field at this place steps aside. */
   clear(x: number, y: number): void;
 }
-/** Packs on the ground, each under the name of whoever bore it. One that an enemy has on its back is not here. */
+/** Packs on the ground, each under the name of whoever bore it. Over an enemy who has one on its back stands in how many turns it is gone. */
 export interface PileLayer extends Layer {
   /** Everything there is now; only what lies on the ground is drawn. */
   show(piles: readonly PileView[]): void;
