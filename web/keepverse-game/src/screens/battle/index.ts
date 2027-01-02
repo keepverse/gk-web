@@ -55,7 +55,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
+    back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && performance.now() > heard && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => afterFight(client, a.place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
@@ -72,7 +72,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   }));
 
   // ---- the player's choice
-  let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
+  let busy = true, heard = 0, opened = false, chosen: ContentId | null = null, asked = 0;
   /** An order that is only looked at, because the pointer rests on its button. */
   let peek: BattleCommand | null = null;
   const guide = new Guide(), wishes = new Wishes(), seen = new Map<string, Promise<Answer>>();
@@ -188,8 +188,8 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     settle();
     complain(why);
   };
-  /** Says over whoever chooses next why the last order was not followed. */
-  const complain = (why: string | null) => { const at = view.actors.find(a => a.id === view.choices?.actor)?.at; if (why && at) explain(at, why); };
+  /** Says over whoever chooses next why the last order was not followed. Until `heard` a button that comes back under the pointer does not talk over it. */
+  const complain = (why: string | null) => { const at = view.actors.find(a => a.id === view.choices?.actor)?.at; if (why && at) { explain(at, why); heard = performance.now() + 2500; } };
 
   /** Does what was pressed, now or, while something is being shown, right after it. */
   const wish = (mark: string, run: () => void): void => {
