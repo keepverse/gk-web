@@ -10,7 +10,7 @@ const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
 /** Three notices on the board by the fire. Everything that weighs in the choice is on the paper; one press tears it off. */
 export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal }) => {
-  const [offers, hero, legion, altar, burden, wounds, people] = await Promise.all([client.read('contracts'), client.read('hero'), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('burden').catch(() => null), client.read('wounds').catch(() => null), client.read('people').catch(() => [])]);
+  const [offers, hero, legion, altar, burden, wounds, people, hauls] = await Promise.all([client.read('contracts'), client.read('hero'), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('burden').catch(() => null), client.read('wounds').catch(() => null), client.read('people').catch(() => []), client.read('hauls').catch(() => null)]);
   if (signal.aborted) return;
   const d = chance(61), seals = { Safe: [theme.warband, theme.warbandDeep], Even: [theme.gold, theme.goldDeep], Bold: [theme.enemy, theme.enemyDeep] } as const;
   const layer = (name: string, near: number, ...content: HTMLElement[]) => h('div', { class: `layer ${name}`, style: `--near:${near}`, 'aria-hidden': 'true' }, ...content);
@@ -31,7 +31,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
       setTimeout(() => note.classList.remove('said'), 3200);
     }
   };
-  const notices = offers.map((c, i) => makeNotice(c, i, hero, altar?.board[c.id] ?? null, say, () => void take(i)));
+  const notices = offers.map((c, i) => makeNotice(c, i, hero, altar?.board[c.id] ?? null, hauls, say, () => void take(i)));
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))) as HTMLButtonElement;
   const leave = (place: 'camp' | 'legion' | 'burden' | 'quests' | 'people' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   // Before a fight is the time to hear that somebody will not do as told.

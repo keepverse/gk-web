@@ -6,408 +6,7 @@
    "name": "Maren Vale",
    "named": true,
    "bodies": 1,
-   "share": 46,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 5,
-    "has": 11
-   },
-   "slots": {
-    "used": 0.75,
-    "has": 4
-   },
-   "pack": [
-    {
-     "id": "good.amber",
-     "name": "Amber",
-     "n": 2,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.salt",
-     "name": "Salt",
-     "n": 1,
-     "byHand": 1,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "person-2",
-   "kind": "species.swordsman",
-   "name": "Dunstan",
-   "named": true,
-   "bodies": 1,
-   "share": 47,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 7,
-    "has": 15
-   },
-   "slots": {
-    "used": 1.25,
-    "has": 3
-   },
-   "pack": [
-    {
-     "id": "good.amber",
-     "name": "Amber",
-     "n": 1,
-     "byHand": 1,
-     "gear": false
-    },
-    {
-     "id": "good.boar-tusk",
-     "name": "Boar Tusk",
-     "n": 2,
-     "byHand": 0,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "person-4",
-   "kind": "species.ashling",
-   "name": "Rafe",
-   "named": true,
-   "bodies": 1,
-   "share": 45,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 4,
-    "has": 9
-   },
-   "slots": {
-    "used": 2,
-    "has": 5
-   },
-   "pack": [
-    {
-     "id": "good.herbs",
-     "name": "Herbs",
-     "n": 4,
-     "byHand": 0,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "stack-1",
-   "kind": "species.spearman",
-   "name": "Spearmen",
-   "named": false,
-   "bodies": 48,
-   "share": 50,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 240,
-    "has": 480
-   },
-   "slots": {
-    "used": 37.42,
-    "has": 192
-   },
-   "pack": [
-    {
-     "id": "good.amber",
-     "name": "Amber",
-     "n": 1,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.bled-hide",
-     "name": "Bled Hide",
-     "n": 1,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.boar-hide",
-     "name": "Bramble Hide",
-     "n": 4,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.cloth",
-     "name": "Cloth",
-     "n": 38,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.hides",
-     "name": "Hides",
-     "n": 49,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.oil",
-     "name": "Oil",
-     "n": 4,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.salt",
-     "name": "Salt",
-     "n": 8,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.split-tusk",
-     "name": "Split Tusk",
-     "n": 5,
-     "byHand": 0,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "stack-2",
-   "kind": "species.bowman",
-   "name": "Bowmen",
-   "named": false,
-   "bodies": 24,
-   "share": 32,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 68,
-    "has": 216
-   },
-   "slots": {
-    "used": 21.5,
-    "has": 144
-   },
-   "pack": [
-    {
-     "id": "g1",
-     "name": "Smouldering Ember-staff",
-     "n": 1,
-     "byHand": 0,
-     "gear": true
-    },
-    {
-     "id": "good.amber",
-     "name": "Amber",
-     "n": 6,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.herbs",
-     "name": "Herbs",
-     "n": 12,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.hides",
-     "name": "Hides",
-     "n": 3,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.timber",
-     "name": "Timber",
-     "n": 7,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "i2-bold",
-     "name": "Leeching Ember-staff",
-     "n": 2,
-     "byHand": 0,
-     "gear": true
-    },
-    {
-     "id": "spare",
-     "name": "Keen Long-bow",
-     "n": 1,
-     "byHand": 0,
-     "gear": true
-    }
-   ]
-  },
-  {
-   "id": "stack-3",
-   "kind": "species.swordsman",
-   "name": "Swordsmen",
-   "named": false,
-   "bodies": 26,
-   "share": 50,
-   "level": {
-    "id": "burden.light",
-    "name": "Light",
-    "upTo": 50,
-    "takes": []
-   },
-   "next": {
-    "id": "burden.laden",
-    "name": "Laden",
-    "upTo": 80,
-    "takes": [
-     "-4 speed",
-     "10% less damage"
-    ]
-   },
-   "load": {
-    "used": 195,
-    "has": 390
-   },
-   "slots": {
-    "used": 18,
-    "has": 78
-   },
-   "pack": [
-    {
-     "id": "good.amber",
-     "name": "Amber",
-     "n": 1,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.boar-tusk",
-     "name": "Boar Tusk",
-     "n": 1,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.ore",
-     "name": "Ore",
-     "n": 16,
-     "byHand": 0,
-     "gear": false
-    },
-    {
-     "id": "good.salt",
-     "name": "Salt",
-     "n": 37,
-     "byHand": 0,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "stack-4",
-   "kind": "species.lancer",
-   "name": "Lancers",
-   "named": false,
-   "bodies": 16,
-   "share": 86,
-   "level": {
-    "id": "burden.heavy",
-    "name": "Heavy",
-    "upTo": 100,
-    "takes": [
-     "-8 speed",
-     "30% less damage",
-     "no run-up"
-    ]
-   },
-   "next": null,
-   "load": {
-    "used": 164,
-    "has": 192
-   },
-   "slots": {
-    "used": 41,
-    "has": 64
-   },
-   "pack": [
-    {
-     "id": "good.timber",
-     "name": "Timber",
-     "n": 41,
-     "byHand": 41,
-     "gear": false
-    }
-   ]
-  },
-  {
-   "id": "stack-5",
-   "kind": "species.gryphon",
-   "name": "Gryphons",
-   "named": false,
-   "bodies": 11,
+   "lent": 0,
    "share": 55,
    "level": {
     "id": "burden.laden",
@@ -424,35 +23,35 @@
     "upTo": 100,
     "takes": [
      "-8 speed",
-     "30% less damage",
-     "cannot fly"
+     "30% less damage"
     ]
    },
    "load": {
-    "used": 60,
-    "has": 110
+    "used": 6,
+    "has": 11
    },
    "slots": {
-    "used": 6,
-    "has": 22
+    "used": 0.5,
+    "has": 4
    },
    "pack": [
     {
-     "id": "good.ore",
-     "name": "Ore",
-     "n": 12,
-     "byHand": 12,
+     "id": "good.salt",
+     "name": "Salt",
+     "n": 2,
+     "byHand": 2,
      "gear": false
     }
    ]
   },
   {
-   "id": "stack-6",
-   "kind": "species.reed-witch",
-   "name": "Reed Witches",
-   "named": false,
-   "bodies": 7,
-   "share": 49,
+   "id": "person-1",
+   "kind": "species.gryphon",
+   "name": "Gudrun",
+   "named": true,
+   "bodies": 1,
+   "lent": 0,
+   "share": 50,
    "level": {
     "id": "burden.light",
     "name": "Light",
@@ -469,19 +68,227 @@
     ]
    },
    "load": {
-    "used": 24,
-    "has": 49
+    "used": 2,
+    "has": 10
    },
    "slots": {
-    "used": 3.75,
-    "has": 28
+    "used": 1,
+    "has": 2
    },
    "pack": [
     {
-     "id": "good.oil",
-     "name": "Oil",
-     "n": 15,
+     "id": "good.hides",
+     "name": "Hide",
+     "n": 1,
      "byHand": 0,
+     "gear": false
+    }
+   ]
+  },
+  {
+   "id": "person-2",
+   "kind": "species.lancer",
+   "name": "Ysolt Oakheart",
+   "named": true,
+   "bodies": 1,
+   "lent": 0,
+   "share": 50,
+   "level": {
+    "id": "burden.light",
+    "name": "Light",
+    "upTo": 50,
+    "takes": []
+   },
+   "next": {
+    "id": "burden.laden",
+    "name": "Laden",
+    "upTo": 80,
+    "takes": [
+     "-4 speed",
+     "10% less damage"
+    ]
+   },
+   "load": {
+    "used": 6,
+    "has": 12
+   },
+   "slots": {
+    "used": 1.75,
+    "has": 4
+   },
+   "pack": [
+    {
+     "id": "good.herbs",
+     "name": "Herbs",
+     "n": 3,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.salt",
+     "name": "Salt",
+     "n": 1,
+     "byHand": 1,
+     "gear": false
+    }
+   ]
+  },
+  {
+   "id": "stack-2",
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "named": false,
+   "bodies": 40,
+   "lent": 8,
+   "share": 61,
+   "level": {
+    "id": "burden.laden",
+    "name": "Laden",
+    "upTo": 80,
+    "takes": [
+     "-4 speed",
+     "10% less damage"
+    ]
+   },
+   "next": {
+    "id": "burden.heavy",
+    "name": "Heavy",
+    "upTo": 100,
+    "takes": [
+     "-8 speed",
+     "30% less damage"
+    ]
+   },
+   "load": {
+    "used": 289,
+    "has": 480
+   },
+   "slots": {
+    "used": 40.92,
+    "has": 192
+   },
+   "pack": [
+    {
+     "id": "good.cloth",
+     "name": "Cloth",
+     "n": 20,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.herbs",
+     "name": "Herbs",
+     "n": 13,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.hides",
+     "name": "Hides",
+     "n": 45,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.salt",
+     "name": "Salt",
+     "n": 47,
+     "byHand": 47,
+     "gear": false
+    },
+    {
+     "id": "i4-safe",
+     "name": "Plated Pack Coat",
+     "n": 1,
+     "byHand": 0,
+     "gear": true
+    }
+   ]
+  },
+  {
+   "id": "stack-3",
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "named": false,
+   "bodies": 32,
+   "lent": 6,
+   "share": 58,
+   "level": {
+    "id": "burden.laden",
+    "name": "Laden",
+    "upTo": 80,
+    "takes": [
+     "-4 speed",
+     "10% less damage"
+    ]
+   },
+   "next": {
+    "id": "burden.heavy",
+    "name": "Heavy",
+    "upTo": 100,
+    "takes": [
+     "-8 speed",
+     "30% less damage"
+    ]
+   },
+   "load": {
+    "used": 195,
+    "has": 342
+   },
+   "slots": {
+    "used": 16.25,
+    "has": 228
+   },
+   "pack": [
+    {
+     "id": "good.salt",
+     "name": "Salt",
+     "n": 65,
+     "byHand": 65,
+     "gear": false
+    }
+   ]
+  },
+  {
+   "id": "stack-6",
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "named": false,
+   "bodies": 9,
+   "lent": 2,
+   "share": 90,
+   "level": {
+    "id": "burden.heavy",
+    "name": "Heavy",
+    "upTo": 100,
+    "takes": [
+     "-8 speed",
+     "30% less damage",
+     "cannot fly"
+    ]
+   },
+   "next": null,
+   "load": {
+    "used": 98,
+    "has": 110
+   },
+   "slots": {
+    "used": 11.5,
+    "has": 22
+   },
+   "pack": [
+    {
+     "id": "good.boar-hide",
+     "name": "Bramble Hide",
+     "n": 4,
+     "byHand": 4,
+     "gear": false
+    },
+    {
+     "id": "good.salt",
+     "name": "Salt",
+     "n": 30,
+     "byHand": 30,
      "gear": false
     }
    ]
@@ -492,27 +299,16 @@
    "id": "good.boar-tusk",
    "name": "Boar Tusk",
    "text": "Whole. It splits when its owner is run down or thrown to death against something.",
-   "n": 3,
+   "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 5
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 5
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
@@ -521,29 +317,24 @@
      "each": 3.7
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 3.3
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 3.3
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 3.3
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 3
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 3
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 2.3
     }
    ],
    "item": null
@@ -552,27 +343,16 @@
    "id": "good.split-tusk",
    "name": "Split Tusk",
    "text": "Only from one that was run down, or thrown to death against something.",
-   "n": 5,
+   "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 5
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 5
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
@@ -581,29 +361,24 @@
      "each": 3.7
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 3.3
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 3.3
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 3.3
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 3
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 3
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 2.3
     }
    ],
    "item": null
@@ -615,23 +390,17 @@
    "n": 4,
    "weight": 2,
    "perSlot": 1,
-   "worth": 6,
    "tags": [
     "Long"
    ],
    "best": [
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 4.5
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 4.5
     },
@@ -641,27 +410,17 @@
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 3.5
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 2
     }
@@ -672,26 +431,20 @@
    "id": "good.bled-hide",
    "name": "Bled Hide",
    "text": "Only from one that was bleeding when it fell, and not burning.",
-   "n": 1,
+   "n": 0,
    "weight": 2,
    "perSlot": 1,
-   "worth": 6,
    "tags": [
     "Long"
    ],
    "best": [
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 4.5
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 4.5
     },
@@ -701,27 +454,17 @@
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 3.5
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 2
     }
@@ -732,27 +475,16 @@
    "id": "good.ore",
    "name": "Ore",
    "text": "Iron that is still in its stone. Nothing weighs more for its size.",
-   "n": 28,
+   "n": 0,
    "weight": 5,
    "perSlot": 2,
-   "worth": 11,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 2.4
     },
     {
@@ -761,29 +493,24 @@
      "each": 2.2
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 2
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 2
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 1.8
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 1.8
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.4
     }
    ],
    "item": null
@@ -792,26 +519,20 @@
    "id": "good.hides",
    "name": "Hides",
    "text": "Rolled and tied. They weigh little and take up a slot each.",
-   "n": 52,
+   "n": 46,
    "weight": 2,
    "perSlot": 1,
-   "worth": 5,
    "tags": [
     "Long"
    ],
    "best": [
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 4.5
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 4.5
     },
@@ -821,27 +542,17 @@
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 3.5
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 2
     }
@@ -852,27 +563,16 @@
    "id": "good.timber",
    "name": "Timber",
    "text": "Beams, as long as a cart. Heavy, and one of them fills a slot.",
-   "n": 48,
+   "n": 0,
    "weight": 4,
    "perSlot": 1,
-   "worth": 9,
    "tags": [
     "Long"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 3
     },
     {
@@ -881,29 +581,24 @@
      "each": 2.8
     },
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 2.5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 2.2
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 2.2
     },
     {
-     "back": "stack-5",
-     "name": "Gryphons",
+     "back": "person-1",
+     "name": "Gudrun",
      "each": 2
     },
     {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.8
+     "name": "Gryphons",
+     "each": 2
     }
    ],
    "item": null
@@ -912,27 +607,16 @@
    "id": "good.salt",
    "name": "Salt",
    "text": "In blocks. They stack well, and they weigh.",
-   "n": 46,
+   "n": 145,
    "weight": 3,
    "perSlot": 4,
-   "worth": 7,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 5
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 5
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
@@ -941,29 +625,24 @@
      "each": 3.7
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 3.3
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 3.3
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 3.3
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 3
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 3
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 2.3
     }
    ],
    "item": null
@@ -975,18 +654,12 @@
    "n": 16,
    "weight": 1,
    "perSlot": 2,
-   "worth": 4,
    "tags": [
     "Fresh"
    ],
    "best": [
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 9
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 9
     },
@@ -996,32 +669,22 @@
      "each": 8
     },
     {
-     "back": "stack-1",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
+     "each": 8
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 8
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 8
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 4
     },
     {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 7
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 6
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 6
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 4
     }
@@ -1032,27 +695,16 @@
    "id": "good.amber",
    "name": "Amber",
    "text": "Small enough to close a hand around. Anyone can take some along.",
-   "n": 11,
+   "n": 0,
    "weight": 1,
    "perSlot": 4,
-   "worth": 4,
    "tags": [
     "Fine"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 12
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 12
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 12
     },
     {
@@ -1061,29 +713,24 @@
      "each": 11
     },
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 10
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 9
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 9
     },
     {
-     "back": "stack-5",
-     "name": "Gryphons",
+     "back": "person-1",
+     "name": "Gudrun",
      "each": 8
     },
     {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 7
+     "name": "Gryphons",
+     "each": 8
     }
    ],
    "item": null
@@ -1092,26 +739,20 @@
    "id": "good.cloth",
    "name": "Cloth",
    "text": "In bolts, off somebody's loom. Made, so it is worth more than a hide of the same size.",
-   "n": 38,
+   "n": 20,
    "weight": 2,
    "perSlot": 1,
-   "worth": 7,
    "tags": [
     "Long"
    ],
    "best": [
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 4.5
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 4.5
     },
@@ -1121,27 +762,17 @@
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 3.5
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 2
     }
@@ -1155,24 +786,13 @@
    "n": 0,
    "weight": 4,
    "perSlot": 2,
-   "worth": 10,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3.8
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3.8
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 3
     },
     {
@@ -1181,29 +801,24 @@
      "each": 2.8
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2.5
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 2.5
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 2.5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 2.2
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 2.2
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.8
     }
    ],
    "item": null
@@ -1212,32 +827,16 @@
    "id": "good.oil",
    "name": "Oil",
    "text": "In jars. It wants a back that knows how to carry water.",
-   "n": 19,
+   "n": 0,
    "weight": 4,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Liquid"
    ],
    "best": [
     {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 4.4
-    },
-    {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3.8
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3.8
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 3
     },
     {
@@ -1246,22 +845,22 @@
      "each": 2.8
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2.5
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 2.5
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 2.5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 2.2
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 2.2
     }
@@ -1275,20 +874,14 @@
    "n": 0,
    "weight": 1,
    "perSlot": 1,
-   "worth": 10,
    "tags": [
     "Fine"
    ],
    "best": [
     {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 6
-    },
-    {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 5
     },
     {
      "back": "hero",
@@ -1296,32 +889,22 @@
      "each": 4
     },
     {
-     "back": "stack-1",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
+     "each": 4
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 4
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
     },
     {
      "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 4
-    },
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-5",
      "name": "Gryphons",
      "each": 2
     }
@@ -1335,24 +918,13 @@
    "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 5
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 5
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
@@ -1361,29 +933,24 @@
      "each": 3.7
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 3.3
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 3.3
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 3.3
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 3
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 3
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 2.3
     }
    ],
    "item": null
@@ -1393,57 +960,41 @@
    "name": "Moon Cap",
    "text": "Pale, cold, and still growing when it is cut. Found after rain beside water, or in whoever ate one.",
    "n": 0,
-   "weight": 1,
-   "perSlot": 2,
-   "worth": 12,
+   "weight": 2,
+   "perSlot": 1,
    "tags": [
     "Fresh"
    ],
    "best": [
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 9
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
-     "each": 9
+     "each": 4.5
     },
     {
      "back": "hero",
      "name": "Maren Vale",
-     "each": 8
-    },
-    {
-     "back": "stack-1",
-     "name": "Spearmen",
-     "each": 8
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 8
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 7
+     "each": 4
     },
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 6
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 6
-    },
-    {
-     "back": "stack-5",
-     "name": "Gryphons",
+     "name": "Ysolt Oakheart",
      "each": 4
+    },
+    {
+     "back": "stack-2",
+     "name": "Spearmen",
+     "each": 4
+    },
+    {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
+     "back": "stack-6",
+     "name": "Gryphons",
+     "each": 2
     }
    ],
    "item": null
@@ -1455,24 +1006,13 @@
    "n": 0,
    "weight": 5,
    "perSlot": 2,
-   "worth": 16,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 2.4
     },
     {
@@ -1481,29 +1021,24 @@
      "each": 2.2
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 2
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 2
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 1.8
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 1.8
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.4
     }
    ],
    "item": null
@@ -1515,24 +1050,13 @@
    "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 11,
    "tags": [
     "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 5
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 5
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
@@ -1541,29 +1065,24 @@
      "each": 3.7
     },
     {
-     "back": "stack-1",
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 3.3
+    },
+    {
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 3.3
     },
     {
-     "back": "stack-5",
+     "back": "stack-6",
      "name": "Gryphons",
      "each": 3.3
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 3
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 3
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 2.3
     }
    ],
    "item": null
@@ -1575,23 +1094,17 @@
    "n": 0,
    "weight": 2,
    "perSlot": 1,
-   "worth": 9,
    "tags": [
     "Long"
    ],
    "best": [
     {
-     "back": "stack-1",
+     "back": "stack-2",
      "name": "Spearmen",
      "each": 5
     },
     {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 4.5
-    },
-    {
-     "back": "stack-2",
+     "back": "stack-3",
      "name": "Bowmen",
      "each": 4.5
     },
@@ -1601,29 +1114,107 @@
      "each": 4
     },
     {
-     "back": "stack-4",
-     "name": "Lancers",
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
      "each": 4
     },
     {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 3.5
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
     },
     {
+     "back": "stack-6",
+     "name": "Gryphons",
+     "each": 2
+    }
+   ],
+   "item": null
+  },
+  {
+   "id": "good.wyrm-tooth",
+   "name": "Wyrm Tooth",
+   "text": "It has worn down hills. It breaks when its owner is run down or thrown to death against something.",
+   "n": 0,
+   "weight": 12,
+   "perSlot": 1,
+   "tags": [
+    "Dense"
+   ],
+   "best": [
+    {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
+     "name": "Ysolt Oakheart",
+     "each": 1
+    },
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 0.9
+    },
+    {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 0.8
+    },
+    {
+     "back": "stack-2",
+     "name": "Spearmen",
+     "each": 0.8
+    },
+    {
+     "back": "stack-6",
+     "name": "Gryphons",
+     "each": 0.8
     },
     {
      "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
+     "name": "Bowmen",
+     "each": 0.8
+    }
+   ],
+   "item": null
+  },
+  {
+   "id": "good.wyrm-plate",
+   "name": "Wyrm Plate",
+   "text": "Half rock, and it took a lifetime to grow. It cracks when its owner burns.",
+   "n": 0,
+   "weight": 18,
+   "perSlot": 1,
+   "tags": [
+    "Dense"
+   ],
+   "best": [
+    {
+     "back": "person-2",
+     "name": "Ysolt Oakheart",
+     "each": 0.7
     },
     {
-     "back": "stack-5",
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 0.6
+    },
+    {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 0.6
+    },
+    {
+     "back": "stack-2",
+     "name": "Spearmen",
+     "each": 0.6
+    },
+    {
+     "back": "stack-6",
      "name": "Gryphons",
-     "each": 2
+     "each": 0.6
+    },
+    {
+     "back": "stack-3",
+     "name": "Bowmen",
+     "each": 0.5
     }
    ],
    "item": null
@@ -1631,441 +1222,104 @@
  ],
  "gear": [
   {
-   "id": "spare",
-   "name": "Keen Long-bow",
-   "text": "Strikes from 4 hexes away.",
+   "id": "i4-safe",
+   "name": "Plated Pack Coat",
+   "text": "All straps and pockets. You carry as much as three, and it stops little.",
    "n": 1,
-   "weight": 4,
+   "weight": 5,
    "perSlot": 1,
-   "worth": 6.6,
    "tags": [
-    "Long"
+    "Dense"
    ],
    "best": [
     {
      "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 3
+     "name": "Ysolt Oakheart",
+     "each": 2.4
     },
     {
      "back": "hero",
      "name": "Maren Vale",
-     "each": 2.8
-    },
-    {
-     "back": "stack-1",
-     "name": "Spearmen",
-     "each": 2.5
-    },
-    {
-     "back": "person-4",
-     "name": "Rafe",
      "each": 2.2
+    },
+    {
+     "back": "person-1",
+     "name": "Gudrun",
+     "each": 2
     },
     {
      "back": "stack-2",
-     "name": "Bowmen",
-     "each": 2.2
-    },
-    {
-     "back": "stack-5",
-     "name": "Gryphons",
+     "name": "Spearmen",
      "each": 2
     },
     {
      "back": "stack-6",
-     "name": "Reed Witches",
+     "name": "Gryphons",
+     "each": 2
+    },
+    {
+     "back": "stack-3",
+     "name": "Bowmen",
      "each": 1.8
     }
    ],
    "item": {
-    "id": "spare",
-    "base": "base.long-bow",
-    "name": "Keen Long-bow",
-    "slot": "Weapon",
+    "id": "i4-safe",
+    "base": "base.pack-coat",
+    "name": "Plated Pack Coat",
+    "slot": "Armour",
     "rarity": "plain",
     "level": 7,
     "gifts": [
      {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "+36.1 weapon power",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+1.9 armour",
       "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "+4 Strike range",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+20 load",
       "op": "flat",
-      "tags": [
-       "Strike"
-      ],
+      "tags": [],
       "needs": []
      },
      {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "Strikes from 4 hexes away.",
-      "op": "tag",
-      "tags": [
-       "Strike"
-      ],
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+8 slots",
+      "op": "flat",
+      "tags": [],
       "needs": []
      },
      {
-      "from": "affix.keen",
-      "source": "Keen",
-      "text": "24% increased damage",
+      "from": "affix.plated",
+      "source": "Plated",
+      "text": "30% increased armour",
       "op": "increased",
       "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.farcast",
-      "source": "Farcast",
-      "text": "+1 Ranged range",
-      "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
       "needs": [
        {
-        "score": "agility",
-        "minimum": 4,
-        "met": true
+        "score": "fortitude",
+        "minimum": 3,
+        "met": false
        }
       ]
      }
     ],
     "fabled": null,
     "once": null
-   }
-  },
-  {
-   "id": "i2-bold",
-   "name": "Leeching Ember-staff",
-   "text": "Strikes burn.",
-   "n": 2,
-   "weight": 4,
-   "perSlot": 1,
-   "worth": 16,
-   "tags": [
-    "Long"
-   ],
-   "best": [
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 3
-    },
-    {
-     "back": "hero",
-     "name": "Maren Vale",
-     "each": 2.8
-    },
-    {
-     "back": "stack-1",
-     "name": "Spearmen",
-     "each": 2.5
-    },
-    {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 2.2
-    },
-    {
-     "back": "stack-2",
-     "name": "Bowmen",
-     "each": 2.2
-    },
-    {
-     "back": "stack-5",
-     "name": "Gryphons",
-     "each": 2
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.8
-    }
-   ],
-   "item": {
-    "id": "i2-bold",
-    "base": "base.ember-staff",
-    "name": "Leeching Ember-staff",
-    "slot": "Weapon",
-    "rarity": "wrought",
-    "level": 8,
-    "gifts": [
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "+39 weapon power",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "+3 Strike range",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "Strikes burn.",
-      "op": "tag",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "25% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.leeching",
-      "source": "Leeching",
-      "text": "Every hit heals you for part of its damage.",
-      "op": "trigger",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "40% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.farcast",
-      "source": "Farcast",
-      "text": "+1 Ranged range",
-      "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
-      "needs": [
-       {
-        "score": "agility",
-        "minimum": 4,
-        "met": true
-       }
-      ]
-     }
-    ],
-    "fabled": null,
-    "once": null
-   }
-  },
-  {
-   "id": "g1",
-   "name": "Smouldering Ember-staff",
-   "text": "Strikes burn.",
-   "n": 1,
-   "weight": 4,
-   "perSlot": 1,
-   "worth": 13,
-   "tags": [
-    "Long"
-   ],
-   "best": [
-    {
-     "back": "person-2",
-     "name": "Dunstan",
-     "each": 3
-    },
-    {
-     "back": "stack-3",
-     "name": "Swordsmen",
-     "each": 3
-    },
-    {
-     "back": "stack-4",
-     "name": "Lancers",
-     "each": 3
-    },
-    {
-     "back": "hero",
-     "name": "Maren Vale",
-     "each": 2.8
-    },
-    {
-     "back": "stack-1",
-     "name": "Spearmen",
-     "each": 2.5
-    },
-    {
-     "back": "person-4",
-     "name": "Rafe",
-     "each": 2.2
-    },
-    {
-     "back": "stack-2",
-     "name": "Bowmen",
-     "each": 2.2
-    },
-    {
-     "back": "stack-5",
-     "name": "Gryphons",
-     "each": 2
-    },
-    {
-     "back": "stack-6",
-     "name": "Reed Witches",
-     "each": 1.8
-    }
-   ],
-   "item": {
-    "id": "g1",
-    "base": "base.ember-staff",
-    "name": "Smouldering Ember-staff",
-    "slot": "Weapon",
-    "rarity": "wrought",
-    "level": 6,
-    "gifts": [
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "+33.3 weapon power",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "+3 Strike range",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "Strikes burn.",
-      "op": "tag",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "base.ember-staff",
-      "source": "Ember-staff",
-      "text": "25% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "30% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     }
-    ],
-    "fabled": null,
-    "once": "Vigdis Brightwater"
    }
   }
  ],
  "ground": [
   {
-   "id": "i9-lies",
-   "name": "Stout Plate",
-   "n": 1,
-   "from": "spoils",
-   "byHand": true,
-   "gear": true,
-   "item": {
-    "id": "i9-lies",
-    "base": "base.plate",
-    "name": "Stout Plate",
-    "slot": "Armour",
-    "rarity": "wrought",
-    "level": 8,
-    "gifts": [
-     {
-      "from": "base.plate",
-      "source": "Plate",
-      "text": "+8.2 armour",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.plate",
-      "source": "Plate",
-      "text": "-4 speed",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.stout",
-      "source": "Stout",
-      "text": "24% increased health",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     }
-    ],
-    "fabled": null,
-    "once": null
-   }
-  },
-  {
-   "id": "good.oil",
-   "name": "Oil",
-   "n": 5,
-   "from": "yours",
-   "byHand": true,
-   "gear": false,
-   "item": null
-  },
-  {
-   "id": "good.hides",
-   "name": "Hides",
-   "n": 22,
+   "id": "good.salt",
+   "name": "Salt",
+   "n": 2,
    "from": "spoils",
    "byHand": true,
    "gear": false,
@@ -2104,138 +1358,95 @@
   "won": true,
   "taken": [
    {
-    "id": "good.hides",
-    "name": "Hides",
-    "n": 52,
-    "item": null
-   },
-   {
-    "id": "good.timber",
-    "name": "Timber",
-    "n": 31,
+    "id": "good.salt",
+    "name": "Salt",
+    "n": 147,
     "item": null
    }
   ],
   "parts": [],
-  "lost": [
+  "stolen": [
    {
-    "id": "i8-lost",
-    "name": "Keen Hook-axe",
-    "n": 1,
-    "item": {
-     "id": "i8-lost",
-     "base": "base.hook-axe",
-     "name": "Keen Hook-axe",
-     "slot": "Weapon",
-     "rarity": "wrought",
-     "level": 8,
-     "gifts": [
-      {
-       "from": "base.hook-axe",
-       "source": "Hook-axe",
-       "text": "+49.2 weapon power",
-       "op": "flat",
-       "tags": [],
-       "needs": []
-      },
-      {
-       "from": "base.hook-axe",
-       "source": "Hook-axe",
-       "text": "+1 Strike range",
-       "op": "flat",
-       "tags": [
-        "Strike"
-       ],
-       "needs": []
-      },
-      {
-       "from": "base.hook-axe",
-       "source": "Hook-axe",
-       "text": "Shoves with every Strike.",
-       "op": "tag",
-       "tags": [
-        "Strike"
-       ],
-       "needs": []
-      },
-      {
-       "from": "base.hook-axe",
-       "source": "Hook-axe",
-       "text": "+1 Strike push",
-       "op": "flat",
-       "tags": [
-        "Strike"
-       ],
-       "needs": []
-      },
-      {
-       "from": "affix.keen",
-       "source": "Keen",
-       "text": "24% increased damage",
-       "op": "increased",
-       "tags": [],
-       "needs": []
-      }
-     ],
-     "fabled": null,
-     "once": null
-    }
-   },
-   {
-    "id": "good.ore",
-    "name": "Ore",
-    "n": 4,
+    "id": "good.amber",
+    "name": "Amber",
+    "n": 6,
     "item": null
    }
   ],
+  "lost": [],
   "gone": [
-   {
-    "id": "good.salt",
-    "name": "Salt",
-    "n": 8,
-    "item": null
-   },
    {
     "id": "good.oil",
     "name": "Oil",
-    "n": 3,
+    "n": 14,
     "item": null
    }
   ]
  },
  "peddler": {
-  "name": "Maren Saltfoot",
+  "name": "Tobin Crate",
   "fights": 0,
   "craves": [
    {
-    "id": "good.ash-pelt",
-    "name": "Ash Pelt"
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   },
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
+   },
+   {
+    "id": "good.timber",
+    "name": "Timber"
+   }
+  ],
+  "enough": [
+   {
+    "id": "good.gryphon-talon",
+    "name": "Talon"
+   },
+   {
+    "id": "good.amber",
+    "name": "Amber"
+   },
+   {
+    "id": "good.tools",
+    "name": "Tools"
+   }
+  ],
+  "step": 8
+ },
+ "after": {
+  "name": "Maren Saltfoot",
+  "fights": 3,
+  "craves": [
+   {
+    "id": "good.gryphon-talon",
+    "name": "Talon"
    },
    {
     "id": "good.boar-hide",
     "name": "Bramble Hide"
    },
    {
-    "id": "good.star-iron",
-    "name": "Star Iron"
+    "id": "good.ore",
+    "name": "Ore"
    }
   ],
-  "craved": 180,
   "enough": [
    {
-    "id": "good.herbs",
-    "name": "Herbs"
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
    },
    {
-    "id": "good.salt",
-    "name": "Salt"
+    "id": "good.wyrm-tooth",
+    "name": "Wyrm Tooth"
    },
    {
-    "id": "good.hides",
-    "name": "Hides"
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
    }
   ],
-  "had": 50,
   "step": 6
  }
 }

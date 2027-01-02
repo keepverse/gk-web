@@ -29,7 +29,7 @@
 .find { --tone: #8a6338; --deep: #5d3d1f; position: relative; opacity: 0; cursor: pointer; transition: transform .28s cubic-bezier(.2,1.5,.4,1); filter: drop-shadow(0 10px 12px rgba(8,4,16,.5)); text-align: left; max-width: calc(var(--rem) * 30); width: 100%; margin: 0 auto; }
 .find.wrought { --tone: #2f7fa0; --deep: #14496a; } .find.fabled { --tone: #7c55dc; --deep: #33206e; }
 .find.out { opacity: 1; pointer-events: auto; animation: card-up .5s cubic-bezier(.2,1.4,.4,1) backwards; } @keyframes card-up { from { transform: translateY(60%) rotate(3deg); opacity: 0; } }
-.find.on { z-index: 2; margin-inline: -1.1cqw; width: auto; max-width: calc(var(--rem) * 33); } .find.on .about { max-height: 41cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--paper-dark) transparent; }
+.find.on { z-index: 2; margin-inline: -1.1cqw; width: auto; max-width: calc(var(--rem) * 33); } /* Everything it changes can be read on every card, what it costs too. */ .about { max-height: 41cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--paper-dark) transparent; }
 .find:focus-visible { outline: none; box-shadow: none; } .find:focus-visible .find-back { background: var(--gold-light); }
 .find-back { position: absolute; inset: -6px -7px -7px -6px; background: var(--grain), linear-gradient(var(--tone), var(--deep)); transform: rotate(-.9deg); transition: inset .2s, background .2s; } .find.on .find-back { inset: -10px -11px -10px -10px; background: var(--grain), linear-gradient(var(--gold-light), var(--gold) 60%, var(--tone)); }
 .find.fabled .find-back { background: var(--grain), linear-gradient(150deg, var(--gold-light), #c98d17 20%, var(--tone) 50%, var(--deep)); } .find-face { position: absolute; inset: 0; background: var(--grain), linear-gradient(168deg, var(--paper-light), var(--paper) 55%, color-mix(in srgb, var(--paper), var(--paper-shade) 55%)); }
@@ -39,15 +39,12 @@
 
 .about { display: grid; gap: calc(var(--rem) * .42); } .about > li { display: grid; grid-template-columns: calc(var(--rem) * 2.5) 1fr; gap: calc(var(--rem) * .6); align-items: center; }
 .subject { display: block; width: 100%; font-weight: 800; }
-.many:not(.on) .chg ~ .chg ~ .chg, .many:not(.on) .chg.better ~ .chg.better, .many:not(.on) .chg.worse ~ .chg.worse { display: none; } .many:not(.on) .about > li:nth-child(n+4) { display: none; } .find.on .rest { display: none; }
-.rest { display: flex; align-items: center; gap: .3em; color: var(--ink-soft); font-weight: 800; font-size: var(--type-small); } .rest em { font-style: normal; color: var(--bad); } .rest .disc { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.5); }
 .find .rule { padding: .45em .8em .55em; font: 700 calc(var(--rem) * 1.2)/1.15 var(--type-display); background: linear-gradient(100deg, color-mix(in srgb, var(--tone), transparent 68%), color-mix(in srgb, var(--tone), transparent 88%)); border-left: 4px solid var(--tone); } .find .rule.gone { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .72; border-color: var(--bad); font-size: calc(var(--rem) * 1.02); }
-.find:not(.on) .rule:nth-of-type(n+2) { display: none; }
 .shut { display: grid; grid-template-columns: auto 1fr; gap: .1em .6em; align-items: center; padding-top: .45em; border-top: 2px dashed var(--paper-shade); color: var(--ink-soft); line-height: 1.15; } .shut > svg { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.7); color: var(--ink-soft); }
 .choose { display: none; gap: calc(var(--rem) * .6); margin-top: .15em; } .find.on .choose { display: flex; } .choose .act { flex: 1 1 auto; } .choose .act .sheet-on { padding: .55em .7em .65em; } .choose .quiet .sheet-on { font: 800 var(--type-body)/1.2 var(--type-text); }
 .taken .find:not(.mine) { opacity: 0; transition: opacity .4s; animation: none; } .taken .find.mine { transform: translateY(130%); transition: transform .5s ease-in; } .taken .title { opacity: 0; transition: opacity .3s; }
 .hush { position: absolute; z-index: var(--z-tooltip); left: 61%; bottom: 1cqh; transform: translateX(-50%); padding: .5em 1em; background: var(--ink); color: var(--paper-light); }
 @container (max-width: 1240px) { .chg { white-space: normal; } .find h2 { font-size: calc(var(--rem) * 1.45); } }
 @container (max-aspect-ratio: 3/2) { .finds { left: 21cqw; gap: 1.2cqw; } .growth { width: 18cqw; } .find-on { padding-inline: calc(var(--rem) * .7); } }
-.find .chgs { min-width: 0; } .find .chg { white-space: normal; overflow-wrap: anywhere; }
+.find .chgs { min-width: 0; } .find .chg { white-space: normal; overflow-wrap: anywhere; } .find .chg-n { white-space: normal; }
 .growth .souls { display: flex; align-items: center; gap: .25em; font: 800 calc(var(--rem) * 1.15)/1 var(--type-text); color: #c9f7e8; text-shadow: 0 1px 4px #000; } .growth .souls svg { width: 1.3em; height: 1.3em; }

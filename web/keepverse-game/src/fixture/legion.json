@@ -1,13 +1,13 @@
 {
  "stacks": [
   {
-   "id": "stack-1",
+   "id": "stack-2",
    "kind": "species.spearman",
    "name": "Spearmen",
    "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
-   "level": 6,
-   "xp": 78,
-   "xpToNext": 475,
+   "level": 8,
+   "xp": 248,
+   "xpToNext": 625,
    "bodies": 40,
    "lent": 8,
    "tier": 1,
@@ -15,32 +15,92 @@
     {
      "id": "might",
      "name": "Might",
-     "amount": 12
+     "amount": 4
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
-     "amount": 8
+     "id": "precision",
+     "name": "Precision",
+     "amount": 6
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "amount": 10
     }
    ],
    "covered": 40,
    "led": 0,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 100,
+   "astray": null,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "3.5",
+     "value": "2.5",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "4",
+     "value": "3",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "6",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "1481.8 at range 1",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "id": "stack-3",
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "text": "Shoot across the field.",
+   "level": 8,
+   "xp": 248,
+   "xpToNext": 625,
+   "bodies": 32,
+   "lent": 6,
+   "tier": 1,
+   "asks": [
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "amount": 8
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "amount": 12
+    }
+   ],
+   "covered": 32,
+   "led": 0,
+   "short": 0,
+   "lacks": [],
+   "control": 100,
+   "astray": null,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "0.5",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "3",
      "kind": null
     },
     {
@@ -50,184 +110,19 @@
     },
     {
      "name": "Strike",
-     "value": "2102.6 at range 1",
+     "value": "1286.2 at range 4",
      "kind": null
     }
    ]
   },
   {
-   "id": "stack-2",
-   "kind": "species.bowman",
-   "name": "Bowmen",
-   "text": "Shoot across the field.",
-   "level": 8,
-   "xp": 28,
-   "xpToNext": 625,
-   "bodies": 24,
-   "lent": 0,
-   "tier": 1,
-   "asks": [
-    {
-     "id": "agility",
-     "name": "Agility",
-     "amount": 14
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "amount": 6
-    }
-   ],
-   "covered": 24,
-   "led": 0,
-   "short": 0,
-   "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
-   "wild": false,
-   "late": false,
-   "leaves": 0,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "0",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "3",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "12",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "555.1 at range 4",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-3",
-   "kind": "species.swordsman",
-   "name": "Swordsmen",
-   "text": "Friends beside them take 20% less from hits. Hard to push.",
-   "level": 6,
-   "xp": 6,
-   "xpToNext": 475,
-   "bodies": 22,
-   "lent": 4,
-   "tier": 2,
-   "asks": [
-    {
-     "id": "might",
-     "name": "Might",
-     "amount": 12.0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "amount": 18.0
-    }
-   ],
-   "covered": 16,
-   "led": 6,
-   "short": 0,
-   "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
-   "wild": false,
-   "late": false,
-   "leaves": 0,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "5.3",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "3",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "6",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "1156.4 at range 1",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-4",
-   "kind": "species.lancer",
-   "name": "Lancers",
-   "text": "Shoulder Charge. Hit 15% harder for each hex travelled this turn, up to 3.",
-   "level": 4,
-   "xp": 194,
-   "xpToNext": 325,
-   "bodies": 16,
-   "lent": 0,
-   "tier": 5,
-   "asks": [
-    {
-     "id": "might",
-     "name": "Might",
-     "amount": 28
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "amount": 12
-    }
-   ],
-   "covered": 0,
-   "led": 16,
-   "short": 0,
-   "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
-   "wild": false,
-   "late": false,
-   "leaves": 0,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "4.4",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "4",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "3",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "216.5 at range 1",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-5",
+   "id": "stack-6",
    "kind": "species.gryphon",
    "name": "Gryphons",
    "text": "Fly over everything. Answer every melee hit at 50%.",
-   "level": 1,
-   "xp": 0,
-   "xpToNext": 100,
+   "level": 8,
+   "xp": 248,
+   "xpToNext": 625,
    "bodies": 9,
    "lent": 2,
    "tier": 3,
@@ -235,104 +130,42 @@
     {
      "id": "agility",
      "name": "Agility",
-     "amount": 12.0
+     "amount": 15.0
     },
     {
-     "id": "might",
-     "name": "Might",
-     "amount": 18.0
+     "id": "retribution",
+     "name": "Retribution",
+     "amount": 15.0
     }
    ],
-   "covered": 0,
+   "covered": 8,
    "led": 1,
-   "short": 8,
-   "lacks": [
-    {
-     "id": "might",
-     "name": "Might",
-     "left": 10.0,
-     "asks": 18.0
-    }
-   ],
-   "control": 10.5392,
-   "astray": 1.1,
-   "wild": true,
-   "late": true,
-   "leaves": 79,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "1",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "6",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "10",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "27.2 at range 1",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-6",
-   "kind": "species.reed-witch",
-   "name": "Reed Witches",
-   "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
-   "level": 1,
-   "xp": 0,
-   "xpToNext": 100,
-   "bodies": 7,
-   "lent": 0,
-   "tier": 3,
-   "asks": [
-    {
-     "id": "agility",
-     "name": "Agility",
-     "amount": 9.0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "amount": 21.0
-    }
-   ],
-   "covered": 0,
-   "led": 7,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 100,
+   "astray": null,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "0",
+     "value": "1.5",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "3",
+     "value": "7",
      "kind": null
     },
     {
      "name": "Speed",
-     "value": "10",
+     "value": "38",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "64.6 at range 3",
+     "value": "194.3 at range 1",
      "kind": null
     }
    ]
@@ -352,9 +185,9 @@
    "level": 8,
    "marches": true,
    "leads": [
-    "stack-1",
+    "stack-2",
     "stack-3",
-    "stack-5"
+    "stack-6"
    ],
    "most": null,
    "leadership": [
@@ -362,116 +195,71 @@
      "id": "might",
      "name": "Might",
      "has": 100,
-     "used": 90.0
+     "used": 0
     },
     {
-     "id": "agility",
-     "name": "Agility",
-     "has": 600,
-     "used": 12.0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
      "id": "vigor",
      "name": "Vigor",
-     "has": 400,
-     "used": 108.0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 1000,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-2",
-   "kind": "species.swordsman",
-   "name": "Dunstan",
-   "level": 6,
-   "marches": true,
-   "leads": [
-    "stack-2",
-    "stack-4"
-   ],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 700,
-     "used": 448
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "onslaught",
+     "name": "Onslaught",
      "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 1000,
-     "used": 192
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-4",
-   "kind": "species.ashling",
-   "name": "Rafe",
-   "level": 4,
-   "marches": true,
-   "leads": [
-    "stack-6"
-   ],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 500,
      "used": 0
     },
     {
      "id": "agility",
      "name": "Agility",
      "has": 100,
-     "used": 63.0
+     "used": 15.0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 800,
-     "used": 147.0
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
      "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 15.0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -479,17 +267,35 @@
   },
   {
    "id": "person-1",
-   "kind": "species.bramble-boar",
-   "name": "Nessa",
-   "level": 7,
-   "marches": false,
+   "kind": "species.gryphon",
+   "name": "Gudrun",
+   "level": 4,
+   "marches": true,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 1000,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
      "used": 0
     },
     {
@@ -499,20 +305,127 @@
      "used": 0
     },
     {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
      "id": "ferocity",
      "name": "Ferocity",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-2",
+   "kind": "species.lancer",
+   "name": "Ysolt Oakheart",
+   "level": 4,
+   "marches": true,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
      "id": "vigor",
      "name": "Vigor",
-     "has": 900,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -521,8 +434,8 @@
   {
    "id": "person-3",
    "kind": "species.bowman",
-   "name": "Cass",
-   "level": 5,
+   "name": "Alaric",
+   "level": 1,
    "marches": false,
    "leads": [],
    "most": 2,
@@ -534,9 +447,63 @@
      "used": 0
     },
     {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
      "id": "agility",
      "name": "Agility",
-     "has": 1000,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
      "used": 0
     },
     {
@@ -544,16 +511,87 @@
      "name": "Ferocity",
      "has": 100,
      "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-4",
+   "kind": "species.swordsman",
+   "name": "Una",
+   "level": 1,
+   "marches": false,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
     },
     {
      "id": "vigor",
      "name": "Vigor",
-     "has": 500,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -561,9 +599,9 @@
   },
   {
    "id": "person-5",
-   "kind": "species.gryphon",
-   "name": "Vigdis",
-   "level": 3,
+   "kind": "species.fenner",
+   "name": "Merrick",
+   "level": 4,
    "marches": false,
    "leads": [],
    "most": 2,
@@ -571,18 +609,12 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 600,
+     "has": 100,
      "used": 0
     },
     {
-     "id": "agility",
-     "name": "Agility",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
@@ -593,8 +625,56 @@
      "used": 0
     },
     {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -602,9 +682,9 @@
   },
   {
    "id": "person-6",
-   "kind": "species.bramble-boar",
-   "name": "Torvald the Unlucky",
-   "level": 2,
+   "kind": "species.lancer",
+   "name": "Quenna",
+   "level": 1,
    "marches": false,
    "leads": [],
    "most": 2,
@@ -612,7 +692,25 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 500,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
      "used": 0
     },
     {
@@ -622,20 +720,44 @@
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "composure",
+     "name": "Composure",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 400,
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -644,7 +766,7 @@
   {
    "id": "person-7",
    "kind": "species.spearman",
-   "name": "Dagny",
+   "name": "Hilde",
    "level": 1,
    "marches": false,
    "leads": [],
@@ -653,7 +775,25 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
      "used": 0
     },
     {
@@ -663,20 +803,44 @@
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "composure",
+     "name": "Composure",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -684,8 +848,8 @@
   },
   {
    "id": "person-8",
-   "kind": "species.spearman",
-   "name": "Sunniva",
+   "kind": "species.bramble-boar",
+   "name": "Vigdis",
    "level": 1,
    "marches": false,
    "leads": [],
@@ -694,7 +858,25 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
      "used": 0
     },
     {
@@ -704,20 +886,44 @@
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "composure",
+     "name": "Composure",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -725,376 +931,7 @@
   },
   {
    "id": "person-9",
-   "kind": "species.spearman",
-   "name": "Quenna the Tall",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-10",
    "kind": "species.swordsman",
-   "name": "Nils",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-11",
-   "kind": "species.bowman",
-   "name": "Merrick",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 200,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-12",
-   "kind": "species.reed-witch",
-   "name": "Kester the Late",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-13",
-   "kind": "species.spearman",
-   "name": "Signe",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-14",
-   "kind": "species.spearman",
-   "name": "Tamsin of the Ford",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-15",
-   "kind": "species.bowman",
-   "name": "Tamsin the Quiet",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 200,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-16",
-   "kind": "species.bowman",
-   "name": "Vesper",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 200,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-17",
-   "kind": "species.swordsman",
-   "name": "Piers Nightjar",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "ferocity",
-     "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-18",
-   "kind": "species.mighty-dragon",
    "name": "Rowan",
    "level": 1,
    "marches": false,
@@ -1104,18 +941,12 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 600,
-     "used": 0
-    },
-    {
-     "id": "agility",
-     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
@@ -1126,17 +957,65 @@
      "used": 0
     },
     {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
      "id": "retribution",
      "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
    ]
   },
   {
-   "id": "person-19",
-   "kind": "species.spearman",
-   "name": "Nils the Steady",
+   "id": "person-10",
+   "kind": "species.lancer",
+   "name": "Dagny",
    "level": 1,
    "marches": false,
    "leads": [],
@@ -1145,7 +1024,25 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
      "used": 0
     },
     {
@@ -1155,15 +1052,27 @@
      "used": 0
     },
     {
-     "id": "ferocity",
-     "name": "Ferocity",
+     "id": "composure",
+     "name": "Composure",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 300,
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
      "used": 0
     },
     {
@@ -1171,45 +1080,16 @@
      "name": "Retribution",
      "has": 100,
      "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-20",
-   "kind": "species.bowman",
-   "name": "Emrys",
-   "level": 1,
-   "marches": false,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 100,
-     "used": 0
     },
     {
-     "id": "agility",
-     "name": "Agility",
-     "has": 500,
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
      "used": 0
     },
     {
      "id": "ferocity",
      "name": "Ferocity",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigor",
-     "name": "Vigor",
-     "has": 200,
-     "used": 0
-    },
-    {
-     "id": "retribution",
-     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1223,13 +1103,13 @@
    "name": "The Mill Watch",
    "stacks": [
     {
-     "id": "stack-7",
+     "id": "stack-8",
      "kind": "species.spearman",
      "name": "Spearmen",
      "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
-     "level": 6,
-     "xp": 78,
-     "xpToNext": 475,
+     "level": 8,
+     "xp": 28,
+     "xpToNext": 625,
      "bodies": 12,
      "lent": 0,
      "tier": 1,
@@ -1237,12 +1117,17 @@
       {
        "id": "might",
        "name": "Might",
-       "amount": 12
+       "amount": 4
       },
       {
-       "id": "vigor",
-       "name": "Vigor",
-       "amount": 8
+       "id": "precision",
+       "name": "Precision",
+       "amount": 6
+      },
+      {
+       "id": "retribution",
+       "name": "Retribution",
+       "amount": 10
       }
      ],
      "covered": 12,
@@ -1265,52 +1150,46 @@
    {
     "kind": "species.bowman",
     "name": "Bowmen",
-    "bodies": 21,
+    "bodies": 2,
     "level": 1
    },
    {
-    "kind": "species.swordsman",
-    "name": "Swordsmen",
-    "bodies": 10,
-    "level": 1
-   },
-   {
-    "kind": "species.lancer",
-    "name": "Lancers",
-    "bodies": 7,
+    "kind": "species.gryphon",
+    "name": "Gryphons",
+    "bodies": 3,
     "level": 1
    }
   ],
   "down": [
    {
     "id": "person-1",
-    "name": "Nessa",
+    "name": "Gudrun",
     "dead": false
    },
    {
-    "id": "person-3",
-    "name": "Cass",
+    "id": "person-2",
+    "name": "Ysolt Oakheart",
     "dead": false
    },
    {
-    "id": "person-33",
-    "name": "Vigdis Brightwater",
-    "dead": true
+    "id": "person-5",
+    "name": "Merrick",
+    "dead": false
    }
   ],
   "left": [
    {
-    "kind": "species.cleric",
-    "name": "Clerics",
-    "bodies": 4,
+    "kind": "species.reed-witch",
+    "name": "Reed Witches",
+    "bodies": 9,
     "level": 1
    }
   ],
   "yielded": {
-   "kind": "species.seraph",
-   "name": "Seraph",
-   "bodies": 2,
-   "level": 6
+   "kind": "species.ashling",
+   "name": "Ashling",
+   "bodies": 13,
+   "level": 7
   }
  }
 }

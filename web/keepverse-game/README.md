@@ -34,7 +34,7 @@ a change to a screen's beginning or end, to `stage` or to the shell. What a scre
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
 | `src/people` | who obeys and why, the difference between two legions, how many, and the tabs of the legion's two pages: shared by the screens that deal with stacks; who somebody is, what ails them and what they did | port, kit, art |
 | `src/places` | pieces of the world that several screens show: the fire, the gate of the dead with its linen | port, kit, stage, art |
-| `src/band` | goods with their numbers, how full the backs are, what a peddler wants, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
+| `src/band` | goods with their numbers, how full the backs are, what a peddler wants and would take, what a contract would bring, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
 | `src/screens/*` | one screen each | port, kit, stage, art, board, people, places, band. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
