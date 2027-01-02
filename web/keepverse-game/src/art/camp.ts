@@ -22,11 +22,11 @@ export function meadow(dice: Dice): string {
   for (let i = 0; i < 150; i++) { const a = dice() * 6.283, k = 0.42 + dice() * 0.52, x = 500 + Math.cos(a) * 470 * k, y = 310 + Math.sin(a) * 285 * k; tufts += cuts([x - 8, y - 8, x - 2, y + 4], [x + 8, y - 9, x + 2, y + 4], 3, 1.9, dice() < 0.5 ? '#3f6a45' : '#86a25a'); }
   return picture(1000, 620, shape(rim, '#5c8250', 5, '#2f4d3a'), tufts);
 }
-export function clearing(dice: Dice): string {
+export function clearing(dice: Dice, pit = true): string {
   const n = 30, rim = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = 1 - dice() * 0.1; return `${i ? 'L' : 'M'}${r(400 + Math.cos(a) * 390 * k)} ${r(210 + Math.sin(a) * 200 * k)}`; }).join('') + 'Z';
   let marks = '';
   for (let i = 0; i < 34; i++) { const a = dice() * 6.283, k = Math.sqrt(dice()) * 0.86, x = r(400 + Math.cos(a) * 370 * k), y = r(210 + Math.sin(a) * 185 * k); marks += i % 3 ? line(`M${x} ${y}q12 -5 26 0`, '#a47c50', 3) : shape(`M${x - 7} ${y}C${x - 6} ${y - 7} ${x + 6} ${y - 8} ${x + 9} ${y}C${x + 6} ${y + 4} ${x - 4} ${y + 4} ${x - 7} ${y}Z`, '#b9a98c', 2.5, '#6b5643'); }
-  return picture(800, 420, shape(rim, '#d0a873', 5, '#7d5b3c'), marks, `<ellipse cx="400" cy="226" rx="104" ry="52" fill="#3a2530"/>`);
+  return picture(800, 420, shape(rim, '#d0a873', 5, '#7d5b3c'), marks, pit ? '<ellipse cx="400" cy="226" rx="104" ry="52" fill="#3a2530"/>' : '');
 }
 
 export const tent = () => picture(640, 560,
@@ -61,6 +61,8 @@ export const lantern = (lit: boolean) => lit
   ? picture(90, 130, line('M45 2L45 22', ink, 5), shape('M28 20L62 20L68 34L22 34Z', '#7a4a2a', 5), shape('M20 34L70 34L78 96L12 96Z', '#ffcf5e', 5), flat('M45 42C58 62 60 78 45 92C30 78 34 62 45 42Z', '#fff8dc'), line('M34 36L30 94M56 36L60 94', '#b06a1c', 4), shape('M8 94L82 94L74 108L16 108Z', '#7a4a2a', 5), line('M45 108L45 124', red, 6))
   : picture(90, 130, line('M45 2L45 26', ink, 5), shape('M45 24C70 42 72 78 45 104C18 78 20 42 45 24Z', '#6f9c7c', 6), cuts([38, 44, 36, 86], [54, 44, 54, 86], 3, 3, '#2c5f55'));
 
+/** A post at the edge of the camp, with an arm for a lamp. */
+export const post = (): string => picture(300, 560, line('M96 120L216 62', ink, 20) + line('M96 120L216 62', '#7a5330', 11), shape('M70 34L106 22L116 540L64 540Z', '#8a5a32', 7), flat('M92 28L106 22L116 540L98 540Z', '#5f3b22'), cuts([78, 80, 74, 500], [88, 60, 88, 510], 5, 3, '#4a2c1c'), shape('M52 548C54 520 78 528 90 510C104 528 132 522 134 548Z', '#2c3a4e', 5), line('M214 30L214 78', ink, 7));
 /** The notice board. Notices are pinned to it as cards of their own. */
 export const board = () => picture(620, 640,
   part('posts', [310, 640], -1, shape('M84 60L120 60L124 636L78 636Z', wood), shape('M500 60L536 60L542 636L496 636Z', wood), cuts([92, 470, 90, 620], [110, 470, 112, 624], 3, 4, ink), cuts([508, 470, 506, 620], [528, 470, 530, 624], 3, 4, ink), shape('M60 636C66 606 90 612 98 596C112 612 138 608 144 636ZM476 636C484 604 506 614 516 598C532 612 556 610 562 636Z', '#3f6a45', 5)),

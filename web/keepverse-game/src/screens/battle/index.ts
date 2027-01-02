@@ -2,7 +2,7 @@ import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Captive, type Reach, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { hexKey, Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
-import { placeAfter } from '#people';
+import { meetAnew, placeAfter } from '#people';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -53,7 +53,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
     back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
-    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => placeAfter(client, a.place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
+    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => { meetAnew(); return placeAfter(client, a.place); }).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;

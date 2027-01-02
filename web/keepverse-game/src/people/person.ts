@@ -1,7 +1,10 @@
 import { armed, attributeArtOf, homeOf, iconOf, portraitOf, rungArtOf, rungSeal } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { LeaderView, LegionView, PersonView } from '#port';
+import type { AltarView, LeaderView, LegionView, PersonView } from '#port';
 import { troubleOf, type Bond } from './bond.ts';
+
+/** What somebody is, by the name the altar calls them. */
+export const kindNameOf = (altar: AltarView | null, kind: string): string => altar?.rungs.flatMap(r => r.kinds).find(k => k.kind === kind)?.name ?? '';
 
 /** Who somebody is: face, rung, a name that can be changed at once, and their kind, in the words of the rules. `rename` gives the name to the rules. */
 export function personHead(p: PersonView, called: { kind: string; rung: string }, { say, signal, rename }: { say: Say; signal: AbortSignal; rename: (name: string) => Promise<void> }): HTMLElement {

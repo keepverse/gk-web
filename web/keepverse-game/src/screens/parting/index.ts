@@ -1,6 +1,6 @@
 import { armed, blot, cord, portraitOf, puff, star, type Hang } from '#art';
 import { defineScreen, h, sheet, svg } from '#kit';
-import { endOf, mourn, peopleCss, praiseOf, readBond, thingsOf, toMourn } from '#people';
+import { endOf, mourn, peopleCss, placeAfter, praiseOf, readBond, thingsOf, toMourn } from '#people';
 import { LOW, lowEye } from '#places';
 import type { GraveView } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -12,9 +12,9 @@ import css from './parting.css?inline';
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' });
   root.append(scene, h('div', { class: 'cover' }));
-  const [bond, people, hero, contracts] = await Promise.all([readBond(client), client.read('people').catch(() => []), client.read('hero').catch(() => null), client.read('contracts').catch(() => [])]);
+  const [bond, people, contracts] = await Promise.all([readBond(client), client.read('people').catch(() => []), client.read('contracts').catch(() => [])]);
   if (signal.aborted) return;
-  const on = () => emit({ type: 'go', place: hero?.hero.place ?? 'camp' }), dead = toMourn(bond.wounds), all = dead.length ? dead : bond.wounds.graves.slice(-1);
+  const on = () => void placeAfter(client).then(place => emit({ type: 'go', place })), dead = toMourn(bond.wounds), all = dead.length ? dead : bond.wounds.graves.slice(-1);
   if (!all.length) { root.append(h('p', { class: 'nobody' }, say('parting.nobody'))); on(); return; }
 
   const stage = new Stage(scene, settings, { y: 1.9, near: 0.5, pitch: LOW });

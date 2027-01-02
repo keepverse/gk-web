@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GraveView, LegionView, StackView } from '#port';
-import { deedsOf, mourn, toMourn, troubleOf, type Bond } from './bond.ts';
+import { deedsOf, meet, mourn, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
 import { shiftLines, shifts } from './difference.ts';
 import { often, uneasy, warning } from './terms.ts';
 
@@ -50,4 +50,11 @@ test('who died is mourned once, and somebody of another tale with the same id ag
   expect(toMourn(wounds(one))).toEqual([]);
   expect(toMourn(wounds(grave('p', 'There'))).length).toBe(1);
   expect(toMourn({ ...wounds(grave('q', 'Here')), new: [] })).toEqual([]);
+});
+
+test('lets a captive stand before the hero once', () => {
+  const one = { name: 'Hask', kind: 'species.seraph', chance: 26, who: 'person-9' }, other = { ...one, who: null }, last = (...all: (typeof one | typeof other)[]) => ({ here: [], last: all });
+  expect(toMeet(last(one, other))).toEqual([one, other]);
+  meet([one]);
+  expect(toMeet(last(one, other))).toEqual([other]);
 });

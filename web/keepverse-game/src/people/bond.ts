@@ -1,6 +1,6 @@
 import { bandage, type Hang } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { GameClient, GraveView, MemoryView, PactsView, PactView, Place, RenownView, WoundsView, WoundView } from '#port';
+import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactView, Place, RenownView, WoundsView, WoundView } from '#port';
 
 /** Everything that ties people to the hero, as one: what ails them, how they feel and what they did. Empty where nobody keeps it. */
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
@@ -30,12 +30,32 @@ export const deedsOf = (r: RenownView | undefined, say: Say): { kind: MemoryView
 export const knotsOf = (pacts: PactsView, p: PactView): { at: number; tied: boolean; name: string }[] => pacts.ranks.map(r => ({ at: r.from / p.most, tied: p.loyalty >= r.from, name: r.name }));
 export type { Hang };
 
-/** Whom the player has said farewell to. It is remembered as long as the book is open, also when it is loaded anew. */
-const memory_ = { key: 'keepverse.mourned', read: (): string[] => { try { return JSON.parse(sessionStorage.getItem(memory_.key) ?? '[]') as string[]; } catch { return []; } }, write: (all: readonly string[]): void => { try { sessionStorage.setItem(memory_.key, JSON.stringify(all.slice(-60))); } catch { /* Then it holds until the page is loaded anew. */ } } };
-let mourned: string[] = [];
-const graveKey = (g: GraveView) => JSON.stringify([g.id, g.name, g.contract, g.where]);
+/** What the player has been shown once. It is remembered as long as the book is open, also when it is loaded anew. */
+const shown = (key: string) => {
+  let here: string[] = [];
+  const read = (): string[] => { try { return JSON.parse(sessionStorage.getItem(key) ?? '[]') as string[]; } catch { return []; } };
+  return {
+    has: (what: string): boolean => here.includes(what) || read().includes(what),
+    add: (what: readonly string[]): void => { here = [...new Set([...read(), ...here, ...what])].slice(-60); try { sessionStorage.setItem(key, JSON.stringify(here)); } catch { /* Then it holds until the page is loaded anew. */ } },
+    forget: (): void => { here = []; try { sessionStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
+  };
+};
+const mourned = shown('keepverse.mourned'), met = shown('keepverse.met');
+const graveKey = (g: GraveView) => JSON.stringify([g.id, g.name, g.contract, g.where]), captiveKey = (c: Captured) => JSON.stringify([c.name, c.kind, c.chance, c.who]);
 /** Those who died of the last thing that happened and have had no farewell yet. */
-export const toMourn = (wounds: WoundsView): GraveView[] => { const had = new Set([...mourned, ...memory_.read()]); return wounds.new.flatMap(id => wounds.graves.filter(g => g.id === id)).filter(g => !had.has(graveKey(g))); };
-export const mourn = (graves: readonly GraveView[]): void => { mourned = [...memory_.read(), ...mourned, ...graves.map(graveKey)]; memory_.write(mourned); };
-/** Where the book opens after something has happened: whoever died comes before everything else. */
-export const placeAfter = async (client: GameClient, place: Place): Promise<Place> => { const wounds = await client.read('wounds').catch(() => null); return wounds && toMourn(wounds).length ? 'parting' : place; };
+export const toMourn = (wounds: WoundsView): GraveView[] => wounds.new.flatMap(id => wounds.graves.filter(g => g.id === id)).filter(g => !mourned.has(graveKey(g)));
+export const mourn = (graves: readonly GraveView[]): void => mourned.add(graves.map(graveKey));
+type Captured = CapturesView['last'][number];
+/** Those who fell under the seal in the last fight and have not stood before the hero yet. */
+export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
+/** A fight is over: whoever fell under the seal now has not been met, though one of the same name may have been. */
+export const meetAnew = (): void => met.forget();
+export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
+/** Where the book opens after something has happened: whoever died comes before everything else, and then whoever was taken. */
+export const placeAfter = async (client: GameClient, place?: Place): Promise<Place> => {
+  const [wounds, captures] = await Promise.all([client.read('wounds').catch(() => null), client.read('captures').catch(() => null)]);
+  if (wounds && toMourn(wounds).length) return 'parting';
+  if (captures && toMeet(captures).length) return 'captive';
+  // Told on a page of its own, it goes on where the tale stands: what was found still waits to be taken, or the camp does, or the land.
+  return place ?? await client.read('drop').then((): Place => 'drop', () => client.read('hero').then(v => v.hero.place, (): Place => 'camp'));
+};

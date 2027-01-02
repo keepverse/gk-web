@@ -1,6 +1,6 @@
 import { blot, iconOf, puff, star } from '#art';
 import { defineScreen, h, svg } from '#kit';
-import { endOf, peopleCss, praiseOf, readBond, thingsOf } from '#people';
+import { endOf, kindNameOf, peopleCss, praiseOf, readBond, thingsOf } from '#people';
 import { lowEye } from '#places';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
@@ -13,7 +13,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
   const [bond, altar, contracts] = await Promise.all([readBond(client), client.read('altar').catch(() => null), client.read('contracts').catch(() => [])]);
   if (signal.aborted) return;
-  const graves = [...bond.wounds.graves].reverse(), kindOf = (kind: string) => altar?.rungs.flatMap(r => r.kinds).find(k => k.kind === kind)?.name ?? '';
+  const graves = [...bond.wounds.graves].reverse();
   let chosen = -1, busy = false;
 
   const stage = new Stage(scene, settings, { y: 1.7, z: 0, near: 0.5, pitch: 0.22 });
@@ -29,7 +29,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (!g || i === chosen) return;
     chosen = i; main.classList.add('before'); yard.visit(i); if (loud) sound.play('step');
     [...names.children].forEach((b, n) => { b.classList.toggle('chosen', n === i); b.setAttribute('aria-pressed', String(n === i)); });
-    side.replaceChildren(h('h2', { class: 'who-lies' }, g.name), h('p', { class: 'is' }, [kindOf(g.kind), say('common.level', { n: g.level })].filter(Boolean).join(', ')), h('ul', { class: 'lines' }, ...praiseOf(g, bond, say, 5).map(t => h('li', null, t)), h('li', { class: 'end' }, endOf(g, say))), ...[thingsOf(g, contracts, say)].filter(n => n !== null));
+    side.replaceChildren(h('h2', { class: 'who-lies' }, g.name), h('p', { class: 'is' }, [kindNameOf(altar, g.kind), say('common.level', { n: g.level })].filter(Boolean).join(', ')), h('ul', { class: 'lines' }, ...praiseOf(g, bond, say, 5).map(t => h('li', null, t)), h('li', { class: 'end' }, endOf(g, say))), ...[thingsOf(g, contracts, say)].filter(n => n !== null));
     frame();
   };
   names.append(...graves.map((g, i) => h('button', { type: 'button', class: i < ROW ? null : 'back', 'data-i': i, 'aria-label': `${g.name}. ${endOf(g, say)}`, onclick: () => visit(i), onpointerenter: () => { yard.eager = i; }, onpointerleave: () => { yard.eager = -1; } }, h('b', null, g.name))));

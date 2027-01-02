@@ -1,6 +1,6 @@
 import { along, armed, blot, cord, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star, type Hang } from '#art';
 import { defineScreen, grouped, h, svg, type Cue } from '#kit';
-import { ailment, deedsOf, knotsOf, pactOf, peopleCss, readBond, woundOf, type Bond } from '#people';
+import { ailment, deedsOf, kindNameOf, knotsOf, pactOf, peopleCss, readBond, type Bond, woundOf } from '#people';
 import type { Commands, LegionView, PactsView, PersonView, Place } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './person.css?inline';
@@ -16,7 +16,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   if (signal.aborted) return;
   let people: readonly PersonView[] = first, legion: LegionView | null = band, bond: Bond = ties, souls = altar?.souls ?? 0, busy = false, sure = false;
   const id = people.some(p => p.id === of) ? of! : people[0]!.id, hero = people[0]!, isHero = id === hero.id, me = () => people.find(p => p.id === id)!;
-  const kindName = altar?.rungs.flatMap(r => r.kinds).find(k => k.kind === me().kind)?.name ?? '', rungName = altar?.rungs.find(r => r.id === me().rarity)?.name ?? '', order = [...people].sort((a, b) => Number(b.marches) - Number(a.marches));
+  const kindName = kindNameOf(altar, me().kind), rungName = altar?.rungs.find(r => r.id === me().rarity)?.name ?? '', order = [...people].sort((a, b) => Number(b.marches) - Number(a.marches));
 
   const stage = new Stage(scene, settings, SEEN);
   onLeave(() => stage.dispose());
