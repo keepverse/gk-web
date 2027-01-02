@@ -62,6 +62,8 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
   root.append(h('div', { class: 'page' }, field, plaque, plan, slip, foot, live));
 
   let current: ContentId = view.nodes.find(n => n.state === 'open')?.id ?? view.nodes[0]!.id, busy = false, asked = 0;
+  /** The node that was pressed once: now it says that the next press opens it. */
+  let held: ContentId | null = null;
   /** The upper left corner of the sheet about a node, where it lies by itself. */
   let corner = { x: Infinity, y: Infinity };
   const seen = new Map<ContentId, Promise<readonly ChangeView[] | string>>();
@@ -134,7 +136,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
       const { button, needs } = tags.get(n.id)!, read = needsOf(n, self.attributes), short = read.filter(x => x.have < x.need);
       for (const state of ['owned', 'open', 'closed']) button.classList.toggle(state, n.state === state);
       // Only what is still missing is written under a name; the rest waits in the corner.
-      needs.replaceChildren(...(n.state !== 'closed' ? [] : read.length ? short.map(x => h('b', { style: `--arm:${attributeArtOf(x.id).ink}` }, `${x.name} ${x.need}`)) : n.needs ? [h('b', null, n.needs)] : []));
+      needs.replaceChildren(...(n.id === held ? [h('b', { class: 'next-press' }, say('tree.open'))] : n.state !== 'closed' ? [] : read.length ? short.map(x => h('b', { style: `--arm:${attributeArtOf(x.id).ink}` }, `${x.name} ${x.need}`)) : n.needs ? [h('b', null, n.needs)] : []));
       button.setAttribute('aria-label', `${n.name}, ${say(n.state === 'owned' ? 'tree.stateOwned' : n.state === 'open' ? 'tree.stateOpen' : 'tree.stateClosed')}. ${n.text} ${n.needs ? say('common.need', { what: n.needs }) : ''}`);
       button.tabIndex = n.id === current ? 0 : -1;
       button.classList.toggle('here', n.id === current);
@@ -147,6 +149,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
   };
 
   const point = (id: ContentId, focus = false): void => {
+    if (held && id !== held) { held = null; refresh(); }
     if (id !== current) { sound.play('hover'); tags.get(current)!.button.classList.remove('here'); tags.get(current)!.button.tabIndex = -1; current = id; tags.get(id)!.button.classList.add('here'); tags.get(id)!.button.tabIndex = 0; wind(); void tell(); }
     grove.point(id);
     if (focus) tags.get(id)!.button.focus();
@@ -162,7 +165,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
       refresh();
       return;
     }
-    busy = true;
+    busy = true; held = null;
     root.classList.add('growing');
     try {
       const next = await client.send('tree.open', { node: id, ...about });
@@ -196,13 +199,20 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     busy = false;
   })());
 
-  // ---- hand and keys. A finger has no hover, so its first touch points and its second chooses.
+  // ---- hand and keys. Opening spends a node, so the first press only shows what it is and the second opens it. A key has
+  // walked there and read it; a plan costs nothing and is made at once, save by a finger, which has not seen it yet.
   let before: ContentId = current, touch = false;
   const idOf = (e: Event) => (e.target as Element).closest?.('[data-node]')?.getAttribute('data-node') ?? null;
   field.addEventListener('pointerover', e => { const id = idOf(e); if (id && e.pointerType !== 'touch') point(id); }, { signal });
   field.addEventListener('pointerdown', e => { before = current; touch = e.pointerType === 'touch'; }, { signal });
   field.addEventListener('focusin', e => { const id = idOf(e); if (id) point(id); }, { signal });
-  field.addEventListener('click', e => { const id = idOf(e); if (!id) return; const seenBefore = !touch || before === id; touch = false; point(id); if (seenBefore) void choose(id); }, { signal });
+  field.addEventListener('click', e => {
+    const id = idOf(e), byKey = e.detail === 0, seenBefore = byKey || !touch || before === id;
+    touch = false;
+    if (!id) return;
+    point(id);
+    if (!byKey && mayOpen(paths.nodes.get(id)!) && held !== id) { if (!busy) { held = id; sound.play('select'); refresh(); } } else if (seenBefore) void choose(id);
+  }, { signal });
   const arrows: Record<string, readonly [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
   field.addEventListener('keydown', e => { const go = arrows[e.key]; if (!go) return; e.preventDefault(); const to = paths.step(current, go[0], go[1]); if (to) point(to, true); }, { signal });
   root.addEventListener('pointermove', e => { const box = root.getBoundingClientRect(); stage.lean(((e.clientX - box.left) / box.width) * 2 - 1, ((e.clientY - box.top) / box.height) * 2 - 1); }, { signal });

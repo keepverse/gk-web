@@ -71,8 +71,9 @@ export class Framing implements Layer {
     // A label under something that lies over the board cannot be read. Then the board keeps out of its way, to the side
     // or above it, whichever costs less.
     const feet = spots.flatMap(s => [-0.55, 0.55].map(x => new Vector3(s.x + x, 0.1, s.z + 0.85))), hides = (v: Look, t: Window) => seen(feet, v, aspect, fov).some(p => p.x > t.left && p.x < t.right && p.y > t.top && p.y < t.bottom);
-    let best = look(window);
-    for (const t of taken) if (hides(best, t)) best = [look({ ...window, bottom: Math.min(window.bottom, t.top) }), look(t.left < 0.5 ? { ...window, left: Math.max(window.left, t.right) } : { ...window, right: Math.min(window.right, t.left) })].sort((a, b) => a.near - b.near)[0]!;
+    let free = window, best = look(free);
+    // What frees one corner can push somebody under another, so the corners are gone through twice, each from what the last one left.
+    for (const t of [...taken, ...taken]) if (hides(best, t)) [free, best] = [{ ...free, bottom: Math.min(free.bottom, t.top) }, t.left < 0.5 ? { ...free, left: Math.max(free.left, t.right) } : { ...free, right: Math.min(free.right, t.left) }].map((w): [Window, Look] => [w, look(w)]).sort((a, b) => a[1].near - b[1].near)[0]!;
     return best;
   }
 }
