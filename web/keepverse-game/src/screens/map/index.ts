@@ -278,7 +278,7 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
     try { emit({ type: 'go', place: (await send()).place }); }
     catch (e) { left = busy = false; pace(); sound.play('denied'); hud.tell([{ text: reason(e), show: null }]); refresh(); }
   };
-  const open = (place: 'hero' | 'tree' | 'compendium') => void away(async () => ({ place }));
+  const open = (place: 'hero' | 'tree' | 'compendium' | 'quests') => void away(async () => ({ place }));
   const toCamp = () => {
     if (us()?.atCamp) { void away(() => client.send('land.leave', undefined)); return; }
     eye.land(map.camp);
@@ -327,7 +327,7 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
     '+': () => rise(-0.16), '=': () => rise(-0.16), '-': () => rise(0.16), PageUp: () => rise(0.16), PageDown: () => rise(-0.16), w: () => { eye.whole(); refresh(); },
     e: () => void endDay(), c: () => toCamp(), l: () => find(mine), n: () => { const list = idle(map); if (list.length) find(list[(list.findIndex(l => l.id === mine) + 1) % list.length]!.id); },
     s: () => { const l = us(); if (l) void order(() => client.send('land.creep', { legion: l.id, creeps: !l.creeps })); }, h: () => { if (us()?.goal) void order(() => client.send('land.halt', { legion: mine })); },
-    p: () => open('hero'), t: () => open('tree'), b: () => open('compendium'), o: () => again(mine), g: () => walk(), Escape: () => { hand.cursor = null; pin(null); },
+    p: () => open('hero'), t: () => open('tree'), b: () => open('compendium'), q: () => open('quests'), o: () => again(mine), g: () => walk(), Escape: () => { hand.cursor = null; pin(null); },
   };
   /** Enter goes where the pin is, unless the arrow keys have gone on to another hex. */
   let steering = false;

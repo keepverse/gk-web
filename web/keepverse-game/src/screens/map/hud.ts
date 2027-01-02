@@ -7,7 +7,7 @@ import { url } from './subject.ts';
 /** Where somebody is on the way to, in words; what the way round costs, when that is why they stopped; whether they can go on today. */
 export interface Way { to: string | null; round: number | null; now: boolean }
 
-export interface HudActions { find(legion: string): void; creep(legion: string, on: boolean): void; halt(legion: string): void; end(): void; camp(): void; rise(by: number): void; whole(): void; skip(): void; open(page: 'hero' | 'tree' | 'compendium'): void; /** The same order again. */ again(legion: string): void }
+export interface HudActions { find(legion: string): void; creep(legion: string, on: boolean): void; halt(legion: string): void; end(): void; camp(): void; rise(by: number): void; whole(): void; skip(): void; open(page: 'hero' | 'tree' | 'compendium' | 'quests'): void; /** The same order again. */ again(legion: string): void }
 
 const key = (name: string) => h('kbd', { 'aria-hidden': 'true' }, name);
 const tool = (sign: LandSign, label: string, press: () => void) => h('button', { type: 'button', 'aria-label': label, title: label, onclick: press }, svg(landSign(sign)));
@@ -81,7 +81,7 @@ export class Hud {
     const left = say('map.effortOf', { n: now, max });
     const creep = h('button', { type: 'button', class: 'creep', 'aria-pressed': String(l.creeps), 'aria-describedby': 'creeping', onclick: () => this.#do.creep(l.id, !l.creeps) }, svg(landSign('creep')), say('map.creep'), !l.creeps && map.costs.crouch ? h('span', { class: 'price', 'aria-label': say('map.effort', { n: map.costs.crouch }) }, svg(landSign('effort')), map.costs.crouch) : null, key('S'));
     // The book's own pages belong to the hero, who leads the first.
-    const pages = l === map.legions[0] ? h('div', { class: 'pages' }, ...([['hero', 'hero', 'map.hero', map.hero.points, 'P'], ['tree', 'tree', 'map.tree', map.hero.nodes, 'T'], ['compendium', 'book', 'map.book', 0, 'B']] as const).map(([page, sign, name, n, k]) => h('button', { type: 'button', onclick: () => this.#do.open(page) }, svg(landSign(sign)), say(name), n ? h('em', null, n) : null, key(k)))) : null;
+    const pages = l === map.legions[0] ? h('div', { class: 'pages' }, ...([['hero', 'hero', 'map.hero', map.hero.points, 'P'], ['tree', 'tree', 'map.tree', map.hero.nodes, 'T'], ['compendium', 'book', 'map.book', 0, 'B'], ['quests', 'told', 'map.asked', 0, 'Q']] as const).map(([page, sign, name, n, k]) => h('button', { type: 'button', onclick: () => this.#do.open(page) }, svg(landSign(sign)), say(name), n ? h('em', null, n) : null, key(k)))) : null;
     return h('li', { class: `legion${l.goal ? ' going' : way ? ' held' : ''}` }, h('i', { class: 'row-back', style: `clip-path:${rim(l.id.length + 3, 'torn')}` }), h('i', { class: 'row-face', style: `clip-path:${rim(l.id.length + 9, 'cut', 9)}` }),
       h('button', { type: 'button', class: 'who', 'aria-label': `${say('map.find', { name: l.name })}. ${left}. ${order}`, onclick: () => this.#do.find(l.id) },
         h('img', { src: portraitOf(l.species, 'warband'), alt: '' }), h('b', null, l.name), h('span', { class: 'troops' }, l.stacks.map(s => `${s.bodies} ${s.name}`).join(', '))),

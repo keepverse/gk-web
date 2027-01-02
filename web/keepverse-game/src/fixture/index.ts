@@ -41,7 +41,7 @@ export function fixtureClient(alive = false): GameClient {
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
-    'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
+    'drop.take': () => ({ place: 'camp' }), 'quest.take': () => pages.quests, 'quest.close': () => pages.quests, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => forced(land.end()), 'land.welcome': give => land.welcome(give.whom, give.bodies),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),

@@ -1,5 +1,5 @@
 import { blurred, figureOf, groundOf, homeOf, iconOf, inksOf, numberIconOf, picture, ridge, rimmed, shape, shaded, vignette } from '#art';
-import { chance, elementOf, h, rim, svg } from '#kit';
+import { chance, elementOf, h, rim, svg, type Say } from '#kit';
 import type { CreatureView } from '#port';
 
 export const url = (markup: string) => `data:image/svg+xml,${encodeURIComponent(markup)}`;
@@ -53,7 +53,7 @@ function floor(kind: string, ground: string): string {
 const track = () => picture(620, 110, ...[0, 1, 2, 3, 4, 5].map(i => `<path d="M${14 + i * 100} 16L${58 + i * 100} 16L${104 + i * 100} 56L${44 + i * 100} 98L${0 + i * 100} 98L${52 + i * 100} 56Z" fill="#a52a48" stroke="#5c1230" stroke-width="4" stroke-linejoin="round" opacity="${1 - i * 0.13}"/>`)).replace('<svg', '<svg preserveAspectRatio="none"');
 
 /** Who they are: the creature large in its land, and the one thing to know about it. */
-export function portrait(c: CreatureView): { root: HTMLElement; beast: Beast } {
+export function portrait(c: CreatureView, say: Say): { root: HTMLElement; beast: Beast } {
   const seed = seedOf(c.kind), d = chance(seed), land = homeOf(c.kind), b = beast(c.kind), poses = figureOf(c.kind).poses;
   const layer = (near: number, ...content: HTMLElement[]) => h('div', { class: 'far-off', style: `--near:${near}` }, ...content);
   const stands = (ground: string, x: number, y: number, wide: number) => pic('patch', url(vignette(ground, d)), `left:${x}%;bottom:${y}%;width:${wide}%`), tuft = groundOf(land.grounds[0] ?? 'ground.brush').props.at(-1)?.draw, [first = 'ground.brush', second = first] = land.grounds;
@@ -72,6 +72,6 @@ export function portrait(c: CreatureView): { root: HTMLElement; beast: Beast } {
   const root = h('section', { class: 'who', 'aria-labelledby': 'who' },
     h('header', null, h('h1', { id: 'who' }, c.name), h('p', null, c.text)),
     h('div', { class: 'stage' }, view, knacks, h('ul', { class: 'facts' }, ...c.facts.map((f, i) => h('li', { style: `--turn:${[-1.2, 0.8, -0.5, 1][i % 4]}deg` }, h('i', { style: `clip-path:${rim(seed + i + 80)}` }), svg(iconFor(f.name)), h('span', null, h('b', null, f.value), h('small', null, f.name)))))),
-    h('p', { class: 'habit' }, c.habit));
+    h('p', { class: `habit${c.habit ? '' : ' unsure'}` }, c.habit ?? say('compendium.watch', { n: c.watched.days, of: c.watched.of })));
   return { root, beast: b };
 }

@@ -5,6 +5,7 @@
     { "path": "src/screens/altar" },
     { "path": "src/screens/battle" },
     { "path": "src/screens/camp" },
+    { "path": "src/screens/chronicle" },
     { "path": "src/screens/compendium" },
     { "path": "src/screens/contracts" },
     { "path": "src/screens/creation" },
@@ -13,6 +14,7 @@
     { "path": "src/screens/legion" },
     { "path": "src/screens/map" },
     { "path": "src/screens/people" },
+    { "path": "src/screens/quests" },
     { "path": "src/screens/title" },
     { "path": "src/screens/tree" }
   ]
