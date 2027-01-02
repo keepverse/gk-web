@@ -150,7 +150,7 @@ export class Hud implements HudLayer {
     this.#card.replaceChildren(
       h('i', { class: 'card-back', style: `clip-path:${rim(a.id.length + 60, 'torn')}` }), h('i', { class: 'card-face', style: `clip-path:${rim(a.id.length + 20, 'cut', 14)}` }),
       h('div', { class: 'card-bust' }, h('img', { src: portraitOf(bodyOf(a), a.side), alt: '' })),
-      h('div', { class: 'card-on' }, h('h3', null, a.name),
+      h('div', { class: 'card-on' }, h('h3', { style: `--of:${homeOf(a.kind).ink}` }, placeOf(a) ? h('b', { class: 'card-nth' }, placeOf(a)) : null, a.name),
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
         h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
         a.control < 100 ? h('div', { class: `card-will${a.control < 90 ? '' : ' little'}` }, svg(iconOf('mark.rein')), h('b', null, this.#say('battle.obeys', { n: Math.round(a.control) })), h('span', { class: 'card-tug', role: 'img', 'aria-label': this.#say('battle.tug', { n: Math.round(a.tug) }), title: this.#say('battle.tug', { n: Math.round(a.tug) }) }, h('i', { style: `width:${Math.min(100, a.tug)}%` }))) : null,

@@ -8,6 +8,8 @@ import type { OverlayLayer, Spot } from './layers.ts';
 import { part } from './boxes.ts';
 
 interface Tag { side: ActorView['side']; will: HTMLElement; threat: HTMLElement; root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
+/** With hexes narrower than this, in CSS pixels, a stack tells how many it is, and its bar how they are. */
+const CROWDED = 78;
 interface Flying { x: number; y: number; w: number; h: number }
 
 /** Paper labels and the words that fly off a hit. A label lies on the front corner of its own hex, before the feet of its
@@ -26,6 +28,7 @@ export class Overlay implements OverlayLayer {
   /** Which of the places around somebody the hint lies in. */
   #hintAt = 0;
   #top = 64;
+  #crowded = false;
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>) { this.#stage = stage; this.#spots = spots; this.#page.append(this.#hint); holder.append(this.#page); }
 
@@ -154,6 +157,9 @@ export class Overlay implements OverlayLayer {
     // About the buttons: above them, at the edge.
     if (this.#beside === 'end') { const high = s.canvas.clientHeight; beside = { x: width - this.#hintSize.w / 2 - 12, y: high * 0.57, wide: 60, top: high * 0.57 }; }
     if (beside) this.#lay(beside, labels, people, width);
+    // All plates speak alike: the narrowest hex decides for the board, and a little more room is needed to change back.
+    const least = Math.min(Infinity, ...[...this.#tags.values()].map(t => t.wide || Infinity)), crowded = least < CROWDED + (this.#crowded ? 6 : 0);
+    if (crowded !== this.#crowded) { this.#crowded = crowded; this.#page.classList.toggle('crowded', crowded); }
     // Only words over the heads can be longer than a hex; they make room for one another.
     const follow = 1 - Math.exp(-Math.max(dt, 0.001) * 16);
     for (const b of part(heads, -1)) {
