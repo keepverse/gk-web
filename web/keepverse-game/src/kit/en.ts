@@ -727,6 +727,8 @@ export const en = {
   'map.toldEaten': 'Eaten in the night: {n} {what}',
   'map.inPitShort': 'In your pit today',
   'map.inPit': 'In your pit today: they cannot run, and are found resting',
+  'map.atPreyShort': 'Eyes only for each other',
+  'map.atPrey': 'One eats, the other is eaten. Today they have eyes only for each other: nobody runs or comes at you, and you find them resting',
   'map.toldForetold': 'Foretold: {what}, {when}',
   'map.toldCame': 'It has come: {what}',
   'map.toldAverted': 'It will not come any more: {what}',

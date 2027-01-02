@@ -86,8 +86,8 @@ export interface LandPiece {
   asks: number | null;
   /** Where they live, once their kind has been watched long enough. */
   home: Hex | null;
-  /** They sit in a pit today: they neither run nor come at anybody, and are found resting. */
-  held: boolean;
+  /** What keeps them today, `pit` or `prey` (one lies beside what it eats): they neither run nor come at anybody, and are found resting. */
+  bound: 'pit' | 'prey' | null;
   fortune: FortuneView | null;
   /** Of a thing: how it is. */
   state: string | null;

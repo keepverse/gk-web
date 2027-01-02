@@ -42,7 +42,7 @@ export class Labels implements Layer {
   show(map: MapView): void {
     const say = this.#say, old = new Set(this.#all.keys());
     for (const n of map.names) { const id = `name ${n.name}`; old.delete(id); this.#set(id, `${n.seen}`, null, place(n.at), 0.95, () => h('div', { class: `place${n.seen ? '' : ' told'}` }, n.seen ? null : h('small', null, say('map.theySay')), h('b', null, n.name))); }
-    for (const p of map.pieces) { old.delete(p.id); this.#set(p.id, JSON.stringify([p.bodies, p.level, ageOf(p, say), p.state, p.mood, p.asks, p.held, p.fortune?.trait]), p.id, new Vector3(), 0.86, () => this.#piece(p)); }
+    for (const p of map.pieces) { old.delete(p.id); this.#set(p.id, JSON.stringify([p.bodies, p.level, ageOf(p, say), p.state, p.mood, p.asks, p.bound, p.fortune?.trait]), p.id, new Vector3(), 0.86, () => this.#piece(p)); }
     for (const l of map.legions) { old.delete(l.id); this.#set(l.id, JSON.stringify(l.effort), l.id, new Vector3(), 0.72, () => this.#legion(l)); }
     old.delete(CAMP); this.#set(CAMP, '', null, place(map.camp), 1, () => this.#button(CAMP, 'camp', say('map.camp'), svg(landSign('camp')), h('b', null, say('map.camp'))));
     for (const o of map.omens) { const id = groundId(o.at); old.delete(id); this.#set(id, `${o.rule} ${o.in}`, id, new Vector3(), 0.8, () => this.#button(id, 'omen', `${o.name}, ${dueOf(o, say)}`, svg(landSign('omen')), h('b', null, o.name), h('small', null, dueOf(o, say)))); }
@@ -81,11 +81,11 @@ export class Labels implements Layer {
     return b;
   }
   #piece(p: LandPiece): HTMLElement {
-    const say = this.#say, known = knownOf(p), now = known === 'now', age = ageOf(p, say), wild = p.kind === 'wild', { mood, asks, fortune } = p, willing = asks === null ? null : `${say('map.willing')}, ${say('map.willingEach', { n: asks })}`, manner = p.held ? say('map.inPitShort') : mood && say(`map.${mood}`), level = say('common.level', { n: p.level });
+    const say = this.#say, known = knownOf(p), now = known === 'now', age = ageOf(p, say), wild = p.kind === 'wild', { mood, asks, fortune } = p, willing = asks === null ? null : `${say('map.willing')}, ${say('map.willingEach', { n: asks })}`, manner = p.bound ? say(p.bound === 'pit' ? 'map.inPitShort' : 'map.atPreyShort') : mood && say(`map.${mood}`), level = say('common.level', { n: p.level });
     const dotted = (...words: (string | null)[]) => words.filter(Boolean).join(' \u00b7 ');
     return this.#button(p.id, `${p.kind} ${known}${willing ? ' willing' : ''}`, [wild ? `${p.bodies} ${p.name}` : p.name, fortune?.name, age, willing ?? manner, wild ? level : p.state].filter(Boolean).join(', '),
       h('b', null, wild ? h('em', null, p.bodies) : null, p.name, !wild && fortune ? svg(landSign('fortune')) : null), fortune?.name ? h('i', null, svg(landSign('fortune')), fortune.name) : null,
-      wild ? h('small', null, willing ? svg(soul('currentColor')) : mood ? svg(landSign(p.held ? 'halt' : mood)) : null, dotted(willing ?? manner, now ? willing ? null : level : age)) : h('small', null, dotted(p.state, now ? null : age)));
+      wild ? h('small', null, willing ? svg(soul('currentColor')) : mood ? svg(landSign(p.bound ? 'halt' : mood)) : null, dotted(willing ?? manner, now ? willing ? null : level : age)) : h('small', null, dotted(p.state, now ? null : age)));
   }
   /** The last of their tracks: how many, which way, and when. */
   #walk(w: Walk): HTMLElement {
