@@ -5,8 +5,9 @@ type Dice = () => number;
 const ink = '#1b1830', r = Math.round;
 
 /** The trodden ground where a legion falls in, 100 units to a step: a sheet 1480 x 1080 with a printed place for everyone. Places are
- *  given from the middle of the sheet, in the order in which they are led; `turn` is the way the line runs, in radians. */
-export function paradeGround(dice: Dice, places: readonly (readonly [x: number, y: number])[], hero: readonly [number, number], turn: number): string {
+ *  given from the middle of the sheet, in the order in which they are led; `posts` are those of commanders, and `turn` is the way the
+ *  line runs, in radians. */
+export function paradeGround(dice: Dice, places: readonly (readonly [x: number, y: number])[], hero: readonly [number, number], posts: readonly (readonly [x: number, y: number])[], turn: number): string {
   const n = 40, W = 1480, H = 1080, rim = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = 1 - dice() * 0.05, c = Math.cos(a), s = Math.sin(a), box = Math.min(1 / Math.max(Math.abs(c), 1e-6), 1 / Math.max(Math.abs(s), 1e-6)), q = (1 + (box - 1) * 0.72) * k; return `${i ? 'L' : 'M'}${r(W / 2 + c * W * 0.485 * q)} ${r(H / 2 + s * H * 0.48 * q)}`; }).join('') + 'Z';
   let marks = '';
   for (let i = 0; i < 90; i++) { const a = dice() * 6.283, k = Math.sqrt(dice()) * 0.93, x = r(W / 2 + Math.cos(a) * W * 0.5 * k), y = r(H / 2 + Math.sin(a) * H * 0.48 * k); marks += i % 4 === 0 ? cuts([x - 8, y - 9, x - 2, y + 4], [x + 8, y - 10, x + 2, y + 4], 4, 2.4, '#8f9150') : i % 4 === 1 ? shape(`M${x - 7} ${y}C${x - 6} ${y - 8} ${x + 6} ${y - 9} ${x + 9} ${y}C${x + 6} ${y + 4} ${x - 4} ${y + 4} ${x - 7} ${y}Z`, '#cdb58a', 2.5, '#9c8054') : line(`M${x} ${y}q13 -5 28 0`, '#c9a971', 3); }
@@ -15,6 +16,7 @@ export function paradeGround(dice: Dice, places: readonly (readonly [x: number, 
   const X = (x: number) => x * 100 + W / 2, Y = (y: number) => y * 100 + H / 2;
   return picture(W, H, shape(rim, '#ecdcb2', 6, '#8c6b3f'), marks,
     ...places.map(([x, y]) => flat(hex(X(x), Y(y), 92), '#e0c98f') + line(hex(X(x), Y(y), 92), '#a98745', 5) + line(hex(X(x), Y(y), 78), '#c9a866', 3)),
+    ...posts.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="74" fill="#e2cc93" stroke="#a98745" stroke-width="4"/><circle cx="${X(x)}" cy="${Y(y)}" r="61" fill="none" stroke="#1f8c7c" stroke-width="3"/>` + star(X(x), Y(y), 52, '#cfae63')),
     `<circle cx="${X(hero[0])}" cy="${Y(hero[1])}" r="116" fill="#d9bd7c" stroke="#a98745" stroke-width="5"/><circle cx="${X(hero[0])}" cy="${Y(hero[1])}" r="98" fill="none" stroke="#a52a48" stroke-width="4"/>`, star(X(hero[0]), Y(hero[1]), 92, '#c9953a'), star(X(hero[0]), Y(hero[1]), 40, '#a52a48'));
 }
 

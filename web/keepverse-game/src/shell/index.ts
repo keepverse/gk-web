@@ -39,22 +39,22 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
   }
   /** Lays a page and says when it is ready. It stands apart from the turning, so that what a page is told to call never
    *  holds the page before it: else every page would keep the last one, and that one its own, back to the first. */
-  const lay = (mount: Mount, screen: HTMLElement, ask: (place: Place) => void): { ready: Promise<void>; unmount: () => void } => {
+  const lay = (mount: Mount, of: string | undefined, screen: HTMLElement, ask: (place: Place) => void): { ready: Promise<void>; unmount: () => void } => {
     let unmount = () => {};
-    const ready = new Promise<void>(done => { unmount = mount(screen, { client, settings: all, theme, onEvent: e => { if (e.type === 'go') ask(e.place); else done(); } }); });
+    const ready = new Promise<void>(done => { unmount = mount(screen, { client, of, settings: all, theme, onEvent: e => { if (e.type === 'go') ask(e.place); else done(); } }); });
     return { ready, unmount };
   };
   const nav: Navigator<Place, Page> = new Navigator<Place, Page>({
     open: async (place, ask, old) => {
       // What never stops moving on the old page would take the time the new one needs.
       if (old) hold(old.screen);
-      const load = pages.get(place);
+      const [name, of] = place.split('/') as [Place, string | undefined], load = pages.get(name);
       if (!load) throw new Error(`There is no screen for '${place}'.`);
       const { mount } = await load(), { page, screen } = sheetOfBook();
       page.style.zIndex = old ? '1' : '2';
       // The bookmark stays last, so a keyboard reaches the page first.
       book.insertBefore(page, mark?.root ?? null);
-      const { ready, unmount } = lay(mount, screen, ask);
+      const { ready, unmount } = lay(mount, of, screen, ask);
       onPlace?.(place);
       music.play(beds[mount.leaf]);
       // A heavy page is drawn before it is uncovered, but nobody waits long for it: it has a cover of its own.

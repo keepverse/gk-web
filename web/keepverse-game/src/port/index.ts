@@ -107,7 +107,9 @@ export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' 
 
 /** What an enemy, or one of the player's own who will do as it likes, does if nobody interferes. `path` holds the hexes it enters, without the one it stands on.
  *  A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt, of either side, and by how much. */ harms: readonly { actor: string; amount: number }[] }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[] }
+/** `amount` is the blow as it lands, also what Ward takes of it. `falls`: dead when that turn is over. */
+export interface Harm { actor: string; amount: number; falls: boolean }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
 export interface QuickIntent { skill: ContentId; target: string | null; hexes: readonly Hex[]; first: boolean }
 
@@ -164,7 +166,7 @@ export interface BattleView {
 
 /** `from` is where a charge down these hexes begins; null for a blow that falls on them. */
 /** `harms`: what it would do as everybody stands now, also to its owner. */
-export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null; harms: readonly { actor: string; amount: number }[] }
+export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null; harms: readonly Harm[] }
 
 export type BattleCommand =
   | { do: 'move'; to: Hex }
@@ -313,6 +315,9 @@ export interface Views {
   drop: DropView;
   hero: HeroView;
   tree: TreeView;
+  /** The same pages about anybody else of the player's people, by id. */
+  [page: `hero/${string}`]: HeroView;
+  [page: `tree/${string}`]: TreeView;
 }
 
 /** Everything a player can do: what goes in, what a preview shows, what comes back. */
@@ -323,13 +328,14 @@ export interface Commands {
   'battle.act': { give: BattleCommand; preview: BattlePreview; result: BattleStep };
   'battle.leave': { give: null; preview: null; result: Arrival };
   'drop.take': { give: { item: string }; preview: readonly ChangeView[]; result: Arrival };
-  'gear.wear': { give: { item: string }; preview: readonly ChangeView[]; result: HeroView };
-  'gear.remove': { give: { slot: ItemSlot }; preview: readonly ChangeView[]; result: HeroView };
+  /** `who` is anybody of the player's people; without it the hero is meant. So it is with points and nodes. */
+  'gear.wear': { give: { item: string; who?: string }; preview: readonly ChangeView[]; result: HeroView };
+  'gear.remove': { give: { slot: ItemSlot; who?: string }; preview: readonly ChangeView[]; result: HeroView };
   /** Takes every attribute point back, free, at camp. */
-  'attribute.reset': { give: null; preview: null; result: HeroView };
-  'attribute.raise': { give: { attribute: ContentId }; preview: readonly ChangeView[]; result: HeroView };
-  'tree.open': { give: { node: ContentId }; preview: readonly ChangeView[]; result: TreeView };
-  'tree.reset': { give: null; preview: null; result: TreeView };
+  'attribute.reset': { give: { who?: string } | null; preview: null; result: HeroView };
+  'attribute.raise': { give: { attribute: ContentId; who?: string }; preview: readonly ChangeView[]; result: HeroView };
+  'tree.open': { give: { node: ContentId; who?: string }; preview: readonly ChangeView[]; result: TreeView };
+  'tree.reset': { give: { who?: string } | null; preview: null; result: TreeView };
 }
 
 /** Where the player stands after a command. The shell goes there; a screen only reports it. */
@@ -349,6 +355,7 @@ export class Refused extends Error {}
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
+export type * from './altar.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './legion.ts';

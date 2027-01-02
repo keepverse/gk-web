@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Place } from '#port';
 import { Navigator, type Leaf } from './navigator.ts';
 
-const places: readonly Place[] = ['title', 'creation', 'camp', 'contracts', 'battle', 'drop', 'hero', 'tree'];
+const places: readonly Place[] = ['title', 'creation', 'camp', 'contracts', 'battle', 'drop', 'hero', 'tree', 'hero/person-3'];
 interface Page extends Leaf<Place> { ask: (next: Place) => void }
 
 /** A book whose every step waits until the test lets it go on. */
