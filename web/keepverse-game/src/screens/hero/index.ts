@@ -171,7 +171,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
     const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? attributeDisc(attribute.id) : disc('#8d7350', svg(lock));
     const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
-    const top = () => head(mark, title, null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
+    const top = () => head(mark, title, item?.once ? say('item.once', { name: item.once }) : null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
     const answer = ask(a);
     if (!answer) { write(top(), ...under); return; }
     void answer.then(c => {

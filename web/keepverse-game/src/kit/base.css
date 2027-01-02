@@ -32,3 +32,5 @@
 .calm *, .calm *::before, .calm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 .held-still *, .held-still *::before, .held-still *::after { animation-play-state: paused !important; }
 .turned *, .turned *::before, .turned *::after { transition: none !important; filter: none !important; will-change: auto !important; }
+/* a thing that somebody wore who is dead */
+.kv .of-the-dead { display: block; color: #7a1f35; font-weight: 800; }

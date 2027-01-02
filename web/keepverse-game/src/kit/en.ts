@@ -400,6 +400,7 @@ export const en = {
   'contracts.safe': 'Safe',
   'contracts.even': 'Even',
   'contracts.bold': 'Bold',
+  'item.once': 'Once worn by {name}, who is dead',
   'item.plain': 'Plain',
   'item.wrought': 'Wrought',
   'item.fabled': 'Fabled',
