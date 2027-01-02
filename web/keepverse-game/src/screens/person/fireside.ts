@@ -1,10 +1,16 @@
-import { dressedParts, fern, figureOf, moon, pine, ridge, seat, type Outfit } from '#art';
+import { dressedParts, fern, figureOf, inksOf, moon, pine, post, ridge, seat, type Outfit } from '#art';
 import { chance, ease } from '#kit';
-import { Hearth } from '#places';
-import { assemble, cut, Hinge, Mannequin, Tome, type Stage, type Stand, type Vfx } from '#stage';
+import { Hearth, Linen, Shade, WIDE, type Glow } from '#places';
+import { assemble, cut, extent, Hinge, Mannequin, Tome, type Stage, type Stand, type Vfx } from '#stage';
 import { Group, Vector3 } from 'three';
 
 const FLOOR = -0.14, FIRE = new Vector3(-3.15, 0, 2.2), AT = new Vector3(-0.7, FLOOR, 1.5);
+
+/** The cloth of the hero's tent: the fire throws the shadow of whoever stands behind them on it. */
+const CLOTH = new Vector3(0.2, FLOOR + 0.1, -1.5), HEARTH: Glow = { light: ['#ffdba0', '#d98a52', '#7d4038'], rays: 0 };
+
+/** So large that everybody fills the cloth, a boar as well as a seraph. */
+const largerThanLife = async (kind: string): Promise<number> => { const art = figureOf(kind), { left, right, top } = art.stands ?? extent(await cut(art.draw(inksOf('warband')), { thick: 10 })); return Math.min(3.15 / top, 3.7 / (right - left)); };
 
 /** One evening, one fire, and somebody on the other side of it. */
 export class Fireside extends Tome {
@@ -15,6 +21,7 @@ export class Fireside extends Tome {
   readonly #log: Hinge[] = [];
   readonly #tall: number;
   #turned = false;
+  #cloth: { linen: Linen; shade: Shade | null; glow: Glow; turn: number } | null = null;
 
   constructor(stage: Stage, vfx: Vfx, species: string) {
     super(stage.clock);
@@ -44,14 +51,33 @@ export class Fireside extends Tome {
     this.#turned = turned;
     void this.#stage.clock.tween(260, k => { this.#who.root.scale.x = turned ? 1 - 2 * k : 2 * k - 1; }, ease.inOut);
   }
+  /** Behind the hero, and only there, is the side of a tent. */
+  async pitch(): Promise<void> {
+    const linen = new Linen(), frame = assemble(await cut(post(), { thick: 11, margin: 5 }));
+    linen.light(HEARTH, HEARTH, 0); linen.power = 0; linen.root.position.copy(CLOTH); linen.root.scale.setScalar(1.06); this.root.add(linen.root);
+    for (const side of [-1, 1] as const) { const p = side < 0 ? frame.group : assemble(await cut(post(), { thick: 11, margin: 5 })).group, hinge = new Hinge(p, -0.03); p.scale.set(-side * 1.42, 1.42, 1.42); hinge.root.position.set(CLOTH.x + side * (WIDE * 0.53 + 0.34), FLOOR, CLOTH.z + 0.05); this.root.add(hinge.root); this.#log.push(hinge); }
+    this.#cloth = { linen, shade: null, glow: HEARTH, turn: 0 };
+  }
+  /** Whoever stands behind the hero: as a shadow larger than life, and the cloth takes the colour of what they strike with. Null for nobody. */
+  async behind(who: { kind: string; glow: Glow } | null, sure = true): Promise<void> {
+    const c = this.#cloth;
+    if (!c) return;
+    const turn = ++c.turn, next = who ? await Shade.of(who.kind, 4) : null, size = who ? await largerThanLife(who.kind) : 1, old = c.shade, from = c.glow, to = who?.glow ?? HEARTH;
+    if (turn !== c.turn) { next?.dispose(); return; }
+    c.shade = next; c.glow = to;
+    if (next) { Object.assign(next, { x: 0.98, y: 0.1, size, far: 0.42, dark: 0, way: 1 }); c.linen.root.add(next.root); }
+    const was = old?.dark ?? 0, power = c.linen.power;
+    await this.#stage.clock.tween(460, k => { if (old) old.dark = was * (1 - k); if (next) next.dark = (sure ? 1 : 0.72) * k; c.linen.light(from, to, k); c.linen.power = power + ((who ? 0.74 : 0.34) - power) * k; }, ease.out);
+    old?.dispose();
+  }
   nod(): void { void this.#who.pose({ lean: 7, head: -6, arm: 12 }, 180).then(() => this.#who.pose({}, 460, ease.back)); }
 
   /** Where the hand is that holds their end of the cord. */
   get hand(): Vector3 { return AT.clone().add(new Vector3(this.#turned ? -0.15 : 0.5, Math.min(this.#who.height, this.#tall) * 0.5, 0.5)); }
 
   override open(): Promise<unknown> { this.#fire.open(); for (const l of this.#log) void l.rise(this.#stage.clock, 800, 260); void this.#stage.clock.wait(420).then(() => this.#who.rise(900)); return super.open(); }
-  override update(dt: number, now: number): void { super.update(dt, now); this.#fire.update(dt, now); this.#who.update(dt, now); }
-  dispose(): void { this.#who.dispose(); }
+  override update(dt: number, now: number): void { super.update(dt, now); this.#fire.update(dt, now); this.#who.update(dt, now); const c = this.#cloth, { calm } = this.#stage.clock; if (c) { c.linen.update(calm ? 0 : now); c.shade?.update(now * 0.6, calm); } }
+  dispose(): void { this.#who.dispose(); this.#cloth?.shade?.dispose(); this.#cloth?.linen.dispose(); }
 }
 /** What must be in the picture: the fire, and somebody with room over their head. */
 export const SEEN = { x: 0.55, y: 1.42, z: 1.7, near: 0.315, pitch: 0.12 } as const;

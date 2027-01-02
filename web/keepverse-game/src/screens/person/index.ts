@@ -5,15 +5,17 @@ import type { Commands, LegionView, PactsView, PersonView, Place } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './person.css?inline';
 import { Fireside, SEEN } from './fireside.ts';
+import { choosing, glowOf, lentBy, standing } from './patron.ts';
 
-type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legion.station' | 'person.lock';
+type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legion.station' | 'person.lock' | 'patron.name';
 
 /** Somebody at the fire: who they are, what ails them, what they did, and the cord between you, which is plaited as far as they trust you. */
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' }), cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   root.append(scene, cover);
-  const [first, band, ties, altar] = await Promise.all([client.read('people'), client.read('legion').catch(() => null), readBond(client), client.read('altar').catch(() => null)]);
+  const [first, band, ties, altar, behind] = await Promise.all([client.read('people'), client.read('legion').catch(() => null), readBond(client), client.read('altar').catch(() => null), client.read('patron').catch(() => null)]);
   if (signal.aborted) return;
+  let patron = behind, choosesPatron = false;
   let people: readonly PersonView[] = first, legion: LegionView | null = band, bond: Bond = ties, souls = altar?.souls ?? 0, busy = false, sure = false;
   const id = people.some(p => p.id === of) ? of! : people[0]!.id, hero = people[0]!, isHero = id === hero.id, me = () => people.find(p => p.id === id)!;
   const kindName = kindNameOf(altar, me().kind), rungName = altar?.rungs.find(r => r.id === me().rarity)?.name ?? '', order = [...people].sort((a, b) => Number(b.marches) - Number(a.marches));
@@ -55,7 +57,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (busy) return false;
     busy = true;
     const before = pactOf(bond, id);
-    try { await client.send(what, give); [people, legion, bond, souls] = await Promise.all([client.read('people'), client.read('legion').catch(() => legion), readBond(client), client.read('altar').then(a => a.souls, () => souls)]); } catch (e) { busy = false; tell(e); return false; }
+    try { await client.send(what, give); [people, legion, bond, patron, souls] = await Promise.all([client.read('people'), client.read('legion').catch(() => legion), readBond(client), client.read('patron').catch(() => patron), client.read('altar').then(a => a.souls, () => souls)]); } catch (e) { busy = false; tell(e); return false; }
     busy = false;
     if (signal.aborted) return false;
     sound.play(cue); draw(); fire.nod(); fire.away(!!pactOf(bond, id)?.refuses);
@@ -75,7 +77,18 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (!on) { would = null; drawCord(); return; }
     void client.preview('pact.ritual', { who: id }).then((then: PactsView) => { const p = then.people.find(x => x.who === id); if (p && !signal.aborted && !busy) { would = p.loyalty / p.most; drawCord(); } }, () => undefined);
   };
+  /** Who stands behind the hero is a shadow on the cloth of the tent; whoever is only looked at is a fainter one. */
+  const shadow = (who: string | null, sure_ = true) => { const l = patron?.lends.find(x => x.who === who), p = people.find(x => x.id === who); void fire.behind(l && p ? { kind: p.kind, glow: glowOf(l) } : null, sure_); };
+  const name_ = (who: string) => { choosesPatron = false; void send('patron.name', { who }, 'crown').then(done => { if (done) { shadow(who); vfx.sparks(fire.hand, '#ffe08a', 24, 1); } else { draw(); shadow(patron?.who ?? null); } }); };
+  let wont: ReadonlyMap<string, string> = new Map();
+  const choose = async (on: boolean) => {
+    // Who would not is asked of the rules, each by name.
+    if (on && patron) wont = new Map((await Promise.all(patron.lends.map(l => client.preview('patron.name', { who: l.who }).then(() => null, (e: unknown) => [l.who, e instanceof Error ? e.message : String(e)] as const)))).filter(x => x !== null));
+    if (signal.aborted) return;
+    choosesPatron = on; sound.play(on ? 'unfold' : 'rustle'); draw(); if (!on) shadow(patron?.who ?? null); side.querySelector<HTMLElement>(on ? '.lender' : '.behind .do')?.focus({ preventScroll: true });
+  };
   const draw = () => {
+    if (choosesPatron && patron) { side.replaceChildren(choosing(patron, people, wont, say, { look: who => shadow(who ?? patron!.who, !who), name: name_, back: () => void choose(false) })); return; }
     const p = me(), pact = pactOf(bond, id), wound = woundOf(bond, id), art = rungArtOf(p.rarity ?? ''), deeds = deedsOf(bond.renown.find(r => r.who === id), say), name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('people.name') });
     name.addEventListener('change', () => { const text = name.value.trim(); if (!text || text === p.name) { name.value = p.name; return; } void client.send('person.name', { who: id, name: text }).then(all => { people = all; sound.play('rustle'); draw(); }, e => { name.value = p.name; tell(e); }); }, { signal });
     name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
@@ -85,18 +98,20 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const release = act(say('bond.release'), sure ? say('bond.releaseSure') : null, svg(iconOf('mark.leave')), null, () => { if (!sure) { sure = true; sound.play('hover'); draw(); side.querySelector<HTMLElement>('.sure')?.focus({ preventScroll: true }); return; } sure = false; void send('pact.release', { who: id }, 'fall'); }); if (sure) release.classList.add('sure');
     side.style.setProperty('--rung', art.ink);
     side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
-      h('div', { class: 'told' }, ...(ails ? [ails] : []),
+      h('div', { class: 'told' }, ...(ails ? [ails] : []), ...(isHero && patron ? [standing(patron, people, say, () => void choose(true))] : patron?.who === id ? [h('p', { class: 'gives' }, h('b', null, say('patron.who', { name: p.name })), ` ${lentBy(patron, id, say)}.`)] : []),
         h('ul', { class: 'did' }, ...deeds.map((d, i) => h('li', { class: d.kind ? `did-${d.kind}` : null, style: `--i:${i}` }, d.kind === 'last' ? h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', style: `--of:${homeOf(p.kind).pale}` }) : d.of ? h('img', { class: 'foe', src: portraitOf(d.of, 'enemy'), alt: '' }) : d.kind ? svg(iconOf(d.kind === 'fell' ? 'mark.falls' : 'skill.strike'), 'sign') : null, h('span', null, d.text))), p.from ? h('li', { class: 'came' }, h('span', null, say('bond.from', { from: p.from }))) : null),
         ...(pact?.bound ? [h('p', { class: 'gives' }, pact.refuses ? h('b', null, say('bond.wontMarch')) : pact.gifts.length ? [h('b', null, `${say('bond.gives', { rank: pact.rank ?? '' })}: `), pact.gifts.map(g => g.text).join(', '), '. '] : pact.next ? say('bond.givesNothing', { next: pact.next }) : '', ' ', say('bond.grows'))] : [])),
       h('div', { class: 'deeds' }, ...[pact?.bound && pact.loyalty < pact.most ? act(say('bond.ritual'), nextRank ? say('bond.ritualRank', { rank: nextRank }) : say('bond.ritualWhat'), null, pact.price, () => void send('pact.ritual', { who: id }, 'bloom'), foresee, true) : null,
         pact && !pact.bound ? act(say('bond.bind'), say('bond.places', { n: bond.pacts.places.now, max: bond.pacts.places.max }), svg(iconOf('mark.rein')), null, () => void send('pact.bind', { who: id }, 'thread'), undefined, true) : null].filter(n => n !== null),
+        ...(!isHero && pact?.bound && !pact.refuses && patron && patron.who !== id && patron.lends.some(l => l.who === id) ? [act(say('patron.be'), `${lentBy(patron, id, say)}.`, null, patron.price || null, () => name_(id))] : []),
         h('div', { class: 'ways' }, act(say('people.sheet'), null, null, null, () => leave(isHero ? 'hero' : `hero/${id}`)), act(say('people.tree'), null, null, null, () => leave(isHero ? 'tree' : `tree/${id}`)),
           ...(isHero || !pact?.bound || pact.refuses ? [] : [act(say(p.marches ? 'people.toCamp' : 'people.march'), null, null, null, () => void send('legion.station', { who: id, marches: !p.marches }, p.marches ? 'rustle' : 'turn'))]), ...(pact?.bound && !p.marches ? [release] : []))));
   };
 
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { if (sure) { sure = false; draw(); } else leave('people'); }
+    if (e.key === 'Escape') { if (choosesPatron) void choose(false); else if (sure) { sure = false; draw(); } else leave('people'); }
+    else if (choosesPatron) { const by = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...side.querySelectorAll<HTMLElement>('.lender')]; if (!by || !all.length) return; all[(all.indexOf((root.getRootNode() as ShadowRoot).activeElement as HTMLElement) + by + all.length) % all.length]!.focus(); }
     else if (['ArrowLeft', 'ArrowRight'].includes(e.key) && order.length > 1) { const by = e.key === 'ArrowRight' ? 1 : -1; leave(`person/${order[(order.findIndex(x => x.id === id) + by + order.length) % order.length]!.id}`); }
     else return;
     e.preventDefault();
@@ -106,7 +121,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const watch = new ResizeObserver(lay); watch.observe(root); onLeave(() => watch.disconnect());
 
   draw();
-  await Promise.all([vfx.load(), fire.load(me().kind, outfit())]);
+  await Promise.all([vfx.load(), fire.load(me().kind, outfit()), isHero && patron ? fire.pitch() : null]);
   if (signal.aborted) return;
   const plaited = shown; shown = 0;
   stage.start();
@@ -114,7 +129,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.classList.add('ready');
   sound.play('unfold');
   fire.away(!!pactOf(bond, id)?.refuses);
-  void fire.open();
+  void fire.open(); if (isHero) shadow(patron?.who ?? null);
   await stage.clock.wait(900);
   lay(); main.classList.add('in');
   await plait(plaited);

@@ -14,6 +14,9 @@ vec3 lit(vec2 at){
   return c*uPower*(1. + uRays*ray*smoothstep(1.3, .1, d)*.9 + .5*smoothstep(.22, .0, d)*uPower);
 }`;
 
+/** The colours of a lamp, from its core to the edge, and how much it throws rays. */
+export type Glow = Pick<RungArt, 'light' | 'rays'>;
+
 /** Linen with a lamp behind it. It breathes, opens in the middle like two curtains, and can fall. */
 export class Linen {
   readonly root = new Group();
@@ -58,7 +61,7 @@ export class Linen {
   }
 
   /** The light from one rung to another, `k` of the way. */
-  light(from: RungArt, to: RungArt, k: number): void {
+  light(from: Glow, to: Glow, k: number): void {
     (['uCore', 'uMid', 'uEdge'] as const).forEach((u, i) => this.#u[u].value.set(from.light[i]!).lerp(new Color(to.light[i]!), k));
     this.#u.uRays.value = from.rays + (to.rays - from.rays) * k;
   }
