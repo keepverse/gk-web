@@ -1,37 +1,32 @@
-import { figureOf, homeOf, picture, planks, portraitOf } from '#art';
-import { chance, defineScreen, h, rim, sheet } from '#kit';
+import { homeOf, picture, planks, portraitOf } from '#art';
+import { chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
 import type { CompendiumView, CreatureView, RecipeView } from '#port';
 import css from './compendium.css?inline';
 import { pic, portrait, seedOf, url, type Beast } from './creature.ts';
 import { makeHerd, type Herd } from './herds.ts';
-import { feast, partsOf, recipesOf, tale } from './making.ts';
+import { feast, partsOf, recipesOf } from './making.ts';
 
 /** The book's pages about wild creatures: who they are, where they are, what their dead give and what can be made of it. */
-export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal }) => {
+export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
   let view: CompendiumView = await client.read('compendium');
   if (signal.aborted) return;
-  const d = chance(77), wait = (ms: number) => new Promise<void>(done => setTimeout(done, settings.reducedMotion ? 0 : ms));
+  const d = chance(77);
   let at = 0, busy = false, herds: Herd[] = [], beast: Beast | null = null, shut: (() => void) | null = null;
 
-  const leave = (place: 'camp' | 'map' | 'hero') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const leave = (place: 'camp' | 'map' | 'hero' | 'chronicle') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(view.hero.place === 'map' ? 'common.backLand' : 'common.back')));
   back.addEventListener('click', () => leave(view.hero.place));
+  const tales = sheet({ tag: 'button', seed: 6, corner: 8, className: 'act quiet other' }, h('span', null, say('chronicle.title')));
+  tales.addEventListener('click', () => leave('chronicle'));
   const note = h('p', { class: 'note', role: 'alert' });
   const refuse = (error: unknown) => { sound.play('denied'); note.textContent = error instanceof Error ? error.message : String(error); note.classList.add('shown'); setTimeout(() => note.classList.remove('shown'), 3200); };
 
-  const meet = async (i: number) => {
-    const herd = herds[i];
-    if (busy || !herd) return;
+  /** To where they are: back to the land, or out onto it. */
+  const meet = async () => {
+    if (busy) return;
     busy = true; sound.play('select');
-    const answer = client.send('wild.meet', { herd: herd.id });
-    answer.catch(() => undefined);
-    const { ready = {}, strike = {} } = figureOf(view.creatures[at]!.kind).poses;
-    book.classList.add('chasing'); herd.root.classList.add('chosen');
-    try {
-      // It sees the player coming, and comes too.
-      beast?.pose(ready); await wait(330); sound.play('swing'); beast?.pose(strike); await wait(300);
-      emit({ type: 'go', place: (await answer).place });
-    } catch (error) { beast?.pose({}); book.classList.remove('chasing'); herd.root.classList.remove('chosen'); busy = false; refuse(error); }
+    try { emit({ type: 'go', place: view.hero.place === 'map' ? 'map' : (await client.send('land.enter', undefined)).place }); }
+    catch (error) { busy = false; refuse(error); }
   };
 
   const make = async (r: RecipeView, card: HTMLElement) => {
@@ -61,7 +56,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   let dead = h('section', null), making = h('section', null);
   /** Parts and recipes as they are now. */
   const refresh = () => {
-    const c = view.creatures[at]!, a = partsOf(c, null, say), b = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
+    const c = view.creatures[at]!, a = partsOf(c, say), b = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
     dead.replaceWith(a); making.replaceWith(b); dead = a; making = b;
   };
   const sheets = (seed: number) => [h('i', { class: 'edges' }), h('i', { class: 'paper', style: `clip-path:${rim(seed)}` })];
@@ -70,14 +65,13 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const c: CreatureView | undefined = view.creatures[i], land = homeOf(c?.kind ?? '');
     book.style.setProperty('--deep', land.deep); book.style.setProperty('--ink-of', land.ink);
     cover.src = url(endpaper(c?.kind ?? ''));
-    if (!c) { left.replaceChildren(...sheets(501), h('p', { class: 'nobody' }, say('compendium.none'))); right.replaceChildren(...sheets(502)); return; }
-    // What the last fight brought lies on the page of the creature it came from.
-    const last = view.last && Object.keys(view.last.parts).some(g => c.parts.some(p => p.id === g)) ? view.last : view.last && view.creatures.length === 1 ? view.last : null;
-    const star = portrait(c);
-    beast = star.beast; herds = c.herds.map((herd, k) => makeHerd(herd, c, k, say, () => void meet(k)));
-    dead = partsOf(c, last, say); making = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
+    if (!c) { left.replaceChildren(...sheets(501), h('p', { class: 'nobody' }, say('compendium.none', { n: view.unknown }))); right.replaceChildren(...sheets(502)); return; }
+    const star = portrait(c, say);
+    beast = star.beast;
+    herds = c.where.slice(0, 3).map((herd, k) => makeHerd(herd, c, k, say, () => void meet()));
+    dead = partsOf(c, say); making = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
     for (const herd of herds) for (const way of ['pointerenter', 'focusin'] as const) herd.root.addEventListener(way, () => { if (!busy) sound.play('hover'); });
-    left.replaceChildren(...sheets(501), h('div', { class: 'leaf-on' }, star.root, last ? tale(last, c.kind, say) : '', dead));
+    left.replaceChildren(...sheets(501), h('div', { class: 'leaf-on' }, star.root, dead));
     right.replaceChildren(...sheets(502), h('div', { class: 'leaf-on' }, h('section', { class: 'out', 'aria-labelledby': 'out' }, h('h2', { id: 'out' }, say('compendium.herds')), herds.length ? h('div', { class: 'herds' }, ...herds.map(x => x.root)) : h('p', { class: 'nobody' }, say('compendium.noHerds'))), making));
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
   };
@@ -96,7 +90,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   });
   const cover = pic('', '');
   const book = h('div', { class: 'book' }, h('div', { class: 'cover' }, cover), h('div', { class: 'tabs', role: 'tablist', 'aria-label': say('compendium.turn') }, ...tabs), left, right, h('i', { class: 'gutter' }));
-  const bar = h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('compendium.title')));
+  const bar = h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('compendium.title'), view.creatures.length && view.unknown ? h('small', null, say(view.unknown === 1 ? 'compendium.unknownOne' : 'compendium.unknown', { n: view.unknown })) : null), tales);
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('compendium.title') },
     h('div', { class: 'desk', 'aria-hidden': 'true' }, pic('', url(planks(d))), h('i', null)), bar, book, note);
   open(0);

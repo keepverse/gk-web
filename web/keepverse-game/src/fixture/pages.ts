@@ -1,8 +1,10 @@
-import type { AltarView, CampView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, PersonView, TitleView } from '#port';
+import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, PersonView, QuestsView, TitleView } from '#port';
 import souls from './altar.json';
 import creatures from './compendium.json';
 import band from './legion.json';
 import named from './people.json';
+import told from './chronicle.json';
+import asked from './quests.json';
 import recorded from './recorded.json';
 import other from './someone.json';
 
@@ -12,6 +14,8 @@ export const { creation, camp, contracts, drop, hero } = pages;
 export const compendium = creatures as unknown as CompendiumView;
 export const legion = band as unknown as LegionView;
 export const altar = souls as unknown as AltarView;
+export const chronicle = told as unknown as ChronicleView;
+export const quests = asked as unknown as QuestsView;
 export const people = named as unknown as readonly PersonView[];
 
 const own = pages.title.saves[0]!;

@@ -1,4 +1,5 @@
 import { enemyInks, plainInks, rimmed, type Inks } from './draw.ts';
+import { ashHart } from './figures/ash-hart.ts';
 import { ashling } from './figures/ashling.ts';
 import { bowman } from './figures/bowman.ts';
 import { brambleBoar, mail, saddle } from './figures/bramble-boar.ts';
@@ -80,6 +81,8 @@ const tusked: People['fights'] = {
   bow: { ready: { lean: 7, head: 14, tusk: 14, bow: 4, draw: 4, cape: -6, tail: 10 }, aim: { lean: 6, head: 12, tusk: 12, bow: 2, draw: 5, cape: -6, tail: 8 }, loose: { lean: 0, head: 4, tusk: 4, bow: -4, draw: 9, cape: 8, tail: -12, reach: -0.08 }, strike: { lean: -7, head: -13, tusk: -14, bow: -14, draw: -4, cape: 14, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -6, tusk: -6, bow: 4, draw: 6, cape: 9, tail: -10, reach: 0.08 }, guard: { lean: 3, head: 10, tusk: 10, bow: -4, cape: -4 } },
   staff: { ready: { lean: 8, head: 16, tusk: 16, arm: 22, cape: -8, tail: 14, reach: -0.24 }, aim: { lean: 7, head: 14, tusk: 14, arm: 18, cape: -7, tail: 10, reach: -0.14 }, loose: { lean: -5, head: -8, tusk: -8, arm: -50, cape: 12, tail: -16, reach: 0.16 }, strike: { lean: -7, head: -12, tusk: -13, arm: -62, cape: 15, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -7, tusk: -7, arm: -38, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 10, tusk: 10, arm: 7, cape: -4 } },
 };
+/** The antlers go back, and then down and through; the fire in its tracks leaps after it. */
+const antlered: FigureArt['poses'] = { ready: { lean: 9, head: 16, cape: -9, tail: 14, reach: -0.3 }, aim: { lean: 5, head: 8, cape: -6, tail: 8, reach: -0.1 }, loose: { lean: -4, head: -10, cape: 9, tail: -12, reach: 0.14 }, strike: { lean: -8, head: -38, cape: 16, tail: -20, reach: 0.5 }, cast: { lean: -4, head: -14, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 9, cape: -4 } };
 /** It hardly moves from its place: the neck goes out, and the wings say how much is behind it. */
 const draconic: People['fights'] = {
   axe: { ready: { lean: 7, head: 12, jaw: 12, arm: 26, wing: -18, wing2: 18, tail: -6, reach: -0.12 }, strike: { lean: -11, head: -14, jaw: -21, arm: -52, wing: 28, wing2: -24, tail: 12, reach: 0.34 }, cast: { lean: -5, head: -6, jaw: -12, arm: -34, wing: -12, wing2: 12, reach: 0.06 }, guard: { lean: 4, head: 8, jaw: 8, wing: 20, wing2: -18 } },
@@ -111,6 +114,8 @@ const peoples: Record<string, People> = {
       // Low and back on its haunches, then everything forward at once.
       ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
     } } },
+  'species.ash-hart': { draw: ashHart, size: 1, face: [282, 24, 236], sway: { cape: 3.4, tail: 12, head: 1.8, lean: 0.6 }, fights: { axe: antlered, bow: antlered, staff: antlered },
+    wears: { pot: [150, 330, 0.76, 1.25], lens: [236, 330, 0.9, 1.3], drum: [196, 322, 0.8, 1.3], banner: [110, 256, 0.9, -1.9], pauldron: null, coat: caparison, plate: barding }, own: { size: 0.98, poses: antlered } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },
   } } },

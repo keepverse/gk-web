@@ -32,10 +32,12 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
   const notices = offers.map((c, i) => makeNotice(c, i, hero, say, () => void take(i)));
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))) as HTMLButtonElement;
-  const leave = (place: 'camp' | 'legion' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const leave = (place: 'camp' | 'legion' | 'quests' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   // Before a fight is the time to hear that somebody will not do as told.
   const words = legion && warning(legion, say), unruly = words ? h('button', { type: 'button', class: 'unruly', onclick: () => leave('legion') }, svg(iconOf('mark.rein')), h('span', null, words), svg(iconOf('mark.right'))) : null;
   back.addEventListener('click', () => leave());
+  const asked = sheet({ tag: 'button', seed: 6, corner: 8, className: 'act quiet asked' }, h('span', null, say('quests.title')));
+  asked.addEventListener('click', () => leave('quests'));
   const note = h('p', { class: 'note', role: 'alert' });
   const wall = h('div', { class: 'wall' }, ...notices.map(n => n.root));
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('contracts.title') },
@@ -45,7 +47,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     layer('roof', 0.9, pic('eave', shaded(eave(d), 0, 12, 9, 0.62))),
     layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', rimmed(lantern(true), '#fff3d6', 2, '#ffbe50'))))),
     layer('near', 2.2, pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'left:-5%'), pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'right:-5%')),
-    h('header', { class: 'eaves' }, back, h('h1', null, say('contracts.title')), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), unruly)), note);
+    h('header', { class: 'eaves' }, back, h('h1', null, say('contracts.title')), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), unruly, asked)), note);
   root.append(room);
 
   // ---- light and depth follow the pointer

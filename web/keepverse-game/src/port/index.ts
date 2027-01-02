@@ -358,4 +358,6 @@ export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 export type * from './altar.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
+export type * from './quests.ts';
+export type * from './chronicle.ts';
 export type * from './legion.ts';
