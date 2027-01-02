@@ -1,8 +1,9 @@
+import type { FigureArt } from '#art';
 import type { ActorView, BattlePreview, ContentId, Hex, IntentView, StatusView, TileView, Word } from '#port';
 import type { Layer } from '#stage';
 
 /** Where an actor is right now. The director moves it; figures and tags only read it. */
-export interface Spot { x: number; y: number; z: number; /** Height of its tallest body, for things above its head. The figures set it when they are cut to size. */ tall: number; facing: 1 | -1 }
+export interface Spot { x: number; y: number; z: number; /** Height of its tallest body, for things above its head. The figures set it when they are cut to size. */ tall: number; facing: 1 | -1; /** Smaller or larger than it is by itself. */ size?: number; /** The middle of its hex, for who stands beside it. */ hex?: { x: number; z: number } }
 
 /** One enemy's plan as marks on the page. */
 export interface Plan { actor: string; kind: ContentId; path: readonly Hex[]; target: Hex | null; /** False is drawn as a guess. */ sure: boolean }
@@ -33,8 +34,18 @@ export interface GroundLayer extends Layer {
   /** Ground already doomed to be struck. A charge comes from somewhere, so its hexes point the way. */
   doom(marks: readonly { hexes: readonly Hex[]; from: Hex | null }[]): void;
 }
+/** What has to be known of somebody to draw the figure. */
+export type Figured = Pick<ActorView, 'id' | 'kind' | 'side' | 'rank' | 'bodies' | 'statuses' | 'ward' | 'weapon' | 'worn'>;
+/** Another look than one's own: as it is remembered, as it is told, or of something that is no creature. */
+export interface Guise {
+  art: FigureArt; picture: string;
+  /** The edge around it, those close behind it, and the hex under it; no hex for who stands on another one's. */
+  edge: string; deep: string; plate: string | null;
+  /** Most of it that may stand in the page. */
+  sunk?: number;
+}
 export interface FigureLayer extends Layer {
-  enter(actors: readonly ActorView[]): Promise<unknown>;
+  enter(actors: readonly Figured[], guise?: (a: Figured) => Guise): Promise<unknown>;
   open(): Promise<unknown>;
   pose(actor: string, pose: string, ms: number): Promise<unknown>;
   face(actor: string, way: number): Promise<unknown>;

@@ -1,12 +1,14 @@
 import type { Hex, LegionView, MapReport, MapView, Told, WayPreview } from '#port';
+import climb from './climb.json';
 import recorded from './map.json';
 
 const sides: readonly Hex[] = [{ q: 1, r: 0 }, { q: 0, r: 1 }, { q: -1, r: 1 }, { q: -1, r: 0 }, { q: 0, r: -1 }, { q: 1, r: -1 }];
 const prices: Record<string, number | undefined> = { 'ground.open': 2, 'ground.brush': 3, 'ground.water': 6 };
 
-/** A recorded land one can walk on. Nothing new is ever found on it. */
+/** A recorded land one can walk on. Nothing new is found on it, but for what one climb showed when it was recorded. */
 export class ToyLand {
   #map = structuredClone(recorded) as unknown as MapView;
+  #climbed = false;
 
   view(): MapView { return this.#map; }
 
@@ -15,18 +17,24 @@ export class ToyLand {
     let left = effort.now, spent = 0;
     const nights: Hex[] = [];
     path.forEach((h, n) => { const cost = this.#price(h)! * (creeps ? 2 : 1); if (cost > left) { nights.push(path[n - 1] ?? this.#us.at); left = effort.max; } left -= cost; spent += cost; });
-    return { path, nights, effort: spent };
+    // Who arrives in the evening can be ordered again in the morning.
+    return { path, nights, effort: spent, left: nights.length ? effort.max : left };
   }
 
   go(to: Hex): MapReport { this.#path(to); return this.#walk({ goal: to }); }
   end(): MapReport { const report = this.#us.goal ? this.#walk({}) : { told: [], map: this.#map }; this.#map = { ...this.#map, day: this.#map.day + 1 }; this.#change({ effort: { now: this.#us.effort.max, max: this.#us.effort.max } }); return { ...report, map: this.#map }; }
-  creep(creeps: boolean): MapReport { this.#change({ creeps }); return { told: [], map: this.#map }; }
+  creep(creeps: boolean): MapReport { this.#change({ creeps, effort: { ...this.#us.effort, now: this.#us.effort.now - (creeps ? this.#map.costs.crouch : 0) } }); return { told: [], map: this.#map }; }
   halt(): MapReport { this.#change({ goal: null }); return { told: [], map: this.#map }; }
 
   use(thing: string): MapReport {
-    const t = this.#map.pieces.find(p => p.id === thing)!, use = t.uses[0]!;
-    this.#map = { ...this.#map, pieces: this.#map.pieces.map(p => (p === t ? { ...p, state: 'Bare', uses: [] } : p)) };
-    return { told: [{ what: 'used', day: this.#map.day, at: t.at, who: this.#us.id, whom: thing, numbers: Object.fromEntries(use.gives.map(g => [g.id, g.have])) }], map: this.#map };
+    const t = this.#map.pieces.find(p => p.id === thing)!, use = t.uses[0]!, used: Told = { what: 'used', day: this.#map.day, at: t.at, who: this.#us.id, whom: thing, numbers: Object.fromEntries(use.gives.map(g => [g.id, g.have])) };
+    this.#change({ effort: { ...this.#us.effort, now: this.#us.effort.now - use.effort } });
+    if (!use.sees) { this.#map = { ...this.#map, pieces: this.#map.pieces.map(p => (p === t ? { ...p, state: 'Bare', uses: [] } : p)) }; return { told: [used], map: this.#map }; }
+    const { thing: top, sighted, ...seen } = structuredClone(climb) as unknown as { thing: string; sighted: Told[] } & Pick<MapView, 'rows' | 'ages' | 'names' | 'pieces'>;
+    if (thing !== top || this.#climbed) return { told: [used], map: this.#map };
+    this.#climbed = true;
+    this.#map = { ...this.#map, ...seen };
+    return { told: [used, ...sighted], map: this.#map };
   }
 
   get #us(): LegionView { return this.#map.legions[0]!; }

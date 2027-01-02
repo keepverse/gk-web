@@ -19,11 +19,13 @@ export interface MapView {
   names: readonly { name: string; at: Hex; seen: boolean }[];
   legions: readonly LegionView[];
   pieces: readonly LandPiece[];
-  /** `fight` is what a fight costs of a day's effort, `creep` how many times dearer every step is for who creeps. */
-  costs: Readonly<Record<'fight' | 'creep', number>>;
+  /** `fight` is what a fight costs of a day's effort, `creep` how many times dearer every step is for who creeps, `crouch` what getting down costs. */
+  costs: Readonly<Record<'fight' | 'creep' | 'crouch', number>>;
   /** For every ground of the land. */
   words: Readonly<Record<ContentId, Word>>;
   goods: readonly GoodView[];
+  /** How the last fight out there went, until something else is ordered. */
+  news: { won: boolean; xp: number; levelled: boolean; parts: readonly GoodView[] } | null;
 }
 
 /** One of the player's legions. `effort` is what is left of today's, and what it has every morning; `goal` is where it is on its way to. */
@@ -59,11 +61,11 @@ export interface LandPiece {
   uses: readonly { with: string; effort: number; gives: readonly GoodView[]; /** How many hexes far one sees from it, over everything that hides; 0 for what shows nothing. */ sees: number }[];
 }
 
-/** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `used` (whom; numbers are goods by id), `barred`. */
+/** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `used` (whom; numbers are goods by id), `barred` (no way is left), `longer` (the way is barred and the way round costs numbers.effort: ordered again, it is walked), `roamed` (who: a wild legion in sight moved there overnight), `gone` (who: whoever was seen there yesterday is not there any more). */
 export interface Told { what: string; day: number; at: Hex; who: string; whom: string | null; numbers: Readonly<Record<string, number>> }
 export interface MapReport { told: readonly Told[]; map: MapView }
-/** A way as far as anyone knows it. `nights`: where the legion would be at the end of each day before it arrives. */
-export interface WayPreview { path: readonly Hex[]; nights: readonly Hex[]; effort: number }
+/** A way as far as anyone knows it. `nights`: where the legion would be at the end of each day before it arrives. `left`: the effort it has there when it can be ordered again, so that one sees whether a fight is still possible. */
+export interface WayPreview { path: readonly Hex[]; nights: readonly Hex[]; effort: number; left: number }
 
 /** `legion` may be left out while there is only one. `key` names one order: sent twice, it is carried out once. */
 type Ordered<T = unknown> = T & { legion?: string; key?: string };
