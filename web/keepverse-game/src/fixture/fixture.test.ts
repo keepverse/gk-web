@@ -26,3 +26,10 @@ test('a refused command changes nothing', async () => {
   await expect(client.send('battle.act', { do: 'move', to: { q: 4, r: 0 } })).rejects.toThrow('Out of reach');
   expect(await client.read('battle')).toEqual(before);
 });
+
+test('the field can be seen as it would be after a move, and seeing it moves nobody', async () => {
+  const client = fixtureClient(), now = await client.read('battle'), { actor, move } = now.choices!, to = move.at(-1)!;
+  const then = await client.preview('battle.act', { do: 'move', to }, 'battle');
+  expect(then.actors.find(a => a.id === actor)!.at).toEqual(to);
+  expect(await client.read('battle')).toEqual(now);
+});

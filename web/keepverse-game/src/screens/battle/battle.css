@@ -73,6 +73,8 @@
 .mark.kept .mark-back, .act.kept .sheet-under { background: var(--gold-light); } .kept { animation: kept .5s ease-in-out infinite alternate; } @keyframes kept { to { filter: drop-shadow(0 0 10px var(--gold-light)); } }
 .mark.told { animation: shake .3s; z-index: 4; } .mark.told .mark-tip { display: flex; } @keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 .mark-rest { position: absolute; left: 50%; top: calc(var(--rem) * 1.5); transform: translateX(-50%); font: 700 calc(var(--rem) * 2.3)/1 var(--type-display); color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+/* A word about a thing is never in the way of what lies under it: the press belongs to the field. */
+.mark-tip, .token-tip, .twists [role=tooltip] { pointer-events: none; }
 .mark-tip { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); width: calc(var(--rem) * 14); padding: .6em .9em .7em; background: var(--ink); color: var(--paper-light); text-align: left; display: none; flex-direction: column; gap: .15em; clip-path: polygon(0 3%, 99% 0, 100% 96%, 55% 97%, 50% 100%, 45% 97%, 1% 99%); font-size: var(--type-small); line-height: 1.25; }
 .mark-tip b { font: 700 var(--type-lead)/1 var(--type-display); } .mark-tip small { color: var(--gold-light); font-size: 1em; }
 .mark:hover .mark-tip, .mark:focus-visible .mark-tip { display: flex; }

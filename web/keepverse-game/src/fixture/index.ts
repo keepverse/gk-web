@@ -28,6 +28,7 @@ export function fixtureClient(): GameClient {
   };
   /** Pages as they would be, where the toys can tell. */
   const then: { [C in keyof Commands]?: (give: never, page: keyof Views) => unknown } = {
+    'battle.act': (give: Commands['battle.act']['give']) => battle.after(give),
     'altar.bodies': ({ species, bodies }: Commands['altar.bodies']['give'], page) => {
       const offer = altar.view().bodies.find(b => b.kind === species)!;
       if (offer.price * bodies > altar.view().souls) throw new Refused(`That takes ${offer.price * bodies} souls, and you have ${altar.view().souls}.`);

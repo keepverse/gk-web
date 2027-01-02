@@ -1,5 +1,5 @@
 import type { FigureArt } from '#art';
-import type { ActorView, BattlePreview, ContentId, Hex, IntentView, StatusView, TileView, Word } from '#port';
+import type { ActorView, BattlePreview, ContentId, Hex, IntentView, SkillChoice, StatusView, TileView, Word } from '#port';
 import type { Layer } from '#stage';
 
 /** Where an actor is right now. The director moves it; figures and tags only read it. */
@@ -87,7 +87,9 @@ export interface OverlayLayer extends Layer {
   /** One short piece of advice beside a part of the scene. */
   hint(text: string | null, beside: string | null): void;
 }
-export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null): void }
+export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null, reach?: readonly Reach[] | null): void }
+/** Somebody who could be reached, and with what. */
+export interface Reach { who: ActorView; by: readonly SkillChoice[] }
 
 /** A layer that was switched off: it accepts every call and does nothing. */
 export function absent<L extends Layer>(): L {

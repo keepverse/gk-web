@@ -1,15 +1,22 @@
 import { skillArtOf } from '#art';
-import { bodyOf, noMarks, standing, type Marks, type Plan } from '#board';
+import { bodyOf, noMarks, standing, type Marks, type Plan, type Reach } from '#board';
 import { elementOf } from '#kit';
 import { sameHex, type ActorView, type BattleCommand, type BattlePreview, type BattleView, type Hex, type IntentView, type SkillChoice } from '#port';
 import { score, type Walk } from './score.ts';
 
+/** Whom an actor could strike in a view of the field, and with what: every enemy who stands where a skill of theirs may be aimed. */
+export function reachOf(view: BattleView, actor: string): Reach[] {
+  if (view.choices?.actor !== actor) return [];
+  const ready = view.choices.skills.filter(s => s.ready);
+  return view.actors.filter(a => a.side === 'enemy' && standing(a)).map(who => ({ who, by: ready.filter(s => s.targets.some(t => sameHex(t, who.at))) })).filter(r => r.by.length).sort((a, b) => b.by.length - a.by.length);
+}
+
 /** Turns the port's answers into marks for the page. It only chooses what to draw; every value is the port's. */
-export function marksOf(view: BattleView, chosen: SkillChoice | null, cursor: Hex | null, command: BattleCommand | null, preview: BattlePreview | null): Marks {
+export function marksOf(view: BattleView, chosen: SkillChoice | null, cursor: Hex | null, command: BattleCommand | null, preview: BattlePreview | null, reach: readonly Reach[] | null = null): Marks {
   const c = view.choices, actors = view.actors.filter(standing), me = actors.find(a => a.id === c?.actor);
   if (!c || !me) return noMarks;
   const used = command?.do === 'skill' ? c.skills.find(s => s.id === command.skill) ?? null : chosen, tags = used?.tags ?? c.skills[0]?.tags ?? [], over = cursor ? actors.find(a => sameHex(a.at, cursor)) : undefined;
-  const marks: Marks = { ...noMarks, active: me.at, cursor, ink: elementOf(tags).ink, reach: chosen ? [] : c.move, targets: chosen ? chosen.targets : c.skills.find(s => s.ready && s.targets.length && s.tags.includes('Strike'))?.targets ?? [] };
+  const marks: Marks = { ...noMarks, active: me.at, cursor, ink: elementOf(tags).ink, reach: chosen ? [] : c.move, targets: reach ? reach.map(r => r.who.at) : chosen ? chosen.targets : c.skills.find(s => s.ready && s.targets.length && s.tags.includes('Strike'))?.targets ?? [] };
   const moving = command?.do === 'move' ? command.to : null, { intents } = preview ?? view;
   // Lines are drawn for the one pointed at, and for nobody else: those of all together cannot be told apart. While a skill is in hand the page belongs to it.
   const plans = chosen ? [] : over?.side === 'enemy' ? intents.filter(i => i.actor === over.id) : over ? intents.filter(i => i.target === over.id || i.actor === over.id || i.harms.some(x => x.actor === over.id)) : [];

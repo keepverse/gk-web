@@ -1,9 +1,10 @@
-import { iconOf, inkOf } from '#art';
-import { h, rim, svg, type Say } from '#kit';
+import { iconOf, inkOf, portraitOf } from '#art';
+import { elementOf, h, rim, svg, type Say } from '#kit';
 import type { BattlePreview, Word } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
-import type { Spot, TooltipLayer } from './layers.ts';
+import { bodyOf } from './body.ts';
+import type { Reach, Spot, TooltipLayer } from './layers.ts';
 import { part } from './boxes.ts';
 
 /** The exact result of the choice under the pointer, one paper slip per actor it touches. */
@@ -36,10 +37,12 @@ export class Tooltip implements TooltipLayer {
     this.update();
   }
 
-  explain(at: { x: number; y: number } | null, words: readonly Word[], why: string | null = null): void {
+  explain(at: { x: number; y: number } | null, words: readonly Word[], why: string | null = null, reach: readonly Reach[] | null = null): void {
     this.#word.classList.toggle('on', !!at);
     if (!at) return;
-    this.#word.replaceChildren(...(why ? [h('strong', null, svg(iconOf('mark.no')), why)] : []), ...words.flatMap(w => [h('b', null, w.name), h('span', null, w.text)]));
+    const most = 4, whom = reach && h('div', { class: 'reaches' }, h('b', null, this.#say(reach.length ? 'battle.fromThere' : 'battle.fromThereNobody')),
+      ...reach.slice(0, most).map(r => h('p', null, h('img', { src: portraitOf(bodyOf(r.who), r.who.side), alt: '' }), h('span', null, r.who.name), ...r.by.map(s => h('i', { class: 'badge', style: `--ink-here:${elementOf(s.tags).ink}`, title: s.name }, svg(iconOf(s.id, s.tags)), h('small', { class: 'sr' }, s.name))))), reach.length > most ? h('p', null, this.#say('people.andMore', { n: reach.length - most })) : null);
+    this.#word.replaceChildren(...(why ? [h('strong', null, svg(iconOf('mark.no')), why)] : []), ...(whom ? [whom] : []), ...words.flatMap(w => [h('b', null, w.name), h('span', null, w.text)]));
     this.#word.style.transform = `translate(${Math.max(140, Math.min(this.#page.clientWidth - 140, at.x))}px, ${Math.min(at.y, this.#page.clientHeight - this.#word.offsetHeight - 110)}px) translate(-50%, 0)`;
   }
 
