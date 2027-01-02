@@ -57,9 +57,17 @@ export class Hud implements HudLayer {
     this.#flee.addEventListener('blur', () => this.#calm());
     this.#down = sheet({ tag: 'button', seed: 37, corner: 7, className: 'act quiet flee down' }, svg(iconOf('mark.down')), h('b', null, say('battle.down')), h('small', { role: 'status' })) as HTMLButtonElement;
     this.#down.append(this.#downTip); this.#down.hidden = true;
-    this.#down.addEventListener('click', () => { if (this.#down.getAttribute('aria-disabled') === 'false') this.#do.down(); else void this.#do.why('down').then(why => this.#asks(this.#down, why ?? '')); });
+    // It costs the whole turn, so the first touch only shows what comes of it.
+    let touch = false, shown = 0;
+    this.#down.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; });
+    this.#down.addEventListener('click', () => {
+      const may = this.#down.getAttribute('aria-disabled') === 'false', hide = () => { clearTimeout(shown); shown = 0; this.#down.classList.remove('shown'); this.#do.weigh(false); };
+      if (may && touch && !shown) { this.#down.classList.add('shown'); this.#do.weigh(true); shown = window.setTimeout(hide, 4200); return; }
+      if (shown) hide();
+      if (may) this.#do.down(); else void this.#do.why('down').then(why => this.#asks(this.#down, why ?? ''));
+    });
     for (const on of ['pointerenter', 'focus'] as const) this.#down.addEventListener(on, () => { if (on !== 'focus' || this.#down.matches(':focus-visible')) this.#do.weigh(true); });
-    for (const off of ['pointerleave', 'blur'] as const) this.#down.addEventListener(off, () => this.#do.weigh(false));
+    for (const off of ['pointerleave', 'blur'] as const) this.#down.addEventListener(off, () => { if (!shown) this.#do.weigh(false); });
     this.#end.addEventListener('click', () => this.#do.end()); this.#hold.addEventListener('click', () => this.#do.hold());
     const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' });
     const hear = (silent: boolean) => { sound.setAttribute('aria-pressed', String(!silent)); sound.replaceChildren(svg(iconOf(silent ? 'mark.silent' : 'mark.sound'))); };
