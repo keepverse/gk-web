@@ -9,4 +9,6 @@ export * from './framing.ts';
 export * from './layers.ts';
 export * from './overlay.ts';
 export * from './pointing.ts';
+export * from './stamp.ts';
+export * from './steps.ts';
 export * from './tooltip.ts';

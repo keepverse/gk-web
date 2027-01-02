@@ -11,7 +11,7 @@ const back = new Matrix4();
 export type Joints = Readonly<Record<string, number>>;
 export interface PuppetStyle { size: number; hover: number; sway: Joints; seed: number; /** 1 looks right, -1 left. */ facing: 1 | -1; /** How far it leans back, in radians, to meet a camera that looks down. */ lean?: number; /** How far it stands in the page, in world units: what is below is hidden by the page. */ sink?: number; /** Where its middle is, right of the drawing's middle; it is set over the root. */ middle?: number }
 
-interface Joined { geometry: BufferGeometry; map: Texture; parts: { name: string; pin: readonly [number, number]; z: number; below: boolean }[] }
+interface Joined { worn: number; geometry: BufferGeometry; map: Texture; parts: { name: string; pin: readonly [number, number]; z: number; below: boolean }[] }
 const joined = new WeakMap<Cutout, Joined>();
 
 /** All cards of a figure as one shape on one sheet; each corner remembers its part. */
@@ -23,13 +23,14 @@ function join(cutout: Cutout): Joined {
     let at = 0;
     pieces.forEach((g, i) => { const n = g.getAttribute('position').count; part.fill(i, at, at + n); at += n; });
     geometry.setAttribute('aPart', new BufferAttribute(part, 1));
-    joined.set(cutout, (result = { geometry, map: sheet.map, parts: cutout.cards.map(c => ({ name: c.name, pin: c.pin, z: c.z, below: c.name === 'legs' })) }));
+    joined.set(cutout, (result = { worn: 0, geometry, map: sheet.map, parts: cutout.cards.map(c => ({ name: c.name, pin: c.pin, z: c.z, below: c.name === 'legs' })) }));
   }
+  result.worn++;
   return result;
 }
 
-/** Frees the sheet of a figure that no puppet wears any more. */
-export function release(cutout: Cutout): void { const j = joined.get(cutout); if (j) { j.geometry.dispose(); j.map.dispose(); joined.delete(cutout); } }
+/** One puppet less wears this figure. The last one takes the sheet with it. */
+function release(cutout: Cutout): void { const j = joined.get(cutout); if (j && !--j.worn) { j.geometry.dispose(); j.map.dispose(); joined.delete(cutout); } }
 
 /** A paper figure: cards joined at pins, standing in the page. It poses, flinches, turns, tears and burns.
  *  The whole figure is one draw call. */
@@ -53,6 +54,7 @@ export class Puppet {
   #busy = 0;
   #gone = false;
   #load: Group | null = null;
+  #let = false;
 
   constructor(cutout: Cutout, style: PuppetStyle, clock: Clock) {
     this.#clock = clock; this.#style = style; this.#cutout = cutout; this.#facing = style.facing;
@@ -206,5 +208,10 @@ export class Puppet {
     await this.#clock.tween(ms * 1.7, k => this.stand(k), ease.spring);
   }
 
-  dispose(): void { this.root.removeFromParent(); this.#material.dispose(); this.#shadow.dispose(); }
+  dispose(): void {
+    this.root.removeFromParent();
+    if (this.#let) return;
+    this.#let = true;
+    this.#material.dispose(); this.#shadow.dispose(); release(this.#cutout);
+  }
 }

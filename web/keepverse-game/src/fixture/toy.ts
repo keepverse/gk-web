@@ -308,7 +308,7 @@ export class ToyBattle {
     return {
       title: 'The Toll at Crow Ford', twists: [], marks: [], before: this.#before, opening: { id: 'opening.meeting', name: 'They wait', text: 'Nobody has moved yet.' }, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map(a => ({ id: a.id, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
+      actors: state.actors.map((a, i) => ({ id: a.id, place: 1 + state.actors.slice(0, i).filter(b => b.side === a.side && (b.rank === 'troop') === (a.rank === 'troop')).length, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
       intents: state.result ? [] : this.#intents(state),
       choices: mine ? {

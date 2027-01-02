@@ -24,7 +24,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   /** So many of those in hand find room where they are held; null when all of them do. */
   let some: number | null = null;
   const known = new Map<string, Promise<BurdenView | string>>(), looks = looksOf(first.gear.map(g => g.item!)), wares = () => [...view.goods, ...view.gear], ware = (id: string): WareView | undefined => wares().find(w => w.id === id), back = (id: string): BackView | undefined => view.line.find(b => b.id === id);
-  const places = [...first.line.map(b => b.id), GROUND], one = (b: BackView) => b.bodies === 1;
+  const places = [...first.line.map(b => b.id), GROUND], one = (b: BackView) => b.named || b.bodies === 1;
   const on = (place: string, what: string): number => (place === GROUND ? view.ground.filter(g => g.id === what).reduce((n, g) => n + g.n, 0) : back(place)?.pack.find(p => p.id === what)?.n ?? 0);
 
   // ---- orders
@@ -98,7 +98,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.burden') });
-  const head = h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave('camp') }, svg(iconOf('mark.left'))), h('h1', null, say('legion.title')), legionTabs('burden', say, leave));
+  const head = h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave(camp.hero.place) }, svg(iconOf('mark.left'))), h('h1', null, say('legion.title')), legionTabs('burden', say, leave));
   const last = h('section', { class: 'last', 'aria-label': say('people.lastFight') }), peddler = h('button', { type: 'button', class: 'peddler', onclick: () => leave('market') }), shelf = h('section', { class: 'shelf' }), says = h('section', { class: 'says', 'aria-live': 'polite' }), dock = h('div', { class: 'dock' }, h('i', { class: 'under', style: `clip-path:${rim(251, 'torn')}` }), h('i', { style: `clip-path:${rim(252)}` }), shelf, says);
   const note = h('p', { class: 'note', role: 'alert' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), side = h('div', { class: 'above' }, last, peddler);
   main.append(head, side, field, dock, note, ghost); root.append(main);
@@ -172,7 +172,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
 
   // ---- the shelf: all that is carried, or the pack of one
   const drawShelf = () => {
-    const b = chosen?.on === 'back' ? back(chosen.id) : undefined, moved = view.ground.length > 0 || view.line.some(x => x.pack.some(p => p.byHand));
+    const b = chosen?.on === 'back' ? back(chosen.id) : undefined, moved = view.ground.some(g => g.byHand) || view.line.some(x => x.pack.some(p => p.byHand));
     const auto = h('button', { type: 'button', class: 'deed', onpointerenter: () => { if (!hand) consider({ do: 'band.auto', give: null }); }, onpointerleave: () => { if (!hand) consider(null); }, onclick: () => void give({ do: 'band.auto', give: null }) }, svg(iconOf('mark.back')), h('span', null, say('burden.auto')));
     const cells = b ? b.pack.map(p => h('li', null, chip(p, b.id, b.name))) : wares().filter(w => w.n || view.ground.some(g => g.id === w.id)).map(w => h('li', null, h('button', { type: 'button', class: `ware${chosen?.on === 'good' && chosen.id === w.id ? ' chosen' : ''}`, 'data-good': w.id, 'aria-pressed': String(chosen?.on === 'good' && chosen.id === w.id), 'aria-label': `${w.n} ${w.name}`, title: w.name, onclick: () => { if (hand) letGo(); choose({ on: 'good', id: w.id }); } }, h('img', { src: looks(w.id), alt: '', draggable: 'false' }), h('b', null, w.n))));
     const held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-good');
@@ -221,7 +221,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const now = (root.getRootNode() as ShadowRoot).activeElement as HTMLElement | null, spot = spots.find(s => s.root.contains(now)), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, chips = spot ? [...spot.plate.querySelectorAll<HTMLElement>('.chip')] : [], at = now ? chips.indexOf(now) : -1;
     const walk = (i: number) => { const to = spots[(i + spots.length) % spots.length]!; spots.forEach(s => { s.body.tabIndex = s === to ? 0 : -1; }); to.body.focus(); };
-    if (e.key === 'Escape') { if (hand) { const from = spots.find(s => s.id === hand!.from); letGo(); from?.body.focus(); } else if (chosen) choose(null); else leave('camp'); }
+    if (e.key === 'Escape') { if (hand) { const from = spots.find(s => s.id === hand!.from); letGo(); from?.body.focus(); } else if (chosen) choose(null); else leave(camp.hero.place); }
     else if (hand && ['1', '2', '3'].includes(e.key)) { many.root.querySelectorAll<HTMLButtonElement>('.quick:not([hidden])')[Number(e.key) - 1]?.click(); }
     else if (step && at >= 0) chips[(at + step + chips.length) % chips.length]!.focus();
     else if (step && spot) walk(spots.indexOf(spot) + step);

@@ -1,4 +1,4 @@
-import { Color, DynamicDrawUsage, InstancedMesh, type BufferGeometry, type Material, type Matrix4 } from 'three';
+import { Color, DynamicDrawUsage, InstancedMesh, type BufferGeometry, type Material, type Matrix4, type Texture } from 'three';
 
 /** Many copies of one flat mark in one draw call, set each time the choice changes. Nothing is drawn while it has none,
  *  and it makes room by itself when there are more than ever before: a mark is never silently left out. */
@@ -18,6 +18,9 @@ export class Stamp<M extends Material = Material> {
     mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = this.#order;
     return mesh;
   }
+
+  /** It goes with its shape, its ink and the picture on it. */
+  dispose(): void { const { geometry, material } = this.#mesh; (material as M & { map?: Texture | null }).map?.dispose(); geometry.dispose(); material.dispose(); this.#mesh.dispose(); }
 
   set(places: readonly Matrix4[], inks?: readonly (string | Color)[]): void {
     const n = places.length, old = this.#mesh, c = new Color();

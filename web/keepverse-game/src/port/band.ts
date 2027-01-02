@@ -7,12 +7,14 @@ export interface RoomView { used: number; has: number }
 /** One kind of thing in a pack. `byHand`: so many of them because the player put them there. `gear`: a piece of spare gear, not a good. */
 export interface CarriedView { id: string; name: string; n: number; byHand: number; gear: boolean }
 
-/** Somebody in the line who carries: the hero, or a stack. */
+/** Somebody in the line who carries: somebody who leads, or a stack. */
 export interface BackView {
-  /** `hero`, or the id of a stack. */
+  /** `hero`, or the id of a commander or a stack. */
   id: string;
   kind: ContentId;
   name: string;
+  /** One person, not a stack. */
+  named: boolean;
   bodies: number;
   /** Percent full: of its load or its slots, whichever is more. */
   share: number;
@@ -42,8 +44,9 @@ export interface WareView {
 }
 
 export interface ThingView { id: string; name: string; n: number }
-/** What lies on the ground until the next fight begins: of the spoils of the last one, or what was the band's own before. */
-export interface LyingView extends ThingView { from: 'spoils' | 'yours'; gear: boolean }
+/** What lies on the ground until the next fight begins: of the spoils of the last one, or what was the band's own before.
+ *  `byHand`: the player put it there, so it stays; anything else is picked up as soon as there is room. */
+export interface LyingView extends ThingView { from: 'spoils' | 'yours'; byHand: boolean; gear: boolean }
 /** What the last fight did to what is carried: taken from the backs of the beaten and from their bodies, lost with those who fell, gone with those who left. */
 export interface BroughtView { won: boolean; taken: readonly ThingView[]; parts: readonly ThingView[]; lost: readonly ThingView[]; gone: readonly ThingView[] }
 

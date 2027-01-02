@@ -43,7 +43,7 @@ export class ToyBand {
     let ground = [...v.ground];
     if (a) this.#load(v, a, what, -n); else { let left = n; ground = ground.map(g => { const k = g.id === what ? Math.min(left, g.n) : 0; left -= k; return { ...g, n: g.n - k }; }).filter(g => g.n > 0); }
     if (b) { this.#load(v, b, what, n); b.pack = b.pack.map(p => (p.id === what ? { ...p, byHand: p.n } : p)); }
-    else { const had = ground.find(g => g.id === what); ground = had ? ground.map(g => (g === had ? { ...g, n: g.n + n } : g)) : [...ground, { id: what, name, n, from: 'yours', gear }]; }
+    else { const had = ground.find(g => g.id === what); ground = had ? ground.map(g => (g === had ? { ...g, n: g.n + n } : g)) : [...ground, { id: what, name, n, from: 'yours', byHand: true, gear }]; }
     return this.#counted({ ...v, ground });
   }
   /** Everything back to whoever has room for it. */

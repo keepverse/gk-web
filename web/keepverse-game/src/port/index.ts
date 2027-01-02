@@ -54,7 +54,7 @@ export interface SkillView {
   text: string;
 }
 
-export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null }
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null; /** The page one is on when nothing else is open: the camp, or the land. */ place: 'camp' | 'map' }
 
 /** Just enough of a worn item to draw it. */
 export interface WornBrief { base: ContentId; fabled: ContentId | null }
@@ -80,7 +80,10 @@ export interface ActorView {
   kind: ContentId;
   name: string;
   side: Side;
-  rank: 'hero' | 'troop' | 'elite';
+  /** `elite` leads the enemy; `commander` is one of the player's own who leads beside the hero. */
+  rank: 'hero' | 'commander' | 'troop' | 'elite';
+  /** Which of its side's stacks it is, or which of its leaders, from 1: two stacks of one kind share a name. */
+  place: number;
   at: Hex;
   hp: Meter;
   bodies: Meter;
@@ -335,6 +338,8 @@ export interface Arrival { place: Place }
 export interface GameClient {
   read<P extends keyof Views>(page: P): Promise<Views[P]>;
   preview<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['preview']>;
+  /** Any page as it would be then: what one part does may matter to another. */
+  preview<P extends keyof Views>(command: keyof Commands, give: unknown, page: P): Promise<Views[P]>;
   send<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['result']>;
 }
 
@@ -346,4 +351,5 @@ export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './band.ts';
 export type * from './compendium.ts';
+export type * from './land.ts';
 export type * from './legion.ts';

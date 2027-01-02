@@ -3,10 +3,10 @@ import { iconOf } from '#art';
 import type { BurdenView, GameClient, Place } from '#port';
 import { gathered, things } from './things.ts';
 
-/** Where the player goes when a fight is over. Camp, unless it left something on the ground: then straight to it, for it is gone
- *  when the next fight begins. */
+/** Where the player goes when a fight is over. Where the rules say, unless it left something on the ground: then straight to
+ *  that, for it is gone when the next fight begins. A reward comes first, and the book of creatures tells of it itself. */
 export async function afterFight(client: GameClient, place: Place): Promise<Place> {
-  if (place !== 'camp') return place;
+  if (place !== 'camp' && place !== 'map') return place;
   const burden = await client.read('burden').catch(() => null);
   return burden?.last && burden.ground.length ? 'burden' : place;
 }

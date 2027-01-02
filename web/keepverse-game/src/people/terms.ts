@@ -2,10 +2,6 @@ import { iconOf } from '#art';
 import { h, svg, type Say } from '#kit';
 import type { LegionView, StackView } from '#port';
 
-/** The leadership of which there is not enough left for one more body of them. */
-export const lacking = (s: StackView, legion: Pick<LegionView, 'leadership'>): readonly { id: string; name: string }[] =>
-  s.short ? s.asks.filter(a => { const l = legion.leadership.find(x => x.id === a.id); return !l || l.has - l.used < a.amount; }) : [];
-
 /** The unled ones of others trouble it: it obeys less than its own bodies explain. */
 export const uneasy = (s: StackView): boolean => s.control < (100 * (s.covered + s.led)) / s.bodies - 0.2;
 

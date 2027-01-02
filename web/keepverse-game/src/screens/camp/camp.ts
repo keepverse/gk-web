@@ -1,4 +1,4 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, goodPicture, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, gateway, goodPicture, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { BurdenView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView } from '#port';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
@@ -8,7 +8,7 @@ export interface CampPages { camp: CampView; contracts: readonly ContractView[];
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'market';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'market';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -69,7 +69,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), band(troops), hero.points), this.#way(), this.#fieldBook(pages.compendium), this.#cart(pages.burden)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#cart(pages.burden)]);
   }
 
   async #ground(): Promise<void> {
@@ -208,7 +208,7 @@ export class Camp extends Tome {
 
   async #people(hero: string, species: string, kinds: readonly string[], points: number): Promise<void> {
     const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number, picture = figureOf(kind).draw(inksOf('warband'))) => {
-      const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
+      const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = art.stands ?? extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
       puppet.root.position.set(x, FLOOR, z); puppet.root.rotation.y = turn; puppet.stand(0);
       this.root.add(puppet.root); this.#folk.push(puppet);
       this.#cast(x, z, size * 1.1, 2.3 * size);
@@ -238,6 +238,15 @@ export class Camp extends Tome {
     this.#cast(at.x, at.z, 0.6, 1.6);
   }
 
+  /** The way out onto the land. Daylight falls through it on the grass. */
+  async #gate(): Promise<void> {
+    const at = new Vector3(-3.3, 0, -2.75), size = 1.42, { hinge, materials, tall } = await this.#stand(gateway(), at.x, at.z, size, 280, 0.05), day = new PointLight('#ffe2a0', 5, 6.5, 1.5);
+    materials[0]!.paper.glow.value = 0.2;
+    day.position.set(at.x + 0.1, 1.7, at.z + 1.3); this.root.add(day);
+    this.#thing('land', at, 2.7 * size, tall * 0.96, { hinge, materials });
+    this.#cast(at.x - 1.3, at.z, 0.6, 2.4); this.#cast(at.x + 1.3, at.z, 0.6, 2.4);
+  }
+
   /** The way out to the wild creatures: their book on a stump, and prints that pass it. */
   async #fieldBook(view: CompendiumView | null): Promise<void> {
     const kind = view?.creatures[0]?.kind;
@@ -248,14 +257,14 @@ export class Camp extends Tome {
     this.#cast(at.x, at.z, 1.4, 1.2);
   }
 
-  /** Somebody has come to barter: the cart between the tent and the board, and its owner before it. */
+  /** Somebody has come to barter: the cart at the near edge of the light, and its owner at the fire. */
   async #cart(view: BurdenView | null): Promise<void> {
     if (!view || view.peddler.fights > 0) return;
-    const at = new Vector3(-3.2, 0, -4.5), size = 1.26, { name, craves, enough } = view.peddler, { hinge, materials, tall } = await this.#stand(peddlerCart(name, [...craves, ...enough].map(g => goodPicture(g.id))), at.x, at.z, size, 380, 0.05), cutout = await cut(peddlerPicture(name), { thick: 10 });
-    const owner = new Puppet(cutout, { size: 0.92, hover: 0, sway: { head: 2.4, arm: 3, arm2: 1.6, lean: 1.2 }, seed: 11, facing: 1 }, this.#stage.clock), lamp = new PointLight('#ffb45e', 6, 7, 1.6);
-    owner.root.position.set(at.x - 1.36, FLOOR, at.z + 1.1); owner.stand(0); lamp.position.set(at.x + 1, 2.2, at.z + 1.4); this.root.add(owner.root, lamp); this.#folk.push(owner);
+    const at = new Vector3(-5.75, 0, 4.5), size = 0.84, { name, craves, enough } = view.peddler, { hinge, materials, tall } = await this.#stand(peddlerCart(name, [...craves, ...enough].map(g => goodPicture(g.id))), at.x, at.z, size, 380, 0.2), cutout = await cut(peddlerPicture(name), { thick: 10 });
+    const owner = new Puppet(cutout, { size: 0.76, hover: 0, sway: { head: 2.4, arm: 3, arm2: 1.6, lean: 1.2 }, seed: 11, facing: 1 }, this.#stage.clock), lamp = new PointLight('#ffb45e', 7, 6, 1.6);
+    owner.root.position.set(at.x + 1.72, FLOOR, at.z + 0.6); owner.stand(0); lamp.position.set(at.x + 0.9, 1.9, at.z + 1.4); this.root.add(owner.root, lamp); this.#folk.push(owner);
     this.#thing('market', at, 2.9 * size, tall, { hinge, materials });
-    this.#cast(at.x, at.z, 2.4, 1.6);
+    this.#cast(at.x, at.z, 2.2, 1.6); this.#cast(at.x + 1.72, at.z + 0.6, 0.9, 1.5);
   }
 
   override open(): Promise<unknown> {

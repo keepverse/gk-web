@@ -17,7 +17,7 @@ export function remoteClient(base = '/api/play', memory: Pick<Storage, 'getItem'
   };
   return {
     read: page => call('read', { page }),
-    preview: (command, give) => call('preview', { command, give }),
+    preview: (command: string, give: unknown, page?: string) => call('preview', { command, give, page }),
     send: (command, give) => call('send', { command, give }),
   };
 }

@@ -2,50 +2,52 @@
  "stacks": [
   {
    "id": "stack-1",
-   "kind": "species.swordsman",
-   "name": "Swordsmen",
-   "text": "Friends beside them take 20% less from hits. Hard to push.",
-   "bodies": 34,
-   "tier": 2,
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
+   "bodies": 40,
+   "lent": 8,
+   "tier": 1,
    "asks": [
     {
      "id": "might",
      "name": "Might",
-     "amount": 12.0
+     "amount": 12
     },
     {
      "id": "vigour",
      "name": "Vigour",
-     "amount": 18.0
+     "amount": 8
     }
    ],
-   "covered": 34,
+   "covered": 40,
    "led": 0,
    "short": 0,
-   "control": 94.4,
-   "astray": 17.9,
+   "lacks": [],
+   "control": 94.1,
+   "astray": 16.9,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "5.7",
+     "value": "4.1",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "2",
+     "value": "4",
      "kind": null
     },
     {
      "name": "Speed",
-     "value": "2",
+     "value": "9",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "444.5 at range 1",
+     "value": "1262.3 at range 1",
      "kind": null
     }
    ]
@@ -55,7 +57,8 @@
    "kind": "species.bowman",
    "name": "Bowmen",
    "text": "Shoot across the field.",
-   "bodies": 30,
+   "bodies": 24,
+   "lent": 0,
    "tier": 1,
    "asks": [
     {
@@ -69,11 +72,12 @@
      "amount": 6
     }
    ],
-   "covered": 30,
+   "covered": 24,
    "led": 0,
    "short": 0,
-   "control": 94.4,
-   "astray": 17.9,
+   "lacks": [],
+   "control": 94.1,
+   "astray": 16.9,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -95,42 +99,44 @@
     },
     {
      "name": "Strike",
-     "value": "360.9 at range 4",
+     "value": "289.1 at range 4",
      "kind": null
     }
    ]
   },
   {
    "id": "stack-3",
-   "kind": "species.spearman",
-   "name": "Spearmen",
-   "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
-   "bodies": 14,
-   "tier": 1,
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "text": "Friends beside them take 20% less from hits. Hard to push.",
+   "bodies": 22,
+   "lent": 4,
+   "tier": 2,
    "asks": [
     {
      "id": "might",
      "name": "Might",
-     "amount": 12
+     "amount": 12.0
     },
     {
      "id": "vigour",
      "name": "Vigour",
-     "amount": 8
+     "amount": 18.0
     }
    ],
-   "covered": 14,
-   "led": 0,
+   "covered": 16,
+   "led": 6,
    "short": 0,
-   "control": 94.4,
-   "astray": 17.9,
+   "lacks": [],
+   "control": 94.1,
+   "astray": 16.9,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "3.8",
+     "value": "6.2",
      "kind": null
     },
     {
@@ -140,12 +146,12 @@
     },
     {
      "name": "Speed",
-     "value": "9",
+     "value": "2",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "190.5 at range 1",
+     "value": "708.1 at range 1",
      "kind": null
     }
    ]
@@ -155,7 +161,8 @@
    "kind": "species.lancer",
    "name": "Lancers",
    "text": "Shoulder Charge. Hit 15% harder for each hex travelled this turn, up to 3.",
-   "bodies": 12,
+   "bodies": 16,
+   "lent": 0,
    "tier": 4,
    "asks": [
     {
@@ -169,18 +176,19 @@
      "amount": 12
     }
    ],
-   "covered": 2,
-   "led": 10,
+   "covered": 0,
+   "led": 16,
    "short": 0,
-   "control": 94.4,
-   "astray": 17.9,
+   "lacks": [],
+   "control": 94.1,
+   "astray": 16.9,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "5.7",
+     "value": "6.2",
      "kind": null
     },
     {
@@ -195,67 +203,18 @@
     },
     {
      "name": "Strike",
-     "value": "143.1 at range 1",
+     "value": "185.9 at range 1",
      "kind": null
     }
    ]
   },
   {
    "id": "stack-5",
-   "kind": "species.cleric",
-   "name": "Clerics",
-   "text": "Red Thread every other turn.",
-   "bodies": 4,
-   "tier": 3,
-   "asks": [
-    {
-     "id": "finesse",
-     "name": "Finesse",
-     "amount": 12.0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 18.0
-    }
-   ],
-   "covered": 0,
-   "led": 4,
-   "short": 0,
-   "control": 94.4,
-   "astray": 17.9,
-   "wild": false,
-   "late": false,
-   "leaves": 0,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "1.9",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "3",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "8",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "42.3 at range 3",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-6",
    "kind": "species.gryphon",
    "name": "Gryphons",
    "text": "Fly over everything. Answer every melee hit at 50%.",
-   "bodies": 7,
+   "bodies": 9,
+   "lent": 2,
    "tier": 3,
    "asks": [
     {
@@ -270,22 +229,30 @@
     }
    ],
    "covered": 0,
-   "led": 4,
-   "short": 3,
-   "control": 53.9968,
-   "astray": 2.2,
-   "wild": false,
+   "led": 1,
+   "short": 8,
+   "lacks": [
+    {
+     "id": "might",
+     "name": "Might",
+     "left": 10.0,
+     "asks": 18.0
+    }
+   ],
+   "control": 10.5392,
+   "astray": 1.1,
+   "wild": true,
    "late": true,
-   "leaves": 0,
+   "leaves": 79,
    "facts": [
     {
      "name": "Armour",
-     "value": "1.9",
+     "value": "2.1",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "5",
+     "value": "6",
      "kind": null
     },
     {
@@ -295,17 +262,18 @@
     },
     {
      "name": "Strike",
-     "value": "58.1 at range 1",
+     "value": "34.5 at range 1",
      "kind": null
     }
    ]
   },
   {
-   "id": "stack-7",
+   "id": "stack-6",
    "kind": "species.reed-witch",
    "name": "Reed Witches",
    "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
-   "bodies": 4,
+   "bodies": 7,
+   "lent": 0,
    "tier": 3,
    "asks": [
     {
@@ -320,13 +288,14 @@
     }
    ],
    "covered": 0,
-   "led": 0,
-   "short": 4,
-   "control": 10,
-   "astray": 1.1,
-   "wild": true,
-   "late": true,
-   "leaves": 80,
+   "led": 7,
+   "short": 0,
+   "lacks": [],
+   "control": 94.1,
+   "astray": 16.9,
+   "wild": false,
+   "late": false,
+   "leaves": 0,
    "facts": [
     {
      "name": "Armour",
@@ -345,7 +314,7 @@
     },
     {
      "name": "Strike",
-     "value": "5 at range 3",
+     "value": "75.7 at range 3",
      "kind": null
     }
    ]
@@ -357,49 +326,912 @@
   "max": 80
  },
  "freeBelow": 5,
- "leadership": [
+ "leaders": [
   {
-   "id": "might",
-   "name": "Might",
-   "has": 900,
-   "used": 352.0
+   "id": "hero",
+   "kind": "species.fenner",
+   "name": "Maren Vale",
+   "level": 8,
+   "marches": true,
+   "rests": 0,
+   "leads": [
+    "stack-1",
+    "stack-3",
+    "stack-5"
+   ],
+   "most": null,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 90.0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 600,
+     "used": 12.0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 400,
+     "used": 108.0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 1000,
+     "used": 0
+    }
+   ]
   },
   {
-   "id": "finesse",
-   "name": "Finesse",
-   "has": 100,
-   "used": 96.0
+   "id": "person-2",
+   "kind": "species.swordsman",
+   "name": "Dunstan",
+   "level": 6,
+   "marches": true,
+   "rests": 0,
+   "leads": [
+    "stack-2",
+    "stack-4"
+   ],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 700,
+     "used": 448
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 1000,
+     "used": 192
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
   },
   {
-   "id": "wits",
-   "name": "Wits",
-   "has": 200,
-   "used": 0.0
+   "id": "person-4",
+   "kind": "species.ashling",
+   "name": "Rafe",
+   "level": 4,
+   "marches": true,
+   "rests": 0,
+   "leads": [
+    "stack-6"
+   ],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 63.0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 800,
+     "used": 147.0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
   },
   {
-   "id": "vigour",
-   "name": "Vigour",
-   "has": 600,
-   "used": 192.0
+   "id": "person-1",
+   "kind": "species.bramble-boar",
+   "name": "Nessa",
+   "level": 7,
+   "marches": false,
+   "rests": 1,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 1000,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 900,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
   },
   {
-   "id": "command",
-   "name": "Command",
-   "has": 200,
-   "used": 0
+   "id": "person-3",
+   "kind": "species.bowman",
+   "name": "Cass",
+   "level": 5,
+   "marches": false,
+   "rests": 1,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 1000,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-5",
+   "kind": "species.gryphon",
+   "name": "Vigdis",
+   "level": 3,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 600,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-6",
+   "kind": "species.bramble-boar",
+   "name": "Torvald the Unlucky",
+   "level": 2,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-7",
+   "kind": "species.spearman",
+   "name": "Dagny",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-8",
+   "kind": "species.spearman",
+   "name": "Sunniva",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-9",
+   "kind": "species.spearman",
+   "name": "Quenna the Tall",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-10",
+   "kind": "species.swordsman",
+   "name": "Nils",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-11",
+   "kind": "species.bowman",
+   "name": "Merrick",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 200,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-12",
+   "kind": "species.reed-witch",
+   "name": "Kester the Late",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-13",
+   "kind": "species.spearman",
+   "name": "Signe",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-14",
+   "kind": "species.spearman",
+   "name": "Tamsin of the Ford",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-15",
+   "kind": "species.bowman",
+   "name": "Tamsin the Quiet",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 200,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-16",
+   "kind": "species.bowman",
+   "name": "Vesper",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 200,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-17",
+   "kind": "species.swordsman",
+   "name": "Piers Nightjar",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-18",
+   "kind": "species.mighty-dragon",
+   "name": "Rowan",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 600,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-19",
+   "kind": "species.spearman",
+   "name": "Nils the Steady",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 400,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-20",
+   "kind": "species.bowman",
+   "name": "Emrys",
+   "level": 1,
+   "marches": false,
+   "rests": 0,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 200,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
   }
  ],
+ "commanders": 4,
  "others": [
   {
    "id": "legion-1",
    "name": "The Mill Watch",
    "stacks": [
     {
-     "id": "stack-8",
+     "id": "stack-7",
      "kind": "species.spearman",
      "name": "Spearmen",
      "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
-     "bodies": 10,
+     "bodies": 12,
+     "lent": 0,
      "tier": 1,
      "asks": [
       {
@@ -413,9 +1245,10 @@
        "amount": 8
       }
      ],
-     "covered": 10,
+     "covered": 12,
      "led": 0,
      "short": 0,
+     "lacks": [],
      "control": 100,
      "astray": null,
      "wild": false,
@@ -430,32 +1263,36 @@
  "after": {
   "fell": [
    {
-    "kind": "species.swordsman",
-    "name": "Swordsmen",
-    "bodies": 2
-   },
-   {
     "kind": "species.bowman",
     "name": "Bowmen",
-    "bodies": 3
+    "bodies": 21
+   },
+   {
+    "kind": "species.swordsman",
+    "name": "Swordsmen",
+    "bodies": 10
    },
    {
     "kind": "species.lancer",
-    "name": "Lancer",
-    "bodies": 1
+    "name": "Lancers",
+    "bodies": 7
    }
+  ],
+  "down": [
+   "Nessa",
+   "Cass"
   ],
   "left": [
    {
-    "kind": "species.korrin",
-    "name": "Korrin",
+    "kind": "species.cleric",
+    "name": "Clerics",
     "bodies": 4
    }
   ],
   "yielded": {
-   "kind": "species.fenner",
-   "name": "Fenner",
-   "bodies": 6
+   "kind": "species.seraph",
+   "name": "Seraph",
+   "bodies": 2
   }
  }
 }

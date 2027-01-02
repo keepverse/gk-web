@@ -131,7 +131,7 @@ export class Vfx implements Layer {
 
   /** The jagged star of a hit, behind the one who takes it. */
   async star(at: Vector3, fill: string, core: string, size: number): Promise<void> {
-    const { group, materials } = assemble(await cut(this.#art.star(this.#dice, fill, core), { thick: 5, margin: 5 }), { glow: 0.85, shadow: false });
+    const { group, materials } = assemble(await cut(this.#art.star(chance(1 + Math.floor(this.#dice() * 3)), fill, core), { thick: 5, margin: 5 }), { glow: 0.85, shadow: false });
     group.children[0]!.position.y = -200 / 215;
     const holder = new Group();
     holder.add(group); holder.position.copy(at); holder.rotation.set(-0.55, 0, this.#dice() * 0.9 - 0.45);

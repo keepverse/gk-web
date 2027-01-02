@@ -116,7 +116,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
 
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
-  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))); back.addEventListener('click', () => leave('camp'), { signal });
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(hero.hero.place === 'map' ? 'common.backLand' : 'common.back'))); back.addEventListener('click', () => leave(hero.hero.place), { signal });
   const scale = new Scale(settings.reducedMotion, image, (side, id) => change(() => { if (side === 'give') { if (deal.goods[id]) delete deal.goods[id]; else toggle(deal.items, id); } else if (deal.bodies[id]) delete deal.bodies[id]; else toggle(deal.bought, id); }));
   const cards = peddlerCards(name), keeper = h('div', { class: 'keeper', 'aria-hidden': 'true' }, ...cards.map(c => pic(c.name, url(rimmed(c.picture.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="0 -60 420 580" width="420" height="580"'), '#fdf5e3', 6)), `transform-origin:${((c.pin[0] / 420) * 100).toFixed(1)}% ${(((c.pin[1] + 60) / 580) * 100).toFixed(1)}%`)));
   const cart = pic('cart', url(rimmed(peddlerCart(name, [...view.peddler.craves, ...view.peddler.enough].map(g => goodPicture(g.id))).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="-16 -56 652 592" width="652" height="592"'), '#fdf5e3', 6)));
@@ -139,7 +139,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const now = (root.getRootNode() as ShadowRoot).activeElement as HTMLElement | null, list = now ? [...(now.closest('.side')?.querySelectorAll<HTMLElement>('.give, .take') ?? [])] : [], at = now ? list.indexOf(now) : -1, step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-    if (e.key === 'Escape') { if (!empty() && !busy) { deal = nothing(); void weigh(); } else leave('camp'); }
+    if (e.key === 'Escape') { if (!empty() && !busy) { deal = nothing(); void weigh(); } else leave(hero.hero.place); }
     else if (step && at >= 0) list[(at + step + list.length) % list.length]!.focus();
     else if (e.key === 'e' || e.key === 'E') even();
     else return;

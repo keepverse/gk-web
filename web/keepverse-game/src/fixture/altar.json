@@ -1,0 +1,297 @@
+{
+ "souls": 8240,
+ "last": [
+  {
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "bodies": 11,
+   "souls": 220
+  },
+  {
+   "kind": "species.bowman",
+   "name": "Bowman",
+   "bodies": 1,
+   "souls": 20
+  },
+  {
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "bodies": 11,
+   "souls": 330
+  },
+  {
+   "kind": "species.lancer",
+   "name": "Lancers",
+   "bodies": 11,
+   "souls": 440
+  },
+  {
+   "kind": "species.ashling",
+   "name": "Ashling",
+   "bodies": 11,
+   "souls": 440
+  },
+  {
+   "kind": "species.reed-witch",
+   "name": "Reed Witches",
+   "bodies": 11,
+   "souls": 330
+  },
+  {
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "bodies": 10,
+   "souls": 300
+  },
+  {
+   "kind": "species.korrin",
+   "name": "Korrin",
+   "bodies": 10,
+   "souls": 400
+  },
+  {
+   "kind": "species.mighty-dragon",
+   "name": "Mighty Dragon",
+   "bodies": 1,
+   "souls": 1000
+  }
+ ],
+ "rites": [
+  {
+   "id": "rite.open",
+   "name": "The Open Rite",
+   "text": "Whoever hears it may come.",
+   "one": 300,
+   "ten": 2700,
+   "element": null,
+   "turns": null
+  },
+  {
+   "id": "rite.leaning",
+   "name": "The Leaning Rite",
+   "text": "Leans to one element, and turns to the next after some contracts.",
+   "one": 360,
+   "ten": 3240,
+   "element": "Fire",
+   "turns": 2
+  }
+ ],
+ "rungs": [
+  {
+   "id": "Sunwoven",
+   "each": 2.76,
+   "sureIn": 24,
+   "kinds": [
+    {
+     "kind": "species.seraph",
+     "name": "Seraph",
+     "text": "Flies. Ends its turn by marking the ground around whoever stands alone; the mark burns when it acts again."
+    },
+    {
+     "kind": "species.mighty-dragon",
+     "name": "Mighty Dragon",
+     "text": "Flies. Breathes fire down a line and beats away whoever crowds it. One is worth fifty spears, and asks a lord who could lead a thousand."
+    }
+   ]
+  },
+  {
+   "id": "Heirloom",
+   "each": 5.29,
+   "sureIn": 18,
+   "kinds": [
+    {
+     "kind": "species.korrin",
+     "name": "Korrin",
+     "text": "Stone-boned. Nothing can push or pull them, and their Impacts hit harder."
+    },
+    {
+     "kind": "species.ashling",
+     "name": "Ashling",
+     "text": "Ember-blooded. When they fell a burning enemy, its hex becomes Ember and its Burning leaps to enemies beside it."
+    }
+   ]
+  },
+  {
+   "id": "Cultivated",
+   "each": 19.72,
+   "sureIn": null,
+   "kinds": [
+    {
+     "kind": "species.fenner",
+     "name": "Fenner",
+     "text": "Marsh-born. They move further, wade Water freely, and gain Ward when they end on Water or Ice."
+    },
+    {
+     "kind": "species.gryphon",
+     "name": "Gryphon",
+     "text": "Fly over everything. Answer every melee hit at 50%."
+    },
+    {
+     "kind": "species.lancer",
+     "name": "Lancer",
+     "text": "Shoulder Charge. Hit 15% harder for each hex travelled this turn, up to 3."
+    },
+    {
+     "kind": "species.reed-witch",
+     "name": "Reed Witch",
+     "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight."
+    },
+    {
+     "kind": "species.cleric",
+     "name": "Cleric",
+     "text": "Red Thread every other turn."
+    }
+   ]
+  },
+  {
+   "id": "Chaff",
+   "each": 72.23,
+   "sureIn": null,
+   "kinds": [
+    {
+     "kind": "species.spearman",
+     "name": "Spearman",
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot."
+    },
+    {
+     "kind": "species.bowman",
+     "name": "Bowman",
+     "text": "Shoot across the field."
+    },
+    {
+     "kind": "species.swordsman",
+     "name": "Swordsman",
+     "text": "Friends beside them take 20% less from hits. Hard to push."
+    },
+    {
+     "kind": "species.bramble-boar",
+     "name": "Bramble Boar",
+     "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave."
+    }
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "kind": "species.korrin",
+   "name": "Korrin",
+   "tier": 3,
+   "price": 200,
+   "have": 0
+  },
+  {
+   "kind": "species.ashling",
+   "name": "Ashling",
+   "tier": 3,
+   "price": 200,
+   "have": 0
+  },
+  {
+   "kind": "species.fenner",
+   "name": "Fenner",
+   "tier": 3,
+   "price": 200,
+   "have": 0
+  },
+  {
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "tier": 1,
+   "price": 100,
+   "have": 52
+  },
+  {
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "tier": 1,
+   "price": 100,
+   "have": 24
+  },
+  {
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "tier": 3,
+   "price": 150,
+   "have": 9
+  },
+  {
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "tier": 2,
+   "price": 150,
+   "have": 22
+  },
+  {
+   "kind": "species.lancer",
+   "name": "Lancers",
+   "tier": 4,
+   "price": 200,
+   "have": 16
+  },
+  {
+   "kind": "species.reed-witch",
+   "name": "Reed Witches",
+   "tier": 3,
+   "price": 150,
+   "have": 7
+  },
+  {
+   "kind": "species.cleric",
+   "name": "Clerics",
+   "tier": 3,
+   "price": 150,
+   "have": 0
+  },
+  {
+   "kind": "species.mighty-dragon",
+   "name": "Mighty Dragons",
+   "tier": 9,
+   "price": 5000,
+   "have": 0
+  }
+ ],
+ "promotions": [
+  {
+   "kind": "species.spearman",
+   "name": "Spearmen",
+   "tier": 1,
+   "price": 200,
+   "have": 52
+  },
+  {
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "tier": 1,
+   "price": 200,
+   "have": 24
+  },
+  {
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "tier": 3,
+   "price": 300,
+   "have": 9
+  },
+  {
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "tier": 2,
+   "price": 300,
+   "have": 22
+  },
+  {
+   "kind": "species.lancer",
+   "name": "Lancers",
+   "tier": 4,
+   "price": 400,
+   "have": 16
+  },
+  {
+   "kind": "species.reed-witch",
+   "name": "Reed Witches",
+   "tier": 3,
+   "price": 300,
+   "have": 7
+  }
+ ]
+}

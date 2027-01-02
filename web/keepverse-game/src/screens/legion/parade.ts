@@ -1,7 +1,6 @@
 import { attributeArtOf, dressed, figureOf, heldBy, inksOf, keep, paradeGround, pine, ridge } from '#art';
 import { chance, ease, Spring } from '#kit';
 import type { HeroBrief, LegionView, StackView } from '#port';
-import { lacking } from '#people';
 import { cut, extent, layFlat, Puppet, Reins, Tome, type Cutout, type Stage, type Stand, type Strand, type Vfx } from '#stage';
 import { Group, Vector3 } from 'three';
 
@@ -61,7 +60,7 @@ export class Parade extends Tome {
     const ground = layFlat(await cut(paradeGround(d, LINE.map((_, i) => { const p = spotOf(i); return [p.x - MIDDLE, p.z] as const; }), [HERO.x - MIDDLE, HERO.z], Math.atan2(STEP.z, STEP.x)), { thick: 7, margin: 4, detail: 1.1 }), 0, 2.15);
     ground.position.x = MIDDLE;
     ground.position.y = FLOOR - 0.035; this.root.add(ground);
-    const kind = heldBy({ kind: hero.species, weapon: null, worn: hero.worn }), art = figureOf(kind), cutout = await cut(dressed(hero.species, hero.worn), { thick: 10, detail: 1.5 }), e = extent(cutout), size = Math.min(art.size * 1.12, 2.7 / (e.right - e.left));
+    const kind = heldBy({ kind: hero.species, weapon: null, worn: hero.worn }), art = figureOf(kind), cutout = await cut(dressed(hero.species, hero.worn), { thick: 10, detail: 1.5 }), e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.12, 2.7 / (e.right - e.left));
     this.#hero = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed: 2, facing: 1, middle: (e.left + e.right) / 2 }, this.#stage.clock);
     this.#hero.root.position.set(HERO.x, FLOOR, HERO.z); this.#hero.stand(0); this.root.add(this.#hero.root);
     await Promise.all([this.furnish(stands), this.sync(view)]);
@@ -78,8 +77,8 @@ export class Parade extends Tome {
   }
 
   async #squadOf(s: StackView): Promise<Squad> {
-    const art = figureOf(s.kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10 }), e = extent(cutout);
-    return { id: s.id, kind: s.kind, place: 0, bodies: [], cutout, size: Math.min(art.size * 0.94, ranks[Math.min(MOST, crowd(s.bodies))]!.wide * 1.06 / (e.right - e.left), 1.95 / e.top), middle: (e.left + e.right) / 2, lift: new Spring(0, 140, 15), warm: 0, uneasy: 0 };
+    const art = figureOf(s.kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10 }), e = art.stands ?? extent(cutout);
+    return { id: s.id, kind: s.kind, place: 0, bodies: [], cutout, size: Math.min(art.size * 0.94, ranks[Math.min(MOST, crowd(s.bodies))]!.wide * 1.06 / (e.right - e.left), (1.95 * art.grand) / e.top), middle: (e.left + e.right) / 2, lift: new Spring(0, 140, 15), warm: 0, uneasy: 0 };
   }
 
   /** The bodies go where the legion says they stand now: from stack to stack, off to camp, or in from it. */
@@ -128,7 +127,7 @@ export class Parade extends Tome {
     const want = new Map<string, { held: number; colour: string; beside: number }>();
     for (const s of view.stacks) {
       if (!s.led && !s.short) continue;
-      const out = new Set(lacking(s, view).map(a => a.id));
+      const out = new Set(s.lacks.map(a => a.id));
       s.asks.forEach((a, i) => want.set(`${s.id} ${a.id}`, { held: !s.short ? 1 : out.has(a.id) ? (s.led ? 0.42 : 0) : s.led ? 0.86 : 0.3, colour: attributeArtOf(a.id).ink, beside: i - (s.asks.length - 1) / 2 }));
     }
     for (const [key, w] of want) { const c = this.#cords.get(key) ?? { held: new Spring(w.held, 70, 9), strength: new Spring(0, 90, 16), colour: w.colour, beside: w.beside }; c.held.target = w.held; c.beside = w.beside; c.strength.target = 1; this.#cords.set(key, c); }

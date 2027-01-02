@@ -19,7 +19,7 @@ export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.he
 /** Health, armour, move and speed of one body of each people, with nothing on. */
 const bodies: Record<string, readonly [health: number, armour: number, move: number, speed: number]> = {
   'species.korrin': [55, 0, 3, 8], 'species.ashling': [55, 0, 3, 8], 'species.fenner': [55, 0, 4, 8], 'species.spearman': [32, 2, 3, 9], 'species.bowman': [24, 0, 3, 12], 'species.gryphon': [30, 1, 5, 14],
-  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9],
+  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.mighty-dragon': [550, 10, 5, 10],
 };
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, stack, weapon, attributes: a }: HeroDraft): NumberView[] {

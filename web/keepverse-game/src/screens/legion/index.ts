@@ -1,6 +1,6 @@
 import { attributeArtOf, blot, homeOf, iconOf, pegAt, portraitOf, puff, restingTent, star } from '#art';
 import { defineScreen, h, rim, svg } from '#kit';
-import { both, changesOf, follows, lacking, legionTabs, peopleCss, shifts, stepper, uneasy, welcome, type Shift } from '#people';
+import { both, changesOf, follows, legionTabs, peopleCss, shifts, stepper, uneasy, welcome, type Shift } from '#people';
 import type { Commands, LegionView, Place, StackView } from '#port';
 import { fit, Stage, Vfx } from '#stage';
 import css from './legion.css?inline';
@@ -125,8 +125,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   // ---- the page
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.title') }), tents = h('div', { class: 'tents', role: 'group', 'aria-label': say('legion.resting') });
   const leading = h('section', { class: 'leading' }), side = h('section', { class: 'about', 'aria-live': 'polite' }), told = h('div', { class: 'told-if', role: 'status' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' }), where = h('p', { class: 'where', role: 'status' });
-  const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
-  const leave = (place: Place = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
+  const leave = (place: Place = camp.hero.place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title')), legionTabs('legion', say, leave)), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
   root.append(main);
 
@@ -186,8 +186,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const v = would ?? view, on = lit ?? (chosen?.on === 'stack' ? chosen.id : null), rows = Math.ceil(v.free.max / ROW), owner: (StackView | null)[] = v.stacks.flatMap(s => Array.from({ length: s.covered }, () => s as StackView | null));
     const was = view.stacks.flatMap(s => Array.from({ length: s.covered }, () => s.id)), pegs = Array.from({ length: v.free.max }, (_, i) => { const s = owner[i] ?? null, x = (i % ROW) * 14 + 1, y = Math.floor(i / ROW) * 18 + 1, fresh = !!would && (was[i] ?? null) !== (s?.id ?? null);
       return `<g class="${s ? `peg${on && s.id !== on ? ' dim' : on ? ' lit' : ''}` : 'hole'}${fresh ? ' fresh' : ''}">${s ? pegAt(x, y, inkOf(s)) : `<ellipse cx="${x + 6}" cy="${y + 13}" rx="4.4" ry="2.2" fill="#3a2530" opacity=".3"/>`}</g>`; }).join('');
-    const bars = v.leadership.map(l => {
-      const art = attributeArtOf(l.id), old = view.leadership.find(x => x.id === l.id)!, parts = v.stacks.flatMap(s => { const a = s.asks.find(x => x.id === l.id); return a && s.led ? [{ s, n: a.amount * s.led }] : []; }), who = find(on) ?? v.stacks.find(s => s.id === on), out = !!who && lacking(v.stacks.find(s => s.id === who.id) ?? who, v).some(a => a.id === l.id), wanted = !!who?.asks.some(a => a.id === l.id);
+    const bars = v.leaders[0]!.leadership.map(l => {
+      const art = attributeArtOf(l.id), old = view.leaders[0]!.leadership.find(x => x.id === l.id)!, parts = v.stacks.flatMap(s => { const a = s.asks.find(x => x.id === l.id); return a && s.led ? [{ s, n: a.amount * s.led }] : []; }), who = find(on) ?? v.stacks.find(s => s.id === on), out = !!who && (v.stacks.find(s => s.id === who.id) ?? who).lacks.some(a => a.id === l.id), wanted = !!who?.asks.some(a => a.id === l.id);
       return h('li', { class: `lead${out ? ' out' : ''}${on && !wanted ? ' dim' : ''}${would && old.used !== l.used ? ' moves' : ''}`, style: `--here:${art.ink}`, 'aria-label': `${l.name}: ${say('legion.of', { used: l.used, has: l.has })}` }, h('i', { class: 'seal' }, svg(art.icon)),
         h('div', { class: 'bar' }, ...parts.map(p => h('b', { class: on ? (p.s.id === on ? 'lit' : 'dim') : '', style: `width:${((p.n / Math.max(1, l.has)) * 100).toFixed(2)}%;--of:${inkOf(p.s)}` })), h('em', null, l.name)), h('span', null, h('b', null, Math.round(l.used)), ` / ${Math.round(l.has)}`));
     });
@@ -198,7 +198,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const unled = (s: StackView) => (s.short === s.bodies ? say('legion.unledAll') : say('legion.unled', { n: s.short, all: s.bodies }));
   const act = (text: string, icon: string | null, what: () => Order | null, then?: (now: LegionView, before: LegionView) => void) => { const b = h('button', { type: 'button', class: 'deed' }, icon ? svg(iconOf(icon)) : null, h('span', null, text)); return offers(b, what, then); };
   const sheetOf = (s: StackView): HTMLElement[] => {
-    const at = view.stacks.indexOf(s), here = at >= 0, n = many.value, asks = s.asks.map(a => h('span', { class: 'ask', style: `--here:${attributeArtOf(a.id).ink}` }, h('i', { class: 'seal' }, svg(attributeArtOf(a.id).icon)), h('b', null, a.amount), a.name)), out = lacking(s, here ? view : { leadership: [] });
+    const at = view.stacks.indexOf(s), here = at >= 0, n = many.value, asks = s.asks.map(a => h('span', { class: 'ask', style: `--here:${attributeArtOf(a.id).ink}` }, h('i', { class: 'seal' }, svg(attributeArtOf(a.id).icon)), h('b', null, a.amount), a.name)), out = s.lacks;
     const hold = h('button', { type: 'button', class: `deed main${hand ? ' held' : ''}`, onclick: () => (hand ? letGo() : take(s.id, many.value, false)) }, svg(iconOf('mark.rein')), h('span', null, say(hand ? 'legion.letGo' : 'legion.hand')));
     return [
       h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), ` ${s.name}`), h('p', { class: 'asks' }, ...asks)),

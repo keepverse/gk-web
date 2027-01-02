@@ -39,10 +39,11 @@ test('everyone holds what it was given, in all it may wear, and a body of a stac
 });
 
 test('the recorded board has captains, and each is drawn in its own colours with what it will hit you with', async () => {
-  const captains = (await fixtureClient().read('contracts')).flatMap(c => c.foes.filter(f => f.elite).map(f => ({ ...f, item: c.promised })));
-  expect(captains.length).toBeGreaterThan(0);
+  const board = await fixtureClient().read('contracts'), captains = board.flatMap(c => c.foes.filter(f => f.elite).map(f => ({ ...f, item: c.promised })));
+  // One of them wears what is promised; the others came as they are.
+  for (const c of board) expect(c.foes.filter(f => f.facts.some(x => x.kind === 'carries')).length).toBe(1);
   for (const { kind, item, facts } of captains) {
-    expect(facts.map(f => f.kind)).toEqual(expect.arrayContaining(['trait', 'scores', 'carries']));
+    expect(facts.map(f => f.kind)).toEqual(expect.arrayContaining(['trait', 'scores']));
     const foe = dressed(kind, { [item.slot]: item }, 'enemy');
     // A plain coat is the cloth most bodies have on anyway: only its picture on the notice tells of it.
     if (item.base !== 'base.coat' || item.fabled) expect(foe).not.toBe(dressed(kind, {}, 'enemy'));

@@ -161,7 +161,7 @@ export class Volvelle extends Tome {
   async #dress(party: Party): Promise<void> {
     const weapon = this.#weapon, kind = armed(party.id, weapon), art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10 });
     if (party.held === weapon || weapon !== this.#weapon) return;
-    const e = extent(cutout), size = Math.min(art.size, ROOM.wide / (e.right - e.left), ROOM.tall / (e.top + art.hover * 0.5));
+    const e = art.stands ?? extent(cutout), size = Math.min(art.size, ROOM.wide / (e.right - e.left), (ROOM.tall * art.grand) / (e.top + art.hover * 0.5));
     const old = party.hero, next = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed: 4, facing: 1, middle: (e.left + e.right) / 2 }, this.#stage.clock);
     party.held = weapon; party.tall = e.top * size + art.hover;
     next.root.userData.ground = 0; next.stand(0);

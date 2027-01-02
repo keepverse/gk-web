@@ -9,12 +9,11 @@ const FLOOR = -0.08, ROAD = 0.7, HILL = { y: 2.04, z: -2.5 };
 export const PITCH = 0.34;
 /** Up to so many walk in one row; of more, those who lead go behind and higher. */
 const ONE_ROW = 6, TALL = 2.12;
-const leads = (b: BackView) => !b.id.startsWith('stack');
 
 /** Where everyone walks and where things are put down, and how much room each has to the sides. */
 export interface Places { step: number; at: ReadonlyMap<string, Vector3>; ground: Vector3; behind: ReadonlySet<string> }
 export function places(line: readonly BackView[]): Places {
-  const two = line.length > ONE_ROW, back = two ? line.filter(leads) : [], front = line.filter(b => !back.includes(b)), n = front.length + 1, step = Math.min(3, Math.max(2.04, 17 / n)), at = new Map<string, Vector3>();
+  const two = line.length > ONE_ROW, back = two ? line.filter(b => b.named) : [], front = line.filter(b => !back.includes(b)), n = front.length + 1, step = Math.min(3, Math.max(2.04, 17 / n)), at = new Map<string, Vector3>();
   front.forEach((b, i) => at.set(b.id, new Vector3((i - (n - 1) / 2) * step, FLOOR, ROAD)));
   back.forEach((b, i) => at.set(b.id, new Vector3((i - (back.length - 1) / 2) * Math.max(step, 3.2), HILL.y, HILL.z)));
   return { step, at, ground: new Vector3(((n - 1) / 2) * step, FLOOR, ROAD), behind: new Set(back.map(b => b.id)) };
@@ -89,8 +88,8 @@ export class March extends Tome {
   }
 
   async #walker(b: BackView, hero: HeroBrief | null): Promise<void> {
-    const art = figureOf(hero ? heldBy({ kind: hero.species, weapon: null, worn: hero.worn }) : b.kind), cutout = await cut(hero ? dressed(hero.species, hero.worn) : art.draw(inksOf('warband')), { thick: 10, detail: 1.4 }), e = extent(cutout);
-    const size = Math.min(art.size, (this.spots.step * 0.84) / (e.right - e.left), (TALL - art.hover) / e.top), puppet = new Puppet(cutout, { size, middle: (e.left + e.right) / 2, hover: art.hover, sway: art.sway, seed: this.#walkers.size * 2.7 + 1, facing: 1, lean: 0.12 }, this.#stage.clock);
+    const art = figureOf(hero ? heldBy({ kind: hero.species, weapon: null, worn: hero.worn }) : b.kind), cutout = await cut(hero ? dressed(hero.species, hero.worn) : art.draw(inksOf('warband')), { thick: 10, detail: 1.4 }), e = art.stands ?? extent(cutout);
+    const size = Math.min(art.size, (this.spots.step * 0.84) / (e.right - e.left), (TALL * art.grand - art.hover) / e.top), puppet = new Puppet(cutout, { size, middle: (e.left + e.right) / 2, hover: art.hover, sway: art.sway, seed: this.#walkers.size * 2.7 + 1, facing: 1, lean: 0.12 }, this.#stage.clock);
     const at = this.spots.at.get(b.id)!.clone(), pack = new Heap(this.#stage.clock), [x, y, k, z] = packPlace(b.kind);
     // The pack hangs by its strap on the figure's own drawing, whatever size that is.
     pack.root.position.set(x * SCALE - cutout.width / 2, cutout.height - y * SCALE, z * STEP); pack.root.scale.setScalar(k);
