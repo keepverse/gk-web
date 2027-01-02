@@ -14,8 +14,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const [bond, altar, contracts, hero, companies, creation, legion] = await Promise.all([readBond(client), client.read('altar').catch(() => null), client.read('contracts').catch(() => []), client.read('people').then(all => all[0]?.id ?? null, () => null), client.read('companies').catch(() => null), client.read('creation').catch(() => null), client.read('legion').catch(() => null)]);
   if (signal.aborted) return;
   const graves = [...bond.wounds.graves].reverse();
-  // A stack nobody came back from has a stone when it had a name of its own; what a kind is called is read where it is told.
-  const kinds = [...(altar?.bodies ?? []), ...(creation?.stacks ?? []), ...(legion?.stacks ?? [])], lost = namedLost(companies, kinds);
+  // A stack nobody came back from has a stone when it had a name of its own.
+  const kinds = [...(altar?.bodies ?? []), ...(creation?.stacks ?? []), ...(legion?.stacks ?? [])], lost = namedLost(companies);
   const stones = [...graves.map(g => ({ kind: g.kind, name: g.name, said: endOf(g, say), broad: false })), ...lost.map(l => ({ kind: l.species, name: l.called, said: say('graves.nobodyBack', { where: l.where }), broad: true }))];
   let chosen = -1, busy = false;
 

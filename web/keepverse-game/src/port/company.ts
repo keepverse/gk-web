@@ -21,7 +21,7 @@ export interface CompanyView {
   steps: number | null;
 }
 /** A stack of which nobody came back. */
-export interface LostCompanyView { species: ContentId; called: string; fights: number; won: number; felled: number; captains: readonly string[]; where: string; by: string | null; contract: number }
+export interface LostCompanyView { species: ContentId; called: string; /** The name was its own, not that of its kind. */ own: boolean; fights: number; won: number; felled: number; captains: readonly string[]; where: string; by: string | null; contract: number }
 /** Somebody who stepped out of a stack after the last fight. `who` is their id among the people; `left` of `of` came back. */
 export interface SteppedView { who: string; stack: string; called: string; left: number; of: number; where: string }
 /** `chance` is the percent that one steps forward. */
