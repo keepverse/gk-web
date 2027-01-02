@@ -1,69 +1,91 @@
-import { faded, figureOf, framed, goodPicture, inksOf, landSign, pencilled, thingPicture } from '#art';
+import { goodPicture, landSign } from '#art';
 import { h, rim, sheet, svg, type Say } from '#kit';
-import type { GoodView, LandPiece, MapView } from '#port';
-import { knownOf } from './chart.ts';
-import { url } from './hud.ts';
-import { ageOf } from './labels.ts';
+import type { Deed } from './offers.ts';
+import { tileOf, url, type Subject } from './subject.ts';
 
-/** Something that can be done with a piece. `why` is the reason it cannot be done now. */
-export interface Deed { name: string; key: string; cost: string | null; gives: readonly GoodView[]; /** What comes of it, where that is no good. */ means: string | null; why: string | null; call: boolean; run(): void }
+export interface CardActions {
+  close(): void;
+  /** The deed is meant. */
+  press(deed: Deed): void;
+  /** A deed is pointed at, or none is any more: the page shows what would come of it. */
+  aim(deed: Deed | null): void;
+}
 
-/** What is known of the piece that is pointed at or chosen, how old that is, and what can be done with it. A piece that is only
- *  pointed at is told of; its deeds can be pressed once it is chosen. */
+/** What is known of the piece or the ground that is pointed at or chosen, how old that is, and what can be done with it. What
+ *  is only pointed at is told of; its deeds can be pressed once it is chosen. */
 export class Card {
   readonly #page = h('section', { class: 'card', 'aria-live': 'polite' });
   readonly #say: Say;
   readonly #list: HTMLElement;
-  readonly #close: () => void;
-  readonly #press: (deed: Deed) => void;
+  readonly #do: CardActions;
+  #deeds: readonly Deed[] = [];
+  /** The one whose result lies on the page now. */
+  #aimed: Deed | null = null;
   #key = '';
+  #id = '';
 
   /** `list` lies over the card at the same side of the page. */
-  constructor(holder: HTMLElement, list: HTMLElement, say: Say, close: () => void, press: (deed: Deed) => void) { this.#list = list; this.#say = say; this.#close = close; this.#press = press; holder.append(this.#page); }
+  constructor(holder: HTMLElement, list: HTMLElement, say: Say, actions: CardActions) { this.#list = list; this.#say = say; this.#do = actions; holder.append(this.#page); }
 
-  /** `above`: the piece stands where the card would lie, so the card goes up to the other side. */
-  show(map: MapView, piece: LandPiece | null, chosen: boolean, deeds: readonly Deed[], above = false): void {
-    this.#page.classList.toggle('on', !!piece); this.#page.classList.toggle('chosen', chosen);
-    if (!piece) { this.#key = ''; return; }
-    const key = JSON.stringify([piece, map.day, chosen, above, deeds.map(d => ({ ...d, run: 0 }))]);
+  /** `above`: what it is about lies where the card would, so the card goes up to the other side, under
+   *  the notes there, which end at `top`. */
+  show(s: Subject | null, chosen: boolean, deeds: readonly Deed[], above = false, top = 0): void {
+    this.#page.classList.toggle('on', !!s); this.#page.classList.toggle('chosen', chosen);
+    this.#deeds = deeds; this.#page.style.setProperty('--top', `${Math.round(top)}px`);
+    if (!s) { this.#key = this.#id = ''; this.#aim(null); return; }
+    const key = JSON.stringify([s, chosen, above, deeds.map(d => ({ ...d, run: 0 }))]);
     if (key === this.#key) return;
-    const fresh = !this.#key.startsWith(`[{"id":"${piece.id}"`), root = this.#page.getRootNode() as ShadowRoot, held = [...this.#page.querySelectorAll('.deed')].indexOf(root.activeElement as HTMLElement);
-    this.#key = key;
-    const say = this.#say, known = knownOf(map, piece), wild = piece.kind === 'wild', as = known === 'told' ? pencilled : known === 'now' ? (x: string) => x : faded, age = ageOf(map, piece, say);
-    const picture = wild ? framed(as(figureOf(piece.what).draw(inksOf('enemy'))), [-30, -40, 560]) : url(as(thingPicture(piece.what, piece.uses.some(u => u.gives.length))));
-    this.#page.className = `card on ${piece.kind} ${known}${chosen ? ' chosen' : ''}${above ? ' above' : ''}${fresh ? ' fresh' : ''}`;
-    this.#page.setAttribute('aria-label', piece.name);
+    const fresh = s.id !== this.#id, root = this.#page.getRootNode() as ShadowRoot, held = [...this.#page.querySelectorAll('.deed')].indexOf(root.activeElement as HTMLElement);
+    this.#key = key; this.#id = s.id;
+    this.#aim(null);
+    this.#page.className = `card on ${s.kind} ${s.known}${chosen ? ' chosen' : ''}${above ? ' above' : ''}${fresh ? ' fresh' : ''}`;
+    this.#page.setAttribute('aria-label', s.name);
     this.#page.replaceChildren(
       h('i', { class: 'card-back', style: `clip-path:${rim(63, 'torn')}` }), h('i', { class: 'card-face', style: `clip-path:${rim(27, 'cut', 14)}` }),
-      h('div', { class: 'card-top' }, h('div', { class: 'card-picture' }, h('img', { src: picture, alt: '' })),
-        h('div', null, h('h3', null, piece.name),
-          h('p', { class: 'count' }, wild ? say(piece.bodies === 1 ? 'map.wildOne' : 'map.wild', { n: piece.bodies }) : piece.state),
+      h('div', { class: 'card-top' }, h('div', { class: 'card-picture' }, h('img', { src: s.picture(), alt: '' })),
+        h('div', null, h('h3', null, s.name), s.count ? h('p', { class: 'count' }, s.count) : null,
           // What is known of creatures is only worth as much as it is fresh.
-          h('p', { class: 'age' }, svg(landSign(known === 'told' ? 'told' : 'sight')), h('span', null, age[0]!.toUpperCase() + age.slice(1))),
-          ...(wild ? [h('p', { class: 'level' }, say('common.level', { n: piece.level }))] : []))),
-      ...(known === 'now' ? [] : [h('p', { class: 'doubt' }, say(known === 'told' ? 'map.hearsay' : 'map.stale'))]),
-      h('p', { class: 'text' }, piece.text),
-      ...(wild || piece.uses.length ? [] : [h('p', { class: 'doubt' }, say('map.empty'))]),
+          h('p', { class: 'age' }, svg(landSign(s.known === 'told' ? 'told' : 'sight')), h('span', null, s.age[0]!.toUpperCase() + s.age.slice(1))), s.level ? h('p', { class: 'level' }, s.level) : null)),
+      ...s.doubts.map(d => h('p', { class: 'doubt' }, d)), h('p', { class: 'text' }, s.text),
       h('div', { class: 'deeds' }, ...deeds.map(d => this.#deed(d))),
-      ...(chosen ? [h('button', { type: 'button', class: 'shut', 'aria-label': say('map.close'), onclick: this.#close }, '\u00d7')] : []));
+      ...(chosen ? [h('button', { type: 'button', class: 'shut', 'aria-label': this.#say('map.close'), onclick: () => this.#do.close() }, '\u00d7')] : []));
     // With large letters in a small window there is no room for it under the list either.
     if (this.#list.offsetTop + this.#list.offsetHeight + this.#page.offsetHeight > this.#list.offsetParent!.clientHeight - 12) this.#page.classList.add('above');
     if (held >= 0) this.#page.querySelectorAll<HTMLElement>('.deed')[held]?.focus({ preventScroll: true });
   }
 
   #deed(d: Deed): HTMLElement {
-    const button = sheet({ tag: 'button', seed: d.name.length, corner: 7, className: `act deed${d.call && !d.why ? '' : ' quiet'}` },
-      h('span', { class: 'deed-line' }, h('b', null, d.name), d.key ? h('kbd', { 'aria-hidden': 'true' }, d.key) : null,
+    const words = [...d.means.map(t => h('small', { class: 'means' }, t)), ...(d.why ? [h('small', { class: 'why' }, d.why)] : [])];
+    const button = sheet({ tag: 'button', seed: d.name.length, corner: 7, className: `act deed${d.call && !d.why ? '' : ' quiet'}${d.becomes ? ' making' : ''}` },
+      // What is there, and what will be.
+      ...(d.becomes ? [h('span', { class: 'becomes' }, h('img', { src: tileOf(d.becomes.was), alt: '' }), svg(landSign('next')), h('span', null, h('img', { src: tileOf(d.becomes.now), alt: '' }), h('em', null, d.becomes.name)))] : []),
+      h('span', { class: 'deed-on' }, h('span', { class: 'deed-line' }, h('b', null, d.name), d.key ? h('kbd', { 'aria-hidden': 'true' }, d.key) : null,
         ...d.gives.map(g => h('span', { class: 'gives' }, h('img', { src: url(goodPicture(g.id)), alt: '' }), this.#say('map.gives', { n: g.have, name: g.name }))),
-        d.cost ? h('span', { class: 'cost' }, svg(landSign('effort')), d.cost) : null),
-      ...[d.means, d.why].filter(t => t !== null).map((t, i) => h('small', { class: d.why && (i || !d.means) ? 'why' : 'means' }, t)));
+        d.cost ? h('span', { class: 'cost' }, svg(landSign('effort')), d.cost) : null), ...words));
     button.setAttribute('aria-disabled', String(!!d.why));
-    button.addEventListener('click', () => this.#press(d));
+    button.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') this.#aim(d); });
+    button.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') this.#aim(null); });
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) this.#aim(d); });
+    button.addEventListener('blur', () => this.#aim(null));
+    button.addEventListener('click', () => this.#do.press(d));
     return button;
   }
+
+  #aim(d: Deed | null): void {
+    if (d === this.#aimed) return;
+    this.#aimed = d;
+    this.#page.querySelectorAll('.deed').forEach((b, i) => b.classList.toggle('aimed', !!d && this.#deeds[i] === d));
+    this.#do.aim(d);
+  }
+
+  /** The key of a deed was pressed. False when no deed has it. */
+  key(key: string): boolean { const d = this.#deeds.find(d => d.key === key); if (d) this.#do.press(d); return !!d; }
+  get deeds(): readonly Deed[] { return this.#deeds; }
+  get edges(): Element[] { return this.#page.classList.contains('on') ? [this.#page] : []; }
+
   /** Says again, where it was pressed, why it cannot be done. */
-  refuse(deed: number): void {
-    const b = this.#page.querySelectorAll<HTMLElement>('.deed')[deed];
+  refuse(deed: Deed): void {
+    const b = this.#page.querySelectorAll<HTMLElement>('.deed')[this.#deeds.indexOf(deed)];
     if (b) { b.classList.remove('told'); void b.offsetWidth; b.classList.add('told'); }
   }
   /** It gives way to a pointer that wants to go under it, unless it was chosen. */

@@ -52,6 +52,8 @@ export class Company implements Layer {
     const seat = this.#seats.get(id)!, from = { ...seat }, p = place(to);
     await this.#stage.clock.tween(ms, k => { seat.x = from.x + (p.x - from.x) * k; seat.z = from.z + (p.z - from.z) * k; seat.y = Math.sin(Math.PI * Math.min(1, k)) * hop; }, hop ? ease.linear : ease.inOut);
   }
+  /** Whoever was believed to be there is not: what was remembered of them folds away. */
+  async vanish(id: string): Promise<void> { await this.#leave(id); }
   async #leave(id: string): Promise<void> { this.#looks.delete(id); await this.#cast.leave(id); this.#seats.delete(id); this.spots.delete(id); }
 
   /** Whose figure is seen at a place of the window. The ones who march along count as their leader. */
@@ -61,6 +63,8 @@ export class Company implements Layer {
   warm(ids: readonly string[]): void { this.#cast.warm(ids); }
   /** The one who leads goes up, looks around from there, and comes down. `up` is the height in world units. */
   async climb(legion: string, up: number, ms: number): Promise<void> { const seat = this.#seats.get(legion); if (seat) { const from = seat.y; await this.#stage.clock.tween(ms, k => { seat.y = from + (up - from) * k; }); } }
+  /** The one who leads does something with both hands. */
+  async strike(legion: string): Promise<void> { await this.#cast.pose(legion, 'ready', 210); await this.#cast.pose(legion, 'strike', 120); void this.#stage.clock.wait(150).then(() => this.#cast.pose(legion, 'rest', 260)); }
   async bow(legion: string): Promise<void> { await this.#cast.pose(legion, 'guard', 160); await this.#stage.clock.wait(160); await this.#cast.pose(legion, 'rest', 240); }
 
   /** How large everybody stands, for an eye at this height. */
@@ -76,16 +80,16 @@ export class Company implements Layer {
 
   #members(map: MapView): Member[] {
     const camp: Member = { who: someone(CAMP, CAMP, 'warband', 'elite'), guise: this.#thing(campArt, '#f6e3b0', null), at: map.camp, seat: [0.3, -0.42], size: 1.3, look: CAMP };
-    return [camp, ...map.pieces.map(p => this.#piece(p, map)), ...map.legions.flatMap(l => this.#legion(l, map))];
+    return [camp, ...map.pieces.map(p => this.#piece(p)), ...map.legions.flatMap(l => this.#legion(l, map))];
   }
   #thing(art: FigureArt, edge: string, plate: string | null): Guise { return { art, picture: art.draw(plainInks), edge, deep: edge, plate, sunk: 0 }; }
 
-  #piece(p: LandPiece, map: MapView): Member {
-    const known = knownOf(map, p), wild = p.kind === 'wild', who = someone(p.id, p.what, 'enemy', 'troop', wild ? p.bodies : 1), full = p.uses.some(u => u.gives.length), art = thingArt(p.what, full);
-    const now = wild ? inTheFlesh(who, this.#theme) : this.#thing(art, full ? '#ffd35c' : '#e9dcc0', full ? this.#theme.gold : null);
+  #piece(p: LandPiece): Member {
+    const known = knownOf(p), wild = p.kind === 'wild', who = someone(p.id, p.what, 'enemy', 'troop', wild ? p.bodies : 1), full = p.uses.length > 0, gold = p.uses.some(u => u.gives.length), art = thingArt(p.what, full);
+    const now = wild ? inTheFlesh(who, this.#theme) : this.#thing(art, gold ? '#ffd35c' : '#e9dcc0', gold ? this.#theme.gold : null);
     // The same drawing, as it is remembered or as it was told.
     const guise = known === 'told' ? { ...now, picture: pencilled(now.picture), edge: '#a7a2ae', deep: '#c9c4cc', plate: '#a7a2ae' } : known !== 'now' ? { ...now, picture: faded(now.picture, wild ? 0.16 : 0.4), edge: '#a8825f', deep: '#b8976f', plate: '#a07a55' } : now;
-    return { who, guise, at: p.at, seat: wild ? [0, 0.08] : [0.26, -0.34], size: wild ? 1 : tallOf(p.what), look: [p.what, known === 'today' ? 'old' : known, Math.min(3, p.bodies), full].join(' ') };
+    return { who, guise, at: p.at, seat: wild ? [0, 0.08] : [0.26, -0.34], size: wild ? 1 : tallOf(p.what), look: [p.what, known, Math.min(3, p.bodies), full].join(' ') };
   }
 
   #legion(l: LandLegion, map: MapView): Member[] {

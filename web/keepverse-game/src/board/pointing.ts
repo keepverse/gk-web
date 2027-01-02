@@ -22,6 +22,8 @@ export interface Hand {
   /** For a page larger than the picture: it is pulled by so many pixels. A press then counts when it is let go without having
    *  been pulled. */
   pull?(dx: number, dy: number): void;
+  /** A press alone does nothing that could be regretted, so that touch needs no tap before it to look first. */
+  safe?: boolean;
   /** Two fingers moved apart, by this factor, around a place of the window. */
   pinch?(by: number, clientX: number, clientY: number): void;
 }
@@ -74,7 +76,7 @@ export class Pointing {
     const at = (!touch && this.#byHand ? this.cursor : null) ?? this.#under(e);
     if (!at) return;
     if (!hand.free()) hand.later(at);
-    else if (touch && !(this.cursor && sameHex(this.cursor, at))) this.aim(at);
+    else if (touch && !(this.cursor && sameHex(this.cursor, at))) { this.aim(at); if (hand.safe) hand.press(at); }
     else hand.press(at);
   }
 

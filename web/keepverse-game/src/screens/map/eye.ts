@@ -39,9 +39,12 @@ export class Eye implements Layer {
   /** Comes down to a place. */
   land(at: Hex): void { if (this.high) this.#height = START; this.look(at); }
   /** Rises, if it has to, until a place is seen with so many hexes around it. */
-  circle(at: Hex, far: number): void {
+  circle(at: Hex, far: number): void { this.#height = Math.max(this.#height, this.#over(far)); this.look(at); }
+  /** Comes as near as it can with so many hexes around a place in the picture. What is returned takes it back to where it was. */
+  frame(at: Hex, far: number): () => void { const was = { height: this.#height, at: this.#at }; this.#height = this.#over(far); this.look(at); return () => { ({ height: this.#height, at: this.#at } = was); this.#rest(); }; }
+  #over(far: number): number {
     const wide = far * Math.sqrt(3) * 2.1, height = Math.log((wide / (this.#tall(1) * 0.9)) / CLOSEST) / Math.log(this.#whole.near / CLOSEST);
-    this.#height = Math.max(this.#height, between(height, 0, HIGH - 0.02)); this.look(at);
+    return between(height, 0, HIGH - 0.02);
   }
   rise(by: number): void { this.#height = between(this.#height + by, 0, 1); this.#rest(); }
   /** Up to the whole page, or back to where it was. */
@@ -68,6 +71,8 @@ export class Eye implements Layer {
     const { left, right, top, bottom } = this.#room(), p = this.#share(at);
     if (p.x < left + rim || p.x > right - rim || p.y < top + rim * 1.6 || p.y > bottom - rim * 1.6 || this.carded(at)) this.look(at);
   }
+  /** Whether a place is in the picture at all. */
+  sees(at: Hex): boolean { const p = this.#share(at); return p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }
   /** Whether a place lies where the card of a piece does, once the eye has come to rest. */
   carded(at: Hex): boolean { const p = this.#share(at); return p.x < this.#room().left * CARD && p.y > 0.5; }
   #share(at: Hex): { x: number; y: number } { const { aspect, fov } = this.#stage.camera; return seen([place(at)], this.#view(), aspect, fov)[0]!; }

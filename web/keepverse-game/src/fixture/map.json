@@ -1,7 +1,7 @@
 {
  "hero": {
   "name": "Maren",
-  "species": "species.korrin",
+  "species": "species.ashling",
   "level": 1,
   "xp": 0,
   "xpToNext": 100,
@@ -9,7 +9,7 @@
   "nodes": 0,
   "worn": {
    "Weapon": {
-    "base": "base.hook-axe",
+    "base": "base.ember-staff",
     "fabled": null
    },
    "Armour": {
@@ -18,103 +18,108 @@
    },
    "Charm": null
   },
-  "save": "recorded", "place": "map"
+  "save": "recorded",
+  "place": "map"
  },
  "name": "The Birch Hollow",
  "text": "Brush to the knee, water in every dip, and something that lives in both.",
- "day": 10,
+ "day": 21,
  "wide": 32,
  "legend": {
   ".": "ground.open",
   "\"": "ground.brush",
   "~": "ground.water",
-  "#": "ground.stone"
+  "#": "ground.stone",
+  "&": "ground.bramble",
+  "*": "ground.ember",
+  ",": "ground.ash",
+  "=": "ground.ice"
  },
  "rows": [
-  "                  \"...#.........",
-  "                 \"...#......\"\"\"\"",
-  "                ~.\"\"..#.......\"\"",
-  "          #    \"~\"\"\".#........\"\"",
-  "           .##\"\"..\"...#........\"",
-  "          #....\"................",
-  "           #..............\".....",
-  "        \"\"#............\"\"\"\".....",
-  "### ##  \"\"..##..#####...\"\"\".....",
-  "..##.# #.....###.  .##..\"\"\".....",
-  "......####........  ....\"\"......",
-  "..........~.....#   ....~...~   ",
-  "\"\".................   ...       ",
-  " \"\"~~.#...........              ",
-  "  \"~~~\"..#........              ",
-  " ..~.\"\".#~..\".\"..               ",
-  " ..~.\"...~..\"\"\" .               ",
-  ".....\"..~...\".\"                 ",
-  ".........~......                ",
-  "........~.......                "
+  "       .. \"\"#.....              ",
+  "      ...\".......#         \"... ",
+  "      \"..........#         \"....",
+  "      \"...........      .\"\".... ",
+  "      \"....#.........    ......\"",
+  "      \"....#.........   ##....\" ",
+  "      \"....#.........  ##......~",
+  "    #.\"....#........\" #.......~~",
+  "     #.\"...#.........\" #......~~",
+  "     ##\"\"..#........\" #.....\"\"~~",
+  "       &...~######...##...##.\" \"",
+  "       &&...##...#....~....##   ",
+  "       ................~......  ",
+  "      ..\".&..\"........~......   ",
+  "      \"\" \"\" .\"\"...~.~..~.....   ",
+  "            ......~~...\"\"...    ",
+  "             ....~~.~..\"....\"   ",
+  "             #...~..~\"\"#....    ",
+  "               .\"\"...~..# ..    ",
+  "                 \"\"\"~.....      "
  ],
- "ages": [-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,9,9,9,9,8,8,8,8,8,8,9,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,9,9,9,9,9,8,8,8,8,8,8,9,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7,7,9,9,8,8,8,8,8,8,8,8,8,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7,-1,-1,-1,-1,7,7,7,8,7,7,8,8,8,8,8,8,8,8,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7,7,1,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,6,1,1,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,9,9,9,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,1,0,0,7,7,7,7,7,7,7,7,7,8,8,8,9,9,9,9,9,9,2,3,3,-1,2,2,-1,-1,0,0,0,0,0,1,7,7,7,7,7,7,8,8,8,8,8,9,9,9,9,9,9,9,2,2,2,2,2,2,-1,0,0,0,0,0,0,0,6,6,6,-1,-1,9,8,8,8,8,8,9,9,9,9,9,9,9,2,2,2,2,2,2,2,2,0,0,0,0,0,0,1,1,6,6,-1,-1,9,9,8,8,8,9,9,9,9,9,9,9,2,2,2,2,2,2,2,2,1,1,0,0,0,1,1,6,6,-1,-1,-1,9,8,8,8,9,9,9,9,9,-1,-1,-1,2,2,2,2,2,2,2,1,1,1,0,0,0,1,1,6,6,6,6,-1,-1,-1,8,8,8,-1,-1,-1,-1,-1,-1,-1,-1,2,2,2,2,2,1,1,1,1,0,0,1,1,6,6,6,6,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3,2,2,2,2,1,1,1,1,1,1,1,6,6,6,6,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4,2,2,2,2,2,1,2,1,1,1,1,4,6,6,6,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4,4,2,2,4,4,2,2,4,2,2,2,4,4,-1,6,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4,4,4,3,4,4,3,3,3,4,4,4,4,4,4,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4,4,4,4,4,4,4,3,3,4,4,4,4,4,4,4,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],
+ "ages": [-1,-1,-1,-1,-1,-1,-1,7,7,-1,7,7,7,7,7,7,7,10,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,7,7,7,7,7,7,7,7,7,7,7,10,-1,-1,-1,-1,-1,-1,-1,-1,-1,20,20,20,20,-1,-1,-1,-1,-1,-1,-1,7,7,7,7,7,7,7,7,7,7,7,9,-1,-1,-1,-1,-1,-1,-1,-1,-1,20,20,20,20,20,-1,-1,-1,-1,-1,-1,5,5,5,5,5,7,7,7,7,7,9,11,-1,-1,-1,-1,-1,-1,20,20,20,20,20,20,20,-1,-1,-1,-1,-1,-1,-1,7,5,5,5,5,5,7,7,7,7,9,11,12,12,12,-1,-1,-1,-1,20,20,20,20,20,20,20,-1,-1,-1,-1,-1,-1,5,2,2,1,1,7,7,7,7,9,11,11,12,12,12,-1,-1,-1,20,20,20,20,20,20,20,-1,-1,-1,-1,-1,-1,-1,7,2,1,1,1,1,9,7,7,9,11,11,12,12,12,-1,-1,20,20,20,20,20,20,20,20,20,-1,-1,-1,-1,5,5,5,2,1,1,1,5,9,7,9,11,11,12,12,12,12,-1,20,20,20,20,20,20,20,20,20,20,-1,-1,-1,-1,-1,5,5,5,5,1,1,0,11,11,11,11,11,12,12,12,12,12,-1,19,16,18,19,20,20,20,20,20,-1,-1,-1,-1,-1,5,5,0,0,0,0,0,11,11,11,11,12,12,12,12,12,-1,18,16,16,18,20,20,20,20,20,20,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,11,11,11,12,12,12,12,12,12,14,16,16,16,18,19,20,20,-1,20,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,13,13,13,13,12,12,12,12,12,13,13,16,16,18,19,20,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,0,0,1,1,13,13,13,13,12,12,12,13,13,16,16,16,18,19,20,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,13,13,13,13,12,12,12,13,13,14,16,16,16,18,19,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,-1,1,1,-1,1,1,13,13,13,13,13,12,12,13,13,14,14,16,16,16,19,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,14,13,13,13,13,13,13,13,13,14,14,15,18,15,15,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,14,13,13,13,13,13,13,13,14,14,15,15,15,15,15,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,14,14,13,13,13,13,13,13,14,14,15,15,15,15,15,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,14,14,14,14,14,14,14,14,14,14,-1,15,15,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,14,14,14,14,14,14,14,15,15,-1,-1,-1,-1,-1,-1],
  "camp": {
-  "q": 26,
-  "r": 5
+  "q": 25,
+  "r": 6
  },
  "names": [
   {
-   "name": "Crow Acre",
+   "name": "the Long Ditch",
    "at": {
-    "q": 26,
-    "r": 5
+    "q": 25,
+    "r": 6
    },
    "seen": true
   },
   {
-   "name": "Mother's Chair",
+   "name": "the Salt Lick",
    "at": {
-    "q": -3,
-    "r": 13
-   },
-   "seen": true
-  },
-  {
-   "name": "Widow's Ford",
-   "at": {
-    "q": 13,
-    "r": 3
-   },
-   "seen": false
-  },
-  {
-   "name": "Bell Meadow",
-   "at": {
-    "q": 8,
-    "r": 17
+    "q": -4,
+    "r": 15
    },
    "seen": false
   },
   {
    "name": "the Drowned Field",
    "at": {
-    "q": 3,
-    "r": 3
+    "q": 10,
+    "r": 15
    },
-   "seen": false
+   "seen": true
   },
   {
-   "name": "the Long Ditch",
+   "name": "Tanner's Gate",
    "at": {
-    "q": 20,
-    "r": 16
+    "q": 6,
+    "r": 2
    },
-   "seen": false
+   "seen": true
+  },
+  {
+   "name": "Bell Meadow",
+   "at": {
+    "q": 15,
+    "r": 4
+   },
+   "seen": true
+  },
+  {
+   "name": "Gallow Hill",
+   "at": {
+    "q": 18,
+    "r": 17
+   },
+   "seen": true
   }
  ],
  "legions": [
   {
    "id": "legion-1",
    "name": "Maren",
-   "species": "species.korrin",
+   "species": "species.ashling",
    "at": {
-    "q": 5,
-    "r": 8
+    "q": 3,
+    "r": 10
    },
    "effort": {
     "now": 16,
@@ -125,11 +130,72 @@
    "atCamp": false,
    "stacks": [
     {
-     "kind": "species.swordsman",
-     "name": "Swordsmen",
-     "bodies": 3
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "bodies": 4
     }
    ]
+  }
+ ],
+ "threatened": [],
+ "deeds": [
+  {
+   "id": "deed.burn",
+   "name": "Burn",
+   "text": "What grows here burns tonight, and the fire goes on where more of it grows.",
+   "effort": 3,
+   "can": true,
+   "makes": {
+    "ground.brush": "ground.ember",
+    "ground.bramble": "ground.ember",
+    "ground.ice": "ground.water"
+   },
+   "from": [
+    "Cinder Sweep",
+    "Judgement",
+    "Light"
+   ]
+  },
+  {
+   "id": "deed.freeze",
+   "name": "Freeze",
+   "text": "Water bears everybody for two days. Then it melts.",
+   "effort": 3,
+   "can": true,
+   "makes": {
+    "ground.water": "ground.ice",
+    "ground.ember": "ground.open"
+   },
+   "from": [
+    "Rime Lance"
+   ]
+  },
+  {
+   "id": "deed.smash",
+   "name": "Smash",
+   "text": "Stone breaks and is gone. What has grown over a way is beaten down and stays as cover.",
+   "effort": 4,
+   "can": true,
+   "makes": {
+    "ground.stone": "ground.open",
+    "ground.bramble": "ground.brush"
+   },
+   "from": [
+    "Shoulder Charge",
+    "Boar's Run"
+   ]
+  },
+  {
+   "id": "deed.work",
+   "name": "Clear",
+   "text": "Cut what grows here. The more hands there are, the quicker it goes.",
+   "effort": 8,
+   "can": true,
+   "makes": {
+    "ground.brush": "ground.open",
+    "ground.bramble": "ground.open"
+   },
+   "from": []
   }
  ],
  "pieces": [
@@ -140,10 +206,10 @@
    "name": "Lookout Tree",
    "text": "Taller than all the others, with footholds cut into it. From the top one sees eight hexes in every direction, over everything.",
    "at": {
-    "q": 23,
-    "r": 3
+    "q": 30,
+    "r": 2
    },
-   "ago": 8,
+   "ago": 20,
    "hearsay": false,
    "bodies": 0,
    "level": 0,
@@ -151,6 +217,7 @@
    "uses": [
     {
      "with": "hand",
+     "deed": null,
      "effort": 3,
      "gives": [],
      "sees": 8
@@ -158,64 +225,16 @@
    ]
   },
   {
-   "id": "thing-3",
-   "kind": "thing",
-   "what": "thing.lookout",
-   "name": "Lookout Tree",
-   "text": "Taller than all the others, with footholds cut into it. From the top one sees eight hexes in every direction, over everything.",
-   "at": {
-    "q": 5,
-    "r": 7
-   },
-   "ago": 0,
-   "hearsay": false,
-   "bodies": 0,
-   "level": 0,
-   "state": "It can be climbed",
-   "uses": [
-    {
-     "with": "hand",
-     "effort": 3,
-     "gives": [],
-     "sees": 8
-    }
-   ]
-  },
-  {
-   "id": "thing-5",
-   "kind": "thing",
-   "what": "thing.lookout",
-   "name": "Lookout Tree",
-   "text": "Taller than all the others, with footholds cut into it. From the top one sees eight hexes in every direction, over everything.",
-   "at": {
-    "q": -2,
-    "r": 19
-   },
-   "ago": 4,
-   "hearsay": false,
-   "bodies": 0,
-   "level": 0,
-   "state": "It can be climbed",
-   "uses": [
-    {
-     "with": "hand",
-     "effort": 3,
-     "gives": [],
-     "sees": 8
-    }
-   ]
-  },
-  {
-   "id": "thing-6",
+   "id": "thing-2",
    "kind": "thing",
    "what": "thing.rubbing-stone",
    "name": "Rubbing Stone",
    "text": "Boars come here to shed their tusks. Whoever stands beside it can pick them up.",
    "at": {
-    "q": -6,
-    "r": 19
+    "q": 19,
+    "r": 17
    },
-   "ago": 4,
+   "ago": 15,
    "hearsay": false,
    "bodies": 0,
    "level": 0,
@@ -223,6 +242,7 @@
    "uses": [
     {
      "with": "hand",
+     "deed": null,
      "effort": 2,
      "gives": [
       {
@@ -238,21 +258,120 @@
    ]
   },
   {
-   "id": "wild-1",
-   "kind": "wild",
-   "what": "species.bramble-boar",
-   "name": "Bramble Boars",
-   "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
+   "id": "thing-3",
+   "kind": "thing",
+   "what": "thing.lookout",
+   "name": "Lookout Tree",
+   "text": "Taller than all the others, with footholds cut into it. From the top one sees eight hexes in every direction, over everything.",
    "at": {
-    "q": 15,
-    "r": 17
+    "q": 9,
+    "r": 2
    },
-   "ago": 12,
-   "hearsay": true,
-   "bodies": 3,
-   "level": 1,
-   "state": null,
-   "uses": []
+   "ago": 7,
+   "hearsay": false,
+   "bodies": 0,
+   "level": 0,
+   "state": "It can be climbed",
+   "uses": [
+    {
+     "with": "hand",
+     "deed": null,
+     "effort": 3,
+     "gives": [],
+     "sees": 8
+    }
+   ]
+  },
+  {
+   "id": "thing-4",
+   "kind": "thing",
+   "what": "thing.rubbing-stone",
+   "name": "Rubbing Stone",
+   "text": "Boars come here to shed their tusks. Whoever stands beside it can pick them up.",
+   "at": {
+    "q": 10,
+    "r": 15
+   },
+   "ago": 13,
+   "hearsay": false,
+   "bodies": 0,
+   "level": 0,
+   "state": "Tusks lie around it",
+   "uses": [
+    {
+     "with": "hand",
+     "deed": null,
+     "effort": 2,
+     "gives": [
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "text": "Whole. It splits when its owner is run down or thrown to death against something.",
+       "have": 2,
+       "uses": []
+      }
+     ],
+     "sees": 0
+    }
+   ]
+  },
+  {
+   "id": "thing-6",
+   "kind": "thing",
+   "what": "thing.rubbing-stone",
+   "name": "Rubbing Stone",
+   "text": "Boars come here to shed their tusks. Whoever stands beside it can pick them up.",
+   "at": {
+    "q": 14,
+    "r": 4
+   },
+   "ago": 9,
+   "hearsay": false,
+   "bodies": 0,
+   "level": 0,
+   "state": "Tusks lie around it",
+   "uses": [
+    {
+     "with": "hand",
+     "deed": null,
+     "effort": 2,
+     "gives": [
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "text": "Whole. It splits when its owner is run down or thrown to death against something.",
+       "have": 2,
+       "uses": []
+      }
+     ],
+     "sees": 0
+    }
+   ]
+  },
+  {
+   "id": "thing-8",
+   "kind": "thing",
+   "what": "thing.pitch-pool",
+   "name": "Pitch Pool",
+   "text": "Black, slow, and it smells of torches. One spark, and everything that grows within three hexes burns tonight.",
+   "at": {
+    "q": 8,
+    "r": 18
+   },
+   "ago": 14,
+   "hearsay": false,
+   "bodies": 0,
+   "level": 0,
+   "state": "Still",
+   "uses": [
+    {
+     "with": "deed.burn",
+     "deed": "Burn",
+     "effort": 0,
+     "gives": [],
+     "sees": 0
+    }
+   ]
   },
   {
    "id": "wild-2",
@@ -261,12 +380,12 @@
    "name": "Bramble Boars",
    "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
    "at": {
-    "q": -7,
-    "r": 16
+    "q": -3,
+    "r": 6
    },
-   "ago": 4,
-   "hearsay": false,
-   "bodies": 5,
+   "ago": 20,
+   "hearsay": true,
+   "bodies": 10,
    "level": 1,
    "state": null,
    "uses": []
@@ -293,6 +412,22 @@
   "ground.stone": {
    "name": "Stone",
    "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+  },
+  "ground.bramble": {
+   "name": "Bramble",
+   "text": "Blocks movement and sight. Burns, and gives way when someone is thrown into it."
+  },
+  "ground.ember": {
+   "name": "Ember",
+   "text": "Entering or starting a turn here sets you Burning. Spreads to Brush, then goes out."
+  },
+  "ground.ash": {
+   "name": "Ash",
+   "text": "Nobody hides here. Ranged hits from 2 or more hexes away deal 20% more to whoever stands on it. It does not burn."
+  },
+  "ground.ice": {
+   "name": "Ice",
+   "text": "Anyone pushed across it slides 1 further. Melts."
   }
  },
  "goods": [],
