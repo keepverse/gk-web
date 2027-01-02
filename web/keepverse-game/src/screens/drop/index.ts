@@ -2,7 +2,7 @@ import { afterFight, bandCss, gathered, things } from '#band';
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
-import { farewell, lastRites, peopleCss, readBond, toMourn } from '#people';
+import { farewell, lastFight, lastRites, peopleCss, readBond, toMourn, wasTold } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -140,10 +140,11 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   stage.start();
   cover.classList.add('open');
   setTimeout(() => cover.remove(), 800);
-  if (legion) {
+  const fight = lastFight(hero.hero.save, bond, legion?.leaders[0]?.id);
+  if (legion && !wasTold(fight)) {
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
-    await farewell(root, legion, altar?.last ?? [], bond, {
+    await farewell(root, legion, altar?.last ?? [], bond, fight, {
       say, signal, home: view.home, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });

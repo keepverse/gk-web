@@ -37,7 +37,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     grown = 0; going = false; trust = pact ? pact.loyalty / pact.most : 0;
     await dark.bring(c.kind, n * 2.3 + 1);
     if (signal.aborted) return;
-    const words = h('div', { class: 'what' }, h('p', null, say('captive.fell'))), loose = act(say('captive.loose'), () => void go());
+    const words = h('div', { class: 'what' }, h('p', null, say('captive.fell')), h('p', { class: 'odds' }, say('captive.chance', { n: c.chance }))), loose = act(say('captive.loose'), () => void go());
     side.replaceChildren(h('h1', null, c.name), words, loose);
     main.classList.remove('serves', 'gone-away'); draw();
     if (n) void dark.appear();

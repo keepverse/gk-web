@@ -15,13 +15,17 @@ const row = (people: readonly CountView[], name: string) => h('ul', { class: nam
 const fallen = (legion: LegionView, bond: Bond) => (legion.after?.down ?? []).filter(d => !d.dead).map(d => ({ ...d, kind: legion.leaders.find(l => l.id === d.id)?.kind ?? null, marches: !!legion.leaders.find(l => l.id === d.id)?.marches, wound: woundOf(bond, d.id) }));
 const died = (legion: LegionView, bond: Bond) => bond.wounds.graves.filter(g => legion.after?.down.some(d => d.id === g.id));
 
-/** Which fight was told last, so that no other page tells it again, nor the same one after it was loaded anew. */
-let told = '';
-const memory = { key: 'keepverse.told', read: (): string => { try { return sessionStorage.getItem(memory.key) ?? ''; } catch { return ''; } }, write: (fight: string): void => { try { sessionStorage.setItem(memory.key, fight); } catch { /* Then it holds until the page is loaded anew. */ } } };
-const keep = (fight: string): void => { told = fight; memory.write(fight); };
-const fightOf = (legion: LegionView, souls: readonly TakenView[]) => JSON.stringify([legion.after, souls]);
+/** Which fight of a tale was told last. It is known by the number of fights the player has been in, and for good: no other page tells
+ *  it again, nor the same one when the tale is opened another day. */
+const KEY = 'keepverse.told', here = new Map<string, number>();
+const readTold = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, number>; } catch { return {}; } };
+export interface Fight { save: string; number: number }
+export const lastFight = (save: string | null, bond: Bond, who: string | undefined): Fight => ({ save: save ?? '', number: bond.renown.find(r => r.who === who)?.fights ?? 0 });
+const keep = ({ save, number }: Fight): void => { here.set(save, number); try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...Object.entries(readTold()).filter(([k]) => k !== save), [save, number]].slice(-40)))); } catch { /* Then it holds until the page is loaded anew. */ } };
+/** Whether its leaf has been read. */
+export const wasTold = ({ save, number }: Fight): boolean => (here.get(save) ?? readTold()[save]) === number;
 /** True when there is something to tell of the last fight that no page has told yet. */
-export const untold = (legion: LegionView, souls: readonly TakenView[]): boolean => !!legion.after && (legion.after.fell.length + legion.after.left.length + legion.after.down.length > 0 || !!legion.after.yielded) && ![told, memory.read()].includes(fightOf(legion, souls));
+export const untold = (legion: LegionView, fight: Fight): boolean => !!legion.after && (legion.after.fell.length + legion.after.left.length + legion.after.down.length > 0 || !!legion.after.yielded) && !wasTold(fight);
 
 /** The toll of the last fight in one line of faces, for a place where people walk past. Null when nobody was lost. */
 export function toll(legion: LegionView, bond: Bond, say: Say, open: () => void): HTMLButtonElement | null {
@@ -35,10 +39,10 @@ export function toll(legion: LegionView, bond: Bond, say: Say, open: () => void)
 /** What the last fight did to one's people, before anything is won: who fell for good, who fell and will stand again, who left, whose
  *  souls came, and who would come along. It is over when the player turns the page. `ask` and `take` are the rules' answer to taking
  *  some of them in; `lost` says it aloud. */
-export function farewell(holder: HTMLElement, legion: LegionView, souls: readonly TakenView[], bond: Bond, { say, signal, ask, take, sound, home = [], lost = false }: { say: Say; signal: AbortSignal; ask: (n: number) => Promise<LegionView | string>; take: (n: number) => Promise<void>; sound: (what: 'rustle' | 'unfold' | 'denied') => void; /** What the player's dead wore, won back. */ home?: readonly ItemView[]; lost?: boolean }): Promise<void> {
+export function farewell(holder: HTMLElement, legion: LegionView, souls: readonly TakenView[], bond: Bond, fight: Fight, { say, signal, ask, take, sound, home = [], lost = false }: { say: Say; signal: AbortSignal; ask: (n: number) => Promise<LegionView | string>; take: (n: number) => Promise<void>; sound: (what: 'rustle' | 'unfold' | 'denied') => void; /** What the player's dead wore, won back. */ home?: readonly ItemView[]; lost?: boolean }): Promise<void> {
   const after = legion.after, down = fallen(legion, bond), lost_ = died(legion, bond);
   if (!after || !(home.length || after.fell.length || after.left.length || down.length || lost_.length || after.yielded || souls.length)) return Promise.resolve();
-  keep(fightOf(legion, souls));
+  keep(fight);
   return new Promise(done => {
     const end = () => { if (root.classList.contains('over')) return; root.classList.add('over'); sound('rustle'); setTimeout(() => root.remove(), 420); done(); };
     const on = sheet({ tag: 'button', seed: 41, corner: 8, className: `act${after.yielded ? ' quiet' : ''}` }, say(after.yielded ? 'people.leave' : 'people.goOn'));
