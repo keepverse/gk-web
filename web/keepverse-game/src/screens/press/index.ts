@@ -1,6 +1,6 @@
-import { blot, foil, goodPicture, iconOf, inkedOf, noFoil, portraitOf, armed, puff, rungArtOf, rungSeal, star, homeOf } from '#art';
+import { blot, goodPicture, iconOf, inkedOf, portraitOf, armed, puff, rungArtOf, rungSeal, star, homeOf } from '#art';
 import { defineScreen, h, rim, sheet, svg } from '#kit';
-import { deedsOf, kindNameOf, peopleCss, readBond } from '#people';
+import { deedsOf, intoThem, kindNameOf, peopleCss, readBond, starsOf } from '#people';
 import { LOW, lowEye } from '#places';
 import type { AskedView, FusionOffer, FusionView, PersonView, Place } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -83,11 +83,12 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const two = given();
     await Promise.all([bench.lay(way === 'star' && rising() && !chosen.length ? [laid(person(gets!)!)] : two.map(laid)), bench.beside(way === 'star' && gets && !rising() ? laid(person(gets)!) : null)]);
   };
+  const lying = (all: readonly AskedView[]) => all.flatMap(n => Array.from({ length: n.needs }, (_, i) => ({ id: n.good, here: i < n.have })));
   const ask = async (): Promise<void> => {
     offer = null;
-    if (way !== 'two' || chosen.length !== 2) { void bench.things([]); return; }
+    if (way !== 'two' || chosen.length !== 2) { void bench.things(rising() ? lying(forged(gets!)!.rises!) : []); return; }
     try { offer = await client.preview('fusion.make', { first: chosen[0]!, second: chosen[1]!, keep }); } catch (e) { tell(e); chosen = chosen.slice(0, 1); keep = []; void show(); }
-    void bench.things(offer ? offer.picks.filter(p => p.picked).flatMap(p => p.needs).flatMap(n => Array.from({ length: n.needs }, (_, i) => ({ id: n.good, here: i < n.have }))) : []);
+    void bench.things(offer ? lying(offer.picks.filter(p => p.picked).flatMap(p => p.needs)) : []);
   };
   const choose = async (id: string) => {
     if (busy || done) return;
@@ -101,8 +102,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const turnTo = (to: typeof way) => { if (busy || way === to) return; way = to; gets = null; chosen = []; keep = []; offer = null; if (done) anew(); sound.play('page'); void bench.things([]); void show(); frame(); draw(); };
 
   const face = (p: PersonView) => h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false', style: `--of:${homeOf(p.kind).pale}` });
-  const stars = (id: string) => { const f = forged(id); return f?.stars ? h('span', { class: 'stars', role: 'img', 'aria-label': `${f.stars} / ${f.mostStars}` }, ...Array.from({ length: f.stars }, () => svg(foil()))) : null; };
-  const card = (p: PersonView, glint: string | null) => { const no = p.marches ? say('press.marches') : p.locked ? say('press.locked') : null; return h('button', { type: 'button', class: `one${glint ? ' glint' : ''}${no ? ' no' : ''}`, 'data-who': p.id, disabled: !!no, 'aria-pressed': String(chosen.includes(p.id)), style: `--rung:${rungArtOf(p.rarity ?? '').ink}`, onclick: () => void choose(p.id) }, face(p), h('span', null, h('b', null, p.name), h('small', null, no ?? glint ?? [kindName(p.kind), say('common.level', { n: p.level })].filter(Boolean).join(', '))), stars(p.id)); };
+  const card = (p: PersonView, glint: string | null) => { const no = p.marches ? say('press.marches') : p.locked ? say('press.locked') : null; return h('button', { type: 'button', class: `one${glint ? ' glint' : ''}${no ? ' no' : ''}`, 'data-who': p.id, disabled: !!no, 'aria-pressed': String(chosen.includes(p.id)), style: `--rung:${rungArtOf(p.rarity ?? '').ink}`, onclick: () => void choose(p.id) }, face(p), h('span', null, h('b', null, p.name), h('small', null, no ?? glint ?? [kindName(p.kind), say('common.level', { n: p.level })].filter(Boolean).join(', '))), starsOf(forged(p.id))); };
   const list = (all: readonly PersonView[], glint: (p: PersonView) => string | null) => h('div', { class: 'folk-list' }, ...[...all].sort((a, b) => Number(a.marches || a.locked) - Number(b.marches || b.locked) || Number(!!glint(b)) - Number(!!glint(a))).map(p => card(p, glint(p))));
   /** What is asked for as the things themselves: those one has, and the shapes of those one has not. */
   const needed = (all: readonly AskedView[]) => all.map(n => { const who = n.have < n.needs ? hunted(n.good) : null; return h('span', { class: `need${n.have < n.needs ? ' short' : ''}`, title: n.name }, ...Array.from({ length: n.needs }, (_, i) => h('img', { class: i < n.have ? null : 'gap', src: url(goodPicture(n.good)), alt: '' })), h('small', null, `${n.name}, ${say('press.have', { have: Math.min(n.have, n.needs), n: n.needs })}${who ? `, ${say('press.from', { who })}` : ''}`)); });
@@ -118,7 +118,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const drawStar = (): (Node | null)[] => {
     const f = gets ? forged(gets) : undefined, p = gets ? person(gets) : undefined;
     if (!f || !p) return [h('h2', null, say('press.whoStar')), list(people.slice(1).map(x => ({ ...x, marches: false, locked: false })), () => null)];
-    const row = h('div', { class: 'row-of-stars', role: 'img', 'aria-label': `${f.stars} / ${f.mostStars}` }, ...Array.from({ length: f.mostStars }, (_, i) => svg(i < f.stars ? foil() : noFoil()))), head = h('header', { class: 'for' }, face(p), h('div', null, h('h2', null, p.name), row, h('p', null, f.next !== null ? say(f.stars ? 'press.strength' : 'press.strengthFirst', { n: f.strength, next: f.next }) : say('press.strengthAll', { n: f.strength }))), h('button', { type: 'button', class: 'take-back', 'aria-label': say('press.clear', { name: p.name }), onclick: () => { if (busy) return; gets = null; chosen = []; sound.play('rustle'); void show(); frame(); draw(); } }, svg(iconOf('mark.no')))), into = f.given.length ? h('p', { class: 'into' }, say('press.into', { names: f.given.join(', ') })) : null;
+    const head = h('header', { class: 'for' }, face(p), h('div', null, h('h2', null, p.name), starsOf(f, true), h('p', null, f.next !== null ? say(f.stars ? 'press.strength' : 'press.strengthFirst', { n: f.strength, next: f.next }) : say('press.strengthAll', { n: f.strength }))), h('button', { type: 'button', class: 'take-back', 'aria-label': say('press.clear', { name: p.name }), onclick: () => { if (busy) return; gets = null; chosen = []; sound.play('rustle'); void show(); frame(); draw(); } }, svg(iconOf('mark.no')))), into = intoThem(f, say);
     if (f.takes === null) return [head, h('p', { class: 'room' }, say('press.every')), ...(f.rises ? [h('section', { class: 'rises' }, h('h3', null, say('press.riseTitle')), h('p', null, say('press.riseWhat')), ...needed(f.rises))] : []), into];
     const left = f.takes - chosen.length, same = people.slice(1).filter(x => x.id !== p.id && forged(x.id)?.rung === f.rung);
     return [head, h('h3', null, say('press.given', { name: p.name }), left ? h('em', null, say('press.more', { n: left })) : null), left ? h('p', { class: 'still' }, say('press.sameRung')) : null, left ? list(same.filter(x => !chosen.includes(x.id)), () => null) : null, chosen.length ? farewell() : into];
@@ -129,7 +129,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     name.addEventListener('change', () => { const text = name.value.trim(); if (!text || text === p.name) { name.value = p.name; return; } void client.send('person.name', { who: id, name: text }).then(all => { people = all; sound.play('rustle'); }, e => { name.value = p.name; tell(e); }); }, { signal });
     name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
     const act = (text: string, quiet: boolean, run: () => void) => { const b = sheet({ tag: 'button', seed: text.length + 9, corner: 8, className: `act${quiet ? ' quiet' : ''}` }, text); b.addEventListener('click', run, { signal }); return b; };
-    return [h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is', style: `--rung:${rungArtOf(p.rarity ?? '').ink}` }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName(p.kind), p.rarity, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), names.length ? h('p', { class: 'into' }, say('press.cameOf', { names: names.join(', ') })) : null,
+    return [h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is', style: `--rung:${rungArtOf(p.rarity ?? '').ink}` }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName(p.kind), p.rarity, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), starsOf(forged(id)), names.length ? h('p', { class: 'into' }, say('press.cameOf', { names: names.join(', ') })) : null,
       h('ul', { class: 'born-with' }, ...p.traits.map((t, i) => h('li', { style: `--i:${i}` }, h('b', null, t.name), ` ${t.text}`))), h('div', { class: 'acts' }, act(say('press.sit'), false, () => leave(`person/${id}`)), act(say('press.another'), true, anew))];
   };
   /** The book is found out, not read: two silhouettes that answer each other, and what comes of them only once it has come. */
@@ -155,7 +155,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
 
   await Promise.all([vfx.load(), bench.load()]);
   if (signal.aborted) return;
-  drawBook(); draw(); frame(); await show();
+  drawBook(); draw(); frame(); await Promise.all([show(), ask()]);
   stage.start();
   root.classList.add('ready'); sound.play('unfold');
   void bench.open();

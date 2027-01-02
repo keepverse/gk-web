@@ -92,3 +92,6 @@
 .leaf-on:has(.slip .told) .near { display: none; }
 /* Four ways out in one line: a second line would take the room of what is within reach. */
 .ways:has(> :nth-child(4)) { flex-wrap: nowrap; gap: calc(var(--rem) * .5); } .ways:has(> :nth-child(4)) .sheet-on { white-space: nowrap; font-size: calc(var(--rem) * 1.08); padding-inline: .8em; }
+/* what goes along, and what was learned and stays at home */
+.skill.along .medal::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 34%; height: 5px; translate: -50% 0; background: var(--gold); box-shadow: 0 0 0 1.5px var(--ink); } .skill.at-home .disc { filter: saturate(.55) brightness(1.06); opacity: .55; scale: .86; } .skill.at-home .skill-name { color: #6b6072; } .skill.at-home:is(:hover, .on) .disc { opacity: .9; }
+.carry { display: flex; align-items: center; gap: .9em; } .kv .carry button { min-height: 40px; padding: .25em 1em .35em; font: 700 calc(var(--rem) * 1.15)/1 var(--type-display); background: linear-gradient(170deg, var(--gold-light), var(--gold)); clip-path: polygon(2% 4%, 98% 0, 100% 96%, 0 100%); } .carry small { font-weight: 700; color: var(--ink-soft); } .reset svg { width: 1em; height: 1em; margin: 0 .2em 0 .5em; vertical-align: -.12em; }
