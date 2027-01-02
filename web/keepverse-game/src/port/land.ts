@@ -56,7 +56,7 @@ export interface LandPiece {
   /** Of a thing: how it is. */
   state: string | null;
   /** What can be done with it by a legion beside it. */
-  uses: readonly { with: string; effort: number; gives: readonly GoodView[] }[];
+  uses: readonly { with: string; effort: number; gives: readonly GoodView[]; /** How many hexes far one sees from it, over everything that hides; 0 for what shows nothing. */ sees: number }[];
 }
 
 /** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `used` (whom; numbers are goods by id), `barred`. */
