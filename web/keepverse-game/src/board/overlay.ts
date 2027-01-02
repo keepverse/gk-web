@@ -4,10 +4,10 @@ import type { ActorView, IntentView, StatusView } from '#port';
 import { sketch, type Stage } from '#stage';
 import { Vector3 } from 'three';
 import { bodyOf, pictureOfBody, placeOf } from './body.ts';
-import type { OverlayLayer, Spot } from './layers.ts';
+import type { Captive, OverlayLayer, Spot } from './layers.ts';
 import { part } from './boxes.ts';
 
-interface Tag { side: ActorView['side']; will: HTMLElement; threat: HTMLElement; root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number; doom: HTMLElement; /** Width of what hangs under the plate; null when it has to be measured. */ under: number | null; face: Face; /** How far the plate has stepped aside, in hexes. */ dx: number; dy: number }
+interface Tag { side: ActorView['side']; seal: HTMLElement; will: HTMLElement; threat: HTMLElement; root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number; doom: HTMLElement; /** Width of what hangs under the plate; null when it has to be measured. */ under: number | null; face: Face; /** How far the plate has stepped aside, in hexes. */ dx: number; dy: number }
 /** With hexes narrower than this, in CSS pixels, a stack tells how many it is, and its bar how they are. */
 const CROWDED = 78;
 interface Flying { x: number; y: number; w: number; h: number }
@@ -53,11 +53,11 @@ export class Overlay implements OverlayLayer {
 
   enter(actors: readonly ActorView[]): void {
     for (const a of actors) {
-      const nth = placeOf(a), will = h('div', { class: 'tag-will' }), threat = h('div', { class: 'tag-threat' }), doom = h('i', { class: 'doom' }, svg(iconOf('mark.falls')));
+      const nth = placeOf(a), seal = h('div', { class: 'tag-seal' }), will = h('div', { class: 'tag-will' }), threat = h('div', { class: 'tag-threat' }), doom = h('i', { class: 'doom' }, svg(iconOf('mark.falls')));
       const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), count = a.bodies.max > 1 ? h('em', { class: 'tag-count' }) : null, badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
-      const root = h('div', { class: `tag ${a.side} ${a.rank}`, style: `--of:${homeOf(a.kind).ink}` }, h('div', { class: 'tag-strip' }, nth ? h('i', { class: 'tag-nth' }, nth) : null, count, h('div', { class: 'tag-track' }, loss, bar, number)), h('div', { class: 'tag-under' }, threat, plan, will, badges));
+      const root = h('div', { class: `tag ${a.side} ${a.rank}`, style: `--of:${homeOf(a.kind).ink}` }, h('div', { class: 'tag-strip' }, nth ? h('i', { class: 'tag-nth' }, nth) : null, count, h('div', { class: 'tag-track' }, loss, bar, number)), h('div', { class: 'tag-under' }, seal, threat, plan, will, badges));
       const head = h('div', { class: `head ${a.side} ${a.rank}` }, words, doom, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
-      this.#tags.set(a.id, { side: a.side, will, threat, root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0, doom, under: null, face: { x: 0, y: 0.7, size: 0.4 }, dx: 0, dy: 0 });
+      this.#tags.set(a.id, { side: a.side, seal, will, threat, root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0, doom, under: null, face: { x: 0, y: 0.7, size: 0.4 }, dx: 0, dy: 0 });
       this.#page.append(root, head);
       void faceOf(a).then(face => { const t = this.#tags.get(a.id); if (t) t.face = face; }, () => undefined);
       this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses, control: a.control });
@@ -100,6 +100,16 @@ export class Overlay implements OverlayLayer {
       t.plan.replaceChildren(...(plan?.quick?.first ? [...quick, ...main] : [...main, ...quick]));
       t.plan.className = `tag-plan${strikes ? ' on' : told && plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan!.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}${betrays ? ' betrays' : ''}`;
       t.under = null;
+    }
+  }
+
+  captives(list: readonly Captive[]): void {
+    for (const [id, t] of this.#tags) {
+      const c = list.find(x => x.actor === id), key = c ? `${c.bound}${c.chance}` : '';
+      if (t.seal.dataset.key === key) continue;
+      t.seal.dataset.key = key; t.under = null;
+      t.seal.className = `tag-seal${c ? ' on' : ''}${c?.bound ? ' bound' : ''}`;
+      t.seal.replaceChildren(...(c ? [svg(iconOf(c.bound ? 'mark.sealed' : 'mark.captive')), ...(c.bound ? [`${c.chance}%`] : [])] : []));
     }
   }
 

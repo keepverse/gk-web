@@ -4,7 +4,7 @@ import type { BattlePreview, Word } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
 import { bodyOf } from './body.ts';
-import type { Reach, Spot, TooltipLayer } from './layers.ts';
+import type { Captive, Reach, Spot, TooltipLayer } from './layers.ts';
 import { part } from './boxes.ts';
 
 /** The exact result of the choice under the pointer, one paper slip per actor it touches. */
@@ -18,10 +18,10 @@ export class Tooltip implements TooltipLayer {
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>, say: Say) { this.#stage = stage; this.#spots = spots; this.#say = say; holder.append(this.#page, this.#word); }
 
-  preview(preview: BattlePreview | null): void {
+  preview(preview: BattlePreview | null, captives: readonly Captive[] = []): void {
     const many = (preview?.outcomes.length ?? 0) > 2;
     this.#slips = (preview?.outcomes ?? []).map((o, i) => {
-      const lost = o.hp.before - o.hp.after, bodies = o.bodies.before - o.bodies.after;
+      const lost = o.hp.before - o.hp.after, bodies = o.bodies.before - o.bodies.after, taken = captives.find(c => c.actor === o.actor && c.bound);
       const root = h('div', { class: `slip${o.falls ? ' deadly' : ''}${lost < 0 ? ' mending' : ''}` },
         h('i', { style: `clip-path:${rim(i * 7 + 3, 'torn')}` }),
         h('div', { class: 'slip-on' },
@@ -29,7 +29,8 @@ export class Tooltip implements TooltipLayer {
           lost && !many ? h('span', { class: 'slip-left' }, `${o.hp.before} \u2192 ${o.hp.after}`) : null,
           o.falls ? h('span', { class: 'slip-note fall' }, svg(iconOf('mark.falls')), this.#say('battle.falls')) : bodies > 0 ? h('span', { class: 'slip-note fall' }, svg(iconOf('mark.falls')), String(bodies)) : null,
           ...o.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), s.stacks > 1 ? h('em', null, s.stacks) : null)),
-          ...o.notes.map(n => h('span', { class: 'slip-note' }, n))));
+          ...o.notes.map(n => h('span', { class: 'slip-note' }, n)),
+          taken ? h('span', { class: 'slip-seal' }, svg(iconOf('mark.sealed')), this.#say(o.falls ? 'battle.taken' : 'battle.ifFalls', { n: taken.chance })) : null));
       return { root, actor: o.actor, w: 0, h: 0 };
     });
     this.#page.replaceChildren(...this.#slips.map(s => s.root));

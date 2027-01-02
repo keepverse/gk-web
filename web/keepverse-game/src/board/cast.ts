@@ -137,11 +137,11 @@ export class Cast implements FigureLayer {
       for (let i = 0; i < Math.min(card.most, s.stacks); i++) void cut(card.draw(dice), { thick: 5, margin: 4 }).then(c => {
         if (t.worn !== key) return;
         const { group } = assemble(c, { glow: card.glow, shadow: false }), pin = new Group();
-        const [x, y, z] = card.place === 'feet' ? [[-0.52, 0.5, 0.02][i % 3]!, 0.02, [0.56, 0.48, 0.66][i % 3]!] : card.place === 'head' ? [all.indexOf(s) * 0.2 - 0.1, head, 0.1] : [0.5, 0.5, 0.62];
-        pin.position.set(x, y, z); pin.rotation.x = -0.3; pin.userData.y = y; pin.userData.size = card.size;
+        const [x, y, z] = card.place === 'feet' ? [[-0.52, 0.5, 0.02][i % 3]!, 0.02, [0.56, 0.48, 0.66][i % 3]!] : card.place === 'head' ? [all.indexOf(s) * 0.2 - 0.1, head, 0.1] : card.place === 'around' ? [0, head * 0.3, 0.42] : [0.5, 0.5, 0.62];
+        pin.position.set(x, y, z); pin.rotation.x = -0.3; pin.userData.y = y; pin.userData.size = card.size * (card.place === 'around' ? Math.min(1, head / 2.1) : 1);
         pin.add(group); t.holder.add(pin);
         t.signs.push({ group: pin, spin: !!card.spin, bob: card.place === 'feet' ? 0 : 0.05 });
-        void this.#clock.tween(420, k => pin.scale.setScalar(Math.max(0.01, card.size * k)), ease.spring);
+        void this.#clock.tween(420, k => pin.scale.setScalar(Math.max(0.01, (pin.userData.size as number) * k)), ease.spring);
       });
     }
   }

@@ -7,8 +7,9 @@ export interface SkillArt {
   /** `rush` runs down a line, `blow` lands by hand, `shot` flies, `wave` runs over an area, `lance` along a line, `bolt` jumps, `rope` drags,
    *  `thread` mends, `gift` rises from a friend, `order` calls others, `leap` folds away, `doom` falls on marked ground.
    *  `breath` rolls down a line out of a throat; `gust` goes out to all sides from under two wings.
+   *  `bind` lays a cord around somebody and closes it with a seal.
    *  `pour` lands in an arc on a hex, in `ink`; `go` leaves the showing to the walk that follows. */
-  form: 'rush' | 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go' | 'breath' | 'gust';
+  form: 'rush' | 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go' | 'breath' | 'gust' | 'bind';
   ink?: string;
   /** 0.5 light to 1.5 heavy: hit stop, camera, scraps, loudness. */
   weight: number;
@@ -27,6 +28,7 @@ const skills: Record<string, SkillArt> = {
   'skill.slipstep': { before: 'guard', action: 'guard', form: 'leap', weight: 0.5 },
   'skill.stone-oath': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },
   'skill.rally': { before: 'ready', action: 'cast', form: 'order', weight: 0.6 },
+  'skill.seal': { before: 'ready', action: 'cast', form: 'bind', weight: 0.9, trace: 'rope' },
   'skill.red-thread': { before: 'guard', action: 'cast', form: 'thread', weight: 0.6, trace: 'rope' },
   // ---- born with a people
   'skill.set-spears': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },

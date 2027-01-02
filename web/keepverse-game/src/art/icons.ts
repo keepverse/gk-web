@@ -6,6 +6,7 @@ const I = 'currentColor';
 const icon = (...content: string[]) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${content.join('')}</svg>`;
 const bar = (d: string, w = 6) => line(d, I, w);
 
+const wax = [flat('M31 5C42 3 47 11 53 15C60 21 57 30 58 37C58 47 50 51 44 56C36 61 25 58 17 55C8 51 7 42 5 34C4 24 10 19 15 12C20 6 25 7 31 5Z', I), line('M32 13A19 19 0 1 1 31.9 13', P, 3), line('M24 35C24 24 40 24 40 35C40 42 29 43 26 38M27 26C31 20 44 23 43 35', P, 4)].join('');
 const icons: Record<string, string> = {
   'skill.strike': icon(flat('M8 62L2 56L36 20L43 27Z', I), flat('M32 14C40 0 58 0 62 14C66 28 58 42 46 48C50 36 46 26 34 24Z', I), flat('M30 16C20 12 12 18 10 30C18 24 26 24 32 28Z', I), cuts([48, 8, 46, 22], [58, 16, 52, 30], 3, 1.6, P)),
   'skill.cinder-sweep': icon(flat('M4 46C6 20 28 4 60 8C44 12 34 20 32 32C40 26 50 24 60 26C46 32 36 42 34 58C22 62 6 60 4 46Z', I), flat('M14 46C16 34 24 26 36 20C28 30 26 38 28 48C24 54 14 54 14 46Z', P)),
@@ -35,6 +36,10 @@ const icons: Record<string, string> = {
   'skill.wing-beat': icon(flat('M30 50C24 34 12 22 0 20C2 8 14 2 24 8C22 20 26 30 32 38C38 30 42 20 40 8C50 2 62 8 64 20C52 22 40 34 34 50Z', I), line('M8 17C18 20 26 30 31 42M56 17C46 20 38 30 33 42', P, 2.6), bar('M4 44C10 40 16 44 20 50M60 44C54 40 48 44 44 50M14 60C22 54 42 54 50 60', 4)),
   'skill.name-the-judged': icon(flat('M32 64A24 12 0 1 1 32.1 64ZM32 58A16 7 0 1 0 31.9 58Z', I), flat('M28 0L36 0L37 34L44 34L32 50L20 34L27 34Z', I), line('M32 6L32 32', P, 2.6), bar('M12 10L18 20M52 10L46 20', 4)),
   'status.set-spears': icon(bar('M10 62L22 20M32 62L32 18M54 62L42 20', 6), flat('M27 2L32 18L22 26L13 18ZM32 0L40 14L32 24L24 14ZM37 2L51 18L42 26L32 18Z', I)),
+  'status.sealed': icon(wax),
+  'skill.seal': icon(bar('M1 44L20 38M44 26L63 18', 6), wax),
+  'mark.sealed': icon(wax),
+  'mark.captive': icon(line('M32 6C52 6 58 20 56 30C54 44 42 48 32 48C22 48 10 44 8 30C6 20 12 6 32 6Z', I, 6), line('M26 48C28 54 36 54 40 48M24 50L12 62M42 50L54 62', I, 6)),
   'status.pinned': icon(bar('M32 26L32 62', 6), flat('M32 2L46 14L46 28L32 20L18 28L18 14Z', I), flat('M8 54C20 46 44 46 56 54L56 62L8 62Z', I), line('M32 48L32 58', P, 3)),
   'status.covered': icon(flat('M32 2A30 30 0 1 1 31.9 2Z', I), line('M32 12A20 20 0 1 1 31.9 12M32 14L32 50M14 32L50 32', P, 4)),
   'status.burning': icon(flat('M32 64C12 64 6 44 16 30C22 24 24 16 22 8C32 12 34 20 34 26C40 18 40 8 36 0C54 10 60 30 56 44C52 58 44 64 32 64Z', I), flat('M32 58C22 58 20 46 28 38C30 46 36 44 36 36C44 42 46 58 32 58Z', P)),
@@ -79,5 +84,5 @@ const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.heal
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
 /** Flat ink per status, for badges and words on the field. */
-const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86' };
+const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86', 'status.sealed': '#a52a48' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';
