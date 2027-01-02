@@ -13,6 +13,7 @@
     { "path": "src/screens/legion" },
     { "path": "src/screens/map" },
     { "path": "src/screens/people" },
+    { "path": "src/screens/person" },
     { "path": "src/screens/title" },
     { "path": "src/screens/tree" }
   ]

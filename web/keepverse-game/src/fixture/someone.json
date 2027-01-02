@@ -15,7 +15,7 @@
    },
    "Charm": null
   },
-  "save": "30000000000000000000009885703565",
+  "save": "30000000000000000001798873989678",
   "place": "camp"
  },
  "attributes": [
@@ -54,13 +54,29 @@
   {
    "id": "hero/health",
    "name": "Health",
-   "value": "107",
+   "value": "96",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
      "text": "+59.5 health",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "wounded",
+     "source": "Wounded",
+     "text": "15% less health",
+     "op": "more",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pact",
+     "source": "The pact",
+     "text": "5% increased health",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
@@ -166,13 +182,21 @@
   {
    "id": "hero/skill.strike/damage",
    "name": "Strike damage",
-   "value": "37.4",
+   "value": "38.5",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
      "text": "+21 weapon power",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pact",
+     "source": "The pact",
+     "text": "5% increased damage",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
@@ -202,13 +226,21 @@
   {
    "id": "hero/skill.shoulder-charge/damage",
    "name": "Shoulder Charge damage",
-   "value": "16.4",
+   "value": "17.2",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
      "text": "+21 weapon power",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pact",
+     "source": "The pact",
+     "text": "5% increased damage",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
@@ -388,6 +420,22 @@
    "open": true,
    "needs": "",
    "missing": []
+  },
+  {
+   "id": "skill.seal",
+   "name": "Seal",
+   "slot": "Quick",
+   "tags": [],
+   "text": "Bind somebody with a name. If they fall while the seal holds, they may serve you.",
+   "open": false,
+   "needs": "Command 2",
+   "missing": [
+    {
+     "score": "command",
+     "minimum": 2,
+     "met": false
+    }
+   ]
   },
   {
    "id": "skill.cinder-sweep",
@@ -573,7 +621,7 @@
  "worn": {
   "Weapon": null,
   "Armour": {
-   "id": "w1",
+   "id": "g2",
    "base": "base.plate",
    "name": "Plate",
    "slot": "Armour",
@@ -597,7 +645,8 @@
      "needs": []
     }
    ],
-   "fabled": null
+   "fabled": null,
+   "once": "Vigdis Brightwater"
   },
   "Charm": null
  },
@@ -663,7 +712,8 @@
      ]
     }
    ],
-   "fabled": null
+   "fabled": null,
+   "once": null
   },
   {
    "id": "i2-bold",
@@ -742,7 +792,144 @@
      ]
     }
    ],
-   "fabled": null
+   "fabled": null,
+   "once": null
+  },
+  {
+   "id": "g1",
+   "base": "base.ember-staff",
+   "name": "Smouldering Ember-staff",
+   "slot": "Weapon",
+   "rarity": "wrought",
+   "level": 6,
+   "gifts": [
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "+21 weapon power",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "+3 Strike range",
+     "op": "flat",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "Strikes burn.",
+     "op": "tag",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "25% increased status strength",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.smouldering",
+     "source": "Smouldering",
+     "text": "30% increased status strength",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "fabled": null,
+   "once": "Vigdis Brightwater"
+  },
+  {
+   "id": "i2-bold",
+   "base": "base.ember-staff",
+   "name": "Leeching Ember-staff",
+   "slot": "Weapon",
+   "rarity": "wrought",
+   "level": 8,
+   "gifts": [
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "+24.6 weapon power",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "+3 Strike range",
+     "op": "flat",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "Strikes burn.",
+     "op": "tag",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.ember-staff",
+     "source": "Ember-staff",
+     "text": "25% increased status strength",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.leeching",
+     "source": "Leeching",
+     "text": "Every hit heals you for part of its damage.",
+     "op": "trigger",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.smouldering",
+     "source": "Smouldering",
+     "text": "40% increased status strength",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.farcast",
+     "source": "Farcast",
+     "text": "+1 Ranged range",
+     "op": "flat",
+     "tags": [
+      "Ranged"
+     ],
+     "needs": [
+      {
+       "score": "finesse",
+       "minimum": 4,
+       "met": false
+      }
+     ]
+    }
+   ],
+   "fabled": null,
+   "once": null
   }
  ],
  "locked": [

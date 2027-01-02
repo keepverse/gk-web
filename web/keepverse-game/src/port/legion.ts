@@ -11,8 +11,6 @@ export interface LeaderView {
   level: number;
   /** With the hero now. */
   marches: boolean;
-  /** So many more fights they miss because they fell. */
-  rests: number;
   /** Ids of their stacks; the hero's are all that nobody else leads. */
   leads: readonly string[];
   /** How many stacks they can lead; null for the hero, who has no such bound. */
@@ -77,9 +75,9 @@ export interface LegionView {
   others: readonly { id: string; name: string; stacks: readonly StackView[] }[];
   /** The most of them there can be. */
   splitOff: number;
-  /** What the last fight did to them, until the next one. `down` are the names of commanders who fell and rest now;
+  /** What the last fight did to them, until the next one. `down` are those with a name who fell, also who died of it;
    *  `yielded` are beaten enemies who would come along. */
-  after: { fell: readonly CountView[]; down: readonly string[]; left: readonly CountView[]; yielded: CountView | null } | null;
+  after: { fell: readonly CountView[]; down: readonly { id: string; name: string }[]; left: readonly CountView[]; yielded: CountView | null } | null;
 }
 
 /** Every command on a legion shows and returns the whole of it, as it would be and as it is. */

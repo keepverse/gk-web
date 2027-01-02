@@ -1,7 +1,7 @@
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
-import { farewell, peopleCss } from '#people';
+import { farewell, peopleCss, readBond } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -14,7 +14,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, legion, altar, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
+  const [view, hero, bond, legion, altar, troop] = await Promise.all([client.read('drop'), client.read('hero'), readBond(client), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
   if (signal.aborted) return;
   const items = view.items.map(i => i.item);
 
@@ -139,7 +139,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   if (legion) {
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
-    await farewell(root, legion, altar?.last ?? [], {
+    await farewell(root, legion, altar?.last ?? [], bond, {
       say, signal, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });

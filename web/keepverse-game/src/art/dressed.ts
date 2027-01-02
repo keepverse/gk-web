@@ -3,8 +3,10 @@ import { armed, figureOf, framed, inksOf, type Place } from './figures.ts';
 import { lookOf, type Thing } from './items.ts';
 
 /** What a hero has on. Anything with a base will do. */
-export interface Outfit { Weapon?: Thing | null; Armour?: Thing | null; Charm?: Thing | null }
+export interface Outfit { Weapon?: Thing | null; Armour?: Thing | null; Charm?: Thing | null; /** How badly they are hurt, from 1: linen around the body. */ wound?: number }
 
+/** Linen around the body: one turn for a scratch, more and redder for what is worse. */
+const wrapped = (tier: number): string => `<g>${[[-16, 0], [20, 26], [-52, -24]].slice(0, Math.min(3, tier)).map(([turn, y]) => `<g transform="rotate(${turn})">${shape(`M-62 ${y! - 13}L60 ${y! - 16}L62 ${y! + 11}L-60 ${y! + 14}Z`, '#fbf1da', 5) + line(`M-38 ${y! - 13}L-33 ${y! + 12}M-4 ${y! - 14}L0 ${y! + 12}M28 ${y! - 15}L32 ${y! + 11}`, '#b9a98a', 3.5)}</g>`).join('')}${flat('M-18 -6C-10 -18 14 -16 20 -2C16 14 -12 14 -20 6Z', '#a52a48')}${tier > 1 ? flat('M6 10C12 8 16 26 10 36C4 28 2 16 6 10Z', '#a52a48') : ''}</g>`;
 /** Steel goes over the body only; the widow's coat darkens everything. */
 const steel = (c: Inks): Inks => ({ ...c, cloth: c.metal, deep: c.metalDeep, paper: '#8d9aa8' });
 const mourning = (c: Inks): Inks => ({ ...c, gold: '#ea4f24', ...(c === plainInks ? { cloth: '#4a3a72', deep: '#241d3d', paper: '#d8cbe8' } : { cloth: '#6a2050', deep: '#2b0c26', paper: '#ecc9d6' }) });
@@ -42,6 +44,7 @@ export function dressedParts(species: string, outfit: Outfit, side: 'warband' | 
     if (clothes && p.name === 'body') p.body += clothes(inks);
   }
   const [x, y] = parts.find(p => p.name === 'body')?.pin ?? [210, 350];
+  if (outfit.wound) { const body = parts.find(p => p.name === 'body'), [wx, wy, size] = wears.pot ?? [x + 14, y - 56, 0.86, 0]; if (body) body.body += at([wx, wy, size * 1.1], () => wrapped(outfit.wound!)); }
   const extra = (name: string, place: Place, worn: Worn) => parts.push({ name, pin: [x, y], z: place[3], body: at(place, worn) });
   if (armour === 'unique.widows-kettle') extra('pot', wears.pot ?? [x + 22, y - 66, 0.86, 0.6], pot);
   if (charm === 'base.drum') extra('charm', wears.drum ?? [x - 128, y - 62, 1, -2.6], backDrum);
@@ -66,7 +69,7 @@ export const figurePicture = (who: Known, side: 'warband' | 'enemy' = 'warband')
 const wholes = new Map<string, string>();
 /** All of somebody, in everything they wear, as an image address. */
 export function wholePicture(kind: string, worn: Outfit | null): string {
-  const key = `${kind} ${(['Weapon', 'Armour', 'Charm'] as const).map(s => worn?.[s]?.fabled ?? worn?.[s]?.base ?? '').join()}`;
+  const key = `${kind} ${worn?.wound ?? 0} ${(['Weapon', 'Armour', 'Charm'] as const).map(s => worn?.[s]?.fabled ?? worn?.[s]?.base ?? '').join()}`;
   let url = wholes.get(key);
   if (!url) wholes.set(key, (url = framed(dressed(kind, worn ?? {}), figureOf(kind).whole ?? [-30, -70, 580])));
   return url;

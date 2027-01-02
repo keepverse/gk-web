@@ -1,10 +1,11 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, groundOf, heldBy, inksOf, itemPicture, keep, knoll, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, groundOf, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { AltarView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView, PersonView } from '#port';
+import { Hearth } from '#places';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly Pick<PersonView, 'kind' | 'worn'>[] }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
@@ -31,14 +32,12 @@ export class Camp extends Tome {
   readonly #theme: Theme;
   readonly #folk: Puppet[] = [];
   readonly #hinges: [Hinge, number][] = [];
-  readonly #flames: { group: Group; materials: PaperMaterial[]; seed: number }[] = [];
   readonly #swing: { group: Group; seed: number; much: number }[] = [];
   readonly #shades: { mesh: Mesh; long: number }[] = [];
   readonly #turning: { group: Group; y: number; seed: number }[] = [];
-  readonly #fire = new PointLight('#ff9b45', 0, 17, 1.55);
+  readonly #fire: Hearth;
   readonly #lamp = new PointLight('#ffb45e', 0, 7, 1.6);
   #bird: { group: Group; hop: number } | null = null;
-  #heat = 0;
   #shade: CanvasTexture;
 
   constructor(stage: Stage, vfx: Vfx, theme: Theme) {
@@ -48,8 +47,8 @@ export class Camp extends Tome {
     stage.sun.color.set('#8d90ec'); stage.sun.intensity = 1.35;
     stage.sky.color.set('#6f7bd0'); stage.sky.groundColor.set('#4a2a3c'); stage.sky.intensity = 0.95;
     stage.rim.color.set('#ff9d6c'); stage.rim.intensity = 1.5;
-    this.#fire.position.copy(FIRE).add(new Vector3(0, 1.6, 1.9));
-    this.root.add(this.#fire, this.#lamp);
+    this.#fire = new Hearth(stage, vfx, FIRE, FLOOR);
+    this.root.add(this.#fire.root, this.#lamp);
     const c = sketch(64, 128), g = c.createRadialGradient(32, 0, 2, 32, 0, 126);
     g.addColorStop(0, 'rgba(22,10,34,.72)'); g.addColorStop(0.45, 'rgba(22,10,34,.34)'); g.addColorStop(1, 'rgba(22,10,34,0)');
     c.beginPath(); c.moveTo(20, 0); c.lineTo(44, 0); c.lineTo(64, 128); c.lineTo(0, 128); c.closePath(); c.fillStyle = g; c.filter = 'blur(3px)'; c.fill();
@@ -72,7 +71,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar)]);
   }
 
   async #ground(): Promise<void> {
@@ -114,16 +113,7 @@ export class Camp extends Tome {
   }
 
   async #hearth(): Promise<void> {
-    const d = chance(4), flame = groundOf('ground.ember').props;
-    await this.#stand(logs(), FIRE.x, FIRE.z + 0.06, 0.92, 120);
-    await Promise.all(([[-0.3, -0.16, 1.25, 0], [0.34, -0.12, 1.05, 0], [0.02, -0.06, 1.75, 0], [-0.16, 0.14, 0.9, 1], [0.26, 0.16, 0.74, 1]] as const).map(async ([x, z, size, kind], i) => {
-      const { group, materials } = await this.#stand(flame[kind]!.draw(d), FIRE.x + x, FIRE.z + z, size, 420 + i * 60, 0, 0);
-      for (const m of materials) { m.color.set(kind ? '#8f8a80' : '#6f655c'); m.paper.glow.value = kind ? 2.6 : 2.1; };
-      group.traverse(o => { if (o instanceof Mesh) o.castShadow = false; });
-      this.#flames.push({ group, materials, seed: i * 2.1 });
-    }));
-    for (let i = 0; i < 11; i++) { const a = 0.35 + (i / 11) * 6.283; void this.#stand(boulder(d), FIRE.x + Math.cos(a) * 1.5, FIRE.z + Math.sin(a) * 0.78, 0.36 + d() * 0.12, 60 + i * 22, Math.cos(a) * 0.3); }
-    await Promise.all([this.#stand(seat(), -3.65, 3.5, 1, 160, 0.32), this.#stand(seat(), 1.9, 1.15, 0.9, 200, -0.14)]);
+    await Promise.all([this.#fire.load(), this.#stand(seat(), -3.65, 3.5, 1, 160, 0.32), this.#stand(seat(), 1.9, 1.15, 0.9, 200, -0.14)]);
     this.#cast(1.9, 1.15, 1.5, 1.6);
   }
 
@@ -219,7 +209,7 @@ export class Camp extends Tome {
     };
     const { height: tall } = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1, hero);
     // Those with a name stand at the fire with the hero, in what they wear.
-    this.#friends = await Promise.all(friends.slice(0, seats.length).map((f, i) => { const [x, z, turn] = seats[i]!; return body(heldBy({ kind: f.kind, weapon: null, worn: f.worn }), x, z, turn, x > FIRE.x ? -1 : 1, 0.92, i * 2.3 + 5, dressed(f.kind, f.worn ?? {})); }));
+    this.#friends = await Promise.all(friends.slice(0, seats.length).map((f, i) => { const [x, z, turn] = seats[i]!; return body(heldBy({ kind: f.kind, weapon: null, worn: f.worn }), x, z, turn, x > FIRE.x ? -1 : 1, 0.92, i * 2.3 + 5, dressed(f.kind, { ...f.worn, wound: f.wound })); }));
     this.#band = await Promise.all(kinds.map((kind, i) => { const [x, z, turn] = spots[i]!; return body(kind, x, z, turn, -1, 1.06, i * 3.1 + 2); }));
     // Pressing those who stand there leads to the legion. Somebody is always there to press, even if it is an empty place.
     this.things.set('legion', { at: new Vector3(kinds.length ? 4.05 : 3.1, 0, 3.05), wide: kinds.length ? 4.5 : 2.4, tall: 2.5, warm: on => this.#band.forEach(p => p.sheet('glow', on ? 0.2 : 0)), hop: () => this.#band.forEach((p, i) => void this.#stage.clock.wait(i * 50).then(() => p.pose({ lean: 7, head: -5 }, 170)).then(() => p.pose({}, 420, ease.back))) });
@@ -275,9 +265,7 @@ export class Camp extends Tome {
 
   override open(): Promise<unknown> {
     const clock = this.#stage.clock;
-    void clock.wait(500).then(() => clock.tween(1100, k => { this.#heat = k; }, ease.spring));
-    this.#vfx.smoulder('fire', FIRE.clone().add(new Vector3(0, 0.7, 0)), '#ff9a3c');
-    this.#vfx.smoulder('fire2', FIRE.clone().add(new Vector3(0.1, 1.2, 0)), '#ffce6e');
+    this.#fire.open();
     for (const [hinge, wait] of this.#hinges) void hinge.rise(clock, 900, wait);
     this.#folk.forEach((p, i) => void clock.wait(560 + i * 110).then(() => clock.tween(820, k => p.stand(k), ease.spring)));
     return Promise.all([super.open(), clock.wait(1500)]);
@@ -288,12 +276,12 @@ export class Camp extends Tome {
 
   override update(dt: number, now: number): void {
     super.update(dt, now);
-    const calm = this.#stage.clock.calm ? 0.2 : 1, flick = (Math.sin(now * 11.3) * 0.5 + Math.sin(now * 17.9 + 1) * 0.3 + Math.sin(now * 5.1) * 0.4) * calm;
-    this.#fire.intensity = this.#heat * (38 + flick * 4); this.#lamp.intensity = this.#heat * (9 + flick);
-    this.#fire.position.x = FIRE.x + flick * 0.05;
-    for (const f of this.#flames) { for (const m of f.materials) { m.paper.bow.value = Math.sin(now * 7.3 + f.seed) * 0.15 * calm; m.paper.bend.value = Math.sin(now * 5.7 + f.seed * 2) * 0.28 * calm; } f.group.rotation.z = Math.sin(now * 4.1 + f.seed) * 0.05 * calm; f.group.position.y = Math.sin(now * 6.1 + f.seed) * 0.03 * calm; }
+    const calm = this.#stage.clock.calm ? 0.2 : 1;
+    this.#fire.update(dt, now);
+    const { heat, flick } = this.#fire;
+    this.#lamp.intensity = heat * (9 + flick);
     for (const s of this.#swing) { const gust = 0.55 + 0.45 * Math.sin(now * 0.6 + s.seed * 0.2); s.group.rotation.x = -s.much * 0.5 + Math.sin(now * 1.9 + s.seed) * s.much * gust * calm; s.group.rotation.y = Math.sin(now * 1.3 + s.seed * 1.7) * s.much * 0.8 * calm; }
-    for (const s of this.#shades) { (s.mesh.material as MeshBasicMaterial).opacity = this.#heat * (0.9 + flick * 0.1); s.mesh.scale.z = s.long * (1 + flick * 0.05); }
+    for (const s of this.#shades) { (s.mesh.material as MeshBasicMaterial).opacity = heat * (0.9 + flick * 0.1); s.mesh.scale.z = s.long * (1 + flick * 0.05); }
     for (const t of this.#turning) { t.group.rotation.y = calm === 1 ? Math.sin(now * 1.5 + t.seed) * 0.8 : 0; t.group.position.y = t.y + Math.sin(now * 2.2 + t.seed) * 0.05 * calm; }
     for (const p of this.#folk) p.update(now);
     if (this.#bird && calm === 1) { const b = this.#bird; if (now > b.hop) { b.hop = now + 2.5 + ((now * 7) % 4); const side = b.group.scale.x; void this.#stage.clock.tween(300, k => { b.group.position.y = 2.72 + Math.sin(Math.PI * k) * 0.14; if (k > 0.5) b.group.scale.x = -side; }, ease.linear); } }

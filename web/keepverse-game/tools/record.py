@@ -29,6 +29,7 @@ pages["title"]["saves"] = [s for s in pages["title"]["saves"] if s["id"] == save
 call("send", command="drop.take", give={"item": pages["drop"]["items"][0]["item"]["id"]})
 pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
 parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people")}
+parts["bond"] = {page: call("read", page=page) for page in ("wounds", "pacts", "renown", "patron", "captures")}
 parts["someone"] = call("read", page=f"hero/{next(p['id'] for p in parts['people'] if p['rarity'] and p['marches'])}")
 target = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture" / "recorded.json"
 target.write_text(json.dumps(pages, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

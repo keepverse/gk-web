@@ -2,6 +2,7 @@ export * from './altar.ts';
 export * from './attributes.ts';
 export * from './camp.ts';
 export * from './contracts.ts';
+export * from './cord.ts';
 export * from './draw.ts';
 export * from './dressed.ts';
 export * from './effects.ts';

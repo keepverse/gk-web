@@ -6,7 +6,8 @@ import { PARTS } from '#stage';
 test('everyone the recorded game names has a figure of its own, and nobody else gets one', async () => {
   const client = fixtureClient(), [creation, contracts, camp, battle] = await Promise.all([client.read('creation'), client.read('contracts'), client.read('camp'), client.read('battle')]);
   const kinds = new Set([...creation.species.map(s => s.id), ...creation.stacks.map(s => s.kind), ...contracts.flatMap(c => c.foes.map(f => f.kind)), ...camp.troops.map(t => t.kind), ...battle.actors.map(a => a.kind)]);
-  expect(kinds.size).toBe(creation.species.length);
+  // Somebody can be met who cannot be one's hero.
+  expect(kinds.size).toBeGreaterThanOrEqual(creation.species.length);
   for (const kind of kinds) for (const weapon of [undefined, ...creation.weapons.map(w => w.base)]) expect(figureOf(weapon ? armed(kind, weapon) : kind).poses.rest).toBeDefined();
   expect(new Set(creation.species.map(s => figureOf(s.id).draw)).size).toBe(creation.species.length);
   expect(new Set(creation.species.map(s => homeOf(s.id))).size).toBe(creation.species.length);

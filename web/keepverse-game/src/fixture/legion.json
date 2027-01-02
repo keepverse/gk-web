@@ -175,7 +175,7 @@
    "xpToNext": 325,
    "bodies": 16,
    "lent": 0,
-   "tier": 4,
+   "tier": 5,
    "asks": [
     {
      "id": "might",
@@ -351,7 +351,6 @@
    "name": "Maren Vale",
    "level": 8,
    "marches": true,
-   "rests": 0,
    "leads": [
     "stack-1",
     "stack-3",
@@ -397,7 +396,6 @@
    "name": "Dunstan",
    "level": 6,
    "marches": true,
-   "rests": 0,
    "leads": [
     "stack-2",
     "stack-4"
@@ -442,7 +440,6 @@
    "name": "Rafe",
    "level": 4,
    "marches": true,
-   "rests": 0,
    "leads": [
     "stack-6"
    ],
@@ -486,7 +483,6 @@
    "name": "Nessa",
    "level": 7,
    "marches": false,
-   "rests": 2,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -528,7 +524,6 @@
    "name": "Cass",
    "level": 5,
    "marches": false,
-   "rests": 2,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -570,7 +565,6 @@
    "name": "Vigdis",
    "level": 3,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -612,7 +606,6 @@
    "name": "Torvald the Unlucky",
    "level": 2,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -654,7 +647,6 @@
    "name": "Dagny",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -696,7 +688,6 @@
    "name": "Sunniva",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -738,7 +729,6 @@
    "name": "Quenna the Tall",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -780,7 +770,6 @@
    "name": "Nils",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -822,7 +811,6 @@
    "name": "Merrick",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -864,7 +852,6 @@
    "name": "Kester the Late",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -906,7 +893,6 @@
    "name": "Signe",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -948,7 +934,6 @@
    "name": "Tamsin of the Ford",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -990,7 +975,6 @@
    "name": "Tamsin the Quiet",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1032,7 +1016,6 @@
    "name": "Vesper",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1074,7 +1057,6 @@
    "name": "Piers Nightjar",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1116,7 +1098,6 @@
    "name": "Rowan",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1158,7 +1139,6 @@
    "name": "Nils the Steady",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1200,7 +1180,6 @@
    "name": "Emrys",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1303,8 +1282,18 @@
    }
   ],
   "down": [
-   "Nessa",
-   "Cass"
+   {
+    "id": "person-1",
+    "name": "Nessa"
+   },
+   {
+    "id": "person-3",
+    "name": "Cass"
+   },
+   {
+    "id": "person-33",
+    "name": "Vigdis Brightwater"
+   }
   ],
   "left": [
    {

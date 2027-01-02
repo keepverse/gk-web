@@ -14,9 +14,7 @@
    "name": "Bowman",
    "bodies": 1,
    "souls": 20,
-   "called": [
-    "Hollis Graymane"
-   ]
+   "called": []
   },
   {
    "kind": "species.gryphon",
@@ -87,7 +85,7 @@
    "one": 240,
    "ten": 2160,
    "element": "Fire",
-   "turns": 3,
+   "turns": 2,
    "leans": 3,
    "toward": [
     "species.ashling",
@@ -198,14 +196,14 @@
   {
    "kind": "species.korrin",
    "name": "Korrin",
-   "tier": 3,
+   "tier": 5,
    "price": 200,
    "have": 0
   },
   {
    "kind": "species.ashling",
    "name": "Ashling",
-   "tier": 3,
+   "tier": 5,
    "price": 200,
    "have": 0
   },
@@ -247,7 +245,7 @@
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
+   "tier": 5,
    "price": 200,
    "have": 16
   },
@@ -305,7 +303,7 @@
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
+   "tier": 5,
    "price": 400,
    "have": 16
   },
@@ -318,8 +316,8 @@
   }
  ],
  "board": {
-  "c3-safe": 1320,
-  "c3-even": 1840,
-  "c3-bold": 2560
+  "c4-safe": 2090,
+  "c4-even": 3000,
+  "c4-bold": 3700
  }
 }

@@ -1,7 +1,7 @@
 import { blot, puff, star } from '#art';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, peopleCss, toll, untold } from '#people';
+import { farewell, peopleCss, readBond, toll, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
@@ -13,7 +13,7 @@ interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree, compendium, legion, altar, people] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => [])]);
+  const [camp, contracts, hero, tree, compendium, legion, altar, people, bond] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), readBond(client)]);
   if (signal.aborted) return;
 
   // A narrow screen steps back, so that the whole camp stays in view.
@@ -22,7 +22,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches) });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0 });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -81,8 +81,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(ways, plate, words, all);
 
   // ---- who did not come back: told once aloud, and then still to be seen until the next fight
-  const souls = altar?.last ?? [], tell = () => farewell(root, legion!, souls, { say, signal, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
-  const missed = legion && toll(legion, say, () => { sound.play('rustle'); void tell(); });
+  const souls = altar?.last ?? [], tell = () => farewell(root, legion!, souls, bond, { say, signal, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
+  const missed = legion && toll(legion, bond, say, () => { sound.play('rustle'); void tell(); });
   if (missed) plate.after(missed);
   let line = 0, said: HTMLElement | null = null;
   const speak = (own?: string) => {
