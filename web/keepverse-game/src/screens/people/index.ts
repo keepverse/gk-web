@@ -40,8 +40,15 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   /** What stands on a card besides the name: points left, a rest, a hold. */
   const signs = (p: PersonView) => { const rests = leaderOf(p.id)?.rests ?? 0, spend = p.points + p.nodes; return [spend ? h('span', { class: 'sign spend', title: say('people.spend', { n: spend }) }, spend) : null, rests ? h('span', { class: 'sign hurt', title: restsFor(leaderOf(p.id), say) ?? '' }, svg(iconOf('mark.hold')), say('people.restsShort', { n: rests })) : null, p.locked ? h('span', { class: 'sign fast', title: say('people.held') }, svg(iconOf('mark.fast'))) : null]; };
   const spoken = (p: PersonView) => [p.name, kinds.get(p.kind), say('common.level', { n: p.level }), rungName(p), p.shining ? say('people.shining') : null, restsFor(leaderOf(p.id), say), p.points + p.nodes ? say('people.spend', { n: p.points + p.nodes }) : null].filter(Boolean).join('. ');
+  /** What tells two of one name apart: their kind, and of one kind what they are born with, or which of them came first. */
+  const apart = (p: PersonView): string | null => {
+    const same = people.filter(o => o.name === p.name);
+    if (same.length < 2) return null;
+    const kin = same.filter(o => o.kind === p.kind), trait = p.traits.find(t => !kin.some(o => o !== p && o.traits.some(x => x.name === t.name)))?.name;
+    return [kinds.get(p.kind) ?? '', kin.length > 1 ? trait ?? `${kin.indexOf(p) + 1}` : ''].filter(Boolean).join(', ');
+  };
   const card = (p: PersonView, large: boolean) => h('button', { type: 'button', class: `folk${large ? ' large-card' : ''}${p.shining ? ' shines' : ''}${chosen === p.id ? ' chosen' : ''}${leaderOf(p.id)?.rests ? ' rests' : ''}`, 'data-who': p.id, 'aria-pressed': String(chosen === p.id), 'aria-label': spoken(p), style: `--of:${homeOf(p.kind).pale};--deep:${homeOf(p.kind).deep};--rung:${p.rarity ? rungArtOf(p.rarity).ink : 'var(--gold)'}`, onclick: () => (chosen === p.id ? leave(sheetOf(p)) : choose(p.id)) },
-    h('span', { class: 'figure' }, h('img', { src: large ? wholePicture(p.kind, p.worn) : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, h('span', { class: 'signs' }, ...signs(p)));
+    h('span', { class: 'figure' }, h('img', { src: large ? wholePicture(p.kind, p.worn) : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), apart(p) ? h('small', { class: 'apart' }, apart(p)) : null, h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, h('span', { class: 'signs' }, ...signs(p)));
   const choose = (id: string) => { chosen = id; if (id !== 'place') last = id; sound.play('select'); draw(); main.querySelector<HTMLElement>(`[data-who="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
 
   const drawSide = (): (Node | null)[] => {
