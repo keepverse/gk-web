@@ -249,8 +249,8 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   };
 
   /** All of them decide for themselves, one turn after another, until the fight ends or the player takes the reins again. */
-  let loose = false;
-  const loosen = (on: boolean) => { if (loose === on || view.result) return; loose = on; hud.loose(on); audio.play(on ? 'turn' : 'select'); if (on) onward(); else scene.focus({ preventScroll: true }); };
+  let loose = false, unasked: (() => void) | null = null;
+  const loosen = (on: boolean) => { if (loose === on || view.result) return; loose = on; hud.loose(on); audio.play(on ? 'turn' : 'select'); if (on) { unasked?.(); onward(); } else scene.focus({ preventScroll: true }); };
   const onward = () => { if (loose && !busy && view.choices && !view.result) setTimeout(() => { if (loose && !busy && !signal.aborted) void act({ do: 'auto' }); }, 160); };
 
   /** The board is at rest: show it, and either ask for the next choice or close the fight. */
@@ -335,7 +335,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     overlay.open();
     let no: string | null = null;
     // What weighs on somebody can be put down before the fight, and only then without losing a turn.
-    if (arrived.before && burdened(arrived).length) no = await gate();
+    if (!loose && arrived.before && burdened(arrived).length) no = await gate();
     opened = true;
     scene.focus({ preventScroll: true });
     setPace();
@@ -353,7 +353,8 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     const ask = (who: readonly string[]) => client.preview('battle.down', { who }).catch(() => null);
     const show = (v: BattleView) => { laden(v); hud.show({ ...v, order: v.order }); overlay.intents(v.intents); piles.threaten(v.intents); };
     root.classList.add('at-gate'); show(view);
-    const frame = () => framing.all(view.tiles.map(t => t.at)), who = await packsDown(root, arrived, { say, signal, sound, ask, show, laid: frame }), had = arrived.actors.filter(a => a.down).map(a => a.id);
+    const frame = () => framing.all(view.tiles.map(t => t.at)), who = await packsDown(root, arrived, { say, signal, sound, ask, show, laid: frame, asks: go => { unasked = go; if (loose) go(); } }), had = arrived.actors.filter(a => a.down).map(a => a.id);
+    unasked = null;
     if (signal.aborted) return null;
     root.classList.remove('at-gate'); frame();
     let why: string | null = null;

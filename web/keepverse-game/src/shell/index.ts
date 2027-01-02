@@ -37,6 +37,9 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
       if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement)) made.toggle();
     }, { signal: leave.signal });
   }
+  /** Lies over the book while a page turns: a press counts only for the page it was aimed at. */
+  const shield = h('div', { style: 'position:absolute;inset:0;z-index:4' });
+  for (const key of ['keydown', 'keyup'] as const) book.addEventListener(key, e => { if (shield.isConnected && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, signal: leave.signal });
   /** Lays a page and says when it is ready. It stands apart from the turning, so that what a page is told to call never
    *  holds the page before it: else every page would keep the last one, and that one its own, back to the first. */
   const lay = (mount: Mount, of: string | undefined, screen: HTMLElement, ask: (place: Place) => void): { ready: Promise<void>; unmount: () => void } => {
@@ -47,7 +50,7 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
   const nav: Navigator<Place, Page> = new Navigator<Place, Page>({
     open: async (place, ask, old) => {
       // What never stops moving on the old page would take the time the new one needs.
-      if (old) hold(old.screen);
+      if (old) { hold(old.screen); book.append(shield); }
       const [name, of] = place.split('/') as [Place, string | undefined], load = pages.get(name);
       if (!load) throw new Error(`There is no screen for '${place}'.`);
       const { mount } = await load(), { page, screen } = sheetOfBook();
@@ -68,9 +71,11 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
       sound.play('page');
       await turnPage(book, old.page, near(old, fresh) ? motion.pageFlick : motion.pageTurn, all.reducedMotion, leave.signal);
       fresh.page.style.zIndex = '2';
+      shield.remove();
     },
     close: leaf => { leaf.unmount(); leaf.page.remove(); },
     failed: (why, again) => {
+      shield.remove();
       console.error(why);
       const say = speaker(all.locale), note = h('div', { role: 'alert', style: 'position:absolute;left:50%;top:12%;z-index:5;translate:-50% 0;padding:14px 22px;background:#1b1830;color:#ffe08a;font:600 18px/1.3 "Alegreya Sans",sans-serif;text-align:center' },
         say('common.failed', { why: why instanceof Error ? why.message : String(why) }), h('button', { type: 'button', style: 'display:block;margin:10px auto 0;padding:6px 16px;font:inherit', onclick: () => { note.remove(); again(); } }, say('common.retry')));

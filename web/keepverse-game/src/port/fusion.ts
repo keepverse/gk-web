@@ -39,6 +39,8 @@ export interface FusionOffer {
   kind: ContentId | null;
   name: string | null;
   rung: string;
+  /** They begin at: what the two had learned is gone. */
+  level: number;
   /** For everything that is picked, together. */
   needs: readonly AskedView[];
   /** How many traits it will have. Those who are picked are sure, the others come from the same list by chance. */
