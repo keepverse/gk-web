@@ -25,6 +25,9 @@
       "path": "../../../src/board"
     },
     {
+      "path": "../../../src/people"
+    },
+    {
       "path": "../../../src/band"
     }
   ]

@@ -1,6 +1,7 @@
 import { Refused, type Commands, type GameClient, type MapReport, type Views } from '#port';
 import { ToyAltar } from './altar.ts';
 import { ToyBand } from './band.ts';
+import { ToyBond } from './bond.ts';
 import { ToyLegion } from './legion.ts';
 import * as pages from './pages.ts';
 import { ToyLand } from './land.ts';
@@ -13,9 +14,9 @@ export function fixtureClient(alive = false): GameClient {
   const land = new ToyLand(alive);
   let won = false;
   const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
-  const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion), band = new ToyBand(pages.burden, pages.market);
+  const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion), bond = new ToyBond(pages.bond), band = new ToyBand(pages.burden, pages.market);
   const copy = structuredClone as <T>(v: T) => T;
-  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), lands: () => pages.landsOf(land.view()), burden: () => band.burden, market: () => band.market };
+  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), wounds: () => bond.wounds(), pacts: () => bond.pacts(), patron: () => bond.patron(), renown: () => bond.renown, captures: () => bond.captures, map: () => land.view(), lands: () => pages.landsOf(land.view()), burden: () => band.burden, market: () => band.market };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give), 'battle.down': ({ who }) => battle.down(who, false).view, 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with), 'land.welcome': give => land.foreseeWelcome(give.whom, give.bodies),
     'hero.create': pages.born, 'land.meet': () => ({ resting: false, field: [{ ground: 'ground.brush', name: 'Brush', count: 9 }, { ground: 'ground.water', name: 'Water', count: 4 }], beside: [] }),
@@ -23,6 +24,7 @@ export function fixtureClient(alive = false): GameClient {
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true, of: 'skill.strike' }],
     'tree.open': ({ node }) => tree.preview(node),
+    'wound.tend': ({ who }) => bond.tended(who), 'pact.bind': ({ who }) => bond.pact('bind', who), 'pact.release': ({ who }) => bond.pact('release', who), 'pact.ritual': ({ who }) => bond.pact('ritual', who), 'pact.place': () => bond.place(), 'patron.name': ({ who }) => bond.named(who),
     'legion.order': give => legion.preview({ do: 'legion.order', give }), 'legion.split': give => legion.preview({ do: 'legion.split', give }), 'legion.join': give => legion.preview({ do: 'legion.join', give }),
     'legion.send': give => legion.preview({ do: 'legion.send', give }), 'legion.name': give => legion.preview({ do: 'legion.name', give }), 'legion.accept': give => legion.preview({ do: 'legion.accept', give }),
     'band.move': give => band.foresee(give), 'band.auto': () => band.foresee(null), 'market.barter': give => band.barter(give),
@@ -30,6 +32,7 @@ export function fixtureClient(alive = false): GameClient {
   };
   /** Pages as they would be, where the toys can tell. */
   const then: { [C in keyof Commands]?: (give: never, page: keyof Views) => unknown } = {
+    'battle.act': (give: Commands['battle.act']['give']) => battle.after(give),
     'altar.bodies': ({ species, bodies }: Commands['altar.bodies']['give'], page) => {
       const offer = altar.view().bodies.find(b => b.kind === species)!;
       if (offer.price * bodies > altar.view().souls) throw new Refused(`That takes ${offer.price * bodies} souls, and you have ${altar.view().souls}.`);
@@ -47,6 +50,7 @@ export function fixtureClient(alive = false): GameClient {
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => forced(land.end()), 'land.welcome': give => land.welcome(give.whom, give.bodies),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
+    'wound.tend': ({ who }) => bond.tend(who), 'wound.farewell': () => bond.farewell(), 'camp.rest': () => { bond.rest(); return { place: 'camp' }; }, 'pact.bind': ({ who }) => bond.keep(bond.pact('bind', who)), 'pact.release': ({ who }) => bond.keep(bond.pact('release', who)), 'pact.ritual': ({ who }) => bond.keep(bond.pact('ritual', who)), 'pact.place': () => bond.keep(bond.place()), 'patron.name': ({ who }) => bond.name(who), 'patron.free': () => bond.free(),
     'altar.call': ({ rite, count }) => altar.call(rite, count), 'altar.bodies': ({ species, bodies }) => altar.bodies(species, bodies), 'altar.promote': ({ stack }) => altar.promote(stack), 'person.name': ({ who, name }) => altar.rename(who, name), 'person.lock': ({ who }) => altar.lock(who),
     'legion.order': give => legion.send({ do: 'legion.order', give }), 'legion.split': give => legion.send({ do: 'legion.split', give }), 'legion.join': give => legion.send({ do: 'legion.join', give }),
     'legion.send': give => legion.send({ do: 'legion.send', give }), 'legion.name': give => legion.send({ do: 'legion.name', give }), 'legion.accept': give => legion.send({ do: 'legion.accept', give }),

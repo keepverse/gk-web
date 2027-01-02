@@ -382,6 +382,9 @@ export class ToyBattle {
     return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy').map(p => (has(p.actor) ? { ...p, off: 1 + (this.#off(copy, p.actor) ?? 0) } : p));
   }
 
+  /** The field as it would be then. */
+  after(command: BattleCommand): BattleView { const copy = structuredClone(this.#state); new Run(copy).do(command); return { ...this.view(copy), before: null }; }
+
   preview(command: BattleCommand): BattlePreview {
     const before = this.#state, copy = structuredClone(before), run = new Run(copy), who = run.active!;
     const area = command.do === 'skill' ? run.area(who, command.skill, command.at) : [];

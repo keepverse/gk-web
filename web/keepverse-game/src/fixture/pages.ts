@@ -1,5 +1,6 @@
-import type { AltarView, BurdenView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PersonView, QuestsView, SetView, TitleView } from '#port';
+import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
 import souls from './altar.json';
+import ties from './bond.json';
 import carried from './burden.json';
 import creatures from './compendium.json';
 import band from './legion.json';
@@ -18,12 +19,13 @@ export const legion = band as unknown as LegionView;
 export const burden = carried as unknown as BurdenView;
 export const market = cart as unknown as MarketView;
 export const altar = souls as unknown as AltarView;
+export const bond = ties as unknown as { wounds: WoundsView; pacts: PactsView; patron: PatronView; renown: readonly RenownView[]; captures: CapturesView };
 export const chronicle = told as unknown as ChronicleView;
 export const quests = asked as unknown as QuestsView;
 export const people = named as unknown as readonly PersonView[];
 
 const own = pages.title.saves[0]!;
-export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true, lost: 1 };
+export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge', over: null }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford', over: null }], canStartNew: true, lost: 1 };
 
 /** The sheet of anybody else, made from one that was recorded. */
 export function someone(p: PersonView): HeroView { const s = other as unknown as HeroView; return { ...s, hero: { ...s.hero, name: p.name, species: p.kind, level: p.level, points: p.points, nodes: p.nodes, place: hero.hero.place } }; }

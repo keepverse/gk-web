@@ -23,6 +23,8 @@ export class Shut implements Layer {
   open = 0;
   /** A little more when somebody is about to choose. */
   eager = 0;
+  /** How much light waits inside. */
+  lit = 1;
   #lean = 0;
 
   constructor(clock: Clock, words: { name: string; line: string }) {
@@ -108,7 +110,7 @@ export class Shut implements Layer {
     this.#lean += (this.eager - this.#lean) * Math.min(1, dt * 5);
     const breath = 0.05 + this.#lean * 0.045 + (this.#clock.calm ? 0 : Math.sin(now * 1.15) * 0.014), flicker = Math.sin(now * 11.3) * 0.05 + Math.sin(now * 27) * 0.03;
     this.#cover.rotation.z = breath + (Math.PI - 0.06 - breath) * this.open;
-    const light = (0.55 + this.#lean * 0.35 + Math.sin(now * 1.15) * 0.1 + flicker) * (1 - this.open) + 3 * Math.sin(Math.PI * Math.min(1, this.open * 1.1)) + this.open * 0.5;
+    const light = this.lit * ((0.55 + this.#lean * 0.35 + Math.sin(now * 1.15) * 0.1 + flicker) * (1 - this.open) + 3 * Math.sin(Math.PI * Math.min(1, this.open * 1.1)) + this.open * 0.5);
     this.#inside.intensity = 34 * light;
     this.#inside.position.y = BOARD + THICK + 0.25 + this.open * 2.4;
     this.#seam.color.setRGB(2.9, 1.5, 0.5).multiplyScalar(light * (1 - this.open * 0.72));

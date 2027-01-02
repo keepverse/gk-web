@@ -1,0 +1,1412 @@
+{
+ "wounds": {
+  "hurt": [
+   {
+    "who": "person-1",
+    "name": "Nessa",
+    "tier": 3,
+    "tiers": 3,
+    "word": {
+     "name": "Near death",
+     "text": "Another fall kills, and so does being left alone with it."
+    },
+    "health": 50,
+    "until": 18,
+    "left": 9,
+    "deadly": true,
+    "price": 450,
+    "falls": null
+   },
+   {
+    "who": "person-2",
+    "name": "Dunstan",
+    "tier": 1,
+    "tiers": 3,
+    "word": {
+     "name": "Hurt",
+     "text": "Three nights in camp mend it."
+    },
+    "health": 15,
+    "until": 3,
+    "left": 9,
+    "deadly": false,
+    "price": 150,
+    "falls": "Near death"
+   },
+   {
+    "who": "person-3",
+    "name": "Cass",
+    "tier": 2,
+    "tiers": 3,
+    "word": {
+     "name": "Gravely hurt",
+     "text": "Another fall would bring them to death's door."
+    },
+    "health": 30,
+    "until": 9,
+    "left": 9,
+    "deadly": false,
+    "price": 300,
+    "falls": "Near death"
+   }
+  ],
+  "graves": [
+   {
+    "id": "person-31",
+    "kind": "species.cleric",
+    "name": "Edda Crowfriend",
+    "level": 5,
+    "contract": 5,
+    "where": "Steel at Reed Crossing",
+    "by": "The Lame Duke",
+    "traits": [
+     {
+      "name": "Guardian",
+      "text": "Friends beside it take 15% less from hits."
+     }
+    ],
+    "left": [
+     {
+      "item": {
+       "id": "g4",
+       "base": "base.coat",
+       "name": "Coat",
+       "slot": "Armour",
+       "rarity": "plain",
+       "level": 6,
+       "gifts": [
+        {
+         "from": "base.coat",
+         "source": "Coat",
+         "text": "+3.5 armour",
+         "op": "flat",
+         "tags": [],
+         "needs": []
+        },
+        {
+         "from": "base.coat",
+         "source": "Coat",
+         "text": "+1 move",
+         "op": "flat",
+         "tags": [],
+         "needs": []
+        }
+       ],
+       "fabled": null,
+       "once": null
+      },
+      "where": "gone",
+      "by": null,
+      "offer": null
+     }
+    ],
+    "worn": {
+     "Weapon": null,
+     "Armour": {
+      "base": "base.coat",
+      "fabled": null
+     },
+     "Charm": null
+    }
+   },
+   {
+    "id": "person-32",
+    "kind": "species.spearman",
+    "name": "Osric",
+    "level": 3,
+    "contract": 6,
+    "where": "",
+    "by": null,
+    "traits": [
+     {
+      "name": "Steadfast",
+      "text": "Hard to push, and never frozen."
+     }
+    ],
+    "left": [],
+    "worn": null
+   },
+   {
+    "id": "person-33",
+    "kind": "species.lancer",
+    "name": "Vigdis Brightwater",
+    "level": 7,
+    "contract": 3,
+    "where": "Smoke at the Old Quarry",
+    "by": "Mighty Dragon",
+    "traits": [
+     {
+      "name": "Swift",
+      "text": "Acts sooner and moves 1 further."
+     },
+     {
+      "name": "Steadfast",
+      "text": "Hard to push, and never frozen."
+     }
+    ],
+    "left": [
+     {
+      "item": {
+       "id": "g1",
+       "base": "base.ember-staff",
+       "name": "Smouldering Ember-staff",
+       "slot": "Weapon",
+       "rarity": "wrought",
+       "level": 6,
+       "gifts": [
+        {
+         "from": "base.ember-staff",
+         "source": "Ember-staff",
+         "text": "+33.3 weapon power",
+         "op": "flat",
+         "tags": [],
+         "needs": []
+        },
+        {
+         "from": "base.ember-staff",
+         "source": "Ember-staff",
+         "text": "+3 Strike range",
+         "op": "flat",
+         "tags": [
+          "Strike"
+         ],
+         "needs": []
+        },
+        {
+         "from": "base.ember-staff",
+         "source": "Ember-staff",
+         "text": "Strikes burn.",
+         "op": "tag",
+         "tags": [
+          "Strike"
+         ],
+         "needs": []
+        },
+        {
+         "from": "base.ember-staff",
+         "source": "Ember-staff",
+         "text": "25% increased status strength",
+         "op": "increased",
+         "tags": [],
+         "needs": []
+        },
+        {
+         "from": "affix.smouldering",
+         "source": "Smouldering",
+         "text": "30% increased status strength",
+         "op": "increased",
+         "tags": [],
+         "needs": []
+        }
+       ],
+       "fabled": null,
+       "once": null
+      },
+      "where": "home",
+      "by": null,
+      "offer": null
+     },
+     {
+      "item": {
+       "id": "g2",
+       "base": "base.plate",
+       "name": "Plate",
+       "slot": "Armour",
+       "rarity": "plain",
+       "level": 6,
+       "gifts": [
+        {
+         "from": "base.plate",
+         "source": "Plate",
+         "text": "+7 armour",
+         "op": "flat",
+         "tags": [],
+         "needs": []
+        },
+        {
+         "from": "base.plate",
+         "source": "Plate",
+         "text": "-4 speed",
+         "op": "flat",
+         "tags": [],
+         "needs": []
+        }
+       ],
+       "fabled": null,
+       "once": null
+      },
+      "where": "home",
+      "by": "Dunstan",
+      "offer": null
+     },
+     {
+      "item": {
+       "id": "g3",
+       "base": "base.drum",
+       "name": "Drum",
+       "slot": "Charm",
+       "rarity": "plain",
+       "level": 6,
+       "gifts": [
+        {
+         "from": "base.drum",
+         "source": "Drum",
+         "text": "20% increased troop bodies",
+         "op": "increased",
+         "tags": [],
+         "needs": []
+        }
+       ],
+       "fabled": null,
+       "once": null
+      },
+      "where": "captain",
+      "by": "Ulf Half-Cloak",
+      "offer": "c4-bold"
+     }
+    ],
+    "worn": {
+     "Weapon": {
+      "base": "base.ember-staff",
+      "fabled": null
+     },
+     "Armour": {
+      "base": "base.plate",
+      "fabled": null
+     },
+     "Charm": {
+      "base": "base.drum",
+      "fabled": null
+     }
+    }
+   }
+  ],
+  "new": [],
+  "over": null,
+  "falls": "Gravely hurt",
+  "below": 35,
+  "low": "Hurt"
+ },
+ "pacts": {
+  "places": {
+   "now": 6,
+   "max": 6
+  },
+  "price": 300,
+  "won": 15,
+  "lost": 10,
+  "ranks": [
+   {
+    "name": "Bound",
+    "from": 200
+   },
+   {
+    "name": "Sworn",
+    "from": 400
+   },
+   {
+    "name": "Trusted",
+    "from": 600
+   },
+   {
+    "name": "Devoted",
+    "from": 800
+   }
+  ],
+  "people": [
+   {
+    "who": "person-1",
+    "name": "Nessa",
+    "bound": true,
+    "loyalty": 742,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-2",
+    "name": "Dunstan",
+    "bound": true,
+    "loyalty": 455,
+    "most": 1000,
+    "rank": "Sworn",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Trusted",
+    "nextAt": 600,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-3",
+    "name": "Cass",
+    "bound": true,
+    "loyalty": 212,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 88
+   },
+   {
+    "who": "person-4",
+    "name": "Rafe",
+    "bound": true,
+    "loyalty": 640,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 200,
+    "brings": 0
+   },
+   {
+    "who": "person-5",
+    "name": "Vigdis",
+    "bound": true,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-6",
+    "name": "Torvald the Unlucky",
+    "bound": true,
+    "loyalty": 160,
+    "most": 1000,
+    "rank": null,
+    "gifts": [],
+    "next": "Bound",
+    "nextAt": 200,
+    "temper": {
+     "name": "Loyal",
+     "text": "Takes wins to heart and forgives hunger."
+    },
+    "refuses": true,
+    "price": 50,
+    "brings": 120
+   },
+   {
+    "who": "person-7",
+    "name": "Dagny",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-8",
+    "name": "Sunniva",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-9",
+    "name": "Quenna the Tall",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-10",
+    "name": "Nils",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-11",
+    "name": "Merrick",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-12",
+    "name": "Kester the Late",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-13",
+    "name": "Signe",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-14",
+    "name": "Tamsin of the Ford",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-15",
+    "name": "Tamsin the Quiet",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-16",
+    "name": "Vesper",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-17",
+    "name": "Piers Nightjar",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Loyal",
+     "text": "Takes wins to heart and forgives hunger."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-18",
+    "name": "Rowan",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 400,
+    "brings": 0
+   },
+   {
+    "who": "person-19",
+    "name": "Nils the Steady",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-20",
+    "name": "Emrys",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   }
+  ],
+  "dead": [
+   {
+    "who": "person-31",
+    "name": "Edda Crowfriend",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-32",
+    "name": "Osric",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-33",
+    "name": "Vigdis Brightwater",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   }
+  ]
+ },
+ "renown": [
+  {
+   "who": "hero",
+   "name": "Maren Vale",
+   "fights": 9,
+   "won": 7,
+   "felled": 31,
+   "fell": 2,
+   "memories": [
+    {
+     "kind": "captain",
+     "name": "Silent Aud",
+     "of": "species.reed-witch",
+     "where": "Crows in the Birch Hollow",
+     "contract": 2
+    },
+    {
+     "kind": "greatest",
+     "name": "Mighty Dragon",
+     "of": "species.mighty-dragon",
+     "where": "Smoke at the Old Quarry",
+     "contract": 8
+    },
+    {
+     "kind": "fell",
+     "name": "Gryphons",
+     "of": "species.gryphon",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    }
+   ]
+  },
+  {
+   "who": "person-1",
+   "name": "Nessa",
+   "fights": 8,
+   "won": 6,
+   "felled": 24,
+   "fell": 3,
+   "memories": [
+    {
+     "kind": "captain",
+     "name": "Hollis Graymane",
+     "of": "species.bowman",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    },
+    {
+     "kind": "greatest",
+     "name": "Seraph",
+     "of": "species.seraph",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    },
+    {
+     "kind": "last",
+     "name": null,
+     "of": null,
+     "where": "Debts on Kettle Moor",
+     "contract": 6
+    },
+    {
+     "kind": "fell",
+     "name": "The Lame Duke",
+     "of": "species.seraph",
+     "where": "Smoke at the Old Quarry",
+     "contract": 8
+    }
+   ]
+  },
+  {
+   "who": "person-2",
+   "name": "Dunstan",
+   "fights": 7,
+   "won": 6,
+   "felled": 11,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "greatest",
+     "name": "Lancer",
+     "of": "species.lancer",
+     "where": "Crows in the Birch Hollow",
+     "contract": 2
+    },
+    {
+     "kind": "fell",
+     "name": "Bowmen",
+     "of": "species.bowman",
+     "where": "Debts on Kettle Moor",
+     "contract": 6
+    }
+   ]
+  },
+  {
+   "who": "person-3",
+   "name": "Cass",
+   "fights": 6,
+   "won": 5,
+   "felled": 9,
+   "fell": 2,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": "Ashling",
+     "of": "species.ashling",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    }
+   ]
+  },
+  {
+   "who": "person-4",
+   "name": "Rafe",
+   "fights": 5,
+   "won": 4,
+   "felled": 16,
+   "fell": 0,
+   "memories": [
+    {
+     "kind": "captain",
+     "name": "Osk of the Ferry",
+     "of": "species.lancer",
+     "where": "Debts on Kettle Moor",
+     "contract": 6
+    },
+    {
+     "kind": "greatest",
+     "name": "Gryphon",
+     "of": "species.gryphon",
+     "where": "Smoke at the Old Quarry",
+     "contract": 8
+    }
+   ]
+  },
+  {
+   "who": "person-5",
+   "name": "Vigdis",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-6",
+   "name": "Torvald the Unlucky",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-7",
+   "name": "Dagny",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-8",
+   "name": "Sunniva",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-9",
+   "name": "Quenna the Tall",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-10",
+   "name": "Nils",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-11",
+   "name": "Merrick",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-12",
+   "name": "Kester the Late",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-13",
+   "name": "Signe",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-14",
+   "name": "Tamsin of the Ford",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-15",
+   "name": "Tamsin the Quiet",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-16",
+   "name": "Vesper",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-17",
+   "name": "Piers Nightjar",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-18",
+   "name": "Rowan",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-19",
+   "name": "Nils the Steady",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-20",
+   "name": "Emrys",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-31",
+   "name": "Edda Crowfriend",
+   "fights": 4,
+   "won": 3,
+   "felled": 5,
+   "fell": 2,
+   "memories": [
+    {
+     "kind": "greatest",
+     "name": "Lancer",
+     "of": "species.lancer",
+     "where": "Crows in the Birch Hollow",
+     "contract": 2
+    }
+   ]
+  },
+  {
+   "who": "person-32",
+   "name": "Osric",
+   "fights": 2,
+   "won": 1,
+   "felled": 1,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": "Gryphons",
+     "of": "species.gryphon",
+     "where": "Debts on Kettle Moor",
+     "contract": 6
+    }
+   ]
+  },
+  {
+   "who": "person-33",
+   "name": "Vigdis Brightwater",
+   "fights": 9,
+   "won": 7,
+   "felled": 27,
+   "fell": 3,
+   "memories": [
+    {
+     "kind": "captain",
+     "name": "Hollis Graymane",
+     "of": "species.bowman",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    },
+    {
+     "kind": "greatest",
+     "name": "Seraph",
+     "of": "species.seraph",
+     "where": "Steel at Reed Crossing",
+     "contract": 5
+    },
+    {
+     "kind": "last",
+     "name": null,
+     "of": null,
+     "where": "Debts on Kettle Moor",
+     "contract": 6
+    },
+    {
+     "kind": "fell",
+     "name": "Mighty Dragon",
+     "of": "species.mighty-dragon",
+     "where": "Smoke at the Old Quarry",
+     "contract": 8
+    }
+   ]
+  }
+ ],
+ "patron": {
+  "who": null,
+  "price": 0,
+  "lends": [
+   {
+    "who": "person-1",
+    "name": "Nessa",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 4.8,
+    "guard": 2.4
+   },
+   {
+    "who": "person-3",
+    "name": "Cass",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 4,
+    "guard": 2
+   },
+   {
+    "who": "person-5",
+    "name": "Vigdis",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 4.2,
+    "guard": 2.1
+   },
+   {
+    "who": "person-6",
+    "name": "Torvald the Unlucky",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.8,
+    "guard": 1.4
+   },
+   {
+    "who": "person-7",
+    "name": "Dagny",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-8",
+    "name": "Sunniva",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-9",
+    "name": "Quenna the Tall",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-10",
+    "name": "Nils",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-11",
+    "name": "Merrick",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-12",
+    "name": "Kester the Late",
+    "tag": "Frost",
+    "element": {
+     "name": "Frost",
+     "text": "Chills the target. Freezes Water, puts out Ember."
+    },
+    "power": 3.4,
+    "guard": 1.7
+   },
+   {
+    "who": "person-13",
+    "name": "Signe",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-14",
+    "name": "Tamsin of the Ford",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-15",
+    "name": "Tamsin the Quiet",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-16",
+    "name": "Vesper",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-17",
+    "name": "Piers Nightjar",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-18",
+    "name": "Rowan",
+    "tag": "Fire",
+    "element": {
+     "name": "Fire",
+     "text": "Sets the target Burning. Burns Brush and Bramble, melts Ice."
+    },
+    "power": 6.4,
+    "guard": 3.2
+   },
+   {
+    "who": "person-19",
+    "name": "Nils the Steady",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-20",
+    "name": "Emrys",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   }
+  ]
+ },
+ "captures": {
+  "here": [],
+  "last": [
+   {
+    "name": "Hollis Graymane",
+    "kind": "species.bowman",
+    "chance": 35,
+    "who": "person-20"
+   },
+   {
+    "name": "Osk of the Ferry",
+    "kind": "species.lancer",
+    "chance": 20,
+    "who": null
+   }
+  ],
+  "likelier": 0,
+  "perStatus": 10
+ }
+}

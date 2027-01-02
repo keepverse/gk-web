@@ -59,7 +59,8 @@ export class Framing implements Layer {
     if (key === this.#key) return;
     this.#key = key;
     const hex = (x: number, z: number) => corners.map(([dx, dz]) => new Vector3(x + dx, 0.1, z + dz));
-    const people = spots.flatMap(s => [...hex(s.x, s.z), new Vector3(s.x, s.tall * 0.85, s.z - s.tall * 0.5)]), all = [...people, ...this.#also.flatMap(at => { const p = place(at); return hex(p.x, p.z); })];
+    // What hangs under a label belongs to its owner too.
+    const people = spots.flatMap(s => [...hex(s.x, s.z), new Vector3(s.x, 0.1, s.z + 1.5), new Vector3(s.x, s.tall * 0.85, s.z - s.tall * 0.5)]), all = [...people, ...this.#also.flatMap(at => { const p = place(at); return hex(p.x, p.z); })];
     const tight = this.#look(people, spots);
     this.#far = this.#look(all, spots);
     this.#near = this.#far.near <= tight.near * FURTHER ? this.#far : tight;

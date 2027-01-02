@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import type { LegionView, StackView } from '#port';
+import type { GraveView, LegionView, StackView, WoundsView } from '#port';
+import { deedsOf, meet, mourn, relicsHome, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
 import { shiftLines, shifts } from './difference.ts';
 import { often, uneasy, warning } from './terms.ts';
 
@@ -30,4 +31,38 @@ test('only what differs is told, and what touches many alike is told once', () =
 test('bodies who join and know less are seen to water a stack down', () => {
   const before = legion([stack('a', 30, 30, 100, { level: 9 })]), after = legion([stack('a', 50, 50, 100, { level: 7 })]);
   expect(shiftLines(shifts(before, after), say).map(l => `${l.label}: ${l.before} > ${l.after} ${l.better}`)).toEqual(['people.levelOf a: 9 > 7 false']);
+});
+
+test('what somebody did is told the newest first, and who will not march is told before who is hurt', () => {
+  const tell = ((key: string, v?: Record<string, unknown>) => [key, v?.name, v?.n].filter(Boolean).join(' ')) as never;
+  const deeds = deedsOf({ who: 'a', name: 'A', fights: 3, won: 2, felled: 4, fell: 1, memories: [{ kind: 'captain', name: 'Ivo', of: 'species.x', where: 'One', contract: 2 }, { kind: 'fell', name: null, of: null, where: 'Two', contract: 5 }] }, tell);
+  expect(deeds.map(d => d.text)).toEqual(['bond.fought 3 bond.felled', 'bond.fellAlone', 'bond.captain Ivo']);
+  expect(deedsOf(undefined, tell).map(d => d.text)).toEqual(['bond.noFights']);
+  const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1, falls: null }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
+  const bond: Bond = { wounds: { hurt: ['a', 'b', 'c'].map(wound), graves: [], new: [], over: null, falls: '', below: 0, low: '' }, pacts: { places: { now: 2, max: 6 }, price: 1, won: 1, lost: 1, ranks: [], dead: [], people: [pact('a', true, false), pact('b', true, true), pact('c', false, false)] }, renown: [] };
+  expect(['a', 'b', 'c', 'd'].map(id => troubleOf(bond, id, tell))).toEqual([{ text: 'Near death', stays: false }, { text: 'bond.refuses', stays: true }, { text: 'bond.free', stays: true }, null]);
+});
+
+test('who died is mourned once, and somebody of another tale with the same id again', () => {
+  const grave = (id: string, where: string): GraveView => ({ id, kind: 'species.x', name: id, level: 1, contract: 1, where, by: null, traits: [], worn: null, left: [] }), wounds = (...graves: GraveView[]) => ({ hurt: [], graves, new: graves.map(g => g.id), over: null, falls: '', below: 0, low: '' }), one = grave('p', 'Here');
+  expect(toMourn(wounds(one)).map(g => g.id)).toEqual(['p']);
+  mourn([one]);
+  expect(toMourn(wounds(one))).toEqual([]);
+  expect(toMourn(wounds(grave('p', 'There'))).length).toBe(1);
+  expect(toMourn({ ...wounds(grave('q', 'Here')), new: [] })).toEqual([]);
+});
+
+test('lets a captive stand before the hero once', () => {
+  const one = { name: 'Hask', kind: 'species.seraph', chance: 26, who: 'person-9' }, other = { ...one, who: null }, last = (...all: (typeof one | typeof other)[]) => ({ here: [], last: all, likelier: 0, perStatus: 0 });
+  expect(toMeet(last(one, other))).toEqual([one, other]);
+  meet([one]);
+  expect(toMeet(last(one, other))).toEqual([other]);
+});
+
+test('what a dead one wore is told when it comes home, and only then', () => {
+  const grave = (where: 'home' | 'field' | 'captain') => ({ name: 'Vigdis', left: [{ item: { id: 'drum', name: 'Drum' }, where, by: null, offer: null }] }), at = (where: 'home' | 'field' | 'captain') => ({ graves: [grave(where)] }) as unknown as WoundsView;
+  expect(relicsHome(at('field'), at('home')).map(r => [r.who, r.item.name])).toEqual([['Vigdis', 'Drum']]);
+  for (const [before, after] of [['home', 'home'], ['field', 'captain'], ['field', 'field']] as const) expect(relicsHome(at(before), at(after))).toEqual([]);
+  // Whoever dies in the very fight that is won did not lose it to anybody.
+  expect(relicsHome({ graves: [] } as unknown as WoundsView, at('home'))).toEqual([]);
 });

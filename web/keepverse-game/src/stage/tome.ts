@@ -196,7 +196,8 @@ export class Tome implements Layer {
     for (let y = 0; y < 512; y += 128) { c.fillStyle = 'rgba(8,4,10,.7)'; c.fillRect(0, y, 512, 4); }
     const map = new CanvasTexture(c.canvas);
     map.colorSpace = SRGBColorSpace; map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(5, 5);
-    const desk = new Mesh(new PlaneGeometry(90, 90), new MeshStandardMaterial({ map, roughness: 0.55, metalness: 0.05 }));
+    // In many pieces: a single triangle from behind the eye to the far end of the desk may come out before everything else.
+    const desk = new Mesh(new PlaneGeometry(90, 90, 18, 18), new MeshStandardMaterial({ map, roughness: 0.55, metalness: 0.05 }));
     desk.rotation.x = -Math.PI / 2; desk.position.y = -2.2; desk.receiveShadow = true;
     return desk;
   }

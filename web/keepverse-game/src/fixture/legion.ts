@@ -47,7 +47,7 @@ export class ToyLegion {
   /** Someone new has a name now. They rest, and could lead. */
   born(p: PersonView): void {
     const like = this.#from.leaders.find(l => l.kind === p.kind && l.id !== HERO) ?? this.#from.leaders.at(-1)!;
-    this.#from = { ...this.#from, leaders: [...this.#from.leaders, { ...like, id: p.id, kind: p.kind, name: p.name, level: p.level, marches: false, rests: 0, leads: [], leadership: like.leadership.map(x => ({ ...x, used: 0 })) }] };
+    this.#from = { ...this.#from, leaders: [...this.#from.leaders, { ...like, id: p.id, kind: p.kind, name: p.name, level: p.level, marches: false, leads: [], leadership: like.leadership.map(x => ({ ...x, used: 0 })) }] };
   }
   take(kind: ContentId, name: string, bodies: number): void { this.#take(this.#state, kind, name, bodies, 1); this.#state.mine = this.#state.mine.filter(t => t.bodies > 0); }
   /** The legion with them in it. */
@@ -94,7 +94,6 @@ export class ToyLegion {
       const { who, marches } = order.give, l = this.#from.leaders.find(x => x.id === who);
       if (!l || who === HERO) throw new Refused('The hero always marches.');
       if (marches === s.marching.includes(who)) throw new Refused(marches ? `${l.name} marches already.` : `${l.name} rests already.`);
-      if (marches && l.rests) throw new Refused(`${l.name} fell, and rests for ${l.rests} more ${l.rests === 1 ? 'fight' : 'fights'}.`);
       if (marches && s.marching.length > this.#from.commanders) throw new Refused(`A legion has ${this.#from.commanders} places for commanders, and all are taken.`);
       s.marching = marches ? [...s.marching, who] : s.marching.filter(x => x !== who);
       if (!marches) for (const t of s.mine) if (t.leader === who) t.leader = HERO;

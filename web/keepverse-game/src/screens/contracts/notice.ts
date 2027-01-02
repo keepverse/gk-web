@@ -1,6 +1,6 @@
-import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, tack, twistArtOf } from '#art';
+import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, soul, tack, twistArtOf } from '#art';
 import { borneBy, gathered, things } from '#band';
-import { changeLine, elementOf, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
+import { changeLine, elementOf, groupChanges, grouped, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
 import type { ContractView, Fact, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
@@ -32,7 +32,7 @@ function prize({ promised: item, changes }: ContractView, by: Foe | undefined, h
   const against = told(by, 'carries').map(f => halves(f.value)[1] || f.value);
   return h('section', { class: `prize ${item.rarity}` },
     h('div', { class: 'medal' }, h('i', { class: 'rays' }), h('img', { src: itemImage(item), alt: '' })),
-    h('div', { class: 'prize-on' }, h('small', { class: 'by' }, by ? say('contracts.worn', { name: by.name }) : say('contracts.promise'), h('b', null, say(rarities[item.rarity]))), h('div', { class: 'prize-name' }, h('h3', null, item.name), h('small', { class: 'instead' }, worn ? say('contracts.instead', { item: worn.name }) : say('contracts.bare'))), against.length ? h('p', { class: 'against' }, against.join(' ')) : null,
+    h('div', { class: 'prize-on' }, h('small', { class: 'by' }, by ? say('contracts.worn', { name: by.name }) : say('contracts.promise'), h('b', null, say(rarities[item.rarity]))), h('div', { class: 'prize-name' }, h('h3', null, item.name), item.once ? h('small', { class: 'of-the-dead' }, say('item.once', { name: item.once })) : null, h('small', { class: 'instead' }, worn ? say('contracts.instead', { item: worn.name }) : say('contracts.bare'))), against.length ? h('p', { class: 'against' }, against.join(' ')) : null,
       h('ul', null, ...(against.length ? [] : item.gifts).filter(g => ['tag', 'trigger', 'action'].includes(g.op) && g.needs.every(n => n.met)).slice(0, item.fabled ? 2 : 1).map(g => h('li', { class: 'rule' }, g.text)), ...counted.map(l => h('li', null, changeLine(l))),
         ...item.gifts.filter(g => g.needs.some(n => !n.met)).map(g => { const need = g.needs.find(n => !n.met)!; return h('li', { class: 'asleep' }, g.text, h('em', null, say('common.need', { what: `${nameOf(need.score)} ${need.minimum}` }))); }))));
 }
@@ -45,7 +45,7 @@ function haul(c: ContractView, say: Say): HTMLElement | null {
 
 export interface Notice { root: HTMLElement; take: HTMLButtonElement; id: string }
 
-export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say, take: () => void): Notice {
+export function makeNotice(c: ContractView, i: number, hero: HeroView, souls: number | null, say: Say, take: () => void): Notice {
   const elite = c.foes.find(f => f.elite), pin = { Safe: tack, Even: nail, Bold: dagger }[c.offer]();
   const button = sheet({ tag: 'button', seed: i + 2, corner: 9, className: 'act take' }, h('span', null, say('contracts.take')), h('kbd', null, `${i + 1}`)) as HTMLButtonElement;
   button.addEventListener('click', take);
@@ -61,7 +61,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say,
         h('p', { class: 'begin' }, h('b', null, c.opening.name), c.opening.text),
         ...c.twists.map(t => h('p', { class: 'twist' }, svg(twistArtOf(t.id)), h('span', null, h('b', null, t.name), t.text))),
         prize(c, elite, hero, say)),
-      h('div', { class: 'foot' }, h('p', { class: 'xp' }, h('b', null, `+${c.xp}`), h('small', null, say('contracts.xp'))), button)),
+      h('div', { class: 'foot' }, h('p', { class: 'xp' }, h('b', null, `+${c.xp}`), h('small', null, say('contracts.xp'))), souls ? h('p', { class: 'xp wait' }, h('b', null, svg(soul()), grouped(souls)), h('small', null, say('contracts.souls'))) : null, button)),
     h('div', { class: 'pin' }, h('img', { src: `data:image/svg+xml,${encodeURIComponent(shaded(pin, 3, 6, 3, 0.5))}`, alt: '' })));
   return { root, take: button, id: c.id };
 }

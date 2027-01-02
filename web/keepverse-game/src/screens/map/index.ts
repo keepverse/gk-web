@@ -2,7 +2,7 @@ import { between, blot, hoursOfLand, isRemembered, landIds, landOf, puff, star }
 import { boardCss, Field, noMarks, PITCH, Pointing } from '#board';
 import { defineScreen, ease, h, type Say } from '#kit';
 import { hexKey, sameHex, type Arrival, type Hex, type LandPiece, type LandLegion, type MapReport, type MapView, type Told, type WayPreview } from '#port';
-import { peopleCss } from '#people';
+import { lastRites, peopleCss } from '#people';
 import { place, Stage, Vfx } from '#stage';
 import { ambush } from './ambush.ts';
 import { Card } from './card.ts';
@@ -44,6 +44,10 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('map.field') });
   root.append(scene, cover);
+  // Somebody may have died on the way here: that is told before the land is.
+  const before = await lastRites(client);
+  if (signal.aborted) return;
+  if (before) { emit({ type: 'go', place: before }); return; }
   let map = await client.read('map');
   if (signal.aborted) return;
 
@@ -215,6 +219,10 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
         emit({ type: 'go', place: report.place });
         return;
       }
+      // A night on the march can be the last one of somebody who is hurt.
+      const next = report.map.day === map.day ? null : await lastRites(client);
+      if (signal.aborted) return;
+      if (next) { left = true; hud.playing(false); emit({ type: 'go', place: next }); return; }
       const goals = new Map(map.legions.map(l => [l.id, l.goal]));
       map = report.map;
       if (at) held.delete(mine);

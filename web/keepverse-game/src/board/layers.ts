@@ -1,5 +1,5 @@
 import type { FigureArt } from '#art';
-import type { ActorView, BattlePreview, ContentId, Hex, IntentView, StatusView, TileView, Word } from '#port';
+import type { ActorView, BattlePreview, CapturesView, ContentId, Hex, IntentView, SkillChoice, StatusView, TileView, Word } from '#port';
 import type { Layer } from '#stage';
 
 /** Where an actor is right now. The director moves it; figures and tags only read it. */
@@ -78,6 +78,8 @@ export interface OverlayLayer extends Layer {
   /** Says how the fight begins. */
   announce(name: string, text: string): void;
   leave(actor: string): void;
+  /** Who of them could be taken alive, and how likely that is now. */
+  captives(list: readonly Captive[]): void;
   /** What others will do: at rest only what it does to the player's people, and all of it for the one pointed at. */
   intents(list: readonly IntentView[], pointed?: string | null): void;
   /** Words stay under this height of the canvas, in CSS pixels: over it lies something of the screen. */
@@ -89,7 +91,11 @@ export interface OverlayLayer extends Layer {
   /** One short piece of advice beside a part of the scene. */
   hint(text: string | null, beside: string | null): void;
 }
-export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null): void }
+/** Somebody who could be taken alive; `bound`: the seal is on them. */
+export type Captive = CapturesView['here'][number];
+export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null, captives?: readonly Captive[], perIll?: number): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null, reach?: readonly Reach[] | null): void }
+/** Somebody who could be reached, and with what. */
+export interface Reach { who: ActorView; by: readonly SkillChoice[] }
 
 /** A layer that was switched off: it accepts every call and does nothing. */
 export function absent<L extends Layer>(): L {
