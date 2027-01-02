@@ -33,7 +33,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
 
   // ---- the page
   const step = (by: number, icon: string, word: 'company.next' | 'company.before') => h('button', { type: 'button', class: 'round-act', 'aria-label': say(word), title: say(word), onclick: () => leave(`company/${ids[(ids.indexOf(id) + by + ids.length) % ids.length]}`) }, svg(iconOf(icon)));
-  const name = h('div', { class: 'named' }), tale = h('section', { class: 'tale' }), board = h('aside', { class: 'board', 'aria-label': say('company.board') }), drawer = h('div', { class: 'drawer', 'aria-live': 'polite' }), have = h('p', { class: 'have', 'aria-live': 'polite' }), more = h('p', { class: 'more' }), note = h('p', { class: 'note', role: 'alert' });
+  const name = h('div', { class: 'christened' }), tale = h('section', { class: 'tale' }), board = h('aside', { class: 'board', 'aria-label': say('company.board') }), drawer = h('div', { class: 'drawer', 'aria-live': 'polite' }), have = h('p', { class: 'have', 'aria-live': 'polite' }), more = h('p', { class: 'more' }), note = h('p', { class: 'note', role: 'alert' });
   const main = h('main', { class: `ranks${settings.textScale > 1.12 ? ' large' : ''}`, tabindex: '-1' }, h('nav', { class: 'head' }, back, h('span', null, say('camp.legion'))), ...(ids.length > 1 ? [h('nav', { class: 'others' }, step(-1, 'mark.left', 'company.before'), step(1, 'mark.right', 'company.next'))] : []), have, more, name, tale, drawer, board, note);
   root.append(main);
   const tell = (e: unknown) => { sound.play('denied'); note.textContent = e instanceof Error ? e.message : String(e); note.classList.remove('on'); void note.offsetWidth; note.classList.add('on'); };
@@ -76,7 +76,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   /** One thing they could all have: pressed, everybody takes it. */
   const card = (place: OutfitPlaceView, fit: FitView, kind: 'plain' | 'fork' | 'other' = 'plain', side: 0 | 1 = 0) => {
     const on = place.on === fit.id, full = on && fit.works, path = place.id === PATH;
-    const b = h('button', { type: 'button', class: `offer ${kind}${on ? ' on' : ''}${fit.why ? ' shut' : ''}`, 'aria-disabled': String(full || !!fit.why), 'aria-pressed': String(on), onclick: () => { if (fit.why) tell(fit.why); else if (!full) void give('outfit.give', { stack: id, id: fit.id }, path ? 'lift' : 'rustle'); } },
+    const b = h('button', { type: 'button', class: `fit ${kind}${on ? ' on' : ''}${fit.why ? ' shut' : ''}`, 'aria-disabled': String(full || !!fit.why), 'aria-pressed': String(on), onclick: () => { if (fit.why) tell(fit.why); else if (!full) void give('outfit.give', { stack: id, id: fit.id }, path ? 'lift' : 'rustle'); } },
       kind === 'fork' ? h('img', { class: 'way-of', src: forkPicture(species, side, inksOf('warband')), alt: '' }) : null, h('img', { class: 'thing', src: outfitBadge(fit.id), alt: '' }),
       h('span', { class: 'told' }, h('b', null, fit.name),
         kind === 'other' ? h('small', null, say('company.turn')) : h('small', null, fit.text),

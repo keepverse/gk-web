@@ -47,7 +47,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const tell = async (n: number): Promise<void> => {
     const s = all[n]!, p = people.find(x => x.id === s.who)!, { clock } = stage, shown = Math.min(LINKS, s.left);
     telling = true; clock.hurry = 1;
-    ways.replaceChildren(); who.replaceChildren(); who.classList.remove('named');
+    ways.replaceChildren(); who.replaceChildren(); who.classList.remove('written');
     tale.replaceChildren(h('h1', null, s.left === 1 ? say('stepped.one', { of: counted(s.of, say) }) : first(say('stepped.stood', { left: counted(s.left, say), of: counted(s.of, say) }))), h('p', { class: 'later' }, say(s.left === 1 ? 'stepped.theyStep' : 'stepped.step')), h('small', null, s.where));
     await chain.load(p.kind, shown, { torn: s.left > 1, more: s.left > shown });
     if (signal.aborted) return;
@@ -66,7 +66,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     seeStepped([s]);
     // The name is written letter by letter.
     const letters = [...p.name], name = h('h2', { 'aria-label': p.name }, ...letters.map(l => h('i', { 'aria-hidden': 'true' }, l)));
-    who.replaceChildren(name, h('p', null, p.from ?? s.called)); who.classList.add('named');
+    who.replaceChildren(name, h('p', null, p.from ?? s.called)); who.classList.add('written');
     place_();
     for (const [k, letter] of [...name.children].entries()) { void clock.wait(k * 80).then(() => { letter.classList.add('on'); if (letters[k] !== ' ' && k % 2 === 0) sound.play('hover'); }); }
     await clock.wait(letters.length * 80 + 300);

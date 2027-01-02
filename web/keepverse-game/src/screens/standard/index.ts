@@ -85,7 +85,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (!p || view.name) return null;
     const field = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('standard.name') }), go = () => void raise(p, field.value.trim());
     field.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') go(); else if (e.key === 'Escape') { naming = null; drawSide(); main.focus({ preventScroll: true }); } }, { signal });
-    return h('div', { class: 'slip', style: `--cloth:${p.colour}` }, h('label', null, h('span', null, say('standard.name')), field), h('button', { type: 'button', class: 'do', onclick: go }, say('standard.raise')), h('button', { type: 'button', class: 'no', onclick: () => { naming = null; sound.play('rustle'); drawSide(); } }, say('standard.cancel')));
+    return h('div', { class: 'slip', style: `--cloth:${p.colour}` }, h('label', null, h('span', null, say('standard.name')), field), h('button', { type: 'button', class: 'do', onclick: go }, say('standard.raise')), h('button', { type: 'button', class: 'not-yet', onclick: () => { naming = null; sound.play('rustle'); drawSide(); } }, say('standard.cancel')));
   };
   const stitches = (r: RibbonView) => {
     if (r.for === null) return h('p', { class: 'deeds' }, say('standard.full'));
