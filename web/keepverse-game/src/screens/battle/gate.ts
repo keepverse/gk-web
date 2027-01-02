@@ -13,10 +13,10 @@ export function differences(before: readonly Fact[], after: readonly Fact[]): Ch
   return before.filter(f => f.kind === null).flatMap(f => { const g = after.find(x => x.name === f.name && x.kind === null), a = number(f.value), b = g && number(g.value); return g && a && b && a !== b ? [{ name: f.name, label: f.name, before: a, after: b, better: Number(b) > Number(a), of: null }] : []; });
 }
 
-interface Needs { say: Say; signal: AbortSignal; sound: Synth; ask: (who: readonly string[]) => Promise<BattleView | null>; /** The field as it would be. */ show: (view: BattleView) => void; /** The slip lies there now, so the field has less room. */ laid: () => void }
+interface Needs { say: Say; signal: AbortSignal; sound: Synth; ask: (who: readonly string[]) => Promise<BattleView | null>; /** The field as it would be. */ show: (view: BattleView) => void; /** The slip lies there now, so the field has less room. */ laid: () => void; /** Hands out what goes on with the packs as they are, for when nothing is to be asked any more. */ asks: (go: () => void) => void }
 /** On the way in: who puts the pack down before the fight. Each card says what that one gains; the field and the line of turns show
  *  it at once. Resolves with those who do, when the player goes on. */
-export async function packsDown(holder: HTMLElement, first: BattleView, { say, signal, sound, ask, show, laid }: Needs): Promise<readonly string[]> {
+export async function packsDown(holder: HTMLElement, first: BattleView, { say, signal, sound, ask, show, laid, asks }: Needs): Promise<readonly string[]> {
   const who = burdened(first), start = first.before?.from ?? first, down = new Set(who.filter(a => a.down).map(a => a.id)), url = (p: string) => `data:image/svg+xml,${encodeURIComponent(p)}`;
   // As it is with all packs on and with all of them off: what lies between is what each of them gains.
   const [on, off] = await Promise.all([down.size ? ask([]) : first, ask(who.map(a => a.id))]), at = (v: BattleView | null, id: string) => (v?.before?.from ?? v ?? start).actors.find(a => a.id === id);
@@ -36,9 +36,10 @@ export async function packsDown(holder: HTMLElement, first: BattleView, { say, s
     const draw = () => { for (const c of cards) { const is = down.has(c.id); c.b.classList.toggle('down', is); c.b.setAttribute('aria-pressed', String(is)); c.where.textContent = say(is ? 'battle.onGround' : 'battle.onBack'); } all.textContent = say(down.size < who.length ? 'battle.allDown' : 'battle.allOn'); };
     const root = h('section', { class: 'gate', role: 'dialog', 'aria-label': say('battle.packs') }, h('i', { class: 'under', style: `clip-path:${rim(291, 'torn')}` }), h('i', { style: `clip-path:${rim(292)}` }),
       h('div', null, h('header', null, h('h2', null, say('battle.packs')), h('p', null, first.words['packs']?.text ?? '')), h('div', { class: 'loads' }, ...cards.map(c => c.b), h('footer', null, who.length > 1 ? all : null, go))));
-    go.addEventListener('click', () => { if (over) return; over = true; sound.play('select'); root.classList.add('over'); setTimeout(() => root.remove(), 380); done([...down]); }, { signal });
-    root.addEventListener('keydown', e => { const list = cards.map(c => c.b), i = list.indexOf(e.target as HTMLButtonElement), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (step && i >= 0) { list[(i + step + list.length) % list.length]!.focus(); e.preventDefault(); } e.stopPropagation(); }, { signal });
-    draw(); holder.append(root); laid(); go.focus({ preventScroll: true });
+    const answer = () => { if (over) return; over = true; sound.play('select'); root.classList.add('over'); setTimeout(() => root.remove(), 380); done([...down]); };
+    go.addEventListener('click', answer, { signal });
+    root.addEventListener('keydown', e => { const list = cards.map(c => c.b), i = list.indexOf(e.target as HTMLButtonElement), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (step && i >= 0) { list[(i + step + list.length) % list.length]!.focus(); e.preventDefault(); } if (e.key !== 'A') e.stopPropagation(); }, { signal });
+    draw(); holder.append(root); laid(); go.focus({ preventScroll: true }); asks(answer);
   });
 }
 /** What a pack holds, who will take it, and when whoever has it is gone with it. */

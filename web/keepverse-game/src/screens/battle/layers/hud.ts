@@ -37,7 +37,9 @@ export class Hud implements HudLayer {
   readonly #flee: HTMLButtonElement;
   readonly #down: HTMLButtonElement;
   readonly #downTip = h('span', { class: 'down-tip', role: 'tooltip' });
-  #sure = 0;
+  /** Going was asked about, and not yet answered. */
+  #sure = false;
+  #told = 0;
   #view: BattleView | null = null;
   #cardKey = '';
   #handKey = '';
@@ -54,7 +56,8 @@ export class Hud implements HudLayer {
     this.#back = sheet({ tag: 'button', seed: 19, corner: 7, className: 'act quiet hold' }, svg(iconOf('mark.back')), say('battle.back')) as HTMLButtonElement;
     this.#back.title = say('battle.backHint'); this.#back.hidden = true;
     this.#back.addEventListener('click', () => this.#do.back());
-    this.#flee = sheet({ tag: 'button', seed: 31, corner: 6, className: 'act quiet flee' }, svg(iconOf('mark.leave')), h('b', null), h('small', { role: 'status' })) as HTMLButtonElement;
+    this.#flee = sheet({ tag: 'button', seed: 31, corner: 6, className: 'act quiet flee' }, svg(iconOf('mark.leave')), h('b', null)) as HTMLButtonElement;
+    this.#flee.append(h('small', { role: 'status' }));
     this.#flee.addEventListener('click', () => this.#leaves());
     this.#flee.addEventListener('blur', () => this.#calm());
     this.#down = sheet({ tag: 'button', seed: 37, corner: 7, className: 'act quiet flee down' }, svg(iconOf('mark.down')), h('b', null, say('battle.down')), h('small', { role: 'status' })) as HTMLButtonElement;
@@ -87,6 +90,8 @@ export class Hud implements HudLayer {
       h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), h('div', { class: 'lets', role: 'group' }, this.#auto, this.#all), h('div', { class: 'taken' }, reins), this.#card,
       h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#back, this.#down, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
+    // The question stays until it is answered, or something else is pressed.
+    for (const press of ['pointerdown', 'keydown'] as const) holder.addEventListener(press, e => { if (this.#sure && !e.composedPath().includes(this.#flee)) this.#calm(); }, true);
   }
 
   show(view: BattleView): void { this.#view = view; this.#title.textContent = view.title; this.#twists.replaceChildren(...view.twists.map(t => h('li', { tabindex: '0' }, t.name, h('span', { role: 'tooltip' }, t.text)))); this.turn(view.order, view.round); this.inspect(null); }
@@ -143,11 +148,12 @@ export class Hud implements HudLayer {
   #leaves(): void {
     if (this.#sure) { this.#calm(); this.#do.flee(); return; }
     const ready = this.#flee.getAttribute('aria-disabled') === 'false';
-    if (ready) { clearTimeout(this.#sure); this.#sure = this.#asks(this.#flee, this.#say('battle.leaveSure')); return; }
-    void this.#do.why('leave').then(why => this.#asks(this.#flee, why ?? ''));
+    if (ready) { this.#calm(); this.#sure = true; this.#says(this.#flee, this.#say('battle.leaveSure')); return; }
+    void this.#do.why('leave').then(why => { clearTimeout(this.#told); this.#told = this.#asks(this.#flee, why ?? ''); });
   }
   /** A button that says something for a while instead of doing it. */
-  #asks(button: HTMLButtonElement, text: string): number { button.querySelector('small')!.textContent = text; button.classList.add('asks'); return window.setTimeout(() => { button.classList.remove('asks'); if (button === this.#flee) this.#sure = 0; }, 3600); }
+  #asks(button: HTMLButtonElement, text: string): number { this.#says(button, text); return window.setTimeout(() => button.classList.remove('asks'), 3600); }
+  #says(button: HTMLButtonElement, text: string): void { button.querySelector('small')!.textContent = text; button.classList.add('asks'); }
   /** Who bears something may put it down: the button says what it is rid of, and what becomes of the pack. */
   #bears(choices: Choices | null, kept: boolean): void {
     const a = this.#view?.actors.find(x => x.id === choices?.actor), b = this.#down;
@@ -157,7 +163,7 @@ export class Hud implements HudLayer {
     b.setAttribute('aria-disabled', String(!choices.canPutDown)); b.classList.toggle('weighs', !!level);
     this.#downTip.replaceChildren(things(goods.slice(0, 5)), level ? h('span', null, h('b', null, `${level.name}: `), level.value) : '', h('span', null, this.#say('battle.downHint')), rule ? h('small', null, rule.text) : '');
   }
-  #calm(): void { clearTimeout(this.#sure); this.#sure = 0; this.#flee.classList.remove('asks'); }
+  #calm(): void { clearTimeout(this.#told); this.#sure = false; this.#flee.classList.remove('asks'); }
 
   #mark(s: SkillChoice, i: number): HTMLButtonElement {
     const el = elementOf(s.tags), reach = s.reach ? this.#say(s.reach === 1 ? 'battle.reachOne' : 'battle.reach', { n: s.reach }) : '';
