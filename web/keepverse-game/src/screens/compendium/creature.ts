@@ -1,5 +1,5 @@
 import { blurred, figureOf, groundOf, homeOf, iconOf, inksOf, numberIconOf, picture, ridge, rimmed, shape, shaded, vignette } from '#art';
-import { chance, elementOf, h, rim, svg, type Say } from '#kit';
+import { chance, elementOf, h, painted, rim, svg, type Say } from '#kit';
 import type { CreatureView } from '#port';
 
 export const url = (markup: string) => `data:image/svg+xml,${encodeURIComponent(markup)}`;
@@ -10,13 +10,6 @@ export const seedOf = (id: string) => [...id].reduce((a, c) => (a * 31 + c.charC
 /** Degrees per part, as the poses of the figures have them; one that is not named rests. */
 type Joints = Readonly<Record<string, number>>;
 export interface Beast { root: HTMLElement; /** Its cards are painted. */ ready: Promise<unknown>; pose(to: Joints): void }
-
-/** A picture as plain pixels. A rim inside an SVG is worked out again in every frame in which the picture moves. */
-function painted(src: string, w: number, high: number, style: string): { card: HTMLCanvasElement; ready: Promise<void> } {
-  const k = Math.min(2.5, Math.max(1, (innerHeight * devicePixelRatio * 0.58) / high)), card = h('canvas', { width: Math.round(w * k), height: Math.round(high * k), style }), image = new Image();
-  image.src = src;
-  return { card, ready: image.decode().then(() => card.getContext('2d', { willReadFrequently: true })!.drawImage(image, 0, 0, card.width, card.height), () => undefined) };
-}
 
 /** The figure as the cards it is cut in, each turning at its pin. */
 function beast(kind: string): Beast {

@@ -1,10 +1,10 @@
-import { hexKey, Refused, sameHex, type ActorOutcome, type ActorView, type BattleCommand, type BattleEvent, type BattlePreview, type BattleStep, type BattleView, type ContentId, type Fact, type Hex, type IntentView, type SkillChoice, type StatusView, type WornBrief } from '#port';
+import { hexKey, Refused, sameHex, type ActorOutcome, type ActorView, type BattleCommand, type BattleEvent, type BattlePreview, type BattleStep, type BattleView, type ContentId, type Fact, type Hex, type IntentView, type PileView, type SkillChoice, type StatusView, type WornBrief } from '#port';
 
 /** A stand-in for the server so that the client can be played alone. It is a toy: few skills, fixed numbers,
  *  simple minds. The real rules live in gk-core; never copy a rule from here and never add one that only works here. */
 
-interface Body { id: string; kind: ContentId; name: string; side: 'warband' | 'enemy'; rank: ActorView['rank']; at: Hex; hp: number; each: number; most: number; power: number; armour: number; move: number; speed: number; range: number; flies: boolean; steady: boolean; ward: number; statuses: StatusView[]; facts: (Omit<Fact, 'kind'> & Partial<Fact>)[] }
-interface State { round: number; tiles: Record<string, ContentId>; actors: Body[]; queue: string[]; turn: number; moved: boolean; main: boolean; quick: boolean; held: string[]; cooldown: Record<string, number>; result: BattleView['result'] }
+interface Body { id: string; kind: ContentId; name: string; side: 'warband' | 'enemy'; rank: ActorView['rank']; at: Hex; hp: number; each: number; most: number; power: number; armour: number; move: number; speed: number; range: number; flies: boolean; steady: boolean; ward: number; statuses: StatusView[]; facts: (Omit<Fact, 'kind'> & Partial<Fact>)[]; /** Goods on its back, and what level they make. */ pack: Fact[]; down: boolean }
+interface State { round: number; tiles: Record<string, ContentId>; actors: Body[]; queue: string[]; turn: number; moved: boolean; main: boolean; quick: boolean; held: string[]; cooldown: Record<string, number>; piles: PileView[]; result: BattleView['result'] }
 type Loose = BattleEvent extends infer E ? (E extends unknown ? Omit<E, 'beat'> : never) : never;
 
 const RADIUS = 4, LAST = 10;
@@ -28,10 +28,12 @@ const gear: Partial<Record<Body['rank'], { Weapon: WornBrief; Armour: WornBrief 
   hero: { Weapon: { base: 'base.hook-axe', fabled: null }, Armour: null, Charm: null }, elite: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.plate', fabled: null }, Charm: null },
 };
 const fighter = (id: string, kind: ContentId, name: string, side: Body['side'], rank: Body['rank'], q: number, r: number, each: number, count: number, rest: Partial<Body>): Body => ({
-  id, kind, name, side, rank, at: { q, r }, each, most: each * count, hp: each * count, power: 12, armour: 0, move: 3, speed: 9, range: 1, flies: false, steady: false, ward: 0, statuses: [], facts: [], ...rest,
+  id, kind, name, side, rank, at: { q, r }, each, most: each * count, hp: each * count, power: 12, armour: 0, move: 3, speed: 9, range: 1, flies: false, steady: false, ward: 0, statuses: [], facts: [], pack: [], down: false, ...rest,
 });
 
-export function opening(): State {
+const load = (...goods: [id: string, name: string, n: number][]): Fact[] => goods.map(([id, name, n]) => ({ name, value: String(n), kind: `good.${id}` })), laden: Fact = { name: 'Laden', value: 'Its pack is heavy enough to act later.', kind: 'burden.laden' };
+
+export function opening(down: readonly string[] = []): State {
   const tiles: Record<string, ContentId> = Object.fromEntries(all.map(h => [hexKey(h), 'ground.open']));
   const lay = (ground: ContentId, ...at: [number, number][]) => { for (const [q, r] of at) tiles[hexKey({ q, r })] = ground; };
   lay('ground.brush', [1, 0], [0, 0], [0, -1], [1, 1], [-3, 0], [-2, -1], [3, -4], [3, -3]);
@@ -40,17 +42,19 @@ export function opening(): State {
   lay('ground.ice', [-4, 2], [-4, 3], [1, 3], [2, 2]);
   lay('ground.stone', [3, -2], [-1, 0], [-1, -2]);
   const state: State = {
-    round: 0, tiles, queue: [], turn: 0, moved: false, main: false, quick: false, held: [], cooldown: {}, result: null,
+    round: 0, tiles, queue: [], turn: 0, moved: false, main: false, quick: false, held: [], cooldown: {}, piles: [], result: null,
     actors: [
-      fighter('hero', 'species.fenner', 'Maren Vale', 'warband', 'hero', -2, 2, 68, 1, { power: 26, armour: 2, move: 4, speed: 13, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '4' }, { name: 'Hook-axe', value: 'every Strike shoves' }] }),
-      fighter('troop', 'species.spearman', 'Marsh Spears', 'warband', 'troop', -2, 1, 32, 3, { armour: 2, speed: 9, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '3' }, { name: 'Brace', value: 'strikes the first who comes near' }] }),
-      fighter('sword', 'species.swordsman', 'Toll Guard', 'enemy', 'troop', 1, 0, 30, 2, { armour: 4, move: 2, speed: 6, facts: [{ name: 'Armour', value: '4' }, { name: 'Move', value: '2' }, { name: 'Shield wall', value: 'friends beside it take less' }] }),
+      fighter('hero', 'species.fenner', 'Maren Vale', 'warband', 'hero', -2, 2, 68, 1, { power: 26, armour: 2, move: 4, speed: 13, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '4' }, { name: 'Hook-axe', value: 'every Strike shoves' }], pack: load(['amber', 'Amber', 3]) }),
+      fighter('troop', 'species.spearman', 'Marsh Spears', 'warband', 'troop', -2, 1, 32, 3, { armour: 2, speed: 9, facts: [{ name: 'Armour', value: '2' }, { name: 'Move', value: '3' }, { name: 'Brace', value: 'strikes the first who comes near' }], pack: [laden, ...load(['hides', 'Hides', 9], ['ore', 'Ore', 4])] }),
+      fighter('sword', 'species.swordsman', 'Toll Guard', 'enemy', 'troop', 1, 0, 30, 2, { armour: 4, move: 2, speed: 6, facts: [{ name: 'Armour', value: '4' }, { name: 'Move', value: '2' }, { name: 'Shield wall', value: 'friends beside it take less' }], pack: load(['salt', 'Salt', 6]) }),
       fighter('bow', 'species.bowman', 'Crow Archers', 'enemy', 'troop', 2, -4, 20, 2, { power: 11, speed: 12, range: 4, facts: [{ name: 'Armour', value: '0' }, { name: 'Range', value: '4' }] }),
       fighter('gryphon', 'species.gryphon', 'Ford Gryphon', 'enemy', 'troop', 2, 1, 30, 1, { armour: 1, move: 5, speed: 7, flies: true, facts: [{ name: 'Flying', value: 'ignores ground it passes' }, { name: 'Move', value: '5' }] }),
       fighter('witch', 'species.reed-witch', 'Mother Sedge', 'enemy', 'elite', 4, -3, 26, 1, { power: 9, speed: 10, range: 3, facts: [{ name: 'Trait', value: 'Swift: Acts sooner and moves 1 further.', kind: 'trait' }, { name: 'Range', value: '3' }, { name: 'Frost', value: 'slows what it hits' }] }),
     ],
   };
-  new Run(state).round();
+  const run = new Run(state);
+  for (const id of down) { const a = state.actors.find(x => x.id === id); if (!a?.pack.length) throw new Refused(`'${id}' bears nothing.`); run.unload(a); }
+  run.round();
   return state;
 }
 
@@ -94,6 +98,10 @@ class Run {
 
   finish(): void {
     const who = this.active;
+    if (who?.side === 'enemy') for (const p of this.s.piles.filter(p => p.side === 'warband' && p.left > 0 && sameHex(p.at, who.at))) {
+      Object.assign(p, { left: Math.floor(p.left / 4), holds: p.holds.map(f => ({ ...f, value: String(Math.floor(Number(f.value) / 4)) })).filter(f => f.value !== '0') });
+      this.next(); this.say({ type: 'Spoiled', source: 'packs', actor: who.id, at: who.at, owner: p.owner, left: p.left });
+    }
     if (who) {
       for (const st of [...who.statuses]) {
         if (st.left === null) continue;
@@ -116,10 +124,21 @@ class Run {
     who.hp = Math.max(0, who.hp - (amount - held));
   }
 
+  /** Its pack lies where it stands, and weighs on nobody. */
+  unload(who: Body, type: 'PutDown' | 'LeftBehind' = 'PutDown'): void {
+    if (!who.pack.length || who.down) return;
+    if (who.pack.some(f => f.kind === laden.kind)) who.speed += 3;
+    this.s.piles.push({ at: who.at, owner: who.id, side: who.side, left: 100, holds: who.pack.filter(f => f.kind !== laden.kind) });
+    who.down = true;
+    if (type === 'PutDown') this.next();
+    this.say({ type, source: 'packs', actor: who.id, at: who.at });
+  }
+
   falls(who: Body, before: number): void {
     const now = Math.ceil(who.hp / who.each);
     for (let n = before - 1; n >= now; n--) this.say({ type: 'BodyFell', source: 'hp', actor: who.id, bodies: n });
     if (now > 0) return;
+    this.unload(who, 'LeftBehind');
     this.say({ type: 'ActorFell', source: 'hp', actor: who.id });
     this.s.actors = this.s.actors.filter(a => a !== who);
     if (!this.s.actors.some(a => a.side === 'enemy')) this.end('won'); else if (!this.s.actors.some(a => a.side === 'warband')) this.end('lost');
@@ -227,6 +246,7 @@ class Run {
     }
     if (command.do === 'back') throw new Refused('It has not moved.');
     if (command.do === 'leave') throw new Refused('There is nowhere to go.');
+    if (command.do === 'down') { if (!who.pack.length || who.down) throw new Refused('It bears nothing.'); if (this.s.main || this.s.quick) throw new Refused('It takes the whole turn, and it has already acted.'); this.unload(who); this.finish(); return; }
     if (command.do === 'move') {
       const path = this.s.moved ? null : this.reach(who).get(hexKey(command.to));
       if (!path) throw new Refused('Out of reach.');
@@ -271,7 +291,7 @@ class Run {
   /** One enemy turn: walk to the best hex, then strike. */
   think(): void {
     const who = this.active!, foes = this.s.actors.filter(a => a.side !== who.side);
-    const score = (h: Hex) => { const prey = foes.filter(f => far(f.at, h) <= who.range); const fear = this.ground(h) === 'ground.ember' ? 30 : 0; return (prey.length ? 100 + (prey.some(p => p.rank === 'hero') ? 12 : 0) : 0) - 3 * Math.abs(Math.min(...foes.map(f => far(f.at, h))) - who.range) - fear; };
+    const score = (h: Hex) => { const prey = foes.filter(f => far(f.at, h) <= who.range); const fear = this.ground(h) === 'ground.ember' ? 30 : 0; return (prey.length ? 100 + (prey.some(p => p.rank === 'hero') ? 12 : 0) : 0) - 3 * Math.abs(Math.min(...foes.map(f => far(f.at, h))) - who.range) - fear + (who.flies && this.s.piles.some(p => p.side === 'warband' && p.left > 0 && sameHex(p.at, h)) ? 130 : 0); };
     const ways = this.reach(who), best = [[who.at], ...ways.values()].sort((a, b) => score(b.at(-1)!) - score(a.at(-1)!) || a.length - b.length)[0]!;
     if (best.length > 1) this.do({ do: 'move', to: best.at(-1)! });
     const prey = this.s.actors.includes(who) ? foes.filter(f => far(f.at, who.at) <= who.range).sort((a, b) => a.hp - b.hp)[0] : undefined;
@@ -286,6 +306,7 @@ const words: BattleView['words'] = {
   'ground.brush': { name: 'Brush', text: 'Hides those who stand in it. Burns.' }, 'ground.ember': { name: 'Ember', text: 'Burns whoever enters or waits here.' }, 'ground.water': { name: 'Water', text: 'Slow to cross. Puts out fire.' },
   'ground.ice': { name: 'Ice', text: 'Whoever is pushed here slides on.' }, 'ground.stone': { name: 'Stone', text: 'In the way, until someone is thrown into it.' },
   'status.burning': { name: 'Burning', text: 'Hurts when its turn starts.' }, 'status.chilled': { name: 'Chilled', text: 'Slower.' }, 'status.staggered': { name: 'Staggered', text: 'No armour.' }, 'status.ward': { name: 'Ward', text: 'Absorbs damage.' }, 'rule.pincer': { name: 'Pincer', text: 'Two friends around one enemy.' },
+  packs: { name: 'Packs on the ground', text: 'An enemy that ends its turn on one spoils three quarters of every good in it. Whoever wins takes what is left; whoever loses leaves it there.' },
 };
 const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Impact' };
 
@@ -294,11 +315,11 @@ export class ToyBattle {
   #before: BattleView['before'] = null;
   /** The state before the last move, while nothing came of that move and nothing was done since. */
   #undo: State | null = null;
-  constructor() {
-    this.#state = opening();
-    const from = this.view(), run = new Run(this.#state);
+  constructor(down: readonly string[] = []) {
+    this.#state = opening(down);
+    const from = structuredClone(this.view()), run = new Run(this.#state);
     run.settle();
-    if (run.log.length) this.#before = { from, events: run.log };
+    this.#before = { from, events: run.log };
   }
 
   view(state = this.#state): BattleView {
@@ -308,11 +329,11 @@ export class ToyBattle {
     return {
       title: 'The Toll at Crow Ford', twists: [], marks: [], before: this.#before, opening: { id: 'opening.meeting', name: 'They wait', text: 'Nobody has moved yet.' }, words, contract: { level: 2, offer: 'Even' }, round: state.round, lastRound: LAST, radius: RADIUS, result: state.result,
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
-      actors: state.actors.map((a, i) => ({ id: a.id, place: 1 + state.actors.slice(0, i).filter(b => b.side === a.side && (b.rank === 'troop') === (a.rank === 'troop')).length, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: a.facts.map(f => ({ ...f, kind: f.kind ?? null })), weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
+      actors: state.actors.map((a, i) => ({ id: a.id, place: 1 + state.actors.slice(0, i).filter(b => b.side === a.side && (b.rank === 'troop') === (a.rank === 'troop')).length, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: [...a.facts.map(f => ({ ...f, kind: f.kind ?? null })), ...(a.down ? [] : a.pack)], carries: a.pack.length > 0 && !a.down, down: a.down, weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
-      intents: state.result ? [] : this.#intents(state),
+      intents: state.result ? [] : this.#intents(state), piles: structuredClone(state.piles),
       choices: mine ? {
-        actor: who.id, canLeave: false, canTakeBack: !!this.#undo, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
+        actor: who.id, canLeave: false, canTakeBack: !!this.#undo, canPutDown: who.pack.length > 0 && !who.down && !state.main && !state.quick, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
         skills: has.map((id): SkillChoice => { const s = skills[id]!, blocked = run.blocked(who, id); return { id, name: s.name, slot: s.slot, tags: run.tags(who, id), text: s.text, open: true, missing: [], ready: !blocked, blocked, cooldown: state.cooldown[`${who.id} ${id}`] ?? 0, targets: blocked ? [] : run.targets(who, id), reach: id === 'skill.strike' ? who.range : id === 'skill.stone-oath' ? 2 : id === 'skill.rally' ? 0 : id === 'skill.cinder-sweep' ? 1 : 3 }; }),
       } : null,
     };
@@ -325,8 +346,9 @@ export class ToyBattle {
     const plans = new Map<string, IntentView>();
     for (const e of run.log) {
       if (!('actor' in e)) continue;
-      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [] });
-      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null, harms: [] }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], spoils: [] });
+      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null, harms: [], spoils: [] }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Spoiled') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], spoils: [] }), spoils: [{ owner: e.owner, at: e.at, left: e.left }] });
       if (e.type === 'Hit' && e.by && plans.has(e.by)) plans.set(e.by, { ...plans.get(e.by)!, amount: e.amount, target: e.actor });
     }
     return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy');
@@ -338,7 +360,7 @@ export class ToyBattle {
     run.do(command);
     const notes = new Map<string, Set<string>>();
     for (const e of run.log) { const note = e.type === 'Hit' && e.boosts.length ? 'Pincer' : outcomeNotes[e.type]; if (note && 'actor' in e) notes.set(e.actor, (notes.get(e.actor) ?? new Set()).add(note)); }
-    const stopped = command.do === 'end' || command.do === 'hold';
+    const stopped = command.do === 'end' || command.do === 'hold' || command.do === 'down';
     const outcomes = stopped ? [] : before.actors.flatMap((a): ActorOutcome[] => {
       const b = copy.actors.find(x => x.id === a.id), hp = b?.hp ?? 0, moved = b && !sameHex(a.at, b.at) && !(command.do === 'move' && a.id === who.id);
       const gained = (b?.statuses ?? []).filter(s => !a.statuses.some(x => x.id === s.id && x.stacks >= s.stacks));
@@ -349,8 +371,16 @@ export class ToyBattle {
       path: run.log.flatMap(e => (e.type === 'Moved' && e.actor === who.id ? e.path : [])), area, outcomes,
       grounds: all.filter(h => copy.tiles[hexKey(h)] !== before.tiles[hexKey(h)]).map(at => ({ at, ground: copy.tiles[hexKey(at)]! })),
       intents: copy.result || stopped ? [] : this.#intents(copy),
-      events: run.log,
+      events: run.log, piles: structuredClone(copy.piles),
     };
+  }
+
+  /** The fight anew, with the packs of these on the ground. */
+  down(who: readonly string[], really: boolean): BattleStep {
+    if (!this.#before) throw new Refused('The fight is on. From here it takes a turn to put a pack down.');
+    const anew = new ToyBattle(who);
+    if (really) { this.#state = anew.#state; this.#before = anew.#before; this.#undo = null; }
+    return { events: anew.#before?.events ?? [], view: anew.view() };
   }
 
   act(command: BattleCommand): BattleStep {

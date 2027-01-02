@@ -1,5 +1,6 @@
 import { elementOf, h, halves, rim, sheet, svg, type Say } from '#kit';
 import { homeOf, iconOf, inkOf, portraitOf } from '#art';
+import { besides, borneBy, things } from '#band';
 import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, TurnView } from '#port';
 import { bodyOf, placeOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
@@ -7,7 +8,7 @@ import type { HudLayer } from '../layers.ts';
 /** The key of each skill in the hand, from left to right. */
 export const KEYS = '1234567890-';
 
-export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
+export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Puts down what it bears. */ down(): void; /** The pointer rests on that, or goes away. */ weigh(on: boolean): void; /** Why one of them cannot be done now. */ why(what: 'leave' | 'down'): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
 
 /** How many turns ahead are always shown. */
 const NEAR = 17;
@@ -34,6 +35,8 @@ export class Hud implements HudLayer {
   readonly #hold: HTMLButtonElement;
   readonly #back: HTMLButtonElement;
   readonly #flee: HTMLButtonElement;
+  readonly #down: HTMLButtonElement;
+  readonly #downTip = h('span', { class: 'down-tip', role: 'tooltip' });
   #sure = 0;
   #view: BattleView | null = null;
   #cardKey = '';
@@ -52,6 +55,19 @@ export class Hud implements HudLayer {
     this.#flee = sheet({ tag: 'button', seed: 31, corner: 6, className: 'act quiet flee' }, svg(iconOf('mark.leave')), h('b', null), h('small', { role: 'status' })) as HTMLButtonElement;
     this.#flee.addEventListener('click', () => this.#leaves());
     this.#flee.addEventListener('blur', () => this.#calm());
+    this.#down = sheet({ tag: 'button', seed: 37, corner: 7, className: 'act quiet flee down' }, svg(iconOf('mark.down')), h('b', null, say('battle.down')), h('small', { role: 'status' })) as HTMLButtonElement;
+    this.#down.append(this.#downTip); this.#down.hidden = true;
+    // It costs the whole turn, so the first touch only shows what comes of it.
+    let touch = false, shown = 0;
+    this.#down.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; });
+    this.#down.addEventListener('click', () => {
+      const may = this.#down.getAttribute('aria-disabled') === 'false', hide = () => { clearTimeout(shown); shown = 0; this.#down.classList.remove('shown'); this.#do.weigh(false); };
+      if (may && touch && !shown) { this.#down.classList.add('shown'); this.#do.weigh(true); shown = window.setTimeout(hide, 4200); return; }
+      if (shown) hide();
+      if (may) this.#do.down(); else void this.#do.why('down').then(why => this.#asks(this.#down, why ?? ''));
+    });
+    for (const on of ['pointerenter', 'focus'] as const) this.#down.addEventListener(on, () => { if (on !== 'focus' || this.#down.matches(':focus-visible')) this.#do.weigh(true); });
+    for (const off of ['pointerleave', 'blur'] as const) this.#down.addEventListener(off, () => { if (!shown) this.#do.weigh(false); });
     this.#end.addEventListener('click', () => this.#do.end()); this.#hold.addEventListener('click', () => this.#do.hold());
     const sound = h('button', { class: 'mute', 'aria-label': say('battle.sound'), type: 'button' });
     const hear = (silent: boolean) => { sound.setAttribute('aria-pressed', String(!silent)); sound.replaceChildren(svg(iconOf(silent ? 'mark.silent' : 'mark.sound'))); };
@@ -64,7 +80,7 @@ export class Hud implements HudLayer {
     this.#page = h('div', { class: 'hud' },
       h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, this.#title, this.#round), this.#twists),
       h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), this.#card,
-      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#back, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
+      h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#back, this.#down, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
   }
 
@@ -98,6 +114,7 @@ export class Hud implements HudLayer {
     this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
     this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold; this.#back.hidden = !choices?.canTakeBack;
     this.#flee.disabled = !choices; this.#flee.setAttribute('aria-disabled', String(!choices?.canLeave)); if (!choices) this.#calm();
+    this.#bears(choices, kept.includes('down'));
     this.#page.classList.toggle('waiting', !choices);
     if (!choices) { for (const b of this.#marks.values()) b.disabled = true; return; }
     // It is one stack that goes, not the whole legion, and that is said before the press.
@@ -117,10 +134,20 @@ export class Hud implements HudLayer {
   /** Going over the rim cannot be taken back: the first press asks, the second goes. When it is too far, it says so. */
   #leaves(): void {
     if (this.#sure) { this.#calm(); this.#do.flee(); return; }
-    const note = this.#flee.querySelector('small')!, ready = this.#flee.getAttribute('aria-disabled') === 'false';
-    const tell = (text: string) => { note.textContent = text; this.#flee.classList.add('asks'); clearTimeout(this.#sure); const t = window.setTimeout(() => this.#calm(), 3600); if (ready) this.#sure = t; };
-    if (ready) { tell(this.#say('battle.leaveSure')); return; }
-    void this.#do.whyStay().then(why => tell(why ?? ''));
+    const ready = this.#flee.getAttribute('aria-disabled') === 'false';
+    if (ready) { clearTimeout(this.#sure); this.#sure = this.#asks(this.#flee, this.#say('battle.leaveSure')); return; }
+    void this.#do.why('leave').then(why => this.#asks(this.#flee, why ?? ''));
+  }
+  /** A button that says something for a while instead of doing it. */
+  #asks(button: HTMLButtonElement, text: string): number { button.querySelector('small')!.textContent = text; button.classList.add('asks'); return window.setTimeout(() => { button.classList.remove('asks'); if (button === this.#flee) this.#sure = 0; }, 3600); }
+  /** Who bears something may put it down: the button says what it is rid of, and what becomes of the pack. */
+  #bears(choices: Choices | null, kept: boolean): void {
+    const a = this.#view?.actors.find(x => x.id === choices?.actor), b = this.#down;
+    b.hidden = !a?.carries; b.disabled = !choices; b.classList.toggle('kept', kept);
+    if (!a?.carries || !choices) return;
+    const { level, goods } = borneBy(a.facts), rule = this.#view?.words['packs'];
+    b.setAttribute('aria-disabled', String(!choices.canPutDown)); b.classList.toggle('weighs', !!level);
+    this.#downTip.replaceChildren(things(goods.slice(0, 5)), level ? h('span', null, h('b', null, `${level.name}: `), level.value) : '', h('span', null, this.#say('battle.downHint')), rule ? h('small', null, rule.text) : '');
   }
   #calm(): void { clearTimeout(this.#sure); this.#sure = 0; this.#flee.classList.remove('asks'); }
 
@@ -147,6 +174,8 @@ export class Hud implements HudLayer {
     if (!a) { this.#card.replaceChildren(); this.#cardKey = ''; return; }
     const key = JSON.stringify(a);
     if (key === this.#cardKey) return;
+    // What is on its back is told in pictures.
+    const pack = borneBy(a.facts).goods, facts = besides(a.facts);
     this.#cardKey = key;
     this.#card.className = `card ${a.side}${this.#card.classList.contains('aside') ? ' aside' : ''}`;
     this.#card.replaceChildren(
@@ -154,9 +183,9 @@ export class Hud implements HudLayer {
       h('div', { class: 'card-bust' }, h('img', { src: portraitOf(bodyOf(a), a.side), alt: '' })),
       h('div', { class: 'card-on' }, h('h3', { style: `--of:${homeOf(a.kind).ink}` }, placeOf(a) ? h('b', { class: 'card-nth' }, placeOf(a)) : null, a.name),
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
-        h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
+        h('ul', { class: 'card-numbers' }, ...facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))), pack.length ? h('p', { class: 'card-pack' }, things(pack.slice(0, 5))) : a.down ? h('p', { class: 'card-pack' }, svg(iconOf('mark.down')), this.#say('battle.isDown')) : null,
         a.control < 100 ? h('div', { class: `card-will${a.control < 90 ? '' : ' little'}` }, svg(iconOf('mark.rein')), h('b', null, this.#say('battle.obeys', { n: Math.round(a.control) })), h('small', null, this.#say('battle.tugName')), h('span', { class: 'card-tug', role: 'img', 'aria-label': this.#say('battle.tug', { n: Math.round(a.tug) }), title: this.#say('battle.tug', { n: Math.round(a.tug) }) }, h('i', { style: `width:${Math.min(100, a.tug)}%` }))) : null,
-        h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(line)),
+        h('ul', { class: 'card-facts' }, ...facts.filter(f => f.value.length > 4).map(line)),
         a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
   }
 

@@ -28,6 +28,8 @@ const nodes: Record<string, { rank: NodeRank; draw: Emblem }> = {
   'node.bone-to-blade': { rank: 'crown', draw: (i, c) => turned(45, 32, 32, flat('M32 -10L40 4L39 34L25 34L24 4Z', i) + line('M32 0L32 30', c, 2.5) + flat('M18 33L46 33L46 39L18 39Z', i) + flat('M28 39L36 39L36 58C42 56 47 62 43 67C40 71 34 70 32 66C30 70 24 71 21 67C17 62 22 56 28 58Z', i) + line('M32 43L32 56', c, 2)) },
   'node.shared-scar': { rank: 'turn', draw: (i, c) => flat('M22 46C6 35 1 27 4 18C7 9 18 9 22 18C26 9 37 9 40 18C42 27 36 35 22 46Z', i) + flat('M44 62C32 54 28 48 30 41C32 35 41 35 44 41C47 35 56 35 58 41C60 48 56 54 44 62Z', i)
     + line('M8 20L52 56', c, 3) + line('M12 30L19 22M21 37L28 29M37 51L43 43', c, 2.6) },
+  // A back that takes a rock for a feather.
+  'node.ore-back': { rank: 'turn', draw: (i, c) => flat('M12 24L20 6L36 -2L52 6L58 22L46 30L24 31Z', i) + line('M24 10L34 4L36 16L26 20M44 10L50 20', c, 3) + flat('M6 62C4 48 12 38 24 36L46 36C56 40 60 50 58 62L46 62L46 52L42 62L22 62L18 52L18 62Z', i) + line('M24 42L24 52M32 42L32 56M40 42L40 52', c, 2.8) },
 
   // ---- Command
   'node.drilled': { rank: 'gift', draw: (i, c) => [[62, 6], [62, 27], [42, 2]].map(([x, y]) => turned(45, x!, y!, line(`M${x} ${y! + 12}L${x} ${y! + 54}`, i, 5) + flat(`M${x} ${y! - 2}L${x! + 8} ${y! + 13}L${x} ${y! + 19}L${x! - 8} ${y! + 13}Z`, i))).join('')

@@ -74,7 +74,7 @@
    "one": 240,
    "ten": 2160,
    "element": "Fire",
-   "turns": 3
+   "turns": 2
   }
  ],
  "rungs": [
@@ -138,12 +138,17 @@
     {
      "kind": "species.reed-witch",
      "name": "Reed Witch",
-     "text": "Frost Strikes that flood Open ground. The next one freezes it."
+     "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight."
     },
     {
      "kind": "species.cleric",
      "name": "Cleric",
      "text": "Red Thread every other turn."
+    },
+    {
+     "kind": "species.ash-hart",
+     "name": "Ash Hart",
+     "text": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone."
     }
    ]
   },
@@ -156,7 +161,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearman",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%."
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot."
     },
     {
      "kind": "species.bowman",
@@ -180,14 +185,14 @@
   {
    "kind": "species.korrin",
    "name": "Korrin",
-   "tier": 3,
+   "tier": 5,
    "price": 200,
    "have": 0
   },
   {
    "kind": "species.ashling",
    "name": "Ashling",
-   "tier": 3,
+   "tier": 5,
    "price": 200,
    "have": 0
   },
@@ -229,7 +234,7 @@
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
+   "tier": 5,
    "price": 200,
    "have": 16
   },
@@ -287,7 +292,7 @@
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
+   "tier": 5,
    "price": 400,
    "have": 16
   },

@@ -45,14 +45,7 @@
   ],
   "points": 0,
   "nodes": 0,
-  "worn": {
-   "Weapon": null,
-   "Armour": null,
-   "Charm": {
-    "base": "base.drum",
-    "fabled": null
-   }
-  }
+  "worn": null
  },
  {
   "id": "person-2",
@@ -72,14 +65,7 @@
   ],
   "points": 0,
   "nodes": 0,
-  "worn": {
-   "Weapon": null,
-   "Armour": {
-    "base": "base.plate",
-    "fabled": null
-   },
-   "Charm": null
-  }
+  "worn": null
  },
  {
   "id": "person-3",
@@ -123,17 +109,7 @@
   ],
   "points": 0,
   "nodes": 0,
-  "worn": {
-   "Weapon": {
-    "base": "base.ember-staff",
-    "fabled": null
-   },
-   "Armour": null,
-   "Charm": {
-    "base": "base.lens",
-    "fabled": null
-   }
-  }
+  "worn": null
  },
  {
   "id": "person-5",

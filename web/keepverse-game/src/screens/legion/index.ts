@@ -1,6 +1,6 @@
 import { armed, attributeArtOf, blot, homeOf, iconOf, pegAt, portraitOf, puff, restingTent, star } from '#art';
 import { defineScreen, h, rim, svg } from '#kit';
-import { both, changesOf, follows, peopleCss, shifts, stepper, stepUp, uneasy, welcome, type Shift } from '#people';
+import { both, changesOf, follows, legionTabs, peopleCss, shifts, stepper, stepUp, uneasy, welcome, type Shift } from '#people';
 import type { Commands, LeaderView, LegionView, Place, StackView } from '#port';
 import { fit, Stage, Vfx } from '#stage';
 import css from './legion.css?inline';
@@ -132,8 +132,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.title') }), tents = h('div', { class: 'tents', role: 'group', 'aria-label': say('legion.resting') });
   const leading = h('section', { class: 'leading' }), side = h('section', { class: 'about', 'aria-live': 'polite' }), told = h('div', { class: 'told-if', role: 'status' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' }), where = h('p', { class: 'where', role: 'status' });
   const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
-  const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: camp.hero.place }); };
-  main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title'))), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
+  const leave = (place: Place = camp.hero.place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title')), legionTabs('legion', say, leave)), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
   root.append(main);
 
   /** Where the scene is free: left of the side and between the head and the tents. */

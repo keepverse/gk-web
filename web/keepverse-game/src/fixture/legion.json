@@ -4,10 +4,10 @@
    "id": "stack-1",
    "kind": "species.spearman",
    "name": "Spearmen",
-   "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
-   "level": 6,
-   "xp": 78,
-   "xpToNext": 475,
+   "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
+   "level": 8,
+   "xp": 28,
+   "xpToNext": 625,
    "bodies": 40,
    "lent": 8,
    "tier": 1,
@@ -35,7 +35,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "3.5",
+     "value": "4.1",
      "kind": null
     },
     {
@@ -50,7 +50,7 @@
     },
     {
      "name": "Strike",
-     "value": "1077.6 at range 1",
+     "value": "1262.3 at range 1",
      "kind": null
     }
    ]
@@ -115,9 +115,9 @@
    "kind": "species.swordsman",
    "name": "Swordsmen",
    "text": "Friends beside them take 20% less from hits. Hard to push.",
-   "level": 6,
-   "xp": 6,
-   "xpToNext": 475,
+   "level": 8,
+   "xp": 28,
+   "xpToNext": 625,
    "bodies": 22,
    "lent": 4,
    "tier": 2,
@@ -145,7 +145,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "5.3",
+     "value": "6.2",
      "kind": null
     },
     {
@@ -160,7 +160,7 @@
     },
     {
      "name": "Strike",
-     "value": "604.5 at range 1",
+     "value": "708.1 at range 1",
      "kind": null
     }
    ]
@@ -170,12 +170,12 @@
    "kind": "species.lancer",
    "name": "Lancers",
    "text": "Shoulder Charge. Hit 15% harder for each hex travelled this turn, up to 3.",
-   "level": 4,
-   "xp": 194,
-   "xpToNext": 325,
+   "level": 8,
+   "xp": 28,
+   "xpToNext": 625,
    "bodies": 16,
    "lent": 0,
-   "tier": 4,
+   "tier": 5,
    "asks": [
     {
      "id": "might",
@@ -200,7 +200,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "4.4",
+     "value": "6.2",
      "kind": null
     },
     {
@@ -210,12 +210,12 @@
     },
     {
      "name": "Speed",
-     "value": "11",
+     "value": "3",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "164.3 at range 1",
+     "value": "162.6 at range 1",
      "kind": null
     }
    ]
@@ -225,9 +225,9 @@
    "kind": "species.gryphon",
    "name": "Gryphons",
    "text": "Fly over everything. Answer every melee hit at 50%.",
-   "level": 1,
-   "xp": 0,
-   "xpToNext": 100,
+   "level": 8,
+   "xp": 28,
+   "xpToNext": 625,
    "bodies": 9,
    "lent": 2,
    "tier": 3,
@@ -262,7 +262,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1",
+     "value": "2.1",
      "kind": null
     },
     {
@@ -272,12 +272,12 @@
     },
     {
      "name": "Speed",
-     "value": "14",
+     "value": "10",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "16.8 at range 1",
+     "value": "31 at range 1",
      "kind": null
     }
    ]
@@ -286,10 +286,10 @@
    "id": "stack-6",
    "kind": "species.reed-witch",
    "name": "Reed Witches",
-   "text": "Frost Strikes that flood Open ground. The next one freezes it.",
-   "level": 1,
-   "xp": 0,
-   "xpToNext": 100,
+   "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
+   "level": 8,
+   "xp": 28,
+   "xpToNext": 625,
    "bodies": 7,
    "lent": 0,
    "tier": 3,
@@ -332,7 +332,7 @@
     },
     {
      "name": "Strike",
-     "value": "36.9 at range 3",
+     "value": "75.7 at range 3",
      "kind": null
     }
    ]
@@ -486,7 +486,7 @@
    "name": "Nessa",
    "level": 7,
    "marches": false,
-   "rests": 2,
+   "rests": 1,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -528,7 +528,7 @@
    "name": "Cass",
    "level": 5,
    "marches": false,
-   "rests": 2,
+   "rests": 1,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -1247,10 +1247,10 @@
      "id": "stack-7",
      "kind": "species.spearman",
      "name": "Spearmen",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
-     "level": 6,
-     "xp": 78,
-     "xpToNext": 475,
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
+     "level": 8,
+     "xp": 28,
+     "xpToNext": 625,
      "bodies": 12,
      "lent": 0,
      "tier": 1,
@@ -1318,7 +1318,7 @@
    "kind": "species.seraph",
    "name": "Seraph",
    "bodies": 2,
-   "level": 6
+   "level": 1
   }
  }
 }
