@@ -1,4 +1,5 @@
-import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, numberIconOf, type Outfit, portraitOf, puff, satchel, soul, star } from '#art';
+import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, isPictured, numberIconOf, type Outfit, portraitOf, puff, satchel, soul, star } from '#art';
+import { bandCss, poolBars } from '#band';
 import { changeLine, type Cue, defineScreen, elementOf, groupChanges, grouped, h, type Need, needPips, rim, sheet, svg, waiting } from '#kit';
 import type { ChangeView, GiftView, HeroView, ItemSlot, ItemView, NumberView, Place, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -14,7 +15,7 @@ const keyOf = (a: Aim): string => `${a.on}:${a.on === 'slot' ? a.slot : a.on ===
 const ofKey = (key: string): Aim => { const cut = key.indexOf(':'), on = key.slice(0, cut), id = key.slice(cut + 1); return on === 'slot' ? { on, slot: id as ItemSlot } : on === 'bag' ? { on, item: id } : { on: on as 'skill', id }; };
 
 /** One page where a build is made, the hero's or anybody else's: they wear it, the seals and skills answer, the slip below tells why. */
-export const mount = defineScreen(css, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
   const optional = <T>(read: Promise<T>) => read.catch(() => null);
@@ -92,9 +93,12 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     bag.replaceChildren(...[...view.bag].reverse().map((item, i) => h('button', { class: `loose ${item.rarity}`, type: 'button', style: `--i:${i}`, 'data-key': `bag:${item.id}`, 'aria-label': item.name }, thing(item), item.gifts.some(g => g.needs.some(n => !n.met)) ? svg(lock, 'loose-lock') : null)), ...(view.bag.length ? [] : [h('p', null, say('hero.bagEmpty'))]));
     const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = troop ? view.numbers.filter(isTroop) : [];
     const sign = (n: NumberView, title: string) => h('button', { class: `vital${/\/(load|slots)$/.test(n.id) ? ' named' : ''}`, type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
-    vitals.replaceChildren(...own.map(n => sign(n, n.name)));
+    // Those without a picture of their own stand behind one sign, and the slip tells them.
+    const rest = (list: readonly NumberView[], key: string) => { const n = list.filter(x => !isPictured(x.id)).length; return n ? h('button', { class: 'vital more', type: 'button', 'data-key': `number:${key}`, title: say('hero.more', { n }) }, h('b', null, `+${n}`), h('small', null, say('hero.moreShort'))) : ''; };
+    // What they have left of what they spend stands with their health.
+    vitals.replaceChildren(...own.filter(n => isPictured(n.id)).map(n => sign(n, n.name)), h('div', { class: 'spent-of' }, view.pools.length ? poolBars(view.pools, say) : '', rest(own, 'more')));
     crew.hidden = !theirs.length;
-    crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2)))] : []));
+    crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.filter(n => isPictured(n.id)).map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2))), rest(theirs, 'troop/more')] : []));
     points.replaceChildren(h('span', null, view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : ''), ...(spent() ? [reset] : []));
     points.classList.toggle('still', !view.hero.points);
     seals.classList.toggle('dozen', view.attributes.length > 6);
@@ -174,6 +178,11 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     if (a.on === 'skill') {
       const s = view.skills.find(x => x.id === a.id), n = s && damageOf(s);
       if (s) write(head(skillDisc(s), s.name, say(`hero.${s.slot}`), s.open ? null : h('span', { class: 'head-need' }, svg(lock), ...needs(skillNeeds(s).filter(x => x.have < x.minimum)))), h('p', { class: 'what' }, s.text), takes(s) ? h('p', { class: 'carry' }, h('button', { type: 'button', onclick: () => carry(s.id) }, say(s.carried ? 'hero.leave' : 'hero.takeAlong')), h('small', null, say('hero.places', { n: along().length, max: view.skillPlaces }))) : null, n ? sum(n) : null);
+      return;
+    }
+    if (a.on === 'number' && /(^|\/)more$/.test(a.id)) {
+      const theirs = a.id !== 'more', list = view.numbers.filter(n => isTroop(n) === theirs && !isPictured(n.id));
+      write(head(disc('#3b3560', svg(numberIconOf(''))), say(theirs ? 'hero.moreTroop' : 'hero.moreAll'), null), h('dl', { class: 'rest' }, ...list.map(n => h('div', { title: n.gifts.map(g => `${g.source}: ${g.text}`).join('\n') }, h('dt', null, theirs ? n.name.slice(n.name.indexOf(': ') + 2) : n.name), h('dd', null, n.value)))));
       return;
     }
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }

@@ -40,7 +40,9 @@
 @keyframes say { from { scale: .3; opacity: 0; } }
 .leaving .ways, .leaving .words, .leaving .plate { opacity: 0; transition: opacity .2s; pointer-events: none; }
 .leaving .way { pointer-events: none; }
-.toll { position: absolute !important; z-index: var(--z-hud); left: 1.6cqw; top: calc(var(--rem) * 6.9); max-width: calc(var(--rem) * 15.5); } .leaving .toll { opacity: 0; }
+.plate .stores { margin-top: .45em; }
+.plate:has(.st-alarm) ~ .toll { top: calc(var(--rem) * 11.4); }
+.toll { position: absolute !important; z-index: var(--z-hud); left: 1.6cqw; top: calc(var(--rem) * 10); max-width: calc(var(--rem) * 15.5); } .leaving .toll { opacity: 0; }
 .rest .way-name { bottom: calc(var(--rem) * -2.3); } .asleep .scene { filter: brightness(.12) saturate(.5); transition: filter 1s; }
 /* a night at the fire */
 .night { position: absolute; inset: 0; z-index: var(--z-leaf); display: grid; place-items: center; background: radial-gradient(circle at 50% 78%, rgba(12,8,30,.25), rgba(12,8,30,.78) 62%); animation: dark .35s both; outline: none; } @keyframes dark { from { opacity: 0; } } .night.went { opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -48,7 +50,7 @@
 .night section > i { position: absolute; inset: 0; background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper)); } .night section > .under { inset: 6px -7px -9px 5px; background: var(--grain), var(--paper-dark); }
 .night .on { position: relative; display: grid; gap: calc(var(--rem) * .9); padding: calc(var(--rem) * 1.5) calc(var(--rem) * 2) calc(var(--rem) * 1.6); overflow: hidden auto; } .night h2 { font-size: calc(var(--rem) * 2.3); }
 .mends { display: grid; gap: calc(var(--rem) * .7); margin-bottom: calc(var(--rem) * 1.2); } .mends li { display: grid; grid-template: auto auto / calc(var(--rem) * 2.9) auto; gap: .2em .8em; } .mends img { grid-row: span 2; width: calc(var(--rem) * 2.9); height: calc(var(--rem) * 2.9); object-fit: cover; } .mends b { align-self: end; font: 700 calc(var(--rem) * 1.3)/1 var(--type-display); } .mends span { align-self: start; display: flex; align-items: center; gap: .4em; font: 700 calc(var(--rem) * 1.05)/1.15 var(--type-text); color: var(--enemy-deep); } .mends span svg { width: 1.5em; height: 1.2em; flex: none; } .mends .well span, .mends .better span { color: var(--warband-deep); }
-.night .cost { padding-top: calc(var(--rem) * 1); } .night .cost, .night .why { font: 700 calc(var(--rem) * 1.12)/1.2 var(--type-text); } .night .acts { display: flex; flex-wrap: wrap; gap: calc(var(--rem) * .9); }
+.night .on .stores { justify-self: start; } .night .cost { padding-top: calc(var(--rem) * 1); } .night .cost, .night .why { font: 700 calc(var(--rem) * 1.12)/1.2 var(--type-text); } .night .acts { display: flex; flex-wrap: wrap; gap: calc(var(--rem) * .9); }
 
 /* one of a stack, who can be sat down with */
 .kv .of-stack { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; } .of-stack span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; padding: .2em .6em .3em; white-space: nowrap; font: 700 calc(var(--rem) * 1.1)/1 var(--type-display); color: var(--ink); background: var(--paper-light); box-shadow: 0 0 0 2px var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; } .of-stack:is(:hover, :focus-visible) span { opacity: 1; }

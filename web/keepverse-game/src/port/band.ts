@@ -1,4 +1,4 @@
-import type { ChangeView, ContentId, ItemView } from './index.ts';
+import type { ChangeView, ContentId, ItemView, PoolView } from './index.ts';
 
 /** How full a back is, as a step with a name. `takes` says in words what it takes from the one it stands beside, what hurts most last; empty when it costs nothing. */
 export interface LevelView { id: ContentId; name: string; /** Percent up to which it holds. */ upTo: number; takes: readonly string[] }
@@ -26,6 +26,11 @@ export interface BackView {
   load: RoomView;
   slots: RoomView;
   pack: readonly CarriedView[];
+  /** What one of its bodies has left of what it spends. */
+  pools: readonly PoolView[];
+  /** Rations all its bodies need in a day, of food and of water. */
+  eats: number;
+  drinks: number;
 }
 
 /** Somebody in the camp waits for this good: `n` are promised, `short` of those are still needed, and they wait `days` more. */
@@ -68,6 +73,28 @@ export interface PeddlerView {
   step: number;
 }
 
+/** Food that does not keep: after so many `nights` nobody will touch it. */
+export interface SpoilsView { id: ContentId; name: string; n: number; nights: number }
+/** How long food and water last, and how fresh those who march are. */
+export interface StoresView {
+  /** Days until the first on which they go short, with the little they find wherever they are; 99 is the most anybody counts. */
+  food: number;
+  /** The same away from any water. */
+  water: number;
+  /** Rations all who march need in a day, of food and of water. */
+  eats: number;
+  drinks: number;
+  /** Percent that the weariest has left of what marching takes. */
+  fresh: number;
+  weariest: string;
+  /** Percent that the hungriest has left. */
+  fed: number;
+  /** Food that does not keep, what goes bad first before the rest. */
+  soon: readonly SpoilsView[];
+  /** What went bad in the last night, or in all those that went by at once. */
+  spoilt: readonly ThingView[];
+}
+
 /** The line of march: who carries what, and what it costs them. */
 export interface BurdenView {
   line: readonly BackView[];
@@ -82,6 +109,7 @@ export interface BurdenView {
   peddler: PeddlerView;
   /** Who comes after the one who is here; null while nobody is. */
   after: PeddlerView | null;
+  stores: StoresView;
 }
 
 /** How a peddler takes a good: `tiring` when they have had some already, or so many that they give less for the last. Empty for a good like any other. */
@@ -92,6 +120,8 @@ export interface PayView { id: string; name: string; n: number; all: boolean }
 export type Ways = readonly (readonly PayView[])[];
 /** A good of the player's. `share` is how much they give for the next unit, in percent of the best thing that is carried. */
 export interface YoursView { id: ContentId; name: string; have: number; why: readonly Why[]; share: number; /** Units they took already. */ given: number; /** Units left before they give less. */ until: number; promise?: PromiseView | null }
+/** What they sell of what everybody needs. `days`: how long all of it feeds the band, or keeps it in water once filled. `ways` is for one of it. */
+export interface FoodView { id: ContentId; name: string; text: string; n: number; days: number; ways: Ways }
 export interface MarketView {
   peddler: PeddlerView;
   after: PeddlerView | null;
@@ -100,13 +130,14 @@ export interface MarketView {
   gear: readonly { item: ItemView; ways: Ways; /** What wearing it would change. */ changes: readonly ChangeView[] }[];
   /** Bodies who would march along; `ways` is for one of them. */
   people: readonly { kind: ContentId; name: string; text: string; bodies: number; ways: Ways }[];
+  food: readonly FoodView[];
   yours: readonly YoursView[];
   /** `share` as of a good. */
   spare: readonly { item: ItemView; share: number }[];
 }
 
 /** What lies on both pans. Items by their id, goods by id and number, bodies by species and number. */
-export interface Barter { give: { goods: Readonly<Record<ContentId, number>>; items: readonly string[] }; take: { items: readonly string[]; bodies: Readonly<Record<ContentId, number>> } }
+export interface Barter { give: { goods: Readonly<Record<ContentId, number>>; items: readonly string[] }; take: { items: readonly string[]; bodies: Readonly<Record<ContentId, number>>; /** Food and empty or full skins, by id and number. */ food?: Readonly<Record<ContentId, number>> } }
 /** One line on the scale, or on the backs of the people of a contract. */
 /** `promise`: it is promised to somebody; of what is given, only when fewer than that would be left. */
 export interface LineView extends ThingView { why: readonly Why[]; promise?: PromiseView | null }
@@ -140,6 +171,8 @@ export interface HaulView {
   band: WholeView;
   /** What would stay behind, of this or of the band's own. */
   left: readonly ThingView[];
+  /** How they would come home with all of it, if the fight itself cost nothing. */
+  home: StoresView;
 }
 /** What there is to win on the board. */
 export interface HaulsView {
@@ -150,6 +183,8 @@ export interface HaulsView {
   /** In their order; here `takes` is what a level does to anyone. */
   levels: readonly LevelView[];
   contracts: readonly HaulView[];
+  /** As it is now. */
+  stores: StoresView;
 }
 
 declare module './index.ts' {

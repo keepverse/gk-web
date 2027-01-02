@@ -1,5 +1,5 @@
 import { blot, puff, star } from '#art';
-import { backs, bandCss, gathered, losses, told } from '#band';
+import { backs, bandCss, gathered, lieDown, losses, storesStrip, told, wake } from '#band';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
 import { farewell, lastFight, lastRites, namedLost, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
@@ -47,11 +47,12 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const rest = async (): Promise<void> => {
     if (leaving || root.querySelector('.night')) return;
     sound.play('rustle');
-    const [after, board] = await Promise.all([client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e))), client.preview('camp.rest', null, 'contracts').catch(() => contracts)]);
+    const [after, board, fed] = await Promise.all([client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e))), client.preview('camp.rest', null, 'contracts').catch(() => contracts), client.preview('camp.rest', null, 'burden').catch(() => null)]);
     if (signal.aborted) return;
-    if (!await askForNight(root, { after, now: bond.wounds, missed: contracts.filter(c => !board.some(b => b.id === c.id)).map(c => c.title), kinds: new Map(people.map(p => [p.id, p.kind])) }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
+    if (!await askForNight(root, { after, now: bond.wounds, missed: contracts.filter(c => !board.some(b => b.id === c.id)).map(c => c.title), kinds: new Map(people.map(p => [p.id, p.kind])), stores: burden && { now: burden.stores, then: fed?.stores ?? null } }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
     if (leaving) return;
     leaving = true; root.classList.add('leaving', 'asleep'); sound.play('bloom');
+    lieDown(camp.hero.save, burden?.stores);
     client.send('camp.rest', null).then(async to => { await stage.clock.wait(1100); emit({ type: 'go', place: await placeAfter(client, to.place) }); }, (error: unknown) => { leaving = false; root.classList.remove('leaving', 'asleep'); sound.play('denied'); speak(error instanceof Error ? error.message : String(error)); });
   };
   const go = (name: ThingName, place: Place | null): void => {
@@ -108,7 +109,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   // ---- who you are
   const { level, xp, xpToNext } = camp.hero, full = xpToNext > 0 ? Math.min(1, xp / xpToNext) : 1;
   const plate = h('header', { class: 'plate' }, sheet({ seed: 12, kind: 'torn' }, h('h1', null, camp.hero.name), h('div', { class: 'plate-row' }, h('strong', null, say('common.level', { n: level })),
-    h('span', { class: 'xp', role: 'img', 'aria-label': say('camp.xp', { now: xp, next: xpToNext }) }, h('i', { style: `--full:${full}` }), h('small', null, xpToNext > 0 ? `${xp} / ${xpToNext}` : `${xp}`)))));
+    h('span', { class: 'xp', role: 'img', 'aria-label': say('camp.xp', { now: xp, next: xpToNext }) }, h('i', { style: `--full:${full}` }), h('small', null, xpToNext > 0 ? `${xp} / ${xpToNext}` : `${xp}`))), burden ? storesStrip(burden.stores, say, { was: wake(camp.hero.save) }) : null));
 
   // ---- what the camp has to say, one line at a time, from whoever stands there
   // What the last fight brought is told first; when some of it lies on the ground the player has been there already.

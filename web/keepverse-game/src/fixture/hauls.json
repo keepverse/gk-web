@@ -133,7 +133,27 @@
        "byHand": 1,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 104,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 110,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-2",
@@ -191,7 +211,32 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 58,
+       "most": 130,
+       "status": {
+        "name": "Tired",
+        "text": "Less than half of its stamina is left. It acts later."
+       },
+       "takes": [
+        "-3 speed"
+       ]
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-4",
@@ -232,7 +277,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "stack-1",
@@ -325,7 +390,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 102,
+       "most": 118,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 40,
+     "drinks": 40
     },
     {
      "id": "stack-2",
@@ -373,7 +458,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 24,
+     "drinks": 24
     },
     {
      "id": "stack-3",
@@ -459,7 +564,27 @@
        "byHand": 0,
        "gear": true
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 22,
+     "drinks": 22
     },
     {
      "id": "stack-4",
@@ -496,7 +621,27 @@
        "byHand": 41,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 71,
+       "most": 122,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 16,
+     "drinks": 16
     },
     {
      "id": "stack-5",
@@ -541,7 +686,27 @@
        "byHand": 12,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 9,
+     "drinks": 9
     },
     {
      "id": "stack-6",
@@ -582,7 +747,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 7,
+     "drinks": 7
     }
    ],
    "band": {
@@ -597,7 +782,18 @@
      ]
     }
    },
-   "left": []
+   "left": [],
+   "home": {
+    "food": 0.4,
+    "water": 2,
+    "eats": 119,
+    "drinks": 119,
+    "fresh": 18,
+    "weariest": "Dunstan",
+    "fed": 88,
+    "soon": [],
+    "spoilt": []
+   }
   },
   {
    "contract": "c4-even",
@@ -677,7 +873,27 @@
        "byHand": 1,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 104,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 110,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-2",
@@ -735,7 +951,32 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 58,
+       "most": 130,
+       "status": {
+        "name": "Tired",
+        "text": "Less than half of its stamina is left. It acts later."
+       },
+       "takes": [
+        "-3 speed"
+       ]
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-4",
@@ -793,7 +1034,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "stack-1",
@@ -865,7 +1126,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 102,
+       "most": 118,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 40,
+     "drinks": 40
     },
     {
      "id": "stack-2",
@@ -951,7 +1232,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 24,
+     "drinks": 24
     },
     {
      "id": "stack-3",
@@ -1051,7 +1352,27 @@
        "byHand": 0,
        "gear": true
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 22,
+     "drinks": 22
     },
     {
      "id": "stack-4",
@@ -1088,7 +1409,27 @@
        "byHand": 41,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 71,
+       "most": 122,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 16,
+     "drinks": 16
     },
     {
      "id": "stack-5",
@@ -1133,7 +1474,27 @@
        "byHand": 12,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 9,
+     "drinks": 9
     },
     {
      "id": "stack-6",
@@ -1184,7 +1545,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 7,
+     "drinks": 7
     }
    ],
    "band": {
@@ -1199,7 +1580,25 @@
      ]
     }
    },
-   "left": []
+   "left": [],
+   "home": {
+    "food": 2.6,
+    "water": 1.8,
+    "eats": 119,
+    "drinks": 119,
+    "fresh": 32,
+    "weariest": "Dunstan",
+    "fed": 88,
+    "soon": [
+     {
+      "id": "good.meat",
+      "name": "Cuts of Meat",
+      "n": 3,
+      "nights": 1
+     }
+    ],
+    "spoilt": []
+   }
   },
   {
    "contract": "c4-bold",
@@ -1265,7 +1664,27 @@
        "byHand": 1,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 104,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 110,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-2",
@@ -1316,7 +1735,32 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 58,
+       "most": 130,
+       "status": {
+        "name": "Tired",
+        "text": "Less than half of its stamina is left. It acts later."
+       },
+       "takes": [
+        "-3 speed"
+       ]
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "person-4",
@@ -1367,7 +1811,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 1,
+     "drinks": 1
     },
     {
      "id": "stack-1",
@@ -1460,7 +1924,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 102,
+       "most": 118,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 40,
+     "drinks": 40
     },
     {
      "id": "stack-2",
@@ -1546,7 +2030,27 @@
        "byHand": 0,
        "gear": true
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 24,
+     "drinks": 24
     },
     {
      "id": "stack-3",
@@ -1611,7 +2115,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 22,
+     "drinks": 22
     },
     {
      "id": "stack-4",
@@ -1648,7 +2172,27 @@
        "byHand": 41,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 71,
+       "most": 122,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 16,
+     "drinks": 16
     },
     {
      "id": "stack-5",
@@ -1693,7 +2237,27 @@
        "byHand": 12,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 9,
+     "drinks": 9
     },
     {
      "id": "stack-6",
@@ -1734,7 +2298,27 @@
        "byHand": 0,
        "gear": false
       }
-     ]
+     ],
+     "pools": [
+      {
+       "id": "stamina",
+       "name": "Stamina",
+       "left": 118,
+       "most": 130,
+       "status": null,
+       "takes": []
+      },
+      {
+       "id": "hunger",
+       "name": "Nourishment",
+       "left": 125,
+       "most": 125,
+       "status": null,
+       "takes": []
+      }
+     ],
+     "eats": 7,
+     "drinks": 7
     }
    ],
    "band": {
@@ -1749,7 +2333,36 @@
      ]
     }
    },
-   "left": []
+   "left": [],
+   "home": {
+    "food": 1.6,
+    "water": 1,
+    "eats": 119,
+    "drinks": 119,
+    "fresh": 24,
+    "weariest": "Dunstan",
+    "fed": 88,
+    "soon": [],
+    "spoilt": []
+   }
   }
- ]
+ ],
+ "stores": {
+  "food": 1.5,
+  "water": 4,
+  "eats": 119,
+  "drinks": 119,
+  "fresh": 45,
+  "weariest": "Dunstan",
+  "fed": 88,
+  "soon": [
+   {
+    "id": "good.meat",
+    "name": "Cuts of Meat",
+    "n": 3,
+    "nights": 1
+   }
+  ],
+  "spoilt": []
+ }
 }

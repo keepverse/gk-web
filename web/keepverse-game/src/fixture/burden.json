@@ -45,8 +45,42 @@
      "n": 1,
      "byHand": 1,
      "gear": false
+    },
+    {
+     "id": "good.grain",
+     "name": "Grain",
+     "n": 1,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.water",
+     "name": "Skin of Water",
+     "n": 1,
+     "byHand": 0,
+     "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 104,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 110,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 1,
+   "drinks": 1
   },
   {
    "id": "person-2",
@@ -94,7 +128,32 @@
      "byHand": 0,
      "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 58,
+     "most": 130,
+     "status": {
+      "name": "Tired",
+      "text": "Less than half of its stamina is left. It acts later."
+     },
+     "takes": [
+      "-3 speed"
+     ]
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 1,
+   "drinks": 1
   },
   {
    "id": "person-4",
@@ -135,7 +194,27 @@
      "byHand": 0,
      "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 118,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 1,
+   "drinks": 1
   },
   {
    "id": "stack-1",
@@ -224,8 +303,42 @@
      "n": 5,
      "byHand": 0,
      "gear": false
+    },
+    {
+     "id": "good.grain",
+     "name": "Grain",
+     "n": 4,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.water",
+     "name": "Skin of Water",
+     "n": 3,
+     "byHand": 0,
+     "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 102,
+     "most": 118,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 40,
+   "drinks": 40
   },
   {
    "id": "stack-2",
@@ -307,8 +420,42 @@
      "n": 1,
      "byHand": 0,
      "gear": true
+    },
+    {
+     "id": "good.meat",
+     "name": "Cut of Meat",
+     "n": 3,
+     "byHand": 0,
+     "gear": false
+    },
+    {
+     "id": "good.skin",
+     "name": "Empty Skins",
+     "n": 2,
+     "byHand": 0,
+     "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 118,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 24,
+   "drinks": 24
   },
   {
    "id": "stack-3",
@@ -370,7 +517,27 @@
      "byHand": 0,
      "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 118,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 22,
+   "drinks": 22
   },
   {
    "id": "stack-4",
@@ -406,8 +573,35 @@
      "n": 41,
      "byHand": 41,
      "gear": false
+    },
+    {
+     "id": "good.grain",
+     "name": "Grain",
+     "n": 3,
+     "byHand": 0,
+     "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 71,
+     "most": 122,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 16,
+   "drinks": 16
   },
   {
    "id": "stack-5",
@@ -452,7 +646,27 @@
      "byHand": 12,
      "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 118,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 9,
+   "drinks": 9
   },
   {
    "id": "stack-6",
@@ -492,8 +706,35 @@
      "n": 15,
      "byHand": 0,
      "gear": false
+    },
+    {
+     "id": "good.water",
+     "name": "Skin of Water",
+     "n": 2,
+     "byHand": 0,
+     "gear": false
     }
-   ]
+   ],
+   "pools": [
+    {
+     "id": "stamina",
+     "name": "Stamina",
+     "left": 118,
+     "most": 130,
+     "status": null,
+     "takes": []
+    },
+    {
+     "id": "hunger",
+     "name": "Nourishment",
+     "left": 125,
+     "most": 125,
+     "status": null,
+     "takes": []
+    }
+   ],
+   "eats": 7,
+   "drinks": 7
   }
  ],
  "goods": [
@@ -1735,6 +1976,246 @@
     }
    ],
    "item": null
+  },
+  {
+   "id": "good.grain",
+   "name": "Grain",
+   "text": "And whatever else keeps: peas, dried roots, a hard loaf. One is food for four days.",
+   "n": 8,
+   "weight": 2,
+   "perSlot": 3,
+   "tags": [
+    "Dense"
+   ],
+   "best": [
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 4
+    },
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 4
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 4
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 4
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 4
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 4
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 4
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 4
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 4
+    }
+   ],
+   "item": null,
+   "promise": null
+  },
+  {
+   "id": "good.meat",
+   "name": "Meat",
+   "text": "Cut up and wrapped in leaves. Food for four days, and after four nights nobody will touch it.",
+   "n": 3,
+   "weight": 2,
+   "perSlot": 2,
+   "tags": [
+    "Fresh"
+   ],
+   "best": [
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 4
+    },
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 4
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 4
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 4
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 4
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 4
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 4
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 4
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 4
+    }
+   ],
+   "item": null,
+   "promise": null
+  },
+  {
+   "id": "good.water",
+   "name": "Water",
+   "text": "Drink for four days. It is filled again wherever they sleep beside water.",
+   "n": 6,
+   "weight": 4,
+   "perSlot": 2,
+   "tags": [
+    "Liquid"
+   ],
+   "best": [
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 4
+    },
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 4
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 4
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 4
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 4
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 4
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 4
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 4
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 4
+    }
+   ],
+   "item": null,
+   "promise": null
+  },
+  {
+   "id": "good.skin",
+   "name": "Empty Skins",
+   "text": "It holds water for four days as soon as there is some.",
+   "n": 2,
+   "weight": 1,
+   "perSlot": 6,
+   "tags": [
+    "Fine"
+   ],
+   "best": [
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 4
+    },
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 4
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 4
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 4
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 4
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 4
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 4
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 4
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 4
+    }
+   ],
+   "item": null,
+   "promise": null
   }
  ],
  "gear": [
@@ -2374,5 +2855,23 @@
    }
   ],
   "step": 7
+ },
+ "stores": {
+  "food": 1.5,
+  "water": 4,
+  "eats": 119,
+  "drinks": 119,
+  "fresh": 45,
+  "weariest": "Dunstan",
+  "fed": 88,
+  "soon": [
+   {
+    "id": "good.meat",
+    "name": "Cuts of Meat",
+    "n": 3,
+    "nights": 1
+   }
+  ],
+  "spoilt": []
  }
 }

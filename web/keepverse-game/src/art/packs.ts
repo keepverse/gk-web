@@ -24,8 +24,16 @@ const packs: readonly { picture: string; spots: readonly Spot[] }[] = [
   { picture: picture(300, 560, pole('M74 498L58 22'), pole('M232 498L240 14'), pole('M40 200L256 192'), pole('M46 96L256 88'), shape('M62 196L236 190L234 274L66 276Z', '#e8d2a0', 6) + cuts([78, 204, 78, 266], [222, 200, 222, 264], 7, 3.6, '#b9985e') + line('M62 236L236 232', '#b9985e', 4), sack(268), roll(82, 62, 142), dot(58, 20, 10, c.gold), dot(240, 12, 10, c.gold)),
     spots: [[104, 158, 0.56, -8, 1], [198, 148, 0.52, 10, 1], [64, 444, 0.5, -12, 1], [30, 288, 0.44, -20, 1], [150, 14, 0.46, 14, -1]] },
 ];
+/** Where a water skin hangs, at the side of each pack. */
+const sides: readonly Spot[] = [[112, 420, 0.4, 7, 1], [66, 424, 0.46, 8, 1], [238, 452, 0.54, -7, 1]];
+const skins = new Set(['good.water', 'good.skin']);
 export const packPicture = (size: PackSize): string => packs[size]!.picture;
-export const packSpots = (size: PackSize): readonly Spot[] => packs[size]!.spots;
+/** What lies where on a pack, the most first: a skin hangs at the side, everything else goes round the loops until every one holds something,
+ *  or, on the roll that is all a light back has, once. */
+export function packLoad(size: PackSize, goods: readonly string[]): readonly { id: string; spot: Spot }[] {
+  const skin = goods.find(g => skins.has(g)), rest = goods.filter(g => !skins.has(g)), spots = packs[size]!.spots, many = size === 0 || goods.length > 1 ? Math.min(spots.length, rest.length) : spots.length;
+  return [...(rest.length ? spots.slice(0, many).map((spot, i) => ({ id: rest[i % rest.length]!, spot })) : []), ...(skin ? [{ id: skin, spot: sides[size]! }] : [])];
+}
 /** The point of a pack that rests against the back of whoever bears it. */
 export const packStrap: readonly [number, number] = [240, 350];
 
@@ -39,8 +47,8 @@ export const packSizeOf = (level: string | null): PackSize => (level === null ? 
 const inside = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''), lay = (good: string, x: number, y: number, k: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k}) translate(-120 -120)">${inside(goodPicture(good))}</g>`;
 /** A pack with what is in it, as one picture. What there is most of comes first and is seen most. */
 export function packedPicture(size: PackSize, goods: readonly string[]): string {
-  const { picture: bare, spots } = packs[size]!, at = (side: 1 | -1) => (goods.length ? spots.slice(0, size ? spots.length : goods.length) : []).map(([x, y, k, turn, z], i) => (z === side ? lay(goods[i % goods.length]!, x, y, k, turn) : '')).join('');
-  return picture(300, 560, at(-1), inside(bare), at(1));
+  const load = packLoad(size, goods), at = (side: 1 | -1) => load.map(({ id, spot: [x, y, k, turn, z] }) => (z === side ? lay(id, x, y, k, turn) : '')).join('');
+  return picture(300, 560, at(-1), inside(packs[size]!.picture), at(1));
 }
 
 const flag = (ink: string) => line('M40 262L26 40', c.ink, 13) + line('M40 262L26 40', '#a46b3a', 6) + shape('M28 44C52 30 66 52 96 40L84 62L98 84C70 92 54 72 31 86Z', ink, 5);

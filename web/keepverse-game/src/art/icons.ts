@@ -93,6 +93,9 @@ const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.heal
 /** The picture of one number, by its id: `hero/health`, `hero/skill.strike/damage`. A skill's number wears the skill. */
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
+/** It has a picture of its own, so it can be told by that alone. */
+export const isPictured = (id: string): boolean => id.split('/').some(w => w.startsWith('skill.')) || id.split('/').at(-1)! in ofNumber;
+
 /** Flat ink per status, for badges and words on the field. */
 const statusInk: Record<string, string> = { 'status.burdened': '#9c5a24', 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86', 'status.sealed': '#a52a48' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';
