@@ -14,7 +14,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, h('div', { class: 'cover' }));
   const [bond, people, contracts] = await Promise.all([readBond(client), client.read('people').catch(() => []), client.read('contracts').catch(() => [])]);
   if (signal.aborted) return;
-  const on = () => void placeAfter(client).then(place => emit({ type: 'go', place })), dead = toMourn(bond.wounds), all = dead.length ? dead : bond.wounds.graves.slice(-1);
+  const on = () => void placeAfter(client).then(place => emit({ type: 'go', place })), dead = toMourn(bond.wounds).filter(g => !bond.wounds.over || g.id !== people[0]?.id), all = dead.length ? dead : bond.wounds.graves.slice(-1);
   if (!all.length) { root.append(h('p', { class: 'nobody' }, say('parting.nobody'))); on(); return; }
 
   const stage = new Stage(scene, settings, { y: 1.9, near: 0.5, pitch: LOW });
@@ -61,7 +61,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const frame = () => { stage.rest(lowEye(stage, seenHere, { left: 0.02, right: side.offsetLeft / Math.max(1, root.clientWidth) - 0.01, top: 0.1, bottom: 0.9 })); };
   stage.add({ update: () => { if (!cut && stage.clock.busy) draw(); } });
   const watch = new ResizeObserver(() => { frame(); draw(); }); watch.observe(root); onLeave(() => watch.disconnect());
-  const earlier = bond.wounds.graves.filter(g => !all.includes(g)).map(g => g.kind);
+  const earlier = bond.wounds.graves.filter(g => !all.includes(g) && g.id !== people[0]?.id).map(g => g.kind);
   await Promise.all([vfx.load(), beyond.load(earlier)]);
   if (signal.aborted) return;
   frame();

@@ -22,9 +22,9 @@ export const ailment = (w: WoundView, marches: boolean, say: Say): HTMLElement =
   h('h3', null, w.word.name), h('p', { class: 'means' }, w.word.text), h('p', null, say('bond.woundTakes', { n: w.health }), ' ', marches ? say(w.left === 1 ? 'bond.woundMarchOne' : 'bond.woundMarch', { n: w.left }) : say(w.until === 1 ? 'bond.woundCampOne' : 'bond.woundCamp', { n: w.until }))));
 
 const memory = (m: MemoryView, say: Say): string => say(m.kind === 'fell' && !m.name ? 'bond.fellAlone' : `bond.${m.kind}`, { name: m.name ?? '', where: m.where });
-/** What they did, in short sentences: first how long they have been there, then what is worth telling, the newest first. */
-export const deedsOf = (r: RenownView | undefined, say: Say): { kind: MemoryView['kind'] | null; of: string | null; text: string }[] => (!r?.fights ? [{ kind: null, of: null, text: say('bond.noFights') }] : [
-  { kind: null, of: null, text: say(r.fights === 1 ? 'bond.foughtOne' : 'bond.fought', { n: r.fights, won: r.won, felled: r.felled }) }, ...[...r.memories].sort((a, b) => b.contract - a.contract).map(m => ({ kind: m.kind, of: m.of, text: memory(m, say) }))]);
+/** What they did, in short sentences (`own` for the hero, who marches with nobody else): first how long they have been there, then what is worth telling, the newest first. */
+export const deedsOf = (r: RenownView | undefined, say: Say, own = false): { kind: MemoryView['kind'] | null; of: string | null; text: string }[] => (!r?.fights ? [{ kind: null, of: null, text: say(own ? 'bond.ownNoFights' : 'bond.noFights') }] : [
+  { kind: null, of: null, text: [say(own ? (r.fights === 1 ? 'bond.ownOne' : 'bond.own') : r.fights === 1 ? 'bond.foughtOne' : 'bond.fought', { n: r.fights, won: r.won }), ...(r.felled ? [say('bond.felled', { felled: r.felled })] : [])].join(' ') }, ...[...r.memories].sort((a, b) => b.contract - a.contract).map(m => ({ kind: m.kind, of: m.of, text: memory(m, say) }))]);
 
 /** The knots a cord has: one for every rank, where it begins. */
 export const knotsOf = (pacts: PactsView, p: PactView): { at: number; tied: boolean; name: string }[] => pacts.ranks.map(r => ({ at: r.from / p.most, tied: p.loyalty >= r.from, name: r.name }));
@@ -54,6 +54,8 @@ export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveK
 /** Where the book opens after something has happened: whoever died comes before everything else, and then whoever was taken. */
 export const placeAfter = async (client: GameClient, place?: Place): Promise<Place> => {
   const [wounds, captures] = await Promise.all([client.read('wounds').catch(() => null), client.read('captures').catch(() => null)]);
+  // The hero has the last page of the book for a farewell. Whoever died with them comes first.
+  if (wounds?.over) { const hero = await client.read('people').then(all => all[0]?.id, () => undefined); return toMourn(wounds).some(g => g.id !== hero) ? 'parting' : 'ending'; }
   if (wounds && toMourn(wounds).length) return 'parting';
   if (captures && toMeet(captures).length) return 'captive';
   // Told on a page of its own, it goes on where the tale stands: what was found still waits to be taken, or the camp does, or the land.

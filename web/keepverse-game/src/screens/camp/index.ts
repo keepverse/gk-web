@@ -19,7 +19,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   if (signal.aborted) return;
 
   // Whoever died comes before everything else.
-  if (toMourn(bond.wounds).length) { emit({ type: 'go', place: 'parting' }); return; }
+  if (bond.wounds.over || toMourn(bond.wounds).length) { const place = await placeAfter(client); emit({ type: 'go', place }); return; }
 
   // A narrow screen steps back, so that the whole camp stays in view.
   const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));

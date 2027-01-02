@@ -36,7 +36,7 @@ test('bodies who join and know less are seen to water a stack down', () => {
 test('what somebody did is told the newest first, and who will not march is told before who is hurt', () => {
   const tell = ((key: string, v?: Record<string, unknown>) => [key, v?.name, v?.n].filter(Boolean).join(' ')) as never;
   const deeds = deedsOf({ who: 'a', name: 'A', fights: 3, won: 2, felled: 4, fell: 1, memories: [{ kind: 'captain', name: 'Ivo', of: 'species.x', where: 'One', contract: 2 }, { kind: 'fell', name: null, of: null, where: 'Two', contract: 5 }] }, tell);
-  expect(deeds.map(d => d.text)).toEqual(['bond.fought 3', 'bond.fellAlone', 'bond.captain Ivo']);
+  expect(deeds.map(d => d.text)).toEqual(['bond.fought 3 bond.felled', 'bond.fellAlone', 'bond.captain Ivo']);
   expect(deedsOf(undefined, tell).map(d => d.text)).toEqual(['bond.noFights']);
   const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1 }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
   const bond: Bond = { wounds: { hurt: ['a', 'b', 'c'].map(wound), graves: [], new: [], over: null }, pacts: { places: { now: 2, max: 6 }, price: 1, won: 1, lost: 1, ranks: [], people: [pact('a', true, false), pact('b', true, true), pact('c', false, false)] }, renown: [] };

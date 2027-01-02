@@ -11,7 +11,7 @@ import { placeOf, ROW, Yard } from './yard.ts';
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' });
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
-  const [bond, altar, contracts] = await Promise.all([readBond(client), client.read('altar').catch(() => null), client.read('contracts').catch(() => [])]);
+  const [bond, altar, contracts, hero] = await Promise.all([readBond(client), client.read('altar').catch(() => null), client.read('contracts').catch(() => []), client.read('people').then(all => all[0]?.id ?? null, () => null)]);
   if (signal.aborted) return;
   const graves = [...bond.wounds.graves].reverse();
   let chosen = -1, busy = false;
@@ -29,7 +29,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (!g || i === chosen) return;
     chosen = i; main.classList.add('before'); yard.visit(i); if (loud) sound.play('step');
     [...names.children].forEach((b, n) => { b.classList.toggle('chosen', n === i); b.setAttribute('aria-pressed', String(n === i)); });
-    side.replaceChildren(h('h2', { class: 'who-lies' }, g.name), h('p', { class: 'is' }, [kindNameOf(altar, g.kind), say('common.level', { n: g.level })].filter(Boolean).join(', ')), h('ul', { class: 'lines' }, ...praiseOf(g, bond, say, 5).map(t => h('li', null, t)), h('li', { class: 'end' }, endOf(g, say))), ...[thingsOf(g, contracts, say)].filter(n => n !== null));
+    side.replaceChildren(h('h2', { class: 'who-lies' }, g.name), h('p', { class: 'is' }, [kindNameOf(altar, g.kind), say('common.level', { n: g.level })].filter(Boolean).join(', ')), h('ul', { class: 'lines' }, ...praiseOf(g, bond, say, 5, !!bond.wounds.over && g.id === hero).map(t => h('li', null, t)), h('li', { class: 'end' }, endOf(g, say))), ...[thingsOf(g, contracts, say)].filter(n => n !== null));
     frame();
   };
   names.append(...graves.map((g, i) => h('button', { type: 'button', class: i < ROW ? null : 'back', 'data-i': i, 'aria-label': `${g.name}. ${endOf(g, say)}`, onclick: () => visit(i), onpointerenter: () => { yard.eager = i; }, onpointerleave: () => { yard.eager = -1; } }, h('b', null, g.name))));

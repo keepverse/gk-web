@@ -85,7 +85,7 @@ export interface CapturesView {
 
 declare module './index.ts' {
   /** Somebody at the fire, by id; without one it is the hero. */
-  interface Composed { person: true; [place: `person/${string}`]: true; /** The farewell to whoever has just died. */ parting: true; /** Where the dead with a name lie. */ graves: true; /** Whoever fell under the seal stands before the hero. */ captive: true }
+  interface Composed { person: true; [place: `person/${string}`]: true; /** The farewell to whoever has just died. */ parting: true; /** Where the dead with a name lie. */ graves: true; /** Whoever fell under the seal stands before the hero. */ captive: true; /** The last page of a tale that is over. */ ending: true }
   interface Views { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[]; patron: PatronView; captures: CapturesView }
   interface Commands {
     /** One step better at once. */
