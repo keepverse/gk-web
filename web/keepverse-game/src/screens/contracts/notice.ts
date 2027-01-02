@@ -1,6 +1,7 @@
 import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, tack, twistArtOf } from '#art';
+import { gathered, things } from '#band';
 import { changeLine, elementOf, groupChanges, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
-import type { ContractView, Fact, HeroView } from '#port';
+import type { ContractView, Fact, GoodName, HeroView } from '#port';
 import { theatre } from './theatre.ts';
 
 const words = { Safe: 'contracts.safe', Even: 'contracts.even', Bold: 'contracts.bold' } as const;
@@ -36,9 +37,15 @@ function prize({ promised: item, changes }: ContractView, by: Foe | undefined, h
         ...item.gifts.filter(g => g.needs.some(n => !n.met)).map(g => { const need = g.needs.find(n => !n.met)!; return h('li', { class: 'asleep' }, g.text, h('em', null, say('common.need', { what: `${nameOf(need.score)} ${need.minimum}` }))); }))));
 }
 
+/** What all of them have on their backs, which is the winner's. The rules tell it of each of them, under the id of the good. */
+function haul(c: ContractView, goods: readonly GoodName[], say: Say): HTMLElement | null {
+  const all = gathered(c.foes.flatMap(f => f.facts.flatMap(x => { const good = goods.find(g => g.id === x.kind); return good ? [{ id: good.id, name: good.name, n: Number(x.value) }] : []; })));
+  return all.length ? h('p', { class: 'haul' }, h('span', { class: 'sr' }, `${say('contracts.carry')}: `), things(all)) : null;
+}
+
 export interface Notice { root: HTMLElement; take: HTMLButtonElement; id: string }
 
-export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say, take: () => void): Notice {
+export function makeNotice(c: ContractView, i: number, hero: HeroView, goods: readonly GoodName[], say: Say, take: () => void): Notice {
   const elite = c.foes.find(f => f.elite), pin = { Safe: tack, Even: nail, Bold: dagger }[c.offer]();
   const button = sheet({ tag: 'button', seed: i + 2, corner: 9, className: 'act take' }, h('span', null, say('contracts.take')), h('kbd', null, `${i + 1}`)) as HTMLButtonElement;
   button.addEventListener('click', take);
@@ -47,7 +54,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, say: Say,
     h('i', { class: 'under', style: `clip-path:${rim(i + 130, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(i + 40, 'torn')}` }),
     h('div', { class: 'on' },
       h('header', null, h('div', { class: 'offer' }, h('b', null, say(words[c.offer])), h('span', null, say('common.level', { n: c.level }))), h('h2', { id: `name${i}` }, c.title)),
-      h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null),
+      h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null, haul(c, goods, say)),
       h('div', { class: 'tell', id: `notice${i}` },
         h('ul', { class: 'foes' }, ...[...c.foes].sort((a, b) => Number(b.elite) - Number(a.elite)).map(f => h('li', { class: f.elite ? 'elite' : null }, f.bodies > 1 ? h('b', null, `${f.bodies}`) : null, f.name, f.late ? h('small', null, say('contracts.late', { n: f.late })) : null))),
         elite ? captain(elite, hero) : null,

@@ -1,4 +1,5 @@
 import { figureOf, homeOf, picture, planks, portraitOf } from '#art';
+import { bandCss, lying } from '#band';
 import { chance, defineScreen, h, rim, sheet } from '#kit';
 import type { CompendiumView, CreatureView, RecipeView } from '#port';
 import css from './compendium.css?inline';
@@ -7,13 +8,14 @@ import { makeHerd, type Herd } from './herds.ts';
 import { feast, partsOf, recipesOf, tale } from './making.ts';
 
 /** The book's pages about wild creatures: who they are, where they are, what their dead give and what can be made of it. */
-export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal }) => {
-  let view: CompendiumView = await client.read('compendium');
+export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
+  const [first, burden] = await Promise.all([client.read('compendium'), client.read('burden').catch(() => null)]);
+  let view: CompendiumView = first;
   if (signal.aborted) return;
   const d = chance(77), wait = (ms: number) => new Promise<void>(done => setTimeout(done, settings.reducedMotion ? 0 : ms));
   let at = 0, busy = false, herds: Herd[] = [], beast: Beast | null = null, shut: (() => void) | null = null;
 
-  const leave = (place: 'camp' | 'hero') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const leave = (place: 'camp' | 'hero' | 'burden') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back')));
   back.addEventListener('click', () => leave('camp'));
   const note = h('p', { class: 'note', role: 'alert' });
@@ -96,7 +98,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   });
   const cover = pic('', '');
   const book = h('div', { class: 'book' }, h('div', { class: 'cover' }, cover), h('div', { class: 'tabs', role: 'tablist', 'aria-label': say('compendium.turn') }, ...tabs), left, right, h('i', { class: 'gutter' }));
-  const bar = h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('compendium.title')));
+  const bar = h('header', { class: 'bar' }, h('div', { class: 'left-of' }, back, lying(burden, say, () => leave('burden'))), h('p', { class: 'title' }, say('compendium.title')));
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('compendium.title') },
     h('div', { class: 'desk', 'aria-hidden': 'true' }, pic('', url(planks(d))), h('i', null)), bar, book, note);
   open(0);

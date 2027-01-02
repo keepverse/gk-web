@@ -1,4 +1,5 @@
 import { blurred, dusk, eave, fern, iconOf, lantern, pine, planks, ridge, rimmed, shaded } from '#art';
+import { bandCss, lying } from '#band';
 import { chance, defineScreen, h, sheet, svg } from '#kit';
 import { warning } from '#people';
 import css from './contracts.css?inline';
@@ -8,8 +9,8 @@ import { putBack, takeDown } from './taking.ts';
 const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
 /** Three notices on the board by the fire. Everything that weighs in the choice is on the paper; one press tears it off. */
-export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal }) => {
-  const [offers, hero, legion] = await Promise.all([client.read('contracts'), client.read('hero'), client.read('legion').catch(() => null)]);
+export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal }) => {
+  const [offers, hero, legion, burden] = await Promise.all([client.read('contracts'), client.read('hero'), client.read('legion').catch(() => null), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
   const d = chance(61), seals = { Safe: [theme.warband, theme.warbandDeep], Even: [theme.gold, theme.goldDeep], Bold: [theme.enemy, theme.enemyDeep] } as const;
   const layer = (name: string, near: number, ...content: HTMLElement[]) => h('div', { class: `layer ${name}`, style: `--near:${near}`, 'aria-hidden': 'true' }, ...content);
@@ -30,9 +31,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
       setTimeout(() => note.classList.remove('said'), 3200);
     }
   };
-  const notices = offers.map((c, i) => makeNotice(c, i, hero, say, () => void take(i)));
+  const notices = offers.map((c, i) => makeNotice(c, i, hero, burden?.goods ?? [], say, () => void take(i)));
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back'))) as HTMLButtonElement;
-  const leave = (place: 'camp' | 'legion' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const leave = (place: 'camp' | 'legion' | 'burden' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   // Before a fight is the time to hear that somebody will not do as told.
   const words = legion && warning(legion, say), unruly = words ? h('button', { type: 'button', class: 'unruly', onclick: () => leave('legion') }, svg(iconOf('mark.rein')), h('span', null, words), svg(iconOf('mark.right'))) : null;
   back.addEventListener('click', () => leave());
@@ -45,7 +46,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     layer('roof', 0.9, pic('eave', shaded(eave(d), 0, 12, 9, 0.62))),
     layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', rimmed(lantern(true), '#fff3d6', 2, '#ffbe50'))))),
     layer('near', 2.2, pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'left:-5%'), pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'right:-5%')),
-    h('header', { class: 'eaves' }, back, h('h1', null, say('contracts.title')), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), unruly)), note);
+    h('header', { class: 'eaves' }, h('div', { class: 'left' }, back, lying(burden, say, () => leave('burden'))), h('h1', null, say('contracts.title')), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), unruly)), note);
   root.append(room);
 
   // ---- light and depth follow the pointer

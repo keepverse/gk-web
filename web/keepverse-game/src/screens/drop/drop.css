@@ -7,6 +7,7 @@
 .title i { position: absolute; inset: 0; background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper) 60%, var(--paper-shade)); } .title i:first-child { background: var(--grain), var(--enemy); transform: rotate(1.6deg) scale(1.03, 1.08); }
 .cost { position: absolute; left: 50%; top: calc(100% + .35em); translate: -50% 0; width: max-content; max-width: calc(var(--rem) * 17); padding: .45em .9em .5em; background: var(--ink); color: #ffc9bd; font-weight: 800; line-height: 1.2; text-align: center; text-wrap: balance; }
 .title h1 { position: relative; font-size: calc(var(--rem) * 2.8); white-space: nowrap; } .choosing .title { opacity: 1; animation: drop-in .5s cubic-bezier(.2,1.5,.4,1); }
+.kv .haul { position: absolute; z-index: var(--z-hud); top: 15.5cqh; left: 11.5%; translate: -50% 0; display: flex; align-items: center; gap: .7em; padding: .35em 1em .45em; white-space: nowrap; font-size: calc(var(--rem) * 1.1); color: var(--ink); background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper)); clip-path: polygon(1% 4%, 99% 0, 100% 95%, 0 100%); opacity: 0; } .haul > span:first-child { font-weight: 700; color: var(--ink-soft); } .choosing .haul { opacity: 1; animation: haul .5s .25s cubic-bezier(.2,1.5,.4,1) backwards; } @keyframes haul { from { transform: translateY(-40px) rotate(-4deg); opacity: 0; } } .title:has(.cost) + .haul { top: 22cqh; }
 @keyframes drop-in { from { transform: translate(-50%, -160%) rotate(5deg); } }
 
 /* ---------- the hero's growth */
