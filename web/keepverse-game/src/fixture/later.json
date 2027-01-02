@@ -50,7 +50,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   }
  ]
 }

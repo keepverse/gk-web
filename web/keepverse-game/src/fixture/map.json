@@ -869,7 +869,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "thing-2",
@@ -907,7 +907,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "thing-3",
@@ -937,7 +937,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "thing-4",
@@ -975,7 +975,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "thing-6",
@@ -1013,7 +1013,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "thing-8",
@@ -1043,7 +1043,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "wild-2",
@@ -1065,7 +1065,7 @@
    "asks": null,
    "home": null,
    "fortune": null,
-   "held": false
+   "bound": null
   }
  ],
  "costs": {
