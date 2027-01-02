@@ -4,8 +4,8 @@ import type { Layer } from '#stage';
 /** Where an actor is right now. The director moves it; figures and tags only read it. */
 export interface Spot { x: number; y: number; z: number; /** Height of its tallest body, for things above its head. The figures set it when they are cut to size. */ tall: number; facing: 1 | -1 }
 
-/** One enemy's plan as marks on the page. */
-export interface Plan { actor: string; kind: ContentId; path: readonly Hex[]; target: Hex | null; /** False is drawn as a guess. */ sure: boolean }
+/** What somebody the player does not command will do, as marks on the page. `friend`: one of the player's own, against another of them. */
+export interface Plan { actor: string; kind: ContentId; side: 'warband' | 'enemy'; friend: boolean; path: readonly Hex[]; target: Hex | null; /** False is drawn as a guess. */ sure: boolean }
 
 /** What the page should be showing about choices. */
 export interface Marks {
@@ -58,7 +58,7 @@ export interface OverlayLayer extends Layer {
   open(): void;
   /** The fight is over: the labels go. */
   close(): void;
-  set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[] }): void;
+  set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[]; control: number }): void;
   float(actor: string, text: string, tone: string, strength: number, why?: string): void;
   /** Names the reason something happens, over the one who causes it. */
   caption(actor: string, text: string, tone?: string): void;

@@ -1,13 +1,16 @@
 import { elementOf, h, halves, rim, sheet, svg, type Say } from '#kit';
-import { iconOf, inkOf, portraitOf } from '#art';
+import { homeOf, iconOf, inkOf, portraitOf } from '#art';
 import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, TurnView } from '#port';
-import { bodyOf, standing } from '#board';
+import { bodyOf, placeOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
 
 /** The key of each skill in the hand, from left to right. */
 export const KEYS = '1234567890-';
 
 export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Why it cannot go over the rim now. */ whyStay(): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
+
+/** How many turns ahead are always shown. */
+const NEAR = 17;
 
 /** A fact in words. What has a name of its own begins with it. */
 const line = (f: Fact): HTMLElement => {
@@ -71,10 +74,13 @@ export class Hud implements HudLayer {
     this.#round.textContent = this.#say('battle.round', { n: round, last: this.#view?.lastRound ?? '' });
     const actors = new Map(this.#view?.actors.filter(standing).map(a => [a.id, a]));
     let seenNext = false;
-    this.#order.replaceChildren(...order.filter(t => t.state !== 'done').slice(0, 11).flatMap((t, i) => {
+    const ahead = order.filter(t => t.state !== 'done' && actors.has(t.actor)), near = ahead.slice(0, NEAR);
+    // A turn somebody will take for itself is told however far off it is.
+    const later = ahead.slice(NEAR).filter(t => t.astray && !near.some(n => n.astray && n.actor === t.actor)).slice(0, 3);
+    this.#order.replaceChildren(...[...near, ...later].flatMap((t, i) => {
       const a = actors.get(t.actor);
       if (!a) return [];
-      const token = h('li', { class: `token ${a.side} ${t.state} ${t.round}`, style: `--i:${i}`, title: a.name }, h('i', { style: `clip-path:${rim(i + a.id.length * 5, 'cut', 7)}` }), h('img', { src: portraitOf(bodyOf(a), a.side), alt: a.name }), a.bodies.max > 1 ? h('em', null, a.bodies.now) : null);
+      const nth = placeOf(a), token = h('li', { class: `token ${a.side} ${t.state} ${t.round}${t.astray ? ' astray' : ''}${later[0] === t ? ' later' : ''}`, style: `--i:${i};--of:${homeOf(a.kind).ink}`, title: t.astray ? `${a.name}: ${this.#say('battle.astray')}` : a.name }, h('i', { style: `clip-path:${rim(i + a.id.length * 5, 'cut', 7)}` }), h('img', { src: portraitOf(bodyOf(a), a.side), alt: t.astray ? `${a.name}: ${this.#say('battle.astray')}` : a.name }), nth ? h('b', { class: 'nth' }, nth) : null, t.astray ? h('span', { class: 'strays' }, svg(iconOf('mark.astray'))) : null, a.bodies.max > 1 ? h('em', null, a.bodies.now) : null);
       if (t.round === 'next' && !seenNext) { seenNext = true; return [h('li', { class: 'fold', 'aria-label': this.#say('battle.next') }), token]; }
       return [token];
     }));
@@ -147,6 +153,7 @@ export class Hud implements HudLayer {
       h('div', { class: 'card-on' }, h('h3', null, a.name),
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
         h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
+        a.control < 100 ? h('div', { class: `card-will${a.control < 90 ? '' : ' little'}` }, svg(iconOf('mark.rein')), h('b', null, this.#say('battle.obeys', { n: Math.round(a.control) })), h('span', { class: 'card-tug', role: 'img', 'aria-label': this.#say('battle.tug', { n: Math.round(a.tug) }), title: this.#say('battle.tug', { n: Math.round(a.tug) }) }, h('i', { style: `width:${Math.min(100, a.tug)}%` }))) : null,
         h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(line)),
         a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
   }

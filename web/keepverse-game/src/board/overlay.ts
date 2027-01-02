@@ -1,12 +1,13 @@
-import { iconOf, inkOf, skillArtOf } from '#art';
+import { homeOf, iconOf, inkOf, skillArtOf } from '#art';
 import { chance, ease, h, rim, svg } from '#kit';
 import type { ActorView, IntentView, StatusView } from '#port';
 import type { Stage } from '#stage';
 import { Vector3 } from 'three';
+import { placeOf } from './body.ts';
 import type { OverlayLayer, Spot } from './layers.ts';
 import { part } from './boxes.ts';
 
-interface Tag { root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
+interface Tag { side: ActorView['side']; will: HTMLElement; threat: HTMLElement; root: HTMLElement; head: HTMLElement; bar: HTMLElement; loss: HTMLElement; number: HTMLElement; count: HTMLElement | null; badges: HTMLElement; plan: HTMLElement; words: HTMLElement; size: { w: number; h: number } | null; lift: number; wide: number }
 interface Flying { x: number; y: number; w: number; h: number }
 
 /** Paper labels and the words that fly off a hit. A label lies on the front corner of its own hex, before the feet of its
@@ -30,35 +31,45 @@ export class Overlay implements OverlayLayer {
 
   enter(actors: readonly ActorView[]): void {
     for (const a of actors) {
+      const nth = placeOf(a), will = h('div', { class: 'tag-will' }), threat = h('div', { class: 'tag-threat' });
       const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), count = a.bodies.max > 1 ? h('em', { class: 'tag-count' }) : null, badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
-      const root = h('div', { class: `tag ${a.side} ${a.rank}` }, h('div', { class: 'tag-over' }, plan, badges), h('div', { class: 'tag-strip' }, count, h('div', { class: 'tag-track' }, loss, bar, number)));
+      const root = h('div', { class: `tag ${a.side} ${a.rank}`, style: `--of:${homeOf(a.kind).ink}` }, h('div', { class: 'tag-over' }, threat, plan, will, badges), h('div', { class: 'tag-strip' }, nth ? h('i', { class: 'tag-nth' }, nth) : null, count, h('div', { class: 'tag-track' }, loss, bar, number)));
       const head = h('div', { class: `head ${a.side}` }, words, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
-      this.#tags.set(a.id, { root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0 });
+      this.#tags.set(a.id, { side: a.side, will, threat, root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0 });
       this.#page.append(root, head);
-      this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses });
+      this.set(a.id, { hp: a.hp.now, max: a.hp.max, ward: a.ward, bodies: a.bodies.now, statuses: a.statuses, control: a.control });
     }
   }
   under(height: number): void { this.#top = height; }
   open(): void { this.#page.classList.add('open'); }
   close(): void { this.#page.classList.remove('open'); }
 
-  set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[] }): void {
+  set(actor: string, now: { hp: number; max: number; ward: number; bodies: number; statuses: readonly StatusView[]; control: number }): void {
     const t = this.#tags.get(actor);
     if (!t) return;
     t.bar.style.width = t.loss.style.width = `${Math.max(0, (now.hp / now.max) * 100)}%`;
     t.number.textContent = now.ward ? `${now.hp} +${now.ward}` : String(now.hp);
+    t.root.classList.toggle('long', t.number.textContent.length > 4);
     t.root.classList.toggle('warded', now.ward > 0);
     if (t.count) t.count.textContent = String(now.bodies);
+    // Who obeys says nothing. A little unrest is a wave under the count, more is a slack rein, and a number when it weighs.
+    t.root.classList.toggle('murmurs', now.control < 100 && now.control >= 90);
+    if (now.control < 90) t.will.replaceChildren(svg(iconOf('mark.rein')), now.control < 75 ? `${Math.round(now.control)}%` : ''); else t.will.replaceChildren();
+    t.will.classList.toggle('on', now.control < 90);
     t.badges.replaceChildren(...now.statuses.map(s => { const b = h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id))); if (s.stacks > 1) b.append(h('em', null, s.stacks)); return b; }));
   }
 
   intents(list: readonly IntentView[]): void {
+    // Friends whom one of their own side will strike when it does as it likes.
+    const friendly = new Map<string, number>();
+    for (const i of list) if (this.#tags.get(i.actor)?.side === 'warband') for (const m of i.harms) if (m.actor !== i.actor && this.#tags.get(m.actor)?.side === 'warband') friendly.set(m.actor, (friendly.get(m.actor) ?? 0) + m.amount);
+    for (const [id, t] of this.#tags) { const n = friendly.get(id); t.threat.classList.toggle('on', !!n); t.threat.replaceChildren(...(n ? [svg(iconOf('mark.wild')), h('span', null, n)] : [])); }
     for (const [id, t] of this.#tags) {
       const plan = list.find(i => i.actor === id), strikes = !!plan?.skill;
       // Whom it is aimed at is drawn on the page; here stands only what it will do, also when that is aimed at nobody: a Ward, an order.
       const main = plan?.skill ? [svg(iconOf(plan.skill)), plan.amount ? h('span', null, plan.amount) : ''] : plan && (plan.leaves || plan.path.length || !plan.quick) ? [svg(iconOf(plan.leaves ? 'mark.leave' : plan.path.length ? 'mark.move' : 'mark.hold'))] : [], quick = plan?.quick ? [svg(iconOf(plan.quick.skill))] : [];
       t.plan.replaceChildren(...(plan?.quick?.first ? [...quick, ...main] : [...main, ...quick]));
-      t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}`;
+      t.plan.className = `tag-plan${strikes ? ' on' : plan ? ' on walk' : ''}${strikes && ['gift', 'thread'].includes(skillArtOf(plan.skill!, []).form) ? ' kind' : ''}${plan?.sure === false ? ' guess' : ''}${t.side === 'warband' && plan?.harms.some(m => m.actor !== id && this.#tags.get(m.actor)?.side === 'warband') ? ' betrays' : ''}`;
     }
   }
 
