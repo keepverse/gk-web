@@ -81,7 +81,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   if (signal.aborted) return;
   overlay.enter(here());
   /** Who bears what, and what lies there. */
-  const laden = (v: BattleView) => { piles.show(v.piles); for (const a of v.actors.filter(standing)) figures.bear(a.id, packOn(a)); };
+  const laden = (v: BattleView) => { piles.show(v.piles); for (const a of v.actors.filter(standing)) figures.bear(a.id, packOn(a, v.piles)); };
   laden(view);
   const director = new Director({ stage, ground, figures, vfx, piles, hud, overlay, audio, spots, theme, name, say, words: view.words }, view);
 

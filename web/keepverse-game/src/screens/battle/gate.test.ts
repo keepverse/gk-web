@@ -22,16 +22,23 @@ test('what one gains is read from the facts: numbers that changed, and nothing e
 
 test('a pack is drawn with what there is most of first, by the level it makes, and not when it is down', () => {
   expect(borneBy([fact('Armour', '2'), laden, ore, salt, fact('Spare gear', '4', 'gear')])).toMatchObject({ goods: [{ id: 'good.salt', n: 30 }, { id: 'good.ore', n: 9 }, { id: 'gear', n: 4 }], level: laden, size: 1 });
-  expect(packOn({ carries: true, facts: [ore] })).not.toBe(packOn({ carries: true, facts: [laden, ore] }));
-  expect(packOn({ carries: false, facts: [ore] })).toBeNull();
+  expect(packOn({ id: 'a', carries: true, facts: [ore] })).not.toBe(packOn({ id: 'a', carries: true, facts: [laden, ore] }));
+  expect(packOn({ id: 'a', carries: false, facts: [ore] })).toBeNull();
+  // What one took is seen on the back of whoever has it, and on no other.
+  const taken = [{ by: 'thief', holds: [salt] }];
+  expect(packOn({ id: 'thief', carries: false, facts: [] }, taken)).not.toBeNull();
+  expect(packOn({ id: 'a', carries: false, facts: [] }, taken)).toBeNull();
 });
 
 test('pointing at a pack tells what is in it and draws the way of whoever goes for it', () => {
-  const at = { q: 2, r: 0 }, plan = (id: string, spoils: object[]) => ({ actor: id, path: [{ q: 1, r: 1 }, at], target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], spoils });
-  const view = { actors: [actor('hero', { rank: 'hero' }), actor('Boars', { side: 'enemy', at: { q: 1, r: 2 } }), actor('Bowmen', { side: 'enemy', at: { q: 3, r: 2 } })], choices: { actor: 'hero', move: [], skills: [] }, marks: [], piles: [{ at, owner: 'hero', side: 'warband', left: 100, holds: [salt] }], intents: [plan('Boars', [{ owner: 'hero', at, left: 50 }]), plan('Bowmen', [])] } as unknown as BattleView;
+  const at = { q: 2, r: 0 }, plan = (id: string, takes: object[]) => ({ actor: id, path: [{ q: 1, r: 1 }, at], target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], takes, off: null });
+  const view = { actors: [actor('hero', { rank: 'hero' }), actor('Boars', { side: 'enemy', at: { q: 1, r: 2 } }), actor('Bowmen', { side: 'enemy', at: { q: 3, r: 2 } })], choices: { actor: 'hero', move: [], skills: [] }, marks: [], piles: [{ at, owner: 'hero', side: 'warband', holds: [salt], by: null, off: null }], intents: [plan('Boars', [{ owner: 'hero', at }]), plan('Bowmen', [])] } as unknown as BattleView;
   const marks = marksOf(view, null, at, null, null);
   expect(marks.plans.map(p => p.actor)).toEqual(['Boars']);
   expect(marksOf(view, null, { q: 0, r: 2 }, null, null).plans).toEqual(noMarks.plans);
   const [words] = pileWords(view, at, speaker('en'));
-  expect(words!.text).toContain('30 Salt'); expect(words!.text).toContain('Boars'); expect(words!.text).toContain('50%');
+  expect(words!.text).toContain('30 Salt'); expect(words!.text).toContain('Boars');
+  // Once somebody has it, it is told when that one is gone with it.
+  const [borne] = pileWords({ ...view, piles: [{ ...view.piles[0]!, by: 'Bowmen', off: 2 }] }, at, speaker('en'));
+  expect(borne!.text).toContain('Bowmen'); expect(borne!.text).toContain('2 turns');
 });

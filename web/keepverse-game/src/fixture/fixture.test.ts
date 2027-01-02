@@ -27,11 +27,11 @@ test('a refused command changes nothing', async () => {
   expect(await client.read('battle')).toEqual(before);
 });
 
-test('a pack is put down before the fight or for a turn, and nothing of it is lost but what an enemy spoils', async () => {
+test('a pack is put down before the fight or for a turn, and an enemy who takes it is over the rim with it when it said, unless it falls', async () => {
   const client = fixtureClient(), before = await client.read('battle'), troop = before.actors.find(a => a.id === 'troop')!, goods = troop.facts.filter(f => f.kind?.startsWith('good.'));
   expect(troop.carries && !troop.down && goods.length > 0).toBe(true);
   const seen = await client.preview('battle.down', { who: ['troop'] });
-  expect(seen.piles).toEqual([{ at: troop.at, owner: 'troop', side: 'warband', left: 100, holds: goods }]);
+  expect(seen.piles).toEqual([{ at: troop.at, owner: 'troop', side: 'warband', holds: goods, by: null, off: null }]);
   expect((await client.read('battle')).piles).toEqual([]);
   expect((await client.send('battle.down', { who: ['troop'] })).view.piles).toEqual(seen.piles);
   // It may still be changed until the first order is given.
@@ -42,8 +42,14 @@ test('a pack is put down before the fight or for a turn, and nothing of it is lo
   expect(view.actors.find(a => a.id === 'hero')).toMatchObject({ carries: false, down: true });
   await expect(client.send('battle.down', { who: ['troop'] })).rejects.toThrow('The fight is on');
   let now = view; const all: BattleEvent[] = [...events];
-  for (let n = 0; n < 8 && !now.result; n++) { const step = await client.send('battle.act', { do: 'end' }); all.push(...step.events); now = step.view; }
-  for (const e of all) if (e.type === 'Spoiled') expect(e.left).toBeLessThan(100);
-  expect(all.some(e => e.type === 'Spoiled')).toBe(true);
+  for (let n = 0; n < 8 && !now.result; n++) {
+    const due = now.piles.filter(p => p.by && p.off === 1), step = await client.send('battle.act', { do: 'end' });
+    all.push(...step.events);
+    // Each of ours acts in between, so its turn may not have come yet.
+    for (const p of due) if (step.events.some(e => e.type === 'Turn' && e.actor === p.by)) expect(step.events.some(e => (e.type === 'CarriedOff' || e.type === 'Dropped') && e.owner === p.owner)).toBe(true);
+    now = step.view;
+  }
+  expect(all.some(e => e.type === 'TakenUp')).toBe(true);
+  expect(all.some(e => e.type === 'CarriedOff')).toBe(true);
   for (const p of now.piles) expect(all.some(e => (e.type === 'PutDown' || e.type === 'LeftBehind') && e.actor === p.owner)).toBe(true);
 });
