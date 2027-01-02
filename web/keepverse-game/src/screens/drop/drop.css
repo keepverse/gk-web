@@ -49,3 +49,4 @@
 @container (max-width: 1240px) { .chg { white-space: normal; } .find h2 { font-size: calc(var(--rem) * 1.45); } }
 @container (max-aspect-ratio: 3/2) { .finds { left: 21cqw; gap: 1.2cqw; } .growth { width: 18cqw; } .find-on { padding-inline: calc(var(--rem) * .7); } }
 .find .chgs { min-width: 0; } .find .chg { white-space: normal; overflow-wrap: anywhere; }
+.growth .souls { display: flex; align-items: center; gap: .25em; font: 800 calc(var(--rem) * 1.15)/1 var(--type-text); color: #c9f7e8; text-shadow: 0 1px 4px #000; } .growth .souls svg { width: 1.3em; height: 1.3em; }

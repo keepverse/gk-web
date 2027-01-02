@@ -1,5 +1,5 @@
-import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, star } from '#art';
-import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
+import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
+import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
 import { farewell, peopleCss } from '#people';
 import { Stage, Vfx } from '#stage';
@@ -14,7 +14,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, legion, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('legion').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
+  const [view, hero, legion, altar, troop] = await Promise.all([client.read('drop'), client.read('hero'), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
   if (signal.aborted) return;
   const items = view.items.map(i => i.item);
 
@@ -43,9 +43,9 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     return node;
   };
   const cards = view.items.map(card), finds = h('div', { class: 'finds' }, ...cards);
-  const rank = h('b', null, ''), badge = h('div', { class: 'rank' }, h('i', null), h('i', null), rank), bar = h('b', null), gained = h('span', null, say('drop.xp', { n: view.xp }));
+  const rank = h('b', null, ''), badge = h('div', { class: 'rank' }, h('i', null), h('i', null), rank), bar = h('b', null), souls = altar?.last.reduce((n, t) => n + t.souls, 0) ?? 0, gained = h('span', null, say('drop.xp', { n: view.xp }));
   const spend = h('p', null, [hero.hero.points ? say(hero.hero.points === 1 ? 'drop.point' : 'drop.points', { n: hero.hero.points }) : '', hero.hero.nodes ? say(hero.hero.nodes === 1 ? 'drop.node' : 'drop.nodes', { n: hero.hero.nodes }) : ''].filter(Boolean).join(', '));
-  const growth = h('div', { class: 'growth', role: 'status' }, badge, h('div', { class: 'xp' }, bar, gained), spend);
+  const growth = h('div', { class: 'growth', role: 'status' }, badge, h('div', { class: 'xp' }, bar, gained), souls ? h('p', { class: 'souls on' }, svg(soul()), say('drop.souls', { n: grouped(souls) })) : null, spend);
   const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')), view.cost ? h('p', { class: 'cost' }, view.cost) : null);
   root.append(h('div', { class: 'veil' }), title, growth, finds);
 
@@ -136,7 +136,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   if (legion) {
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
-    await farewell(root, legion, {
+    await farewell(root, legion, altar?.last ?? [], {
       say, signal, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });

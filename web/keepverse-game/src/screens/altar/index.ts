@@ -1,5 +1,5 @@
 import { blot, figureOf, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star } from '#art';
-import { defineScreen, elementOf, h, rim, sheet, svg } from '#kit';
+import { defineScreen, elementOf, grouped, h, rim, sheet, svg } from '#kit';
 import { changesOf, peopleCss, personHead, stepper, traitsOf, warning } from '#people';
 import type { AltarView, BodyOffer, LegionView, PersonView } from '#port';
 import { seen, Stage, Vfx, type View, type Window } from '#stage';
@@ -8,8 +8,6 @@ import css from './altar.css?inline';
 import { Gate, seenFrom } from './gate.ts';
 
 const PITCH = 0.17;
-/** 14000 is read more easily with a gap. */
-const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 const percent = (n: number) => `${n < 10 ? Math.round(n * 10) / 10 : Math.round(n)}%`;
 
 /** Where the dead answer. Souls of those who fell call people with a name, or bodies for the line. */
