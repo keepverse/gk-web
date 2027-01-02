@@ -43,6 +43,8 @@ export interface PersonView {
 
 export interface AltarView {
   souls: number;
+  /** Name of a rung, until anybody was ever called: the very first who answers is of that rung at least. Null once it is used. */
+  first: string | null;
   /** Whose souls the last fight gave. */
   last: readonly TakenView[];
   rites: readonly RiteView[];

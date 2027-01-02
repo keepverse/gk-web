@@ -144,6 +144,7 @@ export const en = {
   'altar.turnsNext': 'turns after the next contract',
   'altar.short': '{n} souls short',
   'altar.chances': 'Who may hear it',
+  'altar.first': 'The very first who answers you is {rung} at least.',
   'altar.sure': 'one for certain within {n} calls',
   'altar.sureNext': 'the next one for certain',
   'altar.skip': 'Press anywhere to see who it is',

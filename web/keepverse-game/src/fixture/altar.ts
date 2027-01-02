@@ -22,7 +22,10 @@ export class ToyAltar {
     const r = this.#view.rites.find(x => x.id === rite);
     if (!r) throw new Refused('There is no such rite.');
     this.#pay(count === 10 ? r.ten : r.one);
-    return { came: Array.from({ length: count }, (_, i) => this.#one(r.name, count === 10 && i === 9)), altar: this.#view };
+    const least = this.#view.rungs.findIndex(x => x.name === this.#view.first);
+    this.#view = { ...this.#view, first: null };
+    const came = Array.from({ length: count }, (_, i) => this.#one(r.name, i === 0 && least >= 0 ? least : count === 10 && i === 9 ? 2 : Infinity));
+    return { came, altar: this.#view };
   }
 
   #pay(price: number): void {
@@ -30,10 +33,11 @@ export class ToyAltar {
     this.#view = { ...this.#view, souls: this.#view.souls - price };
   }
 
-  #one(from: string, sure: boolean): PersonView {
+  /** `least` is the place of the lowest rung it may be, counted from the rarest. */
+  #one(from: string, least: number): PersonView {
     const { rungs } = this.#view, due = rungs.find(r => r.sureIn !== null && r.sureIn <= 1);
     let at = this.#roll() * 100;
-    const drawn = due ?? rungs.find(r => (at -= r.each) < 0) ?? rungs.at(-1)!, rung = sure && rungs.indexOf(drawn) > 2 ? rungs[2]! : drawn, rank = rungs.indexOf(rung);
+    const drawn = due ?? rungs.find(r => (at -= r.each) < 0) ?? rungs.at(-1)!, rung = rungs.indexOf(drawn) > least ? rungs[least]! : drawn, rank = rungs.indexOf(rung);
     this.#view = { ...this.#view, rungs: rungs.map((r, i) => ({ ...r, sureIn: r.sureIn === null ? null : i >= rank ? this.#sure.get(r.id)! : r.sureIn - 1 })) };
     const kind = rung.kinds[Math.floor(this.#roll() * rung.kinds.length)]!, like = this.#people.filter(p => p.traits.length), n = this.#people.length;
     return this.#born({ id: `person-${n}`, kind: kind.kind, name: `${this.#names[(n * 7) % this.#names.length]}${['', ' of the Ford', '', '', ' Nightjar', ''][n % 6]}`, level: 1, marches: false, rarity: rung.id, shining: n % 9 === 4, locked: false, from, traits: [...new Map(Array.from({ length: rank < 2 ? 3 : 1 }, (_, i) => like[(n * 5 + i * 3) % like.length]!.traits[0]!).map(t => [t.name, t])).values()], points: 0, nodes: 0, worn: null });
