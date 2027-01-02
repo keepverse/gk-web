@@ -1,5 +1,5 @@
 import { blot, iconOf, peddlerFace, puff, star } from '#art';
-import { bandCss, carrying, comes, counted, following, looksOf, promised, sent, things, told, waited, wants } from '#band';
+import { ailing, bandCss, carrying, comes, counted, following, looksOf, promised, sent, storesStrip, things, told, waited, wants } from '#band';
 import { defineScreen, h, rim, sheet, svg } from '#kit';
 import { legionTabs, peopleCss, stepper } from '#people';
 import { Refused, type BackView, type BurdenView, type CarriedView, type Commands, type LevelView, type Place, type WareView } from '#port';
@@ -116,7 +116,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const many = stepper(say, signal, n => { if (hand) { hand.n = n; consider(over ? moving(over) : null, over); drawGhost(); } });
 
   const frame = () => {
-    const wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight), strip = head.offsetHeight * 0.55, plate = Math.max(...spots.map(s => s.plate.offsetHeight), 40), two = march.spots.behind.size > 0, clear = two ? head.offsetTop + head.offsetHeight * 0.2 : side.offsetTop + side.offsetHeight * 0.72;
+    const wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight), strip = head.offsetHeight * (first.line.some(b => b.level.takes.length && ailing(b.pools).length) ? 1.05 : 0.55), plate = Math.max(...spots.map(s => s.plate.offsetHeight), 40), two = march.spots.behind.size > 0, clear = two ? head.offsetTop + head.offsetHeight * 0.2 : side.offsetTop + side.offsetHeight * 0.72;
     const all = everything(march.spots), { fov } = stage.camera, window = { left: 0.006, right: 0.994, top: clear / high, bottom: Math.max(0.4, (dock.offsetTop - plate - strip) / high) }, view = fit(all, window, wide / high, fov, PITCH), rows = seen(all, view, wide / high, fov).map(p => p.y);
     const rem = parseFloat(getComputedStyle(head.querySelector('h1')!).fontSize) / 2.2, most = Math.max(2, Math.min(5, Math.floor(Math.min(rem * 11.4, (wide * 0.97) / (march.spots.step ? (spots.length - march.spots.behind.size) : 1)) / (rem * 2.72))));
     if (most !== MOST) { MOST = most; drawLine(); }
@@ -150,7 +150,19 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const shown = (pack: readonly CarriedView[], most: number) => { const all = [...pack].sort((a, b) => Number(a.gear) - Number(b.gear) || b.n - a.n), asks = hand?.what ?? (chosen?.on === 'good' ? chosen.id : ''); return most ? [...all.filter(p => p.id === asks), ...all.filter(p => p.id !== asks)].slice(0, all.length > most ? most - 1 : most) : all.filter(p => p.id === asks); };
   /** So many kinds have room side by side on a plate. */
   let MOST = 4;
+  /** The stores in the head of the shelf: as they are, and as what is tried would make them. Drawn anew only when they differ, so that a slip that is read stays. */
+  const stores = h('span', { class: 'told-stores' });
+  let shownStores = '';
+  const drawStores = () => {
+    const then = would && JSON.stringify(would.stores) !== JSON.stringify(view.stores) ? would.stores : null, key = JSON.stringify([view.stores, then]);
+    if (key === shownStores) return;
+    shownStores = key;
+    const strip = storesStrip(view.stores, say, { then }); strip.classList.add('up'); stores.replaceChildren(strip);
+  };
+  /** For how many more nights the meat that goes first is good. */
+  const keeps = (id: string): string | null => { const n = view.stores.soon.find(x => x.id === id)?.nights; return n === undefined ? null : say(n > 1 ? 'burden.keeps' : 'burden.keepsTonight', { n }); };
   const drawLine = () => {
+    drawStores();
     const v = would ?? view, asks = chosen?.on === 'good' ? ware(chosen.id) : undefined, best = new Map(asks?.best.map(x => [x.back, x.each])), top = Math.max(...best.values(), 0.001);
     march.lit = new Map(asks && !hand?.drag ? [...best].map(([id, each]) => [id, (each / top) ** 5]) : []);
     for (const { id, root: spot, body, plate } of spots) {
@@ -167,9 +179,9 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
       plate.replaceChildren(h('p', { class: 'name' }, one(b) && b.lent <= 0 ? null : counted(b, say), b.name),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.min(100, b.share)}%` }), b.share > was.share ? h('u', { style: `left:${was.share}%;width:${Math.min(100, b.share) - was.share}%` }) : null, ...v.levels.slice(0, -1).map(l => h('s', { style: `left:${l.upTo}%` })), h('span', null, `${b.share}%`)),
         h('div', { class: 'chips' }, ...(asks ? [...list.map(p => chip(p, b.id, b.name)), h('span', { class: `each${suits ? ' best' : ''}` }, say(one(b) && b.lent <= 0 ? 'burden.holds' : 'burden.each', { n: each, name: asks.name }))] : [...list.map(p => chip(p, b.id, b.name)), rest ? h('span', { class: 'rest' }, `+${rest}`) : null])),
-        b.level.takes.length || level !== old ? h('em', { class: `takes${level !== old ? (level > old ? ' worse' : ' better') : ''}` }, strip(b.level)) : '');
+        b.level.takes.length || level !== old ? h('em', { class: `takes${level !== old ? (level > old ? ' worse' : ' better') : ''}` }, strip(b.level)) : '', ...ailing(b.pools).map(a => h('em', { class: 'takes spent', title: a.means }, a.text)));
       spot.className = `spot level-${Math.min(2, level)}${march.spots.behind.has(id) ? ' behind' : ''}${may ? ' may' : ''}${away ? ' away' : ''}${suits && !hand ? ' suits' : ''}${chosen?.on === 'back' && chosen.id === id ? ' chosen' : ''}${would && b.share !== was.share ? ' moves' : ''}`;
-      body.setAttribute('aria-label', say('burden.back', { name: one(b) ? b.name : `${b.bodies} ${b.name}`, share: b.share, level: strip(b.level), pack: b.pack.length ? told(b.pack, say) : say('burden.empty') }));
+      body.setAttribute('aria-label', say('burden.back', { name: one(b) ? b.name : `${b.bodies} ${b.name}`, share: b.share, level: [strip(b.level), ...ailing(b.pools).map(a => a.text)].join('. '), pack: b.pack.length ? told(b.pack, say) : say('burden.empty') }));
     }
     const now = (root.getRootNode() as ShadowRoot).activeElement;
     if (!spots.some(s => s.root.contains(now))) spots.forEach((s, i) => { s.body.tabIndex = i ? -1 : 0; });
@@ -179,9 +191,9 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const drawShelf = () => {
     const b = chosen?.on === 'back' ? back(chosen.id) : undefined, moved = view.ground.some(g => g.byHand) || view.line.some(x => x.pack.some(p => p.byHand));
     const auto = h('button', { type: 'button', class: 'deed', onpointerenter: () => { if (!hand) consider({ do: 'band.auto', give: null }); }, onpointerleave: () => { if (!hand) consider(null); }, onclick: () => void give({ do: 'band.auto', give: null }) }, svg(iconOf('mark.back')), h('span', null, say('burden.auto')));
-    const cells = b ? b.pack.map(p => h('li', null, chip(p, b.id, b.name))) : wares().filter(w => w.n || w.promise || view.ground.some(g => g.id === w.id)).map(w => h('li', null, h('button', { type: 'button', class: `ware${chosen?.on === 'good' && chosen.id === w.id ? ' chosen' : ''}${w.promise ? ' promised' : ''}`, 'data-good': w.id, 'aria-pressed': String(chosen?.on === 'good' && chosen.id === w.id), 'aria-label': [`${w.name}: ${w.n}`, ...(w.promise ? [waited(w.promise, say)] : [])].join('. '), title: w.promise ? `${w.name}. ${waited(w.promise, say)}` : w.name, onclick: () => { if (hand) letGo(); choose({ on: 'good', id: w.id }); } }, h('img', { src: looks(w.id), alt: '', draggable: 'false' }), h('b', null, w.n), w.promise ? h('em', null, promised(w.promise, say)) : null)));
+    const cells = b ? b.pack.map(p => h('li', null, chip(p, b.id, b.name))) : wares().filter(w => w.n || w.promise || view.ground.some(g => g.id === w.id)).map(w => h('li', null, h('button', { type: 'button', class: `ware${chosen?.on === 'good' && chosen.id === w.id ? ' chosen' : ''}${w.promise ? ' promised' : ''}`, 'data-good': w.id, 'aria-pressed': String(chosen?.on === 'good' && chosen.id === w.id), 'aria-label': [`${w.name}: ${w.n}`, ...(w.n && keeps(w.id) ? [keeps(w.id)!] : []), ...(w.promise ? [waited(w.promise, say)] : [])].join('. '), title: w.promise ? `${w.name}. ${waited(w.promise, say)}` : w.name, onclick: () => { if (hand) letGo(); choose({ on: 'good', id: w.id }); } }, h('img', { src: looks(w.id), alt: '', draggable: 'false' }), h('b', null, w.n), w.promise ? h('em', null, promised(w.promise, say)) : null, w.n && keeps(w.id) ? h('em', { class: 'keeps' }, keeps(w.id)) : null)));
     const held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-good');
-    shelf.replaceChildren(h('header', null, h('h2', null, b ? say(one(b) ? 'burden.ofOne' : 'burden.of', { name: b.name }) : say('burden.shelf')), moved ? auto : null), cells.length ? h('ul', null, ...cells) : h('p', null, say(b ? 'burden.empty' : 'burden.nothing')));
+    shelf.replaceChildren(h('header', null, h('h2', null, b ? say(one(b) ? 'burden.ofOne' : 'burden.of', { name: b.name }) : say('burden.shelf')), stores, moved ? auto : null), cells.length ? h('ul', null, ...cells) : h('p', null, say(b ? 'burden.empty' : 'burden.nothing')));
     if (held) shelf.querySelector<HTMLElement>(`[data-good="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
   const room = (icon: string, name: string, r: { used: number; has: number }) => h('p', { class: 'room' }, svg(iconOf(icon)), h('span', null, name), h('i', { style: `--full:${Math.min(100, (r.used / Math.max(0.01, r.has)) * 100).toFixed(1)}%` }), h('b', null, say('legion.of', { used: r.used, has: r.has })));
@@ -189,7 +201,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     const w = chosen?.on === 'good' ? ware(chosen.id) : undefined, b = chosen?.on === 'back' ? back(chosen.id) : undefined;
     says.className = `says${hand ? ' holds' : ''}`;
     if (hand) says.replaceChildren(h('div', { class: 'what' }, h('img', { src: looks(hand.what), alt: '' }), h('h3', null, hand.name, h('small', null, say(hand.n === 1 ? 'burden.whereOne' : 'burden.where'))), h('button', { type: 'button', class: 'deed', onclick: letGo }, say('burden.letGo'))), ...(hand.most > 1 ? [many.root] : []));
-    else if (w) says.replaceChildren(h('div', { class: 'what' }, h('img', { src: looks(w.id), alt: '' }), h('h3', null, w.name, h('small', null, say('burden.weighs', { n: w.weight }), ' · ', w.perSlot === 1 ? say('burden.slotOne') : say('burden.slot', { n: w.perSlot }), ...(w.tags.length ? [' · ', ...w.tags] : [])))), ...(w.promise ? [h('p', { class: 'promised' }, waited(w.promise, say))] : []), h('p', null, w.text), h('p', { class: 'best' }, say('burden.best')));
+    else if (w) says.replaceChildren(h('div', { class: 'what' }, h('img', { src: looks(w.id), alt: '' }), h('h3', null, w.name, h('small', null, say('burden.weighs', { n: w.weight }), ' · ', w.perSlot === 1 ? say('burden.slotOne') : say('burden.slot', { n: w.perSlot }), ...(w.tags.length ? [' · ', ...w.tags] : [])))), ...(w.promise ? [h('p', { class: 'promised' }, waited(w.promise, say))] : []), ...(w.n && keeps(w.id) ? [h('p', { class: 'costs bad' }, keeps(w.id))] : []), h('p', null, w.text), h('p', { class: 'best' }, say('burden.best')));
     else if (b) says.replaceChildren(h('h3', null, ...(one(b) && b.lent <= 0 ? [] : [counted(b, say), ' ']), b.name), ...(b.lent ? [h('p', { class: 'next' }, say(b.lent > 0 ? 'burden.lent' : 'burden.sentHome', { n: Math.abs(b.lent) }))] : []), room('mark.load', say('burden.load'), b.load), room('mark.slots', say('burden.slots'), b.slots),
       h('p', { class: `costs${b.level.takes.length ? ' bad' : ''}` }, b.level.takes.length ? say('burden.costs', { level: b.level.name, what: b.level.takes.join(', ') }) : say(one(b) ? 'burden.freeOne' : 'burden.free', { level: b.level.name })), ...(b.next ? [h('p', { class: 'next' }, say('burden.past', { n: b.level.upTo, level: b.next.name, what: b.next.takes.join(', ') }))] : []));
     else says.replaceChildren(h('p', { class: 'hint' }, say('burden.hint')));

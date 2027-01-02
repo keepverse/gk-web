@@ -273,6 +273,8 @@ export const en = {
   'burden.ground': 'On the ground',
   'burden.down': 'Put it down',
   'burden.gone': 'Gone with the next fight',
+  'burden.keeps': 'keeps {n} nights',
+  'burden.keepsTonight': 'tonight',
   'burden.lying': 'On the ground:',
   'burden.last': 'The last fight brought',
   'burden.lastNone': 'The last fight brought nothing',

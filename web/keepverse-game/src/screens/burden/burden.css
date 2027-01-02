@@ -48,3 +48,9 @@
 /* Large text: what stands over the line grows less, so that nobody on the hill is hidden. */
 .large .above { --rem: calc(4px + 1.5cqh); } .large .last h2 { font-size: calc(var(--rem) * 1.5); } .large .last .things, .large .peddler { font-size: calc(var(--rem) * 1.15); } .large .last .act .sheet-on { padding-inline: .6em; }
 .shelf .ware.promised { box-shadow: inset 0 0 0 2px var(--warband); } .shelf .ware em { grid-column: 1 / -1; max-width: 9em; font: 800 calc(var(--rem) * .74)/1.05 var(--type-text); font-style: normal; color: var(--warband-deep); } .says .promised { font-weight: 800; color: var(--warband-deep); }
+/* What is spent stands under what the load costs. */
+.takes.spent, .level-0 .takes.spent { background: var(--enemy); } .takes ~ .takes.spent { translate: -50% calc(100% + 1px); }
+.shelf header { gap: calc(var(--rem) * .9); } .shelf header h2 { white-space: nowrap; } .told-stores { margin-right: auto; } .shelf .stores { flex-wrap: nowrap; } .shelf .stores .alarm { flex-basis: auto; width: auto; min-width: 0; white-space: nowrap; } .stores.up .stores-slip { top: auto; bottom: calc(100% + 8px); }
+.shelf .ware em.keeps { color: var(--enemy); }
+/* With food and water among the goods there are many kinds: they stand closer, so that one row still holds them. */
+.kv .shelf ul:has(li:nth-child(18)) .ware { width: calc(var(--rem) * 2.95); }
