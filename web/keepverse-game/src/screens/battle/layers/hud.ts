@@ -1,5 +1,6 @@
 import { elementOf, h, halves, rim, sheet, svg, type Say } from '#kit';
-import { homeOf, iconOf, inkOf, portraitOf } from '#art';
+import { homeOf, hasPicture, iconOf, inkOf, portraitOf } from '#art';
+import { things } from '#band';
 import type { ActorView, BattleView, Choices, ContentId, Fact, SkillChoice, TurnView } from '#port';
 import { bodyOf, placeOf, standing } from '#board';
 import type { HudLayer } from '../layers.ts';
@@ -145,6 +146,8 @@ export class Hud implements HudLayer {
     if (!a) { this.#card.replaceChildren(); this.#cardKey = ''; return; }
     const key = JSON.stringify(a);
     if (key === this.#cardKey) return;
+    // What is on its back is told in pictures.
+    const packed = a.facts.filter(f => f.kind !== null && hasPicture(f.kind)), facts = a.facts.filter(f => !packed.includes(f)), pack = packed.map(f => ({ id: f.kind!, name: f.name, n: Number(f.value) })).sort((x, y) => y.n - x.n);
     this.#cardKey = key;
     this.#card.className = `card ${a.side}${this.#card.classList.contains('aside') ? ' aside' : ''}`;
     this.#card.replaceChildren(
@@ -152,9 +155,9 @@ export class Hud implements HudLayer {
       h('div', { class: 'card-bust' }, h('img', { src: portraitOf(bodyOf(a), a.side), alt: '' })),
       h('div', { class: 'card-on' }, h('h3', { style: `--of:${homeOf(a.kind).ink}` }, placeOf(a) ? h('b', { class: 'card-nth' }, placeOf(a)) : null, a.name),
         h('div', { class: 'card-bar', role: 'img', 'aria-label': this.#say('battle.health', { now: a.hp.now, max: a.hp.max }) }, h('b', { style: `width:${(a.hp.now / a.hp.max) * 100}%` }), h('span', null, `${a.hp.now} / ${a.hp.max}`)),
-        h('ul', { class: 'card-numbers' }, ...a.facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))),
+        h('ul', { class: 'card-numbers' }, ...facts.filter(f => f.value.length <= 4).map(f => h('li', null, h('b', null, f.value), h('span', null, f.name)))), pack.length ? h('p', { class: 'card-pack' }, things(pack.slice(0, 5))) : null,
         a.control < 100 ? h('div', { class: `card-will${a.control < 90 ? '' : ' little'}` }, svg(iconOf('mark.rein')), h('b', null, this.#say('battle.obeys', { n: Math.round(a.control) })), h('span', { class: 'card-tug', role: 'img', 'aria-label': this.#say('battle.tug', { n: Math.round(a.tug) }), title: this.#say('battle.tug', { n: Math.round(a.tug) }) }, h('i', { style: `width:${Math.min(100, a.tug)}%` }))) : null,
-        h('ul', { class: 'card-facts' }, ...a.facts.filter(f => f.value.length > 4).map(line)),
+        h('ul', { class: 'card-facts' }, ...facts.filter(f => f.value.length > 4).map(line)),
         a.statuses.length ? h('div', { class: 'card-status' }, ...a.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), h('em', null, s.stacks)))) : null));
   }
 

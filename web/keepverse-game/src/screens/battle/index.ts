@@ -1,4 +1,4 @@
-import { afterFight } from '#band';
+import { afterFight, bandCss } from '#band';
 import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
@@ -18,7 +18,7 @@ const PACE = 'keepverse.pace', SKIP = 40;
 type Answer = { preview: BattlePreview; why: null } | { preview: null; why: string | null };
 const nothing: Answer = { preview: null, why: null };
 
-export const mount = defineScreen(boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(bandCss + boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('battle.field') });
   root.append(scene, cover);

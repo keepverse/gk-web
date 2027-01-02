@@ -47,6 +47,7 @@
 .card-bar b { display: block; height: 100%; background: linear-gradient(#4fc2ae, var(--warband)); } .card.enemy .card-bar b { background: linear-gradient(#ec6383, var(--enemy)); }
 .card-bar span { position: absolute; inset: 0; text-align: center; color: #fff; font: 800 calc(var(--rem) * .95)/calc(var(--rem) * 1.25) var(--type-text); text-shadow: 0 1px 2px #000; }
 .card-numbers { display: flex; gap: 1.1em; } .card-numbers li { display: grid; line-height: 1; } .card-numbers b { font: 700 calc(var(--rem) * 1.5)/1 var(--type-display); } .card-numbers span { font-size: calc(var(--rem) * .85); color: var(--ink-soft); }
+.card-pack { margin-top: .3em; } .card-pack .things { gap: .1em .6em; font-size: calc(var(--rem) * .95); }
 .card-facts { font-size: var(--type-small); line-height: 1.2; margin-top: .4em; } .card-facts li + li { margin-top: .2em; } .card.warband .card-facts li:nth-child(n+3) { display: none; }
 .card-status { position: absolute; right: .5em; top: -.8em; display: flex; gap: .3em; }
 
