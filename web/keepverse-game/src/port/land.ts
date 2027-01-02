@@ -18,6 +18,10 @@ export interface MapView {
   /** Parts of the land whose name is known; `seen` is false where it is only told of. */
   names: readonly { name: string; at: Hex; seen: boolean }[];
   legions: readonly LandLegion[];
+  /** Hexes that may burn tonight, as far as anyone can see. */
+  threatened: readonly Hex[];
+  /** All that a legion could do to a hex beside it, also what this one cannot. */
+  deeds: readonly DeedView[];
   pieces: readonly LandPiece[];
   /** `fight` is what a fight costs of a day's effort, `creep` how many times dearer every step is for who creeps, `crouch` what getting down costs. */
   costs: Readonly<Record<'fight' | 'creep' | 'crouch', number>>;
@@ -61,7 +65,12 @@ export interface LandPiece {
   uses: readonly { with: string; effort: number; gives: readonly GoodView[]; /** How many hexes far one sees from it, over everything that hides; 0 for what shows nothing. */ sees: number }[];
 }
 
-/** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `used` (whom; numbers are goods by id), `barred` (no way is left), `longer` (the way is barred and the way round costs numbers.effort: ordered again, it is walked), `roamed` (who: a wild legion in sight moved there overnight), `gone` (who: whoever was seen there yesterday is not there any more). */
+/** Something a legion does to the ground beside it. `can`: this legion can; if not, `from` names skills that would let it. `makes`: what becomes of each ground it does anything to, by id. `effort` is the price for this legion today. */
+export interface DeedView { id: ContentId; name: string; text: string; effort: number; can: boolean; makes: Readonly<Record<ContentId, ContentId>>; from: readonly string[] }
+/** `threatened`: what may burn tonight, then. */
+export interface DeedPreview { effort: number; makes: ContentId; threatened: readonly Hex[] }
+
+/** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `changed` (the ground there is another now: by who, with the deed `whom`; or overnight by itself, when fire went on, ice melted or something grew back), `used` (whom; numbers are goods by id), `stopped` (who was on the way to `at` and stopped because of `whom`, which has just been sighted: the same order goes on), `barred` (no way is left), `longer` (the way is barred and the way round costs numbers.effort: ordered again, it is walked), `roamed` (who: a wild legion in sight moved there overnight), `gone` (who: whoever was seen there yesterday is not there any more). */
 export interface Told { what: string; day: number; at: Hex; who: string; whom: string | null; numbers: Readonly<Record<string, number>> }
 export interface MapReport { told: readonly Told[]; map: MapView }
 /** A way as far as anyone knows it. `nights`: where the legion would be at the end of each day before it arrives. `left`: the effort it has there when it can be ordered again, so that one sees whether a fight is still possible. */
@@ -83,6 +92,8 @@ declare module './index.ts' {
     'land.halt': { give: Ordered; preview: null; result: MapReport };
     /** `thing` is a piece beside the legion, `with` one of its uses. */
     'land.use': { give: Ordered<{ thing: string; with: string }>; preview: null; result: MapReport };
+    /** Does something to the hex the legion stands on or one beside it. The preview tells what it makes, what it costs and what may burn after it, or says why not. */
+    'land.do': { give: Ordered<{ deed: ContentId; to: Hex }>; preview: DeedPreview; result: MapReport };
     /** The day is over: who is on the way walks on, then it is the next morning. */
     'land.end': { give: Ordered; preview: null; result: MapReport };
     /** A fight with a wild legion beside ours. The preview says why not. */
