@@ -131,6 +131,7 @@ export class Director {
   readonly #plays: { [T in Cue['type']]: (e: Of<T>, i: number) => Promise<unknown> | void } = {
     RoundStart: e => { this.#view = { ...this.#view, round: e.round }; },
     RoundEnd: () => {},
+    StoodUp: () => {},
     Pool: () => {},
 
     Turn: async e => {
