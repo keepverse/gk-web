@@ -38,8 +38,8 @@
 
 .about { display: grid; gap: calc(var(--rem) * .42); } .about > li { display: grid; grid-template-columns: calc(var(--rem) * 2.5) 1fr; gap: calc(var(--rem) * .6); align-items: center; }
 .subject { display: block; width: 100%; font-weight: 800; }
-.many:not(.on) .chg ~ .chg { display: none; } .many:not(.on) .about > li:nth-child(n+4) { display: none; } .find.on .rest { display: none; }
-.rest { display: flex; align-items: center; gap: .3em; color: var(--ink-soft); font-weight: 800; font-size: var(--type-small); } .rest .disc { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.5); }
+.many:not(.on) .chg ~ .chg ~ .chg, .many:not(.on) .chg.better ~ .chg.better, .many:not(.on) .chg.worse ~ .chg.worse { display: none; } .many:not(.on) .about > li:nth-child(n+4) { display: none; } .find.on .rest { display: none; }
+.rest { display: flex; align-items: center; gap: .3em; color: var(--ink-soft); font-weight: 800; font-size: var(--type-small); } .rest em { font-style: normal; color: var(--bad); } .rest .disc { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.5); }
 .find .rule { padding: .45em .8em .55em; font: 700 calc(var(--rem) * 1.2)/1.15 var(--type-display); background: linear-gradient(100deg, color-mix(in srgb, var(--tone), transparent 68%), color-mix(in srgb, var(--tone), transparent 88%)); border-left: 4px solid var(--tone); } .find .rule.gone { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .72; border-color: var(--bad); font-size: calc(var(--rem) * 1.02); }
 .find:not(.on) .rule:nth-of-type(n+2) { display: none; }
 .shut { display: grid; grid-template-columns: auto 1fr; gap: .1em .6em; align-items: center; padding-top: .45em; border-top: 2px dashed var(--paper-shade); color: var(--ink-soft); line-height: 1.15; } .shut > svg { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.7); color: var(--ink-soft); }

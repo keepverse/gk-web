@@ -22,7 +22,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const card = ({ item, changes }: (typeof view.items)[number], i: number) => {
     const groups = groupChanges(changes, hero.skills, troop?.name ?? null), own = item.gifts.filter(g => item.fabled !== null && g.from === item.fabled),
       // A named find says its rule in one sentence; the pieces of that rule are not told again.
-      told = groups.filter(g => g.words && !own.some(o => o.source === g.title)), counted = groups.filter(g => !g.words);
+      told = groups.filter(g => g.words && !own.some(o => o.source === g.title)), counted = groups.filter(g => !g.words).map(g => { const loss = g.lines.find(l => l.better === false), gain = g.lines.find(l => l.better !== false), front = [gain, loss].filter(l => l !== undefined); return { ...g, lines: [...front, ...g.lines.filter(l => !front.includes(l))] }; });
+    // Folded it shows three, each with its best and its worst: a card must not hide what is lost.
+    const first = counted.findIndex(g => g.lines.some(l => l.better === false)); if (first > 2) counted.splice(2, 0, ...counted.splice(first, 1));
+    const worse = counted.slice(3).filter(g => g.lines.some(l => l.better === false)).length;
     const wear = sheet({ tag: 'button', seed: i + 3, corner: 9, className: 'act' }, say('drop.wear')), keep = sheet({ tag: 'button', seed: i + 13, corner: 7, className: 'act quiet' }, say('drop.keep'));
     wear.addEventListener('click', e => { e.stopPropagation(); void take(i, true); }); keep.addEventListener('click', e => { e.stopPropagation(); void take(i, false); });
     const now = hero.worn[item.slot];
@@ -33,7 +36,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
         ...own.map(g => h('p', { class: 'rule' }, g.text)),
         ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
         h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop?.kind ?? null), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
-        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop?.kind ?? null)), say('drop.more', { n: counted.length - 3 })) : null,
+        many && counted.length > 3 ? h('div', { class: 'rest' }, ...counted.slice(3).map(g => subject(g, hero, troop?.kind ?? null)), say('drop.more', { n: counted.length - 3 }), worse ? h('em', null, say('drop.worse', { n: worse })) : null) : null,
         groups.length ? null : h('p', null, say('drop.same')),
         ...waiting(item.gifts, hero.attributes).map(s => h('div', { class: 'shut' }, svg(lock), h('div', null, s.text, ' ', ...s.needs.map(n => needPips(n, attributeArtOf(n.score), say('common.short', { n: n.minimum - n.have })))))),
         h('div', { class: 'choose' }, wear, keep)));
