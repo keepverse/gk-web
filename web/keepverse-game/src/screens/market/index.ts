@@ -1,5 +1,5 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
-import { bandCss, carrying, comes, looksOf, told, wants } from '#band';
+import { bandCss, carrying, comes, looksOf, sent, told, wants } from '#band';
 import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
 import type { Barter, BurdenView, Commands, MarketView, Place, ThingView } from '#port';
 import css from './market.css?inline';
@@ -16,7 +16,7 @@ const worth = (n: number) => String(Math.round(n * 10) / 10);
 export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
   const [first, hero, burden] = await Promise.all([client.read('market'), client.read('hero'), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
-  let view: MarketView = first, deal = nothing(), seen: Seen | null = null, lies: BurdenView['ground'] = burden?.ground ?? [], busy = false, asked = 0;
+  let view: MarketView = first, deal = nothing(), /** What was weighed last. */ kept = nothing(), seen: Seen | null = null, lies: BurdenView['ground'] = burden?.ground ?? [], busy = false, asked = 0;
   const looks = looksOf([...first.gear.map(g => g.item), ...first.spare.map(s => s.item)]), image = (id: string) => (view.people.some(p => p.kind === id) || seen?.scale.take.some(l => l.id === id && l.id.startsWith('species')) ? portraitOf(id, 'warband') : looks(id));
   const d = chance(19), name = view.peddler.name, empty = () => !Object.keys(deal.goods).length && !deal.items.length && !deal.bought.length && !Object.keys(deal.bodies).length;
   const asBarter = (): Barter => ({ give: { goods: { ...deal.goods }, items: [...deal.items] }, take: { items: [...deal.bought], bodies: { ...deal.bodies } } });
@@ -28,14 +28,15 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     const mine = ++asked;
     const answer = empty() ? null : await client.preview('market.barter', asBarter()).catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
     if (mine !== asked || signal.aborted) return;
-    if (typeof answer === 'string') { refuse(answer); return; }
-    seen = answer;
+    // Without an answer the scale stands as it stood, and so does the deal.
+    if (typeof answer === 'string') { deal = structuredClone(kept); refuse(answer); draw(); return; }
+    seen = answer; kept = structuredClone(deal);
     const s = answer?.scale;
     if (scale.lay(s?.give ?? [], s?.take ?? [], s?.gives ?? 0, s?.asks ?? 0)) sound.play('pan'); else sound.play('rustle');
     draw();
   };
   const change = (how: () => void) => { if (busy || !view.here) return; how(); void weigh(); };
-  const refuse = (why: unknown) => { sound.play('denied'); note.textContent = why instanceof Error ? why.message : String(why); note.classList.add('on'); setTimeout(() => note.classList.remove('on'), 3200); };
+  const refuse = (why: string) => { sound.play('denied'); note.textContent = why; note.classList.add('on'); setTimeout(() => note.classList.remove('on'), 3200); };
 
   /** The suggestion of the page: a little more of this, or a little less of that. */
   const even = () => change(() => {
@@ -46,21 +47,20 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   });
   const shake = async () => {
     if (busy || !seen?.scale.level) return;
-    busy = true; room.classList.add('agreed');
-    const answer = client.send('market.barter', asBarter());
-    answer.catch(() => undefined);
-    try {
-      sound.play('deal'); scale.swing();
-      if (!settings.reducedMotion) {
-        const to = (side: string) => room.querySelector(side)!.getBoundingClientRect(), mine = to('.yours'), theirs = to('.keeper');
-        const fly = (piece: HTMLElement, b: DOMRect, k: number) => { const a = piece.getBoundingClientRect(); return piece.animate([{}, { translate: `${(b.left + b.width / 2 - a.left) * 0.5}px ${-90 - k * 6}px`, offset: 0.45 }, { translate: `${b.left + b.width / 2 - a.left}px ${b.top + b.height * 0.5 - a.top}px`, scale: '.5', opacity: 0 }], { duration: 720, delay: 180 + k * 32, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' }).finished; };
-        await Promise.all([...scale.pieces('give').map((p, k) => fly(p, theirs, k)), ...scale.pieces('take').map((p, k) => fly(p, mine, k))]);
-      }
-      view = await answer;
-      if (signal.aborted) return;
-      deal = nothing(); seen = null; lies = (await client.read('burden').catch(() => null))?.ground ?? [];
-      scale.lay([], [], 0, 0); sound.play('won');
-    } catch (error) { refuse(error); }
+    busy = true; room.classList.add('agreed'); sound.play('deal'); scale.swing();
+    const { now, why } = await sent(client.send('market.barter', asBarter()), () => client.read('market'), view);
+    if (signal.aborted) return;
+    if (!why && !settings.reducedMotion) {
+      const to = (side: string) => room.querySelector(side)!.getBoundingClientRect(), mine = to('.yours'), theirs = to('.keeper');
+      const fly = (piece: HTMLElement, b: DOMRect, k: number) => { const a = piece.getBoundingClientRect(); return piece.animate([{}, { translate: `${(b.left + b.width / 2 - a.left) * 0.5}px ${-90 - k * 6}px`, offset: 0.45 }, { translate: `${b.left + b.width / 2 - a.left}px ${b.top + b.height * 0.5 - a.top}px`, scale: '.5', opacity: 0 }], { duration: 720, delay: 180 + k * 32, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' }).finished; };
+      await Promise.all([...scale.pieces('give').map((p, k) => fly(p, theirs, k)), ...scale.pieces('take').map((p, k) => fly(p, mine, k))]);
+    }
+    // Refused, everything still lies on the scale; unless it was agreed after all, and only the answer was lost.
+    if (why) refuse(why);
+    if (!why || JSON.stringify(now) !== JSON.stringify(view)) {
+      view = now; deal = nothing(); kept = nothing(); seen = null; lies = (await client.read('burden').catch(() => null))?.ground ?? [];
+      scale.lay([], [], 0, 0); if (!why) sound.play('won');
+    }
     busy = false; room.classList.remove('agreed'); draw();
   };
 

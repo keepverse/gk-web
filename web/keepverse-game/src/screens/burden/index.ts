@@ -1,8 +1,8 @@
 import { blot, iconOf, peddlerFace, puff, star } from '#art';
-import { bandCss, carrying, comes, looksOf, things, told, wants } from '#band';
+import { bandCss, carrying, comes, looksOf, sent, things, told, wants } from '#band';
 import { defineScreen, h, rim, sheet, svg } from '#kit';
 import { legionTabs, peopleCss, stepper } from '#people';
-import type { BackView, BurdenView, CarriedView, Commands, LevelView, Place, WareView } from '#port';
+import { Refused, type BackView, type BurdenView, type CarriedView, type Commands, type LevelView, type Place, type WareView } from '#port';
 import { fit, seen, Stage, Vfx } from '#stage';
 import css from './burden.css?inline';
 import { everything, March, PITCH } from './march.ts';
@@ -23,7 +23,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   let view: BurdenView = first, would: BurdenView | null = null, chosen: Chosen = null, before: Chosen = null, hand: Hand | null = null, busy = false, asked = 0, over: string | null = null;
   /** So many of those in hand find room where they are held; null when all of them do. */
   let some: number | null = null;
-  const known = new Map<string, Promise<BurdenView | string>>(), looks = looksOf(first.gear.map(g => g.item!)), wares = () => [...view.goods, ...view.gear], ware = (id: string): WareView | undefined => wares().find(w => w.id === id), back = (id: string): BackView | undefined => view.line.find(b => b.id === id);
+  const known = new Map<string, Promise<BurdenView | string>>(), gear = [...first.gear.map(g => g.item!), ...first.ground.flatMap(g => g.item ?? [])], looks = looksOf(gear), wares = () => [...view.goods, ...view.gear], ware = (id: string): WareView | undefined => wares().find(w => w.id === id), back = (id: string): BackView | undefined => view.line.find(b => b.id === id);
   const places = [...first.line.map(b => b.id), GROUND], one = (b: BackView) => b.named || b.bodies === 1;
   const on = (place: string, what: string): number => (place === GROUND ? view.ground.filter(g => g.id === what).reduce((n, g) => n + g.n, 0) : back(place)?.pack.find(p => p.id === what)?.n ?? 0);
 
@@ -31,7 +31,9 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const ask = (o: Order): Promise<BurdenView | string> => {
     const key = JSON.stringify(o);
     let answer = known.get(key);
-    if (!answer) known.set(key, (answer = (o.do === 'band.move' ? client.preview(o.do, o.give) : client.preview(o.do, o.give)).catch((e: unknown) => (e instanceof Error ? e.message : String(e)))));
+    if (!answer) known.set(key, (answer = (o.do === 'band.move' ? client.preview(o.do, o.give) : client.preview(o.do, o.give))
+      // What the rules refuse stays refused; an answer that was lost may be asked for again.
+      .catch((e: unknown) => { if (!(e instanceof Refused)) known.delete(key); return e instanceof Error ? e.message : String(e); })));
     return answer;
   };
   const moving = (to: string, n = hand?.n ?? 0): Order | null => (hand && hand.from !== to ? { do: 'band.move', give: hand.gear ? { item: hand.what, from: hand.from, to } : { good: hand.what, n, from: hand.from, to } } : null);
@@ -40,7 +42,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     const held = hand!, whole = await ask(moving(to)!);
     if (typeof whole !== 'string' || held.gear || to === GROUND) return { n: held.n, answer: whole, why: typeof whole === 'string' ? whole : null };
     let low = 0, high = held.n, best: BurdenView | null = null;
-    while (high - low > 1 && hand === held) { const n = (low + high) >> 1, a = await ask(moving(to, n)!); if (typeof a === 'string') high = n; else { low = n; best = a; } }
+    while (high - low > 1 && hand === held && known.has(JSON.stringify(moving(to)))) { const n = (low + high) >> 1, a = await ask(moving(to, n)!); if (typeof a === 'string') high = n; else { low = n; best = a; } }
     return { n: low, answer: best ?? whole, why: whole };
   };
   /** Shows what an order would do, or puts everything back. `to` is where what is in hand would go. */
@@ -54,18 +56,19 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
       said(why, to); march.show(would ?? view); drawLine(); drawGhost();
     });
   };
+  /** Said for a while, whatever the pointer asks meanwhile. What is in hand stays there, so that something else can be tried with it. */
+  const refused = (why: string, to: string | null) => { if (hand) hand.drag = false; would = null; march.show(view); sound.play('denied'); draw(); said(why, to); firm = performance.now() + 3200; setTimeout(() => { if (!over) said(null); }, 3250); };
   const give = async (o: Order, to: string | null = null): Promise<void> => {
     if (busy) return;
-    busy = true; asked++; over = null; some = null; said(null);
-    let now: BurdenView;
-    try { now = o.do === 'band.move' ? await client.send(o.do, o.give) : await client.send(o.do, o.give); } catch (error) {
-      // It stays in hand, so that fewer of them can be tried at once.
-      busy = false; would = null; march.show(view); sound.play('denied'); said(error instanceof Error ? error.message : String(error), to);
-      if (hand?.drag) hand.drag = false;
-      draw(); return;
-    }
+    busy = true; asked++; over = null; some = null; firm = 0; said(null);
+    const { now, why } = await sent(o.do === 'band.move' ? client.send(o.do, o.give) : client.send(o.do, o.give), () => client.read('burden'), view);
     if (signal.aborted) return;
     known.clear(); view = now; would = null; busy = false;
+    if (why) {
+      // It may have gone there after all, and only the answer was lost.
+      if (hand && on(hand.from, hand.what) < hand.most) { hand = null; chosen = before; }
+      refused(why, to); return;
+    }
     if (hand) { hand = null; chosen = before; }
     const { weight, freed } = march.show(view, true);
     if (weight) sound.play('load', Math.min(1.3, 0.45 + weight / 40)); else sound.play('rustle');
@@ -84,7 +87,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     chosen = { on: 'good', id: what }; many.of(most, hand.n); sound.play('lift'); consider(null); draw();
   };
   const letGo = () => { if (!hand) return; hand = null; chosen = before; consider(null); draw(); };
-  const putDown = async (to: string) => { if (!moving(to)) { sound.play('rustle'); letGo(); return; } const { n } = await fitting(to); if (hand && !busy) void give(moving(to, n || hand.n)!, to); };
+  const putDown = async (to: string) => { if (!moving(to)) { sound.play('rustle'); letGo(); return; } const { n, answer } = await fitting(to); if (!hand || busy) return; if (typeof answer === 'string') refused(answer, to); else void give(moving(to, n)!, to); };
   const choose = (c: Chosen) => { chosen = c && chosen?.on === c.on && chosen.id === c.id ? null : c; sound.play(chosen ? 'select' : 'hover'); draw(); };
   /** A press on somebody, or on the ground: it puts down what is in hand, or opens the pack. The first touch only shows. */
   const press = (to: string, touch: boolean) => {
@@ -103,7 +106,9 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const note = h('p', { class: 'note', role: 'alert' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), side = h('div', { class: 'above' }, last, peddler);
   main.append(head, side, field, dock, note, ghost); root.append(main);
   /** A refusal is said over the one it is about. */
+  let firm = 0;
   const said = (no: string | null, at: string | null = null) => {
+    if (!no && performance.now() < firm) return;
     note.textContent = no ?? ''; note.classList.toggle('on', !!no);
     const spot = no ? spots.find(s => s.id === at)?.root.getBoundingClientRect() : undefined, b = root.getBoundingClientRect(), half = note.offsetWidth / 2 + 8;
     note.style.left = `${spot ? Math.max(half, Math.min(b.width - half, spot.left + spot.width / 2 - b.left)) : b.width / 2}px`; note.style.top = `${spot ? spot.top - b.top : b.height * 0.5}px`;
@@ -244,7 +249,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const watch = new ResizeObserver(frame); watch.observe(root); onLeave(() => watch.disconnect());
 
   draw();
-  await Promise.all([march.load(camp.hero, view, view.gear.map(g => g.item!)), vfx.load()]);
+  await Promise.all([march.load(camp.hero, view, gear), vfx.load()]);
   if (signal.aborted) return;
   draw(); frame();
   stage.start();

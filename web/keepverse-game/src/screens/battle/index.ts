@@ -1,4 +1,4 @@
-import { afterFight, bandCss, packOn } from '#band';
+import { afterFight, bandCss, packOn, sent } from '#band';
 import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
@@ -186,9 +186,10 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     seen.clear();
     busy = false; own = false; skipping = false; setPace();
     settle();
-    const at = view.actors.find(a => a.id === view.choices?.actor)?.at;
-    if (why && at) explain(at, why);
+    complain(why);
   };
+  /** Says over whoever chooses next why the last order was not followed. */
+  const complain = (why: string | null) => { const at = view.actors.find(a => a.id === view.choices?.actor)?.at; if (why && at) explain(at, why); };
 
   /** Does what was pressed, now or, while something is being shown, right after it. */
   const wish = (mark: string, run: () => void): void => {
@@ -284,8 +285,9 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     await ground.open();
     await figures.open();
     overlay.open();
+    let no: string | null = null;
     // What weighs on somebody can be put down before the fight, and only then without losing a turn.
-    if (arrived.before && burdened(arrived).length) await gate();
+    if (arrived.before && burdened(arrived).length) no = await gate();
     opened = true;
     scene.focus({ preventScroll: true });
     setPace();
@@ -294,18 +296,23 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     busy = false; skipping = false;
     setPace();
     settle();
+    complain(no);
   }
 
-  async function gate(): Promise<void> {
+  /** Resolves with why the packs stay where they are, when that was refused. The fight begins all the same. */
+  async function gate(): Promise<string | null> {
     const ask = (who: readonly string[]) => client.preview('battle.down', { who }).catch(() => null);
     const show = (v: BattleView) => { laden(v); hud.show({ ...v, order: v.order }); overlay.intents(v.intents); piles.threaten(v.intents); };
     root.classList.add('at-gate'); show(view);
     const frame = () => framing.all(view.tiles.map(t => t.at)), who = await packsDown(root, arrived, { say, signal, sound, ask, show, laid: frame }), had = arrived.actors.filter(a => a.down).map(a => a.id);
-    if (signal.aborted) return;
+    if (signal.aborted) return null;
     root.classList.remove('at-gate'); frame();
-    if (who.length !== had.length || who.some(id => !had.includes(id))) arrived = (await client.send('battle.down', { who })).view;
+    let why: string | null = null;
+    if (who.length !== had.length || who.some(id => !had.includes(id))) ({ now: arrived, why } = await sent(client.send('battle.down', { who }).then(s => s.view), () => client.read('battle'), arrived));
+    if (why) audio.play('denied');
     view = arrived.before?.from ?? arrived;
     laden(view); hud.show(view); director.begin(view); overlay.intents([]);
+    return why;
   }
 }, 'land');
 export default mount;
