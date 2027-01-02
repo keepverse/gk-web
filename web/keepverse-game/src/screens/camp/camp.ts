@@ -9,7 +9,7 @@ export interface CampPages { camp: CampView; contracts: readonly ContractView[];
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -72,6 +72,7 @@ export class Camp extends Tome {
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
     await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves)]);
+    this.things.set('rest', { at: FIRE.clone(), wide: 1.5, tall: 1.5, warm: on => { this.#fire.eager = on; }, hop: () => this.#vfx.sparks(FIRE.clone().setY(0.6), this.#theme.goldLight, 9, 0.5) });
   }
 
   async #ground(): Promise<void> {

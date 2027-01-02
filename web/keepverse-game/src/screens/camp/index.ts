@@ -1,13 +1,14 @@
 import { blot, puff, star } from '#art';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, peopleCss, readBond, toll, toMourn, untold, woundOf } from '#people';
+import { farewell, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
+import { askForNight } from './rest.ts';
 import { Camp, type ThingName } from './camp.ts';
 
-interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
+interface Exit { name: ThingName; /** Null for a thing that stays in the camp. */ place: Place | null; button: HTMLButtonElement }
 
 /** Home between fights. The ways out are things in the scene; each has a button lying over it. */
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
@@ -39,7 +40,19 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
   };
-  const go = (name: ThingName, place: Place): void => {
+  /** A night at the fire: it mends who is hurt, and other contracts come. The rules say what it brings. */
+  const rest = async (): Promise<void> => {
+    if (leaving || root.querySelector('.night')) return;
+    sound.play('rustle');
+    const after = await client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
+    if (signal.aborted) return;
+    if (!await askForNight(root, { after, now: bond.wounds, kinds: new Map(people.map(p => [p.id, p.kind])) }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
+    if (leaving) return;
+    leaving = true; root.classList.add('leaving', 'asleep'); sound.play('bloom');
+    client.send('camp.rest', null).then(async to => { await stage.clock.wait(1100); emit({ type: 'go', place: await placeAfter(client, to.place) }); }, (error: unknown) => { leaving = false; root.classList.remove('leaving', 'asleep'); sound.play('denied'); speak(error instanceof Error ? error.message : String(error)); });
+  };
+  const go = (name: ThingName, place: Place | null): void => {
+    if (!place) { void rest(); return; }
     if (leaving) return;
     leaving = true;
     sound.play('select');
@@ -55,7 +68,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       speak(error instanceof Error ? error.message : String(error));
     });
   };
-  const exit = (name: ThingName, place: Place, text: string, news: string | null): Exit => {
+  const exit = (name: ThingName, place: Place | null, text: string, news: string | null): Exit => {
     const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
       sheet({ seed: text.length, corner: 7, className: 'way-name' }, h('b', null, text), news ? h('em', null, news) : null));
     return { name, place, button };
@@ -68,6 +81,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
+    exit('rest', null, say('camp.rest'), bond.wounds.hurt.length ? say(bond.wounds.hurt.length === 1 ? 'camp.hurtOne' : 'camp.hurt', { n: bond.wounds.hurt.length }) : null),
     ...(land.things.has('graves') ? [exit('graves', 'graves', say('camp.graves'), null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
