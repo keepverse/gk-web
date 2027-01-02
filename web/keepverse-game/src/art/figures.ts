@@ -35,7 +35,7 @@ export interface FigureArt {
 /** Where a worn thing is on a body: x, y, size, and its place in the stack of cards. */
 export type Place = readonly [x: number, y: number, size: number, z: number];
 /** What sits elsewhere than on a plain body, and clothes for one whose own body shows none. */
-export interface Wears { pot?: Place; lens?: Place; drum?: Place; banner?: Place; /** Null for a body without shoulders to put steel on. */ pauldron?: null; coat?: (c: Inks) => string; plate?: (c: Inks) => string }
+export interface Wears { pot?: Place; lens?: Place; drum?: Place; banner?: Place; pack?: Place; /** Null for a body without shoulders to put steel on. */ pauldron?: null; coat?: (c: Inks) => string; plate?: (c: Inks) => string }
 
 const sway: Pose = { cape: 3.5, head: 1.5, arm: 2, tail: 9, shield: 1.2, quiver: 1, lean: 1 };
 const figure = (draw: FigureArt['draw'], size: number, face: FigureArt['face'], poses: FigureArt['poses'], more: Partial<FigureArt> = {}): FigureArt => ({ draw, size, face, hover: 0, sway, wears: {}, ...more, poses: { rest: {}, ...poses } });
@@ -74,34 +74,34 @@ const tusked: People['fights'] = {
  *  people is born with. `own` is how it fights with that; one that has none fights with its fists. */
 interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number }
 const peoples: Record<string, People> = {
-  'species.korrin': { draw: w => korrin(w ?? null), size: 1.06, face: [148, 72, 220], sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
+  'species.korrin': { draw: w => korrin(w ?? null), size: 1.06, face: [148, 72, 220], wears: { pack: [112, 322, 1, -3.2] }, sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
   'species.ashling': { draw: w => ashling(w ?? null), size: 0.94, face: [92, -22, 236], sway: { cape: 4.5, hair: 3.4, head: 1.4, arm: 1.8, arm2: 1.5, lean: 1.3 } },
-  'species.fenner': { draw: w => fenner(w ?? null), size: 1, face: [112, 46, 256], sway: { tail: 5, gill: 4, head: 2, arm: 2, arm2: 2, lean: 1.2 } },
+  'species.fenner': { draw: w => fenner(w ?? null), size: 1, face: [112, 46, 256], wears: { pack: [132, 322, 0.88, -3.2] }, sway: { tail: 5, gill: 4, head: 2, arm: 2, arm2: 2, lean: 1.2 } },
   'species.spearman': { draw: spearman, size: 0.98, face: [96, 46, 220], sway: { ...sway, slung: 1.4, arm2: 1.5 }, wears: { pot: [182, 338, 0.72, 0.6], lens: [164, 386, 0.8, 0.8], drum: [66, 300, 0.96, -2.6] }, own: { size: 0.8, poses: {
     ready: { lean: 9, arm: 22, shield: 8, head: -6, reach: -0.16 }, strike: { lean: -16, arm: -66, shield: 14, head: 10, reach: 0.34 }, guard: { lean: -8, shield: -6 },
   } } },
   'species.bowman': { draw: bowman, size: 0.98, face: [92, 36, 230], sway: { ...sway, arm2: 1.5 }, wears: { pot: [180, 322, 0.72, 0.6] }, own: { size: 0.8, poses: {
     aim: { lean: 7, bow: 10, draw: 9, head: 4 }, loose: { lean: 2, bow: 4, draw: 34, head: 2, reach: -0.06 }, ready: { lean: 8, bow: 20 }, strike: { lean: -14, bow: -28, reach: 0.3 },
   } } },
-  'species.gryphon': { draw: gryphon, size: 0.98, face: [246, 74, 216], hover: 0.34, sway: { wing: 15, wing2: 13, tail: 10, head: 2.5, lean: 2, legs: 4, arm: 2.4, bow: 1.6, draw: 1.6 }, wears: { pot: [150, 316, 0.8, 0.6], lens: [214, 314, 0.9, 0.8], drum: [212, 322, 0.84, 0.8], banner: [64, 240, 0.9, -1.9], coat: caparison, plate: barding }, fights: winged, own: { size: 0.92, poses: {
+  'species.gryphon': { draw: gryphon, size: 0.98, face: [246, 74, 216], hover: 0.34, sway: { wing: 15, wing2: 13, tail: 10, head: 2.5, lean: 2, legs: 4, arm: 2.4, bow: 1.6, draw: 1.6 }, wears: { pack: [126, 318, 0.96, -3.4], pot: [150, 316, 0.8, 0.6], lens: [214, 314, 0.9, 0.8], drum: [212, 322, 0.84, 0.8], banner: [64, 240, 0.9, -1.9], coat: caparison, plate: barding }, fights: winged, own: { size: 0.92, poses: {
     ready: { lean: 16, wing: -24, wing2: -18, head: 8, reach: -0.24 }, strike: { lean: -20, wing: 46, wing2: 34, head: -16, reach: 0.5 },
   } } },
   'species.bramble-boar': { draw: brambleBoar, size: 1, face: [268, 128, 280], sway: { cape: 2.6, tail: 12, head: 1.6, tusk: 1.6, lean: 0.6, arm: 1.6, bow: 1.2, draw: 1.2 },
-    wears: { pot: [134, 336, 0.78, 1.25], lens: [266, 314, 0.95, 1.3], drum: [226, 322, 0.84, 1.3], banner: [104, 262, 0.94, -3.4], pauldron: null, coat: saddle, plate: mail }, fights: tusked, own: { size: 0.98, sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 }, poses: {
+    wears: { pack: [112, 306, 0.94, -4.2], pot: [134, 336, 0.78, 1.25], lens: [266, 314, 0.95, 1.3], drum: [226, 322, 0.84, 1.3], banner: [104, 262, 0.94, -3.4], pauldron: null, coat: saddle, plate: mail }, fights: tusked, own: { size: 0.98, sway: { cape: 2.6, tail: 12, head: 1.6, lean: 0.6 }, poses: {
       // Low and back on its haunches, then everything forward at once.
       ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
     } } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },
   } } },
-  'species.lancer': { draw: lancer, size: 1, face: [126, 0, 200], sway: { tail: 9, head: 2.5, rider: 1.2, arm: 1.6, lean: 0.6, bow: 1, draw: 1 }, wears: { pot: [180, 330, 0.76, 0.6], lens: [112, 334, 0.95, 0.8], drum: [108, 344, 0.8, 0.8], banner: [104, 268, 1, -2.8] }, fights: mounted, own: { size: 0.94, poses: {
+  'species.lancer': { draw: lancer, size: 1, face: [126, 0, 200], sway: { tail: 9, head: 2.5, rider: 1.2, arm: 1.6, lean: 0.6, bow: 1, draw: 1 }, wears: { pack: [104, 300, 0.94, -3.4], pot: [180, 330, 0.76, 0.6], lens: [112, 334, 0.95, 0.8], drum: [108, 344, 0.8, 0.8], banner: [104, 268, 1, -2.8] }, fights: mounted, own: { size: 0.94, poses: {
     ready: { lean: 9, arm: 16, head: 10, tail: 14, reach: -0.3 }, strike: { lean: -7, arm: -58, head: -12, rider: -8, tail: -30, reach: 0.5 }, guard: { lean: 4, head: 6, arm: -8 },
   } } },
-  'species.reed-witch': { draw: reedWitch, size: 1, face: [84, -30, 260], sway, wears: { pot: [202, 396, 0.8, 0.6], lens: [156, 336, 0.95, 0.8] }, leans: 0.7, own: { size: 0.86, poses: { ready: { lean: 8, arm: 16 }, cast: { lean: -9, arm: -22, head: 6, reach: 0.08 }, strike: { lean: -12, arm: -32, reach: 0.2 } } } },
-  'species.cleric': { draw: cleric, size: 1, face: [110, 14, 210], sway: { tail: 11, arm: 2, head: 1.5, lean: 1 }, wears: { pot: [206, 372, 0.8, 0.6], lens: [248, 408, 1, 0.8], banner: [116, 334, 1, -2.8] }, leans: 0.6, own: { size: 0.84, poses: {
+  'species.reed-witch': { draw: reedWitch, size: 1, face: [84, -30, 260], sway, wears: { pack: [140, 336, 0.9, -3.2], pot: [202, 396, 0.8, 0.6], lens: [156, 336, 0.95, 0.8] }, leans: 0.7, own: { size: 0.86, poses: { ready: { lean: 8, arm: 16 }, cast: { lean: -9, arm: -22, head: 6, reach: 0.08 }, strike: { lean: -12, arm: -32, reach: 0.2 } } } },
+  'species.cleric': { draw: cleric, size: 1, face: [110, 14, 210], sway: { tail: 11, arm: 2, head: 1.5, lean: 1 }, wears: { pack: [138, 340, 0.9, -3.2], pot: [206, 372, 0.8, 0.6], lens: [248, 408, 1, 0.8], banner: [116, 334, 1, -2.8] }, leans: 0.6, own: { size: 0.84, poses: {
     ready: { lean: 5, arm: 10, head: 6 }, cast: { lean: -5, arm: -16, tail: 26, head: -6, reach: 0.06 }, strike: { lean: -12, arm: -34, tail: -20, reach: 0.22 }, guard: { lean: -3, arm: -8 },
   } } },
-  'species.seraph': { draw: seraph, size: 1, face: [130, 8, 200], hover: 0.3, sway: { wing: 3.5, wing2: 2.4, cape: 2.5, head: 1, arm: 2, lean: 1 }, wears: { pot: [226, 358, 0.84, 1.4], lens: [272, 356, 0.95, 1.5], drum: [140, 392, 0.86, -1], banner: [128, 250, 1, -2.5], coat: c => cuirass(c.cloth, c.deep, c), plate: c => cuirass(c.metal, c.metalDeep, c) }, own: { size: 0.94, poses: {
+  'species.seraph': { draw: seraph, size: 1, face: [130, 8, 200], hover: 0.3, sway: { wing: 3.5, wing2: 2.4, cape: 2.5, head: 1, arm: 2, lean: 1 }, wears: { pack: [146, 346, 0.88, -3.4], pot: [226, 358, 0.84, 1.4], lens: [272, 356, 0.95, 1.5], drum: [140, 392, 0.86, -1], banner: [128, 250, 1, -2.5], coat: c => cuirass(c.cloth, c.deep, c), plate: c => cuirass(c.metal, c.metalDeep, c) }, own: { size: 0.94, poses: {
     ready: { lean: 7, arm: 34, wing: -10, wing2: -7, cape: 6, reach: -0.14 }, strike: { lean: -13, arm: -74, wing: 16, wing2: 11, cape: -14, head: 6, reach: 0.42 }, cast: { lean: -4, arm: 22, wing: 12, wing2: 10, head: -4 }, guard: { arm: 10, wing: -8 },
   } } },
 };
