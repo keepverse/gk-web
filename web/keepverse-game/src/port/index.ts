@@ -199,6 +199,8 @@ export type BattleCommand =
 export type BattleEvent = { beat: number; source: string } & (
   | { type: 'RoundStart'; round: number }
   | { type: 'RoundEnd'; round: number }
+  /** Somebody who had fallen is on their feet again. */
+  | { type: 'StoodUp'; actor: string; at: Hex; hp: number }
   /** It spent some of a pool or got some back. */
   | { type: 'Pool'; actor: string; pool: string; left: number; most: number }
   | { type: 'Turn'; actor: string }
