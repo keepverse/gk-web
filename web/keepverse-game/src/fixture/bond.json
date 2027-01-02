@@ -11,8 +11,8 @@
      "text": "Another fall kills, and so does being left alone with it."
     },
     "health": 50,
-    "until": 6,
-    "left": 3,
+    "until": 18,
+    "left": 9,
     "deadly": true,
     "price": 450
    },
@@ -26,8 +26,8 @@
      "text": "A day's rest mends it."
     },
     "health": 15,
-    "until": 1,
-    "left": 3,
+    "until": 3,
+    "left": 9,
     "deadly": false,
     "price": 150
    },
@@ -41,8 +41,8 @@
      "text": "Another fall would bring them to death's door."
     },
     "health": 30,
-    "until": 3,
-    "left": 3,
+    "until": 9,
+    "left": 9,
     "deadly": false,
     "price": 300
    }
@@ -278,9 +278,7 @@
     }
    }
   ],
-  "new": [
-   "person-33"
-  ],
+  "new": [],
   "over": null
  },
  "pacts": {
@@ -720,6 +718,113 @@
     "refuses": false,
     "price": 50,
     "brings": 80
+   }
+  ],
+  "dead": [
+   {
+    "who": "person-31",
+    "name": "Edda Crowfriend",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 90
+   },
+   {
+    "who": "person-32",
+    "name": "Osric",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 80
+   },
+   {
+    "who": "person-33",
+    "name": "Vigdis Brightwater",
+    "bound": true,
+    "loyalty": 655,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 90
    }
   ]
  },

@@ -6,7 +6,7 @@ import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactVi
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
 export const readBond = async (client: GameClient): Promise<Bond> => {
   const [wounds, pacts, renown] = await Promise.all([client.read('wounds').catch(() => null), client.read('pacts').catch(() => null), client.read('renown').catch(() => null)]);
-  return { wounds: wounds ?? { hurt: [], graves: [], new: [], over: null }, pacts: pacts ?? { places: { now: 0, max: 0 }, price: 0, won: 0, lost: 0, ranks: [], people: [] }, renown: renown ?? [] };
+  return { wounds: wounds ?? { hurt: [], graves: [], new: [], over: null }, pacts: pacts ?? { places: { now: 0, max: 0 }, price: 0, won: 0, lost: 0, ranks: [], people: [], dead: [] }, renown: renown ?? [] };
 };
 export const woundOf = (bond: Bond, who: string): WoundView | undefined => bond.wounds.hurt.find(w => w.who === who);
 export const pactOf = (bond: Bond, who: string): PactView | undefined => bond.pacts.people.find(p => p.who === who);
@@ -51,13 +51,19 @@ export const toMeet = (captures: CapturesView): Captured[] => captures.last.filt
 /** A fight is over: whoever fell under the seal now has not been met, though one of the same name may have been. */
 export const meetAnew = (): void => met.forget();
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
+/** The page for whoever has died and has not been parted from, or the last page for a hero; null when nobody waits for either. */
+export const lastRites = async (client: GameClient): Promise<Place | null> => {
+  const wounds = await client.read('wounds').catch(() => null), dead = wounds ? toMourn(wounds) : [];
+  if (!wounds?.over) return dead.length ? 'parting' : null;
+  // The hero has the last page of the book for a farewell. Whoever died with them comes first.
+  const hero = await client.read('people').then(all => all[0]?.id, () => undefined);
+  return dead.some(g => g.id !== hero) ? 'parting' : 'ending';
+};
 /** Where the book opens after something has happened: whoever died comes before everything else, and then whoever was taken. */
 export const placeAfter = async (client: GameClient, place?: Place): Promise<Place> => {
-  const [wounds, captures] = await Promise.all([client.read('wounds').catch(() => null), client.read('captures').catch(() => null)]);
-  // The hero has the last page of the book for a farewell. Whoever died with them comes first.
-  if (wounds?.over) { const hero = await client.read('people').then(all => all[0]?.id, () => undefined); return toMourn(wounds).some(g => g.id !== hero) ? 'parting' : 'ending'; }
-  if (wounds && toMourn(wounds).length) return 'parting';
-  if (captures && toMeet(captures).length) return 'captive';
+  const rites = await lastRites(client);
+  if (rites) return rites;
+  if (await client.read('captures').then(v => toMeet(v).length, () => 0)) return 'captive';
   // Told on a page of its own, it goes on where the tale stands: what was found still waits to be taken, or the camp does, or the land.
   return place ?? await client.read('drop').then((): Place => 'drop', () => client.read('hero').then(v => v.hero.place, (): Place => 'camp'));
 };

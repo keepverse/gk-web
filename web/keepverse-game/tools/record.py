@@ -29,6 +29,9 @@ def call(verb, **ask):
 
 pages = {page: call("read", page=page) for page in ("title", "creation", "drop", "hero")}
 pages["title"]["saves"] = [s for s in pages["title"]["saves"] if s["id"] == save]
+if call("read", page="wounds")["new"]:
+    # Nobody waits for a farewell, or it would be shown before every other page.
+    call("send", command="wound.farewell")
 call("send", command="drop.take", give={"item": pages["drop"]["items"][0]["item"]["id"]})
 pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
 parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people", "burden", "market")}

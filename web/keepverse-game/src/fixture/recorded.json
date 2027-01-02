@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "70000000000000001798876740033824",
+    "id": "70000000000000001798878165833831",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "70000000000000001798876740033824",
+     "save": "70000000000000001798878165833831",
      "place": "camp"
     },
     "note": "You won. 288 experience."
@@ -320,6 +320,37 @@
       "name": "Name the Judged",
       "slot": "Quick",
       "text": "Choose where your next mark falls."
+     }
+    ]
+   },
+   {
+    "id": "species.mighty-dragon",
+    "name": "Mighty Dragon",
+    "gift": "Flies. Breathes fire down a line and beats away whoever crowds it. One is worth fifty spears, and asks a lord who could lead a thousand.",
+    "blow": {
+     "power": 72,
+     "range": 1,
+     "tags": [
+      "Fire"
+     ]
+    },
+    "bodies": {
+     "species.swordsman": 1,
+     "species.bowman": 1,
+     "species.spearman": 1
+    },
+    "skills": [
+     {
+      "id": "skill.dragonfire",
+      "name": "Dragonfire",
+      "slot": "Main",
+      "text": "Breathe down a straight line: every enemy in it is hit, and burns."
+     },
+     {
+      "id": "skill.wing-beat",
+      "name": "Wing Beat",
+      "slot": "Quick",
+      "text": "Throw every enemy beside you 2 hexes away."
      }
     ]
    },
@@ -751,13 +782,6 @@
       "of": "skill.strike"
      },
      {
-      "name": "Seal status strength",
-      "before": "110",
-      "after": "181.5",
-      "better": true,
-      "of": "skill.seal"
-     },
-     {
       "name": "Hookline damage",
       "before": "24.4",
       "after": "21.2",
@@ -917,7 +941,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798876740033824",
+   "save": "70000000000000001798878165833831",
    "place": "camp"
   },
   "attributes": [
@@ -1447,13 +1471,13 @@
     "slot": "Quick",
     "tags": [],
     "text": "Bind somebody with a name. If they fall while the seal holds, they may serve you.",
-    "open": true,
-    "needs": "Command 2",
+    "open": false,
+    "needs": "Wits 2",
     "missing": [
      {
-      "score": "command",
+      "score": "wits",
       "minimum": 2,
-      "met": true
+      "met": false
      }
     ]
    },
@@ -2051,7 +2075,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798876740033824",
+   "save": "70000000000000001798878165833831",
    "place": "camp"
   },
   "troops": [
@@ -2164,7 +2188,7 @@
       },
       {
        "name": "Skills",
-       "value": "Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep, Stone Oath, Red Thread",
+       "value": "Seal, Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep, Stone Oath, Red Thread",
        "kind": "skills"
       },
       {
@@ -2228,7 +2252,7 @@
       },
       {
        "name": "Skills",
-       "value": "Cinder Sweep, Rime Lance, Slipstep, Stone Oath, Red Thread",
+       "value": "Seal, Cinder Sweep, Rime Lance, Slipstep, Stone Oath, Red Thread",
        "kind": "skills"
       },
       {
@@ -2863,13 +2887,6 @@
      "of": "skill.strike"
     },
     {
-     "name": "Seal status strength",
-     "before": "110",
-     "after": "181.5",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
      "name": "Hookline damage",
      "before": "24.4",
      "after": "26.3",
@@ -2971,7 +2988,7 @@
       },
       {
        "name": "Skills",
-       "value": "Seal, Hookline, Stone Oath, Rally, Red Thread",
+       "value": "Hookline, Stone Oath, Rally, Red Thread",
        "kind": "skills"
       },
       {
@@ -3035,7 +3052,7 @@
       },
       {
        "name": "Skills",
-       "value": "Seal, Hookline, Stone Oath, Rally, Red Thread",
+       "value": "Hookline, Stone Oath, Rally, Red Thread",
        "kind": "skills"
       },
       {

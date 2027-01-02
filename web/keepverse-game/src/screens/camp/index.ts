@@ -2,7 +2,7 @@ import { blot, puff, star } from '#art';
 import { backs, bandCss, gathered, told } from '#band';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
+import { farewell, lastRites, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
@@ -19,7 +19,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   if (signal.aborted) return;
 
   // Whoever died comes before everything else.
-  if (bond.wounds.over || toMourn(bond.wounds).length) { const place = await placeAfter(client); emit({ type: 'go', place }); return; }
+  const rites = bond.wounds.over || toMourn(bond.wounds).length ? await lastRites(client) : null;
+  if (rites) { emit({ type: 'go', place: rites }); return; }
 
   // A narrow screen steps back, so that the whole camp stays in view.
   const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));

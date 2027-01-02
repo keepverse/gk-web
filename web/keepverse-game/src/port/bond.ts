@@ -10,9 +10,9 @@ export interface WoundView {
   word: Word;
   /** Percent of their health it takes. */
   health: number;
-  /** Fights in camp until they are well. */
+  /** Nights in camp until they are well. */
   until: number;
-  /** Fights on the march until it is a step worse. */
+  /** Nights on the march until it is a step worse. */
   left: number;
   /** One more fall kills them. */
   deadly: boolean;
@@ -64,7 +64,7 @@ export interface PactView {
   price: number;
   brings: number;
 }
-export interface PactsView { places: Meter; /** Souls for one place more. */ price: number; /** What a won and a lost fight do to everyone's loyalty. */ won: number; lost: number; /** Every rank there is, the lowest first, and the loyalty it begins at. */ ranks: readonly { name: string; from: number }[]; people: readonly PactView[] }
+export interface PactsView { places: Meter; /** Souls for one place more. */ price: number; /** What a won and a lost fight do to everyone's loyalty. */ won: number; lost: number; /** Every rank there is, the lowest first, and the loyalty it begins at. */ ranks: readonly { name: string; from: number }[]; people: readonly PactView[]; /** How it was with those who died. */ dead: readonly PactView[] }
 
 /** Something they did, or that was done to them. `captain`: felled somebody with a name. `greatest`: the dearest body they ever felled.
  *  `last`: stood alone at the end of a won fight. `fell`: and to whom. */
@@ -90,7 +90,9 @@ declare module './index.ts' {
   interface Commands {
     /** One step better at once. */
     'wound.tend': { give: { who: string }; preview: WoundsView; result: WoundsView };
-    /** The time of one fight goes by in camp: who is hurt heals, and the board is another one. */
+    /** The dead have been parted from: nobody is new among them any more. Refused where the hero is one of them. */
+    'wound.farewell': { give: null; preview: null; result: WoundsView };
+    /** The nights of a contract go by in camp: who is hurt heals, and the board is another one. */
     'camp.rest': { give: null; preview: null; result: Arrives };
     'pact.bind': { give: { who: string }; preview: PactsView; result: PactsView };
     'pact.release': { give: { who: string }; preview: PactsView; result: PactsView };

@@ -15,7 +15,7 @@
    },
    "Charm": null
   },
-  "save": "70000000000000001798876740033824",
+  "save": "70000000000000001798878165833831",
   "place": "camp"
  },
  "attributes": [
@@ -492,10 +492,10 @@
    "tags": [],
    "text": "Bind somebody with a name. If they fall while the seal holds, they may serve you.",
    "open": false,
-   "needs": "Command 2",
+   "needs": "Wits 2",
    "missing": [
     {
-     "score": "command",
+     "score": "wits",
      "minimum": 2,
      "met": false
     }

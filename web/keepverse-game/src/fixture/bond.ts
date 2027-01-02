@@ -19,6 +19,7 @@ export class ToyBond {
     const better = this.#wounds.hurt.find(x => x.tier === w.tier - 1), next = { ...w, tier: w.tier - 1, deadly: false, word: better?.word ?? w.word, health: better?.health ?? w.health, until: better?.until ?? 1, price: better?.price ?? w.price };
     return { ...this.#wounds, hurt: this.#wounds.hurt.flatMap(x => (x !== w ? [x] : w.tier > 1 ? [next] : [])) };
   }
+  farewell(): WoundsView { return (this.#wounds = { ...this.#wounds, new: [] }); }
   tend(who: string): WoundsView { return (this.#wounds = this.tended(who)); }
   rest(): void { this.#wounds = { ...this.#wounds, hurt: this.#wounds.hurt.flatMap(w => (w.until > 1 ? [{ ...w, until: w.until - 1 }] : [])) }; }
 
