@@ -1,4 +1,5 @@
 import { along, armed, blot, cord, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star, type Hang } from '#art';
+import { bandCss, poolBars } from '#band';
 import { defineScreen, grouped, h, svg, type Cue } from '#kit';
 import { ailment, deedsOf, intoThem, kindNameOf, knotsOf, pactOf, peopleCss, readBond, starsOf, type Bond, woundOf } from '#people';
 import type { Commands, LegionView, PactsView, PersonView, Place } from '#port';
@@ -10,7 +11,7 @@ import { choosing, glowOf, lentBy, standing } from './patron.ts';
 type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legion.station' | 'person.lock' | 'patron.name' | 'patron.free';
 
 /** Somebody at the fire: who they are, what ails them, what they did, and the cord between you, which is plaited as far as they trust you. */
-export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' }), cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   root.append(scene, cover);
   const [first, band, ties, altar, behind, pressed] = await Promise.all([client.read('people'), client.read('legion').catch(() => null), readBond(client), client.read('altar').catch(() => null), client.read('patron').catch(() => null), client.read('fusion').catch(() => null)]);
@@ -90,6 +91,9 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     choosesPatron = on; sound.play(on ? 'unfold' : 'rustle'); draw(); if (!on) shadow(patron?.who ?? null); side.querySelector<HTMLElement>(on ? '.lender' : '.behind .do')?.focus({ preventScroll: true });
   };
   const over = !!ties.wounds.over;
+  /** What one body of theirs has left of what it spends, as their own sheet tells it. */
+  const spent = await client.read(isHero ? 'hero' : `hero/${id}`).then(s => s.pools, () => []);
+  if (signal.aborted) return;
   const draw = () => {
     if (choosesPatron && patron) { side.replaceChildren(choosing(patron, people, wont, say, { look: who => shadow(who ?? patron!.who, !who), name: name_, back: () => void choose(false) })); return; }
     const p = me(), pact = pactOf(bond, id), wound = woundOf(bond, id), art = rungArtOf(p.rarity ?? ''), deeds = deedsOf(bond.renown.find(r => r.who === id), say, isHero), name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('people.name') });
@@ -100,7 +104,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const tending = wound ? act(say('bond.tend'), null, null, wound.price, () => void send('wound.tend', { who: id }, 'heal')) : null; tending?.querySelector('span')?.append(tendWhat); const ails = wound ? ailment(wound, p.marches, say) : null; if (tending && !over) ails?.append(tending);
     const release = act(say('bond.release'), sure ? say('bond.releaseSure') : null, svg(iconOf('mark.leave')), null, () => { if (!sure) { sure = true; sound.play('hover'); draw(); side.querySelector<HTMLElement>('.sure')?.focus({ preventScroll: true }); return; } sure = false; void send('pact.release', { who: id }, 'fall'); }); if (sure) release.classList.add('sure');
     name.disabled = over; side.style.setProperty('--rung', art.ink);
-    side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), starsOf(forged), pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
+    side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), starsOf(forged), spent.length ? poolBars(spent, say) : null, pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
       h('div', { class: 'told' }, ...(ails ? [ails] : []), ...(isHero && patron && !over ? [standing(patron, people, say, () => void choose(true), free)] : patron?.who === id ? [h('p', { class: 'gives' }, h('b', null, say('patron.who', { name: p.name })), ` ${lentBy(patron, id, say)}. ${say('patron.stays')}`)] : []),
         h('ul', { class: 'did' }, ...deeds.map((d, i) => h('li', { class: d.kind ? `did-${d.kind}` : null, style: `--i:${i}` }, d.kind === 'last' ? h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', style: `--of:${homeOf(p.kind).pale}` }) : d.of ? h('img', { class: 'foe', src: portraitOf(d.of, 'enemy'), alt: '' }) : d.kind ? svg(iconOf(d.kind === 'fell' ? 'mark.falls' : 'skill.strike'), 'sign') : null, h('span', null, d.text))), p.from ? h('li', { class: 'came' }, h('span', null, say('bond.from', { from: p.from }))) : null),
         intoThem(forged, say),

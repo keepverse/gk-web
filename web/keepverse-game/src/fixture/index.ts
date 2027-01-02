@@ -41,6 +41,9 @@ export function fixtureClient(alive = false): GameClient {
       return page === 'legion' ? legion.with(species, offer.name, bodies) : altar.view();
     },
   };
+  /** What a night would take, as the screens that ask before it see it. */
+  then['camp.rest'] = (_, page) => (page === 'burden' ? band.night(true) : page === 'wounds' ? bond.wounds() : pages.contracts);
+  then['land.end'] = (_, page) => (page === 'burden' ? band.night(false) : null);
   /** A fight somebody forced on the legion is a new one. */
   const forced = (r: MapReport): MapReport => { if (r.place === 'battle') battle = new ToyBattle(); return r; };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
@@ -50,9 +53,9 @@ export function fixtureClient(alive = false): GameClient {
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }), 'set.feed': () => pages.sets, 'quest.take': () => pages.quests, 'quest.close': () => pages.quests, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
-    'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => forced(land.end()), 'land.welcome': give => land.welcome(give.whom, give.bodies),
+    'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => { band.sleep(false); return forced(land.end()); }, 'land.welcome': give => land.welcome(give.whom, give.bodies),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
-    'wound.tend': ({ who }) => bond.tend(who), 'wound.farewell': () => bond.farewell(), 'camp.rest': () => { bond.rest(); return { place: 'camp' }; }, 'pact.bind': ({ who }) => bond.keep(bond.pact('bind', who)), 'pact.release': ({ who }) => bond.keep(bond.pact('release', who)), 'pact.ritual': ({ who }) => bond.keep(bond.pact('ritual', who)), 'pact.place': () => bond.keep(bond.place()), 'patron.name': ({ who }) => bond.name(who), 'patron.free': () => bond.free(), 'fusion.star': ({ who, given }) => fusion.give(who, given), 'fusion.rise': () => fusion.view(), 'fusion.make': ({ first, second, keep }) => fusion.make(first, second, keep), 'skills.carry': ({ skills }) => pages.carrying(skills),
+    'wound.tend': ({ who }) => bond.tend(who), 'wound.farewell': () => bond.farewell(), 'camp.rest': () => { bond.rest(); band.sleep(true); return { place: 'camp' }; }, 'pact.bind': ({ who }) => bond.keep(bond.pact('bind', who)), 'pact.release': ({ who }) => bond.keep(bond.pact('release', who)), 'pact.ritual': ({ who }) => bond.keep(bond.pact('ritual', who)), 'pact.place': () => bond.keep(bond.place()), 'patron.name': ({ who }) => bond.name(who), 'patron.free': () => bond.free(), 'fusion.star': ({ who, given }) => fusion.give(who, given), 'fusion.rise': () => fusion.view(), 'fusion.make': ({ first, second, keep }) => fusion.make(first, second, keep), 'skills.carry': ({ skills }) => pages.carrying(skills),
     'altar.call': ({ rite, count }) => altar.call(rite, count), 'altar.bodies': ({ species, bodies }) => altar.bodies(species, bodies), 'altar.promote': ({ stack }) => altar.promote(stack), 'person.name': ({ who, name }) => altar.rename(who, name), 'person.lock': ({ who }) => altar.lock(who),
     'company.name': ({ stack, name }) => company.name(stack, name), 'outfit.give': ({ stack, id }) => company.give(stack, id), 'outfit.take': ({ stack, place }) => company.take(stack, place), 'outfit.fill': ({ stack }) => company.fill(stack),
     'standard.raise': ({ pattern, who, name }) => company.raise(pattern, who, name), 'standard.bear': ({ who }) => company.bear(who), 'standard.sew': ({ ribbon }) => company.sew(ribbon),

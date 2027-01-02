@@ -1448,5 +1448,28 @@
  ],
  "locked": [],
  "skillPlaces": 5,
- "againPrice": 0
+ "againPrice": 0,
+ "pools": [
+  {
+   "id": "stamina",
+   "name": "Stamina",
+   "left": 58,
+   "most": 130,
+   "status": {
+    "name": "Tired",
+    "text": "Less than half of its stamina is left. It acts later."
+   },
+   "takes": [
+    "-3 speed"
+   ]
+  },
+  {
+   "id": "hunger",
+   "name": "Nourishment",
+   "left": 125,
+   "most": 125,
+   "status": null,
+   "takes": []
+  }
+ ]
 }

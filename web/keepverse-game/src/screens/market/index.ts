@@ -1,5 +1,5 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
-import { bandCss, carrying, comes, following, inKind, looksOf, promised, sent, share, told, waited, wants } from '#band';
+import { bandCss, carrying, comes, daysTold, following, inKind, looksOf, promised, sent, share, storesStrip, told, waited, wants } from '#band';
 import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
 import type { Barter, BurdenView, Commands, MarketView, Place, ThingView, Ways } from '#port';
 import css from './market.css?inline';
@@ -8,16 +8,16 @@ import { Scale } from './scale.ts';
 type Seen = Commands['market.barter']['preview'];
 const url = (picture: string) => `data:image/svg+xml,${encodeURIComponent(picture)}`;
 const pic = (name: string, src: string, style = '') => h('img', { class: name, src, alt: '', draggable: 'false', style });
-const nothing = (): { goods: Record<string, number>; items: string[]; bought: string[]; bodies: Record<string, number> } => ({ goods: {}, items: [], bought: [], bodies: {} });
+const nothing = (): { goods: Record<string, number>; items: string[]; bought: string[]; bodies: Record<string, number>; food: Record<string, number> } => ({ goods: {}, items: [], bought: [], bodies: {}, food: {} });
 
 /** Somebody with a cart, and a real scale between their things and yours. They say what they would take; nothing is reckoned here. */
 export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
   const [first, hero, burden] = await Promise.all([client.read('market'), client.read('hero'), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
-  let view: MarketView = first, deal = nothing(), /** What was weighed last. */ kept = nothing(), seen: Seen | null = null, lies: BurdenView['ground'] = burden?.ground ?? [], busy = false, asked = 0;
+  let view: MarketView = first, deal = nothing(), /** What was weighed last. */ kept = nothing(), seen: Seen | null = null, lies: BurdenView['ground'] = burden?.ground ?? [], stores = burden?.stores ?? null, busy = false, asked = 0;
   const looks = looksOf([...first.gear.map(g => g.item), ...first.spare.map(s => s.item)]), image = (id: string) => (view.people.some(p => p.kind === id) || seen?.scale.take.some(l => l.id === id && l.id.startsWith('species')) ? portraitOf(id, 'warband') : looks(id));
-  const d = chance(19), name = view.peddler.name, empty = () => !Object.keys(deal.goods).length && !deal.items.length && !deal.bought.length && !Object.keys(deal.bodies).length;
-  const asBarter = (): Barter => ({ give: { goods: { ...deal.goods }, items: [...deal.items] }, take: { items: [...deal.bought], bodies: { ...deal.bodies } } });
+  const d = chance(19), name = view.peddler.name, empty = () => !Object.keys(deal.goods).length && !deal.items.length && !deal.bought.length && !Object.keys(deal.bodies).length && !Object.keys(deal.food).length;
+  const asBarter = (): Barter => ({ give: { goods: { ...deal.goods }, items: [...deal.items] }, take: { items: [...deal.bought], bodies: { ...deal.bodies }, food: { ...deal.food } } });
 
   // ---- what lies on the scale
   const put = (list: Record<string, number>, id: string, n: number, most: number) => { const now = Math.max(0, Math.min(most, n)); if (now) list[id] = now; else delete list[id]; };
@@ -56,7 +56,8 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     // Refused, everything still lies on the scale; unless it was agreed after all, and only the answer was lost.
     if (why) refuse(why);
     if (!why || JSON.stringify(now) !== JSON.stringify(view)) {
-      view = now; deal = nothing(); kept = nothing(); seen = null; lies = (await client.read('burden').catch(() => null))?.ground ?? [];
+      view = now; deal = nothing(); kept = nothing(); seen = null; const after = await client.read('burden').catch(() => null);
+      lies = after?.ground ?? []; stores = after?.stores ?? null;
       scale.lay([], [], 0, false); if (!why) sound.play('won');
     }
     busy = false; room.classList.remove('agreed'); draw();
@@ -80,7 +81,9 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     });
     const gear = view.spare.map(({ item, share: n }) => { const on = deal.items.includes(item.id); return h('li', { class: `mine gear${on ? ' on none' : ''}` }, h('button', { type: 'button', class: 'give', 'data-give': item.id, disabled: !view.here, 'aria-pressed': String(on), onclick: () => change(() => toggle(deal.items, item.id)) }, h('span', { class: 'pile' }, h('img', { src: looks(item.id), alt: '', draggable: 'false' })), h('span', { class: 'of' }, h('b', null, item.name)), h('span', { class: 'next' }, share(n, say('market.share', { n }))))); });
     const old = yours.querySelector('ul')?.scrollTop ?? 0, held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-give');
-    yours.replaceChildren(...papers(271), h('div', null, h('h2', { id: 'yours' }, say(view.here ? 'market.yours' : 'market.yoursNot')), goods.length || gear.length ? h('ul', null, ...goods, ...gear) : h('p', { class: 'hint' }, say('burden.nothing'))));
+    // How long the band lasts, now and with what lies on the scale.
+    const lasts = stores ? storesStrip(stores, say, { then: seen?.burden.stores ?? null }) : null;
+    yours.replaceChildren(...papers(271), h('div', null, lasts, h('h2', { id: 'yours' }, say(view.here ? 'market.yours' : 'market.yoursNot')), goods.length || gear.length ? h('ul', null, ...goods, ...gear) : h('p', { class: 'hint' }, say('burden.nothing'))));
     yours.querySelector('ul')?.scrollTo(0, old);
     if (held) yours.querySelector<HTMLElement>(`[data-give="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
@@ -95,8 +98,10 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
         h('span', { class: 'medal' }, h('img', { src: itemImage(item), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('small', null, `${say(`item.${item.rarity}`)} ${say(slots[item.slot])}`, worn ? h('i', null, say('contracts.instead', { item: worn.name })) : null), h('b', null, item.name), ...rules.map(g => h('span', { class: 'rule' }, g.text)), lines.length ? h('span', { class: 'chgs' }, ...lines.map(changeLine)) : rules.length ? null : h('span', null, say('market.changes')), price(ways, false))));
     });
     const people = view.people.map(p => { const on = deal.bodies[p.kind] ?? 0, left = p.bodies - on, add = () => change(() => put(deal.bodies, p.kind, on + 1, p.bodies)); return h('li', { class: `ware folk${on ? ' on' : ''}${left ? '' : ' none'}`, style: `--of:${homeOf(p.kind).pale}` }, h('button', { type: 'button', class: 'take', 'data-take': p.kind, onclick: add }, h('span', { class: 'medal' }, h('img', { src: portraitOf(p.kind, 'warband'), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('b', null, `${left} ${p.name}`), h('span', null, p.text), price(p.ways, p.bodies > 1))), on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.bodies, p.kind, on - 1, p.bodies)), left ? add : null, p.name)) : null); });
+    // What everybody needs stands first on the cart.
+    const food = view.food.map(f => { const on = deal.food[f.id] ?? 0, left = f.n - on, /* How long what stays on the cart would last. */ days = on ? (seen?.market.food.find(x => x.id === f.id)?.days ?? null) : f.days, add = () => change(() => put(deal.food, f.id, on + 1, f.n)); return h('li', { class: `ware food${on ? ' on' : ''}${left ? '' : ' none'}` }, h('button', { type: 'button', class: 'take', 'data-take': f.id, onclick: add }, h('span', { class: 'medal' }, h('img', { src: looks(f.id), alt: '', draggable: 'false' })), h('span', { class: 'what' }, h('b', null, `${left} ${f.name}`), days === null ? null : h('span', { class: 'lasts' }, say(days === 1 ? 'market.lastsOne' : 'market.lasts', { n: daysTold(days, say) })), price(f.ways, f.n > 1))), on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.food, f.id, on - 1, f.n)), left ? add : null, f.name)) : null); });
     const old = theirs.querySelector('ul')?.scrollTop ?? 0, held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-take');
-    theirs.replaceChildren(...papers(281), h('div', null, h('h2', { id: 'theirs' }, say(view.here ? 'market.theirs' : 'market.wants')), !view.here ? h('div', { class: 'unknown' }, wants(view.peddler, say), h('p', { class: 'hint' }, say('market.keep', { n: view.peddler.step })), h('p', { class: 'hint' }, say('market.unknown'))) : gear.length || people.length ? h('ul', null, ...gear, ...people) : h('p', { class: 'hint' }, say('market.bought')), view.after ? following(view.after, say) : null));
+    theirs.replaceChildren(...papers(281), h('div', null, h('h2', { id: 'theirs' }, say(view.here ? 'market.theirs' : 'market.wants')), !view.here ? h('div', { class: 'unknown' }, wants(view.peddler, say), h('p', { class: 'hint' }, say('market.keep', { n: view.peddler.step })), h('p', { class: 'hint' }, say('market.unknown'))) : food.length || gear.length || people.length ? h('ul', null, ...food, ...gear, ...people) : h('p', { class: 'hint' }, say('market.bought')), view.after ? following(view.after, say) : null));
     theirs.querySelector('ul')?.scrollTo(0, old);
     if (held) theirs.querySelector<HTMLElement>(`[data-take="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
@@ -117,7 +122,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(hero.hero.place === 'map' ? 'common.backLand' : 'common.back'))); back.addEventListener('click', () => leave(hero.hero.place), { signal });
-  const scale = new Scale(settings.reducedMotion, image, (side, id) => change(() => { if (side === 'give') { if (deal.goods[id]) delete deal.goods[id]; else toggle(deal.items, id); } else if (deal.bodies[id]) delete deal.bodies[id]; else toggle(deal.bought, id); }));
+  const scale = new Scale(settings.reducedMotion, image, (side, id) => change(() => { if (side === 'give') { if (deal.goods[id]) delete deal.goods[id]; else toggle(deal.items, id); } else if (deal.bodies[id]) delete deal.bodies[id]; else if (deal.food[id]) delete deal.food[id]; else toggle(deal.bought, id); }));
   // They move for as long as the page is open, so they are painted once.
   const paper = (drawing: string, [x, y, w, high]: readonly [number, number, number, number], style = '') => painted(url(rimmed(drawing.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${w} ${high}" width="${w}" height="${high}"`), '#fdf5e3', 6)), w, high, style);
   const cards = peddlerCards(name).map(c => ({ ...c, ...paper(c.picture, [0, -60, 420, 580], `transform-origin:${((c.pin[0] / 420) * 100).toFixed(1)}% ${(((c.pin[1] + 60) / 580) * 100).toFixed(1)}%`) })), stall = paper(peddlerCart(name, [...view.peddler.craves, ...view.peddler.enough].map(g => goodPicture(g.id))), [-16, -56, 652, 592]), cart = stall.card;

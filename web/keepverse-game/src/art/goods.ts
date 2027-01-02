@@ -16,6 +16,23 @@ const bloom = (turn: number, long: number) => `<g transform="translate(120 166) 
 
 /** What can be carried, 240 x 240: one bold thing each, so that a row of them can still be counted when small. */
 const goods: Record<string, string> = {
+  // A sack tied at the neck, a few grains by its foot.
+  'good.grain': shape('M86 74C44 100 22 144 26 184C30 214 56 226 118 226C182 226 212 212 214 180C216 140 196 100 152 74Z', '#cfa062', 9) + flat('M150 78C194 104 212 142 210 180C208 206 182 220 128 222C166 184 176 128 150 78Z', '#9c6f3b') + cuts([54, 136, 46, 194], [96, 112, 92, 208], 5, 5, '#8a5f30', 5)
+    + shape('M84 76C72 56 54 36 62 20C84 32 98 22 112 16C126 32 146 24 176 20C176 40 162 60 152 76Z', '#e2bd82', 8) + line('M80 76C104 90 134 90 158 76', c.ink, 21) + line('M80 76C104 90 134 90 158 76', '#a52a48', 10)
+    + [[184, 214, -30], [206, 206, 20], [198, 226, 70], [168, 228, 10]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="8" transform="rotate(${a} ${x} ${y})" fill="${c.gold}" stroke="${c.ink}" stroke-width="5"/>`).join(''),
+  // Cut up and wrapped in leaves, the bone left out.
+  'good.meat': shape('M24 190C14 130 44 82 102 74C84 130 82 176 110 216C76 224 44 214 24 190Z', '#2f7445', 8) + shape('M216 178C232 116 196 66 136 60C160 118 164 172 136 218C170 224 204 208 216 178Z', '#3c8a50', 8)
+    + shape('M60 116C70 76 128 58 166 82C200 104 198 162 164 188C128 216 74 204 60 176C50 154 54 136 60 116Z', '#b8304a', 9) + flat('M150 82C188 100 192 152 166 180C142 202 108 206 88 196C142 184 164 140 150 82Z', '#7d1a2e') + line('M80 128C100 106 128 100 152 112M88 162C108 146 128 142 150 148', '#f4d6cd', 9)
+    + `<circle cx="178" cy="70" r="20" fill="${c.paper}" stroke="${c.ink}" stroke-width="8"/>` + dot(178, 70, 7, '#d3b98a') + shape('M22 202C58 156 124 174 142 230C100 242 50 234 22 202Z', '#4f9a5a', 8) + line('M34 204C66 196 102 204 130 224', c.ink, 4) + line('M46 104C92 140 142 154 206 142', c.ink, 17) + line('M46 104C92 140 142 154 206 142', '#d9a441', 7),
+  // A skin that holds: round and tight, stoppered, with its strap.
+  'good.water': line('M84 62C30 70 18 134 44 176M158 62C212 70 222 130 198 174', c.ink, 23) + line('M84 62C30 70 18 134 44 176M158 62C212 70 222 130 198 174', '#a46b3a', 11)
+    + shape('M96 54L146 54L148 82C192 96 214 134 206 174C198 214 160 230 120 230C80 230 42 214 34 174C26 134 50 96 94 82Z', '#a5683a', 9) + flat('M144 84C188 98 208 134 202 172C194 208 164 224 124 226C166 194 178 130 144 84Z', '#7a4826') + cuts([62, 124, 54, 176], [84, 108, 78, 198], 4, 5, '#d39a63', 5)
+    + shape('M92 40L150 40L148 62L94 62Z', '#d9c090', 8) + shape('M104 14L138 14L134 40L108 40Z', '#5a3622', 8)
+    + shape('M120 120C138 144 148 158 148 172C148 190 136 200 120 200C104 200 92 190 92 172C92 158 102 144 120 120Z', '#8fd0e8', 7) + flat('M104 172C104 182 110 188 118 190C112 180 112 170 114 162Z', '#ffffff'),
+  // The same skin with nothing in it: slack, folded over.
+  'good.skin': line('M92 66C40 96 30 160 56 204M150 66C196 82 214 120 206 152', c.ink, 23) + line('M92 66C40 96 30 160 56 204M150 66C196 82 214 120 206 152', '#a46b3a', 11)
+    + shape('M98 56L144 60L140 88C166 108 158 130 176 152C202 180 204 206 178 212C150 220 130 198 102 210C70 226 46 214 58 188C72 160 66 142 80 120C88 106 96 98 100 86Z', '#b98a5c', 9) + flat('M140 90C164 108 156 130 174 152C198 178 200 200 178 208C160 214 146 204 132 202C164 174 132 132 140 90Z', '#8a5f3c')
+    + line('M90 136C112 150 138 146 158 160M76 184C102 172 136 186 172 190M108 104C118 112 128 112 136 106', c.ink, 5) + shape('M94 40L150 46L144 64L96 60Z', '#d9c090', 8) + shape('M108 18L136 20L132 42L106 40Z', '#5a3622', 8),
   // Iron that is still in its stone.
   'good.ore': shape('M16 184L30 108L78 60L134 38L188 72L222 138L214 190L150 214L60 210Z', '#76808f', 9) + flat('M134 42L186 74L218 138L210 188L150 210L136 132Z', '#454d61') + flat('M80 64L134 42L138 94L92 112L40 110Z', '#a5b0bd') + cuts([42, 122, 34, 178], [84, 124, 72, 200], 4, 5, c.ink, 4) + cuts([168, 82, 164, 140], [202, 118, 204, 172], 4, 5, c.ink, 5)
     + shape('M88 130L112 116L132 138L120 168L92 160Z', '#d2622a', 5) + flat('M96 134L112 124L122 138L106 146Z', '#ffb64a') + shape('M150 92L170 84L180 108L160 118Z', '#d2622a', 5) + flat('M154 96L168 90L172 102L160 106Z', '#ffb64a')
@@ -85,6 +102,10 @@ const goods: Record<string, string> = {
 /** A tied bundle: a piece of gear of which no more is told than that it is there. */
 const bundle = shape('M52 92C28 128 26 190 48 214C84 232 156 232 192 214C214 190 212 128 188 92L120 78Z', '#b9966a', 9) + flat('M120 78L188 92C212 128 214 190 192 214C174 224 148 228 126 228C158 186 158 124 120 78Z', '#7d5b3c') + cuts([66, 118, 58, 200], [110, 112, 108, 214], 4, 5, c.ink, 5)
   + shape('M62 92L44 40L84 58L104 26L124 56L156 28L160 62L198 46L178 92C150 104 92 104 62 92Z', '#cfb78c', 9) + line('M60 94C96 110 146 110 180 94', c.ink, 18) + line('M60 94C96 110 146 110 180 94', '#b22f4d', 8);
+
+/** A marcher's boot, 240 x 240: the sign of how fresh they are. */
+export const bootPicture = (): string => picture(240, 240, shape('M66 22L142 22L144 128C160 146 192 148 214 164C230 176 230 194 224 204L62 204C52 180 54 150 66 128Z', '#a5683a', 10) + flat('M116 28L140 28L142 130C158 150 190 152 210 168C220 178 222 190 220 200L150 200C158 172 140 150 118 140Z', '#7a4826')
+  + shape('M58 18L150 18L150 52L58 52Z', '#d9a441', 9) + shape('M58 202L228 202L226 226L176 226L170 216L104 216L98 226L60 226Z', '#3a2a22', 9) + line('M92 74L124 90M92 98L124 112M124 74L92 90M124 98L92 112', c.ink, 7) + cuts([74, 140, 70, 182], [100, 150, 98, 190], 3, 5, '#d39a63', 4));
 
 const undrawn = (id: string): never => { throw new Error(`nobody has drawn '${id}'`); };
 /** Anything that can be carried, as SVG. A good must have a drawing of its own; whatever else is carried is gear. */

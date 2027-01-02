@@ -28,6 +28,9 @@
       "path": "../../../src/people"
     },
     {
+      "path": "../../../src/band"
+    },
+    {
       "path": "../../../src/fixture"
     }
   ]
