@@ -118,7 +118,10 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     const rank = { flat: 0, increased: 1, more: 2, tag: 3, trigger: 3, action: 3 }, gifts = [...n.gifts].sort((a, b) => rank[a.op] - rank[b.op]);
     return h('div', { class: 'sum' }, h('ol', null, ...gifts.map((g, i) => h('li', { class: `gift ${g.op}`, style: `--i:${i}` }, giver(g), h('span', null, h('b', null, g.source), g.text))), h('li', { class: 'total', style: `--i:${gifts.length}` }, h('b', null, n.value))), gifts.length ? null : h('p', null, say('hero.unsourced')));
   };
-  const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn'); };
+  const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn');
+    // What is asked for comes first: where both have no room, the slip has it all.
+    const over = (e: HTMLElement) => e.scrollHeight > e.clientHeight + 1;
+    slip.classList.remove('tight'); near.hidden = false; near.hidden = over(slip) || over(near); if (over(slip)) slip.classList.add('tight'); slip.classList.toggle('more', over(slip)); };
   const told = (changes: readonly ChangeView[]) => {
     const groups = groupChanges(changes, view.skills, troop?.name ?? null);
     return h('ul', { class: 'told' }, ...groups.map(g => {
