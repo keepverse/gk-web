@@ -143,6 +143,7 @@ export const en = {
   'press.given': 'Who goes into {name}?',
   'press.more': '{n} more',
   'press.sameRung': 'Only people of the same rung can go into them.',
+  'press.noneSame': 'Nobody else of their rung is with you.',
   'press.book': 'What has been found out',
   'press.unknown': 'Nobody has met both yet.',
   'press.notMade': 'Nobody has made one yet.',
