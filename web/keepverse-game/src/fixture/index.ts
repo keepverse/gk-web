@@ -18,7 +18,7 @@ export function fixtureClient(alive = false): GameClient {
   const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), lands: () => pages.landsOf(land.view()), burden: () => band.burden, market: () => band.market };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give), 'battle.down': ({ who }) => battle.down(who, false).view, 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with), 'land.welcome': give => land.foreseeWelcome(give.whom, give.bodies),
-    'hero.create': pages.born, 'land.meet': () => ({ resting: false, field: [{ ground: 'ground.brush', name: 'Brush', count: 9 }, { ground: 'ground.water', name: 'Water', count: 4 }] }),
+    'hero.create': pages.born, 'land.meet': () => ({ resting: false, field: [{ ground: 'ground.brush', name: 'Brush', count: 9 }, { ground: 'ground.water', name: 'Water', count: 4 }], beside: [] }),
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'attribute.raise': () => [{ name: 'Strike', before: '19', after: '20', better: true, of: 'skill.strike' }],
