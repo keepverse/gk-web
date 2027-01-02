@@ -77,7 +77,8 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
       })).then(() => emit({ type: 'ready' })).catch(fail);
     };
     open();
-    return () => { leave.abort(); host.remove(); };
+    // Whoever keeps this function after it was called keeps nothing of the screen.
+    return () => { leave.abort(); host.remove(); shade.replaceChildren(); leave = new AbortController(); };
   };
   return Object.assign(mount, { leaf });
 }
