@@ -5,8 +5,8 @@
   "level": 8,
   "xp": 248,
   "xpToNext": 625,
-  "points": 2,
-  "nodes": 1,
+  "points": 62,
+  "nodes": 3,
   "worn": {
    "Weapon": {
     "base": "base.long-bow",
@@ -83,7 +83,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "2.1",
+     "value": "10.2",
      "kind": null
     },
     {
@@ -93,12 +93,12 @@
     },
     {
      "name": "Speed",
-     "value": "9",
+     "value": "10",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "20.5 at range 1",
+     "value": "24.6 at range 1",
      "kind": null
     }
    ],
@@ -157,7 +157,7 @@
        {
         "from": "base.tusk-ram",
         "source": "Tusk Ram",
-        "text": "You learn the Boar's Run: down a whole line, when you act again.",
+        "text": "Boar's Run: Lowers its head at someone two hexes off or more. Instead of its next move it runs down the whole line: whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
         "op": "action",
         "tags": [],
         "needs": []
@@ -180,8 +180,8 @@
      "changes": [
       {
        "name": "Health",
-       "before": "161",
-       "after": "136",
+       "before": "111",
+       "after": "100",
        "better": false,
        "of": null
       },
@@ -194,22 +194,22 @@
       },
       {
        "name": "Troops: Health",
-       "before": "8784",
-       "after": "7320",
+       "before": "12384",
+       "after": "10320",
        "better": false,
        "of": "species.spearman"
       },
       {
        "name": "Troops: Strike damage",
-       "before": "1827.9",
-       "after": "1523.2",
+       "before": "1778.1",
+       "after": "1481.8",
        "better": false,
        "of": "species.spearman"
       },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "42.2",
+       "after": "43.2",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -223,7 +223,7 @@
       {
        "name": "Boar's Run push",
        "before": "none",
-       "after": "3",
+       "after": "2",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -237,7 +237,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "9.3",
+       "after": "9.6",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -309,8 +309,8 @@
      "changes": [
       {
        "name": "Armour",
-       "before": "2",
-       "after": "6.2",
+       "before": "2.5",
+       "after": "6.7",
        "better": true,
        "of": null
       },
@@ -323,17 +323,10 @@
       },
       {
        "name": "Seal status strength",
-       "before": "110",
-       "after": "220",
+       "before": "125",
+       "after": "225",
        "better": true,
        "of": "skill.seal"
-      },
-      {
-       "name": "Hookline status strength",
-       "before": "110",
-       "after": "220",
-       "better": true,
-       "of": "skill.hookline"
       },
       {
        "name": "Bramble Coat",
@@ -381,6 +374,14 @@
          "Strike"
         ],
         "needs": []
+       },
+       {
+        "from": "base.wyrm-maul",
+        "source": "Wyrm Maul",
+        "text": "Fault Line: Throws its weight on the ground. When it acts again, the ground breaks open down the whole line and around its end: whoever stands there then is struck and pushed 1 away, friend or not. Stone does not stop it.",
+        "op": "action",
+        "tags": [],
+        "needs": []
        }
       ],
       "fabled": null,
@@ -406,8 +407,8 @@
      "changes": [
       {
        "name": "Strike damage",
-       "before": "24.3",
-       "after": "57.6",
+       "before": "22.7",
+       "after": "58.9",
        "better": true,
        "of": "skill.strike"
       },
@@ -426,27 +427,6 @@
        "of": "skill.strike"
       },
       {
-       "name": "Shoulder Charge damage",
-       "before": "12.2",
-       "after": "31.7",
-       "better": true,
-       "of": "skill.shoulder-charge"
-      },
-      {
-       "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
-       "before": "9.3",
-       "after": "24.2",
-       "better": true,
-       "of": "skill.shoulder-charge"
-      },
-      {
-       "name": "Hookline damage",
-       "before": "9.7",
-       "after": "25.2",
-       "better": true,
-       "of": "skill.hookline"
-      },
-      {
        "name": "Pincer bonus",
        "before": "0",
        "after": "25",
@@ -456,7 +436,7 @@
       {
        "name": "Fault Line damage",
        "before": "none",
-       "after": "70.8",
+       "after": "94.2",
        "better": true,
        "of": "skill.fault-line"
       },
@@ -491,7 +471,7 @@
       {
        "name": "Fault Line: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "18.6",
+       "after": "24.7",
        "better": true,
        "of": "skill.fault-line"
       },
@@ -501,20 +481,6 @@
        "after": "Area Iron",
        "better": null,
        "of": "skill.fault-line"
-      },
-      {
-       "name": "Strike push",
-       "before": "none",
-       "after": "1",
-       "better": true,
-       "of": "skill.strike"
-      },
-      {
-       "name": "Strike: damage for each hex a wall or body cuts short",
-       "before": "none",
-       "after": "24.2",
-       "better": true,
-       "of": "skill.strike"
       },
       {
        "name": "Fault Line",
@@ -583,8 +549,8 @@
      "changes": [
       {
        "name": "Armour",
-       "before": "2",
-       "after": "8.2",
+       "before": "2.5",
+       "after": "8.7",
        "better": true,
        "of": null
       },
@@ -597,8 +563,8 @@
       },
       {
        "name": "Speed",
-       "before": "11",
-       "after": "7",
+       "before": "5",
+       "after": "1",
        "better": false,
        "of": null
       },

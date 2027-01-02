@@ -1303,9 +1303,9 @@
       "tags": [],
       "needs": [
        {
-        "score": "might",
+        "score": "fortitude",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      }

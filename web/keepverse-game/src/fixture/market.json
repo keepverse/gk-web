@@ -122,9 +122,9 @@
       ],
       "needs": [
        {
-        "score": "might",
+        "score": "onslaught",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -175,52 +175,17 @@
    "changes": [
     {
      "name": "Strike damage",
-     "before": "24.3",
-     "after": "61.7",
+     "before": "22.7",
+     "after": "55",
      "better": true,
      "of": "skill.strike"
     },
     {
      "name": "Seal status strength",
-     "before": "110",
-     "after": "154",
+     "before": "125",
+     "after": "165",
      "better": true,
      "of": "skill.seal"
-    },
-    {
-     "name": "Shoulder Charge damage",
-     "before": "12.2",
-     "after": "31.1",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Shoulder Charge push",
-     "before": "3",
-     "after": "4",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
-     "before": "9.3",
-     "after": "23.7",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Hookline damage",
-     "before": "9.7",
-     "after": "24.7",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
     }
    ]
   },
@@ -257,9 +222,9 @@
       "tags": [],
       "needs": [
        {
-        "score": "might",
+        "score": "fortitude",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -296,8 +261,8 @@
    "changes": [
     {
      "name": "Armour",
-     "before": "2",
-     "after": "10.7",
+     "before": "2.5",
+     "after": "8.7",
      "better": true,
      "of": null
     },
@@ -310,8 +275,8 @@
     },
     {
      "name": "Speed",
-     "before": "11",
-     "after": "7",
+     "before": "5",
+     "after": "1",
      "better": false,
      "of": null
     }
@@ -355,9 +320,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "focus",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -408,66 +373,17 @@
    "changes": [
     {
      "name": "Health",
-     "before": "161",
-     "after": "169",
+     "before": "111",
+     "after": "115",
      "better": true,
      "of": null
     },
     {
      "name": "Strike damage",
-     "before": "24.3",
-     "after": "30.1",
+     "before": "22.7",
+     "after": "26.8",
      "better": true,
      "of": "skill.strike"
-    },
-    {
-     "name": "Trade Places cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.trade-places"
-    },
-    {
-     "name": "Seal cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
-     "name": "Shoulder Charge damage",
-     "before": "12.2",
-     "after": "15.2",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
-     "before": "9.3",
-     "after": "11.6",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Hookline damage",
-     "before": "9.7",
-     "after": "12",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Rally cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.rally"
     },
     {
      "name": "Troops: Bodies",
@@ -478,15 +394,15 @@
     },
     {
      "name": "Troops: Health",
-     "before": "8784",
-     "after": "7320",
+     "before": "12384",
+     "after": "10320",
      "better": false,
      "of": "species.spearman"
     },
     {
      "name": "Troops: Strike damage",
-     "before": "1827.9",
-     "after": "1523.2",
+     "before": "1778.1",
+     "after": "1481.8",
      "better": false,
      "of": "species.spearman"
     }
@@ -616,9 +532,9 @@
       "tags": [],
       "needs": [
        {
-        "score": "might",
+        "score": "fortitude",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      }

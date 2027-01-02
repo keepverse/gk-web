@@ -5,8 +5,8 @@
   "level": 4,
   "xp": 80,
   "xpToNext": 325,
-  "points": 6,
-  "nodes": 3,
+  "points": 24,
+  "nodes": 1,
   "worn": {
    "Weapon": null,
    "Armour": null,
@@ -19,32 +19,86 @@
   {
    "id": "might",
    "name": "Might",
-   "score": 4,
-   "gives": "6% more Melee damage for each point"
-  },
-  {
-   "id": "finesse",
-   "name": "Finesse",
-   "score": 3,
-   "gives": "6% more Ranged damage, +1 speed for each point"
-  },
-  {
-   "id": "wits",
-   "name": "Wits",
    "score": 1,
-   "gives": "6% more Element damage, 10% more status strength for each point"
+   "gives": "6% increased health, 6% increased damage, 1% increased status strength for each point",
+   "posture": "force"
   },
   {
-   "id": "vigour",
-   "name": "Vigour",
+   "id": "fortitude",
+   "name": "Fortitude",
    "score": 1,
-   "gives": "8% more health for each point"
+   "gives": "5% increased health, 1% increased damage, +0.3 armour, 1% increased status strength for each point",
+   "posture": "force"
   },
   {
-   "id": "command",
-   "name": "Command",
+   "id": "vigor",
+   "name": "Vigor",
    "score": 1,
-   "gives": "9% more troop damage, 9% more troop health for each point"
+   "gives": "9% increased health, 1% increased damage, 1% increased status strength for each point",
+   "posture": "force"
+  },
+  {
+   "id": "onslaught",
+   "name": "Onslaught",
+   "score": 1,
+   "gives": "4% increased health, 3% increased damage, +0.1 push, 3% increased status strength for each point",
+   "posture": "force"
+  },
+  {
+   "id": "agility",
+   "name": "Agility",
+   "score": 1,
+   "gives": "4% increased health, 2% increased damage, +1 speed, +0.1 move, 2% increased status strength for each point",
+   "posture": "finesse"
+  },
+  {
+   "id": "composure",
+   "name": "Composure",
+   "score": 1,
+   "gives": "5% increased health, 1% increased damage, +0.1 armour, 1% increased status strength for each point",
+   "posture": "finesse"
+  },
+  {
+   "id": "pierce",
+   "name": "Pierce",
+   "score": 1,
+   "gives": "4% increased health, 5% increased damage, 1% increased status strength for each point",
+   "posture": "finesse"
+  },
+  {
+   "id": "focus",
+   "name": "Focus",
+   "score": 1,
+   "gives": "4% increased health, 2% increased damage, 2% reduced cooldown, 2% increased status strength for each point",
+   "posture": "finesse"
+  },
+  {
+   "id": "bulwark",
+   "name": "Bulwark",
+   "score": 1,
+   "gives": "8% increased health, 1% increased damage, +0.1 armour, 1% increased status strength for each point",
+   "posture": "bastion"
+  },
+  {
+   "id": "retribution",
+   "name": "Retribution",
+   "score": 1,
+   "gives": "6% increased health, 2% increased damage, 2% increased status strength for each point",
+   "posture": "bastion"
+  },
+  {
+   "id": "precision",
+   "name": "Precision",
+   "score": 1,
+   "gives": "4% increased health, 4% increased damage, 4% increased status strength for each point",
+   "posture": "bastion"
+  },
+  {
+   "id": "ferocity",
+   "name": "Ferocity",
+   "score": 1,
+   "gives": "4% increased health, 5% increased damage, 6% increased status strength for each point",
+   "posture": "bastion"
   }
  ],
  "numbers": [
@@ -56,7 +110,7 @@
     {
      "from": "species.gryphon",
      "source": "Gryphons",
-     "text": "+69.6 health",
+     "text": "+48 health",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -78,10 +132,98 @@
      "needs": []
     },
     {
-     "from": "vigour",
-     "source": "Vigour",
-     "text": "8% more health",
-     "op": "more",
+     "from": "might",
+     "source": "Might",
+     "text": "6% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "fortitude",
+     "source": "Fortitude",
+     "text": "5% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "vigor",
+     "source": "Vigor",
+     "text": "9% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "onslaught",
+     "source": "Onslaught",
+     "text": "4% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "agility",
+     "source": "Agility",
+     "text": "4% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "composure",
+     "source": "Composure",
+     "text": "5% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pierce",
+     "source": "Pierce",
+     "text": "4% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "focus",
+     "source": "Focus",
+     "text": "4% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "bulwark",
+     "source": "Bulwark",
+     "text": "8% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "retribution",
+     "source": "Retribution",
+     "text": "6% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "precision",
+     "source": "Precision",
+     "text": "4% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "ferocity",
+     "source": "Ferocity",
+     "text": "4% increased health",
+     "op": "increased",
      "tags": [],
      "needs": []
     }
@@ -96,7 +238,31 @@
     {
      "from": "species.gryphon",
      "source": "Gryphons",
-     "text": "+1.5 armour",
+     "text": "+1 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "fortitude",
+     "source": "Fortitude",
+     "text": "+0.3 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "composure",
+     "source": "Composure",
+     "text": "+0.1 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "bulwark",
+     "source": "Bulwark",
+     "text": "+0.1 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -116,6 +282,14 @@
      "op": "flat",
      "tags": [],
      "needs": []
+    },
+    {
+     "from": "agility",
+     "source": "Agility",
+     "text": "+0.1 move",
+     "op": "flat",
+     "tags": [],
+     "needs": []
     }
    ],
    "of": null
@@ -123,7 +297,7 @@
   {
    "id": "hero/speed",
    "name": "Speed",
-   "value": "17",
+   "value": "15",
    "gifts": [
     {
      "from": "species.gryphon",
@@ -134,9 +308,9 @@
      "needs": []
     },
     {
-     "from": "finesse",
-     "source": "Finesse",
-     "text": "+3 speed",
+     "from": "agility",
+     "source": "Agility",
+     "text": "+1 speed",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -179,12 +353,12 @@
   {
    "id": "hero/skill.strike/damage",
    "name": "Strike damage",
-   "value": "23.7",
+   "value": "17.2",
    "gifts": [
     {
      "from": "species.gryphon",
      "source": "Gryphons",
-     "text": "+17.4 weapon power",
+     "text": "+12 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -200,83 +374,101 @@
     {
      "from": "might",
      "source": "Might",
-     "text": "24% more Melee damage",
-     "op": "more",
-     "tags": [
-      "Melee"
-     ],
+     "text": "6% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "fortitude",
+     "source": "Fortitude",
+     "text": "1% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "vigor",
+     "source": "Vigor",
+     "text": "1% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "onslaught",
+     "source": "Onslaught",
+     "text": "3% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "agility",
+     "source": "Agility",
+     "text": "2% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "composure",
+     "source": "Composure",
+     "text": "1% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pierce",
+     "source": "Pierce",
+     "text": "5% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "focus",
+     "source": "Focus",
+     "text": "2% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "bulwark",
+     "source": "Bulwark",
+     "text": "1% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "retribution",
+     "source": "Retribution",
+     "text": "2% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "precision",
+     "source": "Precision",
+     "text": "4% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "ferocity",
+     "source": "Ferocity",
+     "text": "5% increased damage",
+     "op": "increased",
+     "tags": [],
      "needs": []
     }
    ],
    "of": "skill.strike"
-  },
-  {
-   "id": "hero/skill.shoulder-charge/damage",
-   "name": "Shoulder Charge damage",
-   "value": "13.1",
-   "gifts": [
-    {
-     "from": "species.gryphon",
-     "source": "Gryphons",
-     "text": "+17.4 weapon power",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "pact",
-     "source": "The pact",
-     "text": "10% increased damage",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "might",
-     "source": "Might",
-     "text": "24% more Melee damage",
-     "op": "more",
-     "tags": [
-      "Melee"
-     ],
-     "needs": []
-    }
-   ],
-   "of": "skill.shoulder-charge"
-  },
-  {
-   "id": "hero/skill.hookline/damage",
-   "name": "Hookline damage",
-   "value": "9",
-   "gifts": [
-    {
-     "from": "species.gryphon",
-     "source": "Gryphons",
-     "text": "+17.4 weapon power",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "pact",
-     "source": "The pact",
-     "text": "10% increased damage",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "finesse",
-     "source": "Finesse",
-     "text": "18% more Ranged damage",
-     "op": "more",
-     "tags": [
-      "Ranged"
-     ],
-     "needs": []
-    }
-   ],
-   "of": "skill.hookline"
   },
   {
    "id": "troop/bodies",
@@ -349,15 +541,15 @@
    ],
    "text": "A burning arc: hits the target hex and its neighbours around you, and pushes everyone in it 2 away.",
    "open": false,
-   "needs": "Might 3, Wits 3",
+   "needs": "Might 3, Ferocity 3",
    "missing": [
     {
      "score": "might",
      "minimum": 3,
-     "met": true
+     "met": false
     },
     {
-     "score": "wits",
+     "score": "ferocity",
      "minimum": 3,
      "met": false
     }
@@ -376,10 +568,10 @@
    ],
    "text": "Hit every enemy in a straight line and give each 2 Chilled.",
    "open": false,
-   "needs": "Wits 4",
+   "needs": "Precision 4",
    "missing": [
     {
-     "score": "wits",
+     "score": "precision",
      "minimum": 4,
      "met": false
     }
@@ -397,15 +589,15 @@
    ],
    "text": "Lightning that jumps to 2 more enemies, each within 2 hexes of the last.",
    "open": false,
-   "needs": "Finesse 3, Wits 3",
+   "needs": "Pierce 3, Precision 3",
    "missing": [
     {
-     "score": "finesse",
+     "score": "pierce",
      "minimum": 3,
-     "met": true
+     "met": false
     },
     {
-     "score": "wits",
+     "score": "precision",
      "minimum": 3,
      "met": false
     }
@@ -423,16 +615,16 @@
     "Travel"
    ],
    "text": "Dash in a straight line to a target and push it 2.",
-   "open": true,
-   "needs": "Might 3",
+   "open": false,
+   "needs": "Onslaught 3",
    "missing": [
     {
-     "score": "might",
+     "score": "onslaught",
      "minimum": 3,
-     "met": true
+     "met": false
     }
    ],
-   "carried": true,
+   "carried": false,
    "places": true
   },
   {
@@ -444,16 +636,16 @@
     "Ranged"
    ],
    "text": "The target bleeds, then is pulled 2 towards you.",
-   "open": true,
-   "needs": "Finesse 3",
+   "open": false,
+   "needs": "Agility 3",
    "missing": [
     {
-     "score": "finesse",
+     "score": "agility",
      "minimum": 3,
-     "met": true
+     "met": false
     }
    ],
-   "carried": true,
+   "carried": false,
    "places": true
   },
   {
@@ -465,10 +657,10 @@
    ],
    "text": "Leap to a free hex. Nobody gets a parting blow.",
    "open": false,
-   "needs": "Wits 5",
+   "needs": "Agility 5",
    "missing": [
     {
-     "score": "wits",
+     "score": "agility",
      "minimum": 5,
      "met": false
     }
@@ -485,10 +677,10 @@
    ],
    "text": "You or a friend gains Ward worth 20% of your health.",
    "open": false,
-   "needs": "Vigour 3",
+   "needs": "Vigor 3",
    "missing": [
     {
-     "score": "vigour",
+     "score": "vigor",
      "minimum": 3,
      "met": false
     }
@@ -505,10 +697,10 @@
    ],
    "text": "Your troops Strike a target they can reach, now, at 60%.",
    "open": false,
-   "needs": "Command 3",
+   "needs": "Focus 3",
    "missing": [
     {
-     "score": "command",
+     "score": "focus",
      "minimum": 3,
      "met": false
     }
@@ -525,10 +717,10 @@
    ],
    "text": "Heal you or a friend for 30% of your health and clear bad statuses.",
    "open": false,
-   "needs": "Vigour 4",
+   "needs": "Composure 4",
    "missing": [
     {
-     "score": "vigour",
+     "score": "composure",
      "minimum": 4,
      "met": false
     }
@@ -583,9 +775,9 @@
      "tags": [],
      "needs": [
       {
-       "score": "might",
+       "score": "fortitude",
        "minimum": 3,
-       "met": true
+       "met": false
       }
      ]
     }

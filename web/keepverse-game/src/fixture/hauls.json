@@ -79,7 +79,7 @@
     {
      "id": "good.ore",
      "name": "Ore",
-     "n": 57,
+     "n": 53,
      "why": [
       "craved",
       "tiring"
@@ -238,7 +238,7 @@
      "named": false,
      "bodies": 40,
      "lent": 8,
-     "share": 100,
+     "share": 98,
      "level": {
       "id": "burden.heavy",
       "name": "Heavy",
@@ -250,11 +250,11 @@
      },
      "next": null,
      "load": {
-      "used": 479,
+      "used": 469,
       "has": 480
      },
      "slots": {
-      "used": 59.42,
+      "used": 58.92,
       "has": 192
      },
      "pack": [
@@ -282,7 +282,7 @@
       {
        "id": "good.ore",
        "name": "Ore",
-       "n": 39,
+       "n": 36,
        "byHand": 0,
        "gear": false
       },
@@ -292,6 +292,13 @@
        "n": 47,
        "byHand": 47,
        "gear": false
+      },
+      {
+       "id": "i4-safe",
+       "name": "Plated Pack Coat",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
       }
      ]
     },
@@ -302,8 +309,17 @@
      "named": false,
      "bodies": 32,
      "lent": 6,
-     "share": 82,
+     "share": 79,
      "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
       "id": "burden.heavy",
       "name": "Heavy",
       "upTo": 100,
@@ -312,20 +328,19 @@
        "30% less damage"
       ]
      },
-     "next": null,
      "load": {
-      "used": 280,
+      "used": 270,
       "has": 342
      },
      "slots": {
-      "used": 25.25,
+      "used": 23.75,
       "has": 228
      },
      "pack": [
       {
        "id": "good.ore",
        "name": "Ore",
-       "n": 16,
+       "n": 15,
        "byHand": 0,
        "gear": false
       },
@@ -335,13 +350,6 @@
        "n": 65,
        "byHand": 65,
        "gear": false
-      },
-      {
-       "id": "i4-safe",
-       "name": "Plated Pack Coat",
-       "n": 1,
-       "byHand": 0,
-       "gear": true
       }
      ]
     },
@@ -391,7 +399,7 @@
     }
    ],
    "band": {
-    "share": 92,
+    "share": 90,
     "level": {
      "id": "burden.heavy",
      "name": "Heavy",
@@ -412,7 +420,7 @@
     {
      "id": "good.oil",
      "name": "Oil",
-     "n": 31,
+     "n": 29,
      "why": [
       "tiring"
      ]
@@ -420,14 +428,14 @@
     {
      "id": "good.ore",
      "name": "Ore",
-     "n": 32,
+     "n": 31,
      "why": [
       "craved",
       "tiring"
      ]
     }
    ],
-   "share": 98,
+   "share": 99,
    "line": [
     {
      "id": "hero",
@@ -579,7 +587,7 @@
      "named": false,
      "bodies": 40,
      "lent": 8,
-     "share": 100,
+     "share": 99,
      "level": {
       "id": "burden.heavy",
       "name": "Heavy",
@@ -591,7 +599,7 @@
      },
      "next": null,
      "load": {
-      "used": 479,
+      "used": 474,
       "has": 480
      },
      "slots": {
@@ -630,7 +638,7 @@
       {
        "id": "good.ore",
        "name": "Ore",
-       "n": 19,
+       "n": 17,
        "byHand": 0,
        "gear": false
       },
@@ -640,6 +648,13 @@
        "n": 47,
        "byHand": 47,
        "gear": false
+      },
+      {
+       "id": "i4-safe",
+       "name": "Plated Pack Coat",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
       }
      ]
     },
@@ -650,8 +665,17 @@
      "named": false,
      "bodies": 32,
      "lent": 6,
-     "share": 82,
+     "share": 80,
      "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
       "id": "burden.heavy",
       "name": "Heavy",
       "upTo": 100,
@@ -660,27 +684,26 @@
        "30% less damage"
       ]
      },
-     "next": null,
      "load": {
-      "used": 280,
+      "used": 272,
       "has": 342
      },
      "slots": {
-      "used": 25.75,
+      "used": 24.25,
       "has": 228
      },
      "pack": [
       {
        "id": "good.oil",
        "name": "Oil",
-       "n": 5,
+       "n": 3,
        "byHand": 0,
        "gear": false
       },
       {
        "id": "good.ore",
        "name": "Ore",
-       "n": 12,
+       "n": 13,
        "byHand": 0,
        "gear": false
       },
@@ -690,13 +713,6 @@
        "n": 65,
        "byHand": 65,
        "gear": false
-      },
-      {
-       "id": "i4-safe",
-       "name": "Plated Pack Coat",
-       "n": 1,
-       "byHand": 0,
-       "gear": true
       }
      ]
     },
@@ -746,7 +762,7 @@
     }
    ],
    "band": {
-    "share": 92,
+    "share": 90,
     "level": {
      "id": "burden.heavy",
      "name": "Heavy",
@@ -767,13 +783,13 @@
     {
      "id": "good.cloth",
      "name": "Cloth",
-     "n": 165,
+     "n": 157,
      "why": [
       "tiring"
      ]
     }
    ],
-   "share": 45,
+   "share": 46,
    "line": [
     {
      "id": "hero",
@@ -956,7 +972,7 @@
       {
        "id": "good.cloth",
        "name": "Cloth",
-       "n": 143,
+       "n": 135,
        "byHand": 0,
        "gear": false
       },
@@ -970,7 +986,7 @@
       {
        "id": "good.hides",
        "name": "Hides",
-       "n": 20,
+       "n": 28,
        "byHand": 0,
        "gear": false
       },
@@ -990,7 +1006,7 @@
      "named": false,
      "bodies": 32,
      "lent": 6,
-     "share": 97,
+     "share": 92,
      "level": {
       "id": "burden.heavy",
       "name": "Heavy",
@@ -1002,11 +1018,11 @@
      },
      "next": null,
      "load": {
-      "used": 330,
+      "used": 314,
       "has": 342
      },
      "slots": {
-      "used": 82.25,
+      "used": 74.25,
       "has": 228
      },
      "pack": [
@@ -1020,7 +1036,7 @@
       {
        "id": "good.hides",
        "name": "Hides",
-       "n": 26,
+       "n": 18,
        "byHand": 0,
        "gear": false
       },
@@ -1086,7 +1102,7 @@
     }
    ],
    "band": {
-    "share": 96,
+    "share": 95,
     "level": {
      "id": "burden.heavy",
      "name": "Heavy",
