@@ -59,7 +59,7 @@ export class ToyLegion {
     // Who is new waters down what they know.
     if (kin) { if (bodies > 0) kin.level = Math.max(1, Math.floor((kin.level * kin.bodies + level * bodies) / (kin.bodies + bodies))); kin.bodies += bodies; return; }
     if (s.mine.length >= this.#from.places) throw new Refused(`A legion has ${this.#from.places} places for stacks, and all are taken.`);
-    s.mine.push({ id: `stack-${s.next++}`, kind, name, text: '', level, xp: 0, xpToNext: 100, bodies, lent: 0, tier: 3, asks: [{ id: 'finesse', name: 'Finesse', amount: 24 }, { id: 'command', name: 'Command', amount: 16 }], facts: [], leader: HERO });
+    s.mine.push({ id: `stack-${s.next++}`, kind, name, text: '', level, xp: 0, xpToNext: 100, bodies, lent: 0, tier: 3, asks: [{ id: 'agility', name: 'Agility', amount: 24 }, { id: 'retribution', name: 'Retribution', amount: 16 }], facts: [], leader: HERO });
   }
 
   preview(order: Order): LegionView { return this.view(this.#after(order)); }
