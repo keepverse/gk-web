@@ -196,6 +196,7 @@ export type BattleCommand =
 /** Events that share a beat happen at the same moment; beats play in order. */
 export type BattleEvent = { beat: number; source: string } & (
   | { type: 'RoundStart'; round: number }
+  | { type: 'RoundEnd'; round: number }
   | { type: 'Turn'; actor: string }
   /** A stack that enters late. */
   | { type: 'Arrived'; actor: string; at: Hex }
