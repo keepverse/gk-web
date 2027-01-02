@@ -56,6 +56,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
+    auto: () => wish('auto', () => void act({ do: 'auto' })), loosen: on => loosen(on),
     back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && performance.now() > heard && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); leaveFight(client).then(place => afterFight(client, place)).then(place => placeAfter(client, place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
@@ -245,15 +246,21 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     refresh();
   };
 
+  /** All of them decide for themselves, one turn after another, until the fight ends or the player takes the reins again. */
+  let loose = false;
+  const loosen = (on: boolean) => { if (loose === on || view.result) return; loose = on; hud.loose(on); audio.play(on ? 'turn' : 'select'); if (on) onward(); else scene.focus({ preventScroll: true }); };
+  const onward = () => { if (loose && !busy && view.choices && !view.result) setTimeout(() => { if (loose && !busy && !signal.aborted) void act({ do: 'auto' }); }, 160); };
+
   /** The board is at rest: show it, and either ask for the next choice or close the fight. */
   const settle = () => {
     overlay.captives(captives);
     hud.show(view);
     ground.doom(view.marks);
-    if (view.result) { busy = true; hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
+    if (view.result) { busy = true; loose = false; hud.loose(false); hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
     framing.show([...(view.choices?.move ?? []), ...(view.choices?.skills.flatMap(s => s.targets) ?? [])]);
     wishes.grant(view.choices?.actor ?? null, () => !busy);
     refresh();
+    onward();
   };
 
   /** A walk that kills whoever walks is done only when it is pressed twice. */
@@ -290,6 +297,9 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f') { faster(); e.preventDefault(); return; }
+    if (loose && e.key === 'Escape') { loosen(false); e.preventDefault(); return; }
+    if (e.key === 'a') { wish('auto', () => void act({ do: 'auto' })); e.preventDefault(); return; }
+    if (e.key === 'A') { loosen(!loose); e.preventDefault(); return; }
     if (busy && e.key === ' ' && !view.result) { skip(); e.preventDefault(); return; }
     const c = view.choices, typed = e.code === 'Minus' ? KEYS.indexOf('-') : e.key.length === 1 ? KEYS.indexOf(e.key) : -1, skill = c?.skills[typed];
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }

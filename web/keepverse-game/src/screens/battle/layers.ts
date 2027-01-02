@@ -14,6 +14,8 @@ export interface HudLayer extends Layer {
   /** Says why a skill cannot be used. */
   refuse(skill: ContentId): void;
   inspect(actor: ActorView | null): void;
+  /** All decide for themselves, and the player only watches. */
+  loose(on: boolean): void;
   end(result: 'won' | 'lost'): void;
   pace(speed: number, watching: boolean): void;
   /** The pointer is here: whatever lies over the field at this place steps aside. */

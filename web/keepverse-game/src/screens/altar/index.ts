@@ -1,4 +1,4 @@
-import { blot, figureOf, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star } from '#art';
+import { blot, figureOf, homeOf, iconOf, portraitOf, pressBar, puff, rungArtOf, rungSeal, soul, star } from '#art';
 import { defineScreen, elementOf, grouped, h, rim, sheet, svg } from '#kit';
 import { changesOf, peopleCss, personHead, stepper, traitsOf, warning } from '#people';
 import type { AltarView, BodyOffer, LegionView, PersonView } from '#port';
@@ -13,7 +13,7 @@ const percent = (n: number) => `${n < 10 ? Math.round(n * 10) / 10 : Math.round(
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' });
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
-  const [first, band] = await Promise.all([client.read('altar'), client.read('legion').catch(() => null)]);
+  const [first, band, hasPress] = await Promise.all([client.read('altar'), client.read('legion').catch(() => null), client.read('fusion').then(f => f.people.length > 1, () => false)]);
   if (signal.aborted) return;
   let view: AltarView = first, legion: LegionView | null = band, busy = false, came: readonly PersonView[] = [], who: string | null = null, kind: string | null = null, lastCall: { rite: string; count: 1 | 10 } | null = null, asked = 0;
   const rungs = () => [...view.rungs].reverse().map(r => r.id);
@@ -23,8 +23,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const count = h('b', null, ''), purse = h('p', { class: 'purse', role: 'status' }, svg(soul()), h('span', null, count)), said = h('p', { class: 'said' }), names = h('ul', { class: 'fallen' }), met = h('div', { class: 'met', role: 'group', 'aria-label': say('altar.came') }), note = h('p', { class: 'note', role: 'alert' });
   const offers = h('div', { class: 'offers', role: 'group', 'aria-label': say('altar.bodies') }), strip = h('div', { class: 'strip' }, h('h2', null, say('altar.bodies')), offers), skip = h('button', { type: 'button', class: 'skip' }, say('altar.skip'));
   const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
-  const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: 'camp' }); };
-  main.append(h('header', { class: 'head' }, back, h('h1', null, say('altar.title')), purse), said, names, met, aside, strip, note, skip);
+  const leave = (place: 'camp' | 'press' = 'camp') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  // It stands beside the gate, where there are people to go into it.
+  const toPress = hasPress ? h('button', { type: 'button', class: 'to-press', onclick: () => leave('press') }, svg(pressBar()), h('span', null, say('press.title'))) : null;
+  main.append(h('header', { class: 'head' }, back, h('h1', null, say('altar.title')), toPress, purse), said, names, met, aside, strip, note, skip);
   root.append(main);
 
   const stage = new Stage(scene, settings, { y: 1.9, near: 0.5, pitch: LOW });

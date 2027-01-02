@@ -37,6 +37,10 @@ const cues = {
   stone: (k, t) => { k.tone(t, { length: 0.3, from: 110, to: 38, gain: 0.9 }); for (let i = 0; i < 7; i++) k.noise(t + i * 0.045, { length: 0.06, from: 700 + Math.random() * 900, gain: 0.34 - i * 0.03 }); },
   ward: (k, t) => [523, 784, 1046].forEach((f, i) => k.tone(t + i * 0.06, { length: 0.7, from: f, gain: 0.12, attack: 0.03 })),
   heal: (k, t) => [392, 494, 587, 784].forEach((f, i) => k.tone(t + i * 0.08, { length: 0.6, from: f, gain: 0.1, attack: 0.04, wave: 'triangle' })),
+  /** An oak screw takes one more notch: the deeper, the more it carries. */
+  creak: (k, t, s) => { k.tone(t, { length: 0.16 + 0.1 * s, from: 250 - 120 * s, to: 190 - 110 * s, gain: 0.1 + 0.1 * s, wave: 'sawtooth' }); k.noise(t, { length: 0.07, from: 1300 - 500 * s, to: 500, gain: 0.1 + 0.16 * s }); k.noise(t + 0.06, { length: 0.05, from: 2600, gain: 0.05 * s }); },
+  /** The plates meet. */
+  press: (k, t) => { k.tone(t, { length: 1.1, from: 92, to: 26, gain: 1 }); k.noise(t, { length: 0.16, from: 420, to: 120, gain: 0.7 }); k.tone(t + 0.1, { length: 1.5, from: 41, gain: 0.34, attack: 0.05 }); k.noise(t + 0.2, { length: 0.7, from: 240, to: 90, gain: 0.16, attack: 0.1 }); },
   /** One stroke of an old bell, and its long hum. */
   toll: (k, t) => { [[110, 3.6, 0.2], [220, 2.8, 0.16], [262, 2.2, 0.1], [330, 1.7, 0.07], [440, 1.3, 0.06], [603, 0.9, 0.04]].forEach(([f, long, gain]) => k.tone(t, { length: long!, from: f!, gain: gain!, attack: 0.004 })); k.noise(t, { length: 0.05, from: 2600, gain: 0.12 }); },
   turn: (k, t) => { k.tone(t, { length: 0.5, from: 587, gain: 0.09, wave: 'triangle' }); k.tone(t + 0.09, { length: 0.7, from: 880, gain: 0.09, wave: 'triangle' }); },

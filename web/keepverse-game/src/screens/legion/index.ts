@@ -1,6 +1,6 @@
-import { armed, attributeArtOf, blot, homeOf, iconOf, pegAt, portraitOf, puff, restingTent, star } from '#art';
+import { armed, attributeArtOf, bandage, blot, homeOf, iconOf, pegAt, portraitOf, puff, restingTent, star } from '#art';
 import { defineScreen, h, rim, svg } from '#kit';
-import { both, changesOf, follows, legionTabs, peopleCss, readBond, shifts, stepper, stepUp, uneasy, welcome, type Shift } from '#people';
+import { both, changesOf, follows, legionTabs, peopleCss, readBond, shifts, stepper, stepUp, uneasy, welcome, woundOf, type Shift } from '#people';
 import type { Commands, LeaderView, LegionView, Place, StackView } from '#port';
 import { fit, Stage, Vfx } from '#stage';
 import css from './legion.css?inline';
@@ -175,8 +175,9 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const id = i ? parade.posts()[i - 1] ?? '' : HERO, l = id ? leader(id) : undefined, aims = hand && l ? meant({ on: 'leader', id }) : null, n = l?.leads.length ?? 0, on = chosen?.on === 'leader' && chosen.id === id, leads = chosen?.on === 'stack' && marches(chosen.id) && !!l && leaderOf(chosen.id).id === id;
     if (id) b.dataset.leader = id; else delete b.dataset.leader;
     b.className = `post${i ? '' : ' hero'}${l ? '' : ' free'}${on ? ' chosen' : ''}${leads ? ' leads' : ''}${hand ? (aims ? ' may' : ' not') : ''}`;
-    b.setAttribute('aria-label', l ? `${l.name}. ${l.most === null ? '' : say('legion.leadsOf', { n, most: l.most })}` : say('people.place'));
-    b.replaceChildren(h('span', { class: 'post-tag' }, l ? h('b', null, l.name) : h('b', null, '+'), l && l.most !== null ? h('i', { class: 'pips' }, ...Array.from({ length: l.most }, (_, k) => h('i', { class: k < n ? 'on' : '' }))) : null));
+    const wound = l ? woundOf(bond, l.id) : undefined;
+    b.setAttribute('aria-label', l ? `${l.name}. ${wound ? `${wound.word.name}. ` : ''}${l.most === null ? '' : say('legion.leadsOf', { n, most: l.most })}` : say('people.place'));
+    b.replaceChildren(h('span', { class: `post-tag${wound?.deadly ? ' deadly' : ''}`, title: wound?.word.name ?? null }, l ? h('b', null, l.name) : h('b', null, '+'), wound ? svg(bandage(wound.tier / wound.tiers), 'hurt-mark') : null, l && l.most !== null ? h('i', { class: 'pips' }, ...Array.from({ length: l.most }, (_, k) => h('i', { class: k < n ? 'on' : '' }))) : null));
   });
   const look = (at: number) => { if (hand?.drag) return; if (hand) { const o = meant({ on: 'place', at }); consider(o); return; } lit = view.stacks[at]?.id ?? null; if (lit) sound.play('hover'); reflect(); };
 
@@ -221,11 +222,11 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       const parts = own.flatMap(s => { const a = s.asks.find(x => x.id === l.id), n = a ? Math.min(left, a.amount * s.led) : 0; left -= n; return n ? [{ id: s.id, n, ink: inkOf(s) }] : []; });
       if (left > 0.5) parts.push({ id: '', n: left, ink: '#8d8397' });
       return h('li', { class: `lead${out ? ' out' : ''}${on && !wanted ? ' dim' : ''}${would && old.used !== l.used ? ' moves' : ''}`, style: `--here:${art.ink}`, 'aria-label': `${l.name}: ${say('legion.of', { used: l.used, has: l.has })}` }, h('i', { class: 'seal' }, svg(art.icon)),
-        h('div', { class: 'bar' }, ...parts.map(p => h('b', { class: on ? (p.id === on ? 'lit' : 'dim') : '', style: `width:${((p.n / Math.max(1, l.has)) * 100).toFixed(2)}%;--of:${p.ink}` })), h('em', null, l.name)), h('span', null, h('b', null, Math.round(l.used)), ` / ${Math.round(l.has)}`));
+        h('div', { class: 'bar' }, ...parts.map(p => h('b', { class: on ? (p.id === on ? 'lit' : 'dim') : '', style: `width:${((p.n / Math.max(1, l.has)) * 100).toFixed(2)}%;--of:${p.ink}` })), h('em', null, l.name)), h('span', null, h('b', null, say('legion.left', { n: Math.max(0, Math.round(l.has - l.used)) }))));
     });
     // For one who is chosen only what they ask for counts, and their own page needs the room.
     leading.classList.toggle('narrow', chosen?.on === 'stack');
-    leading.replaceChildren(h('h2', null, say('legion.free', { n: v.free.now, max: v.free.max })), svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ROW * 14} ${rows * 18}">${pegs}</svg>`, 'pegs'), h('h3', null, l0.id === HERO ? say('legion.leading') : say('legion.leadingOf', { name: l0.name })), h('ul', { class: 'leads' }, ...bars));
+    leading.replaceChildren(h('h2', null, v.free.now < v.free.max ? say('legion.free', { n: v.free.max - v.free.now }) : say('legion.freeNone')), svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ROW * 14} ${rows * 18}">${pegs}</svg>`, 'pegs'), h('h3', null, l0.id === HERO ? say('legion.leading') : say('legion.leadingOf', { name: l0.name })), h('ul', { class: 'leads' }, ...bars), on ? '' : h('p', { class: 'how-more' }, say('legion.howMore')));
   };
 
   // ---- the one who is chosen

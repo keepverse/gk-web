@@ -1,6 +1,6 @@
 import { bandage, type Hang } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { CapturesView, GameClient, GraveView, ItemView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
+import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
 
 /** Everything that ties people to the hero, as one: what ails them, how they feel and what they did. Empty where nobody keeps it. */
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
@@ -24,7 +24,8 @@ export const ailment = (w: WoundView, marches: boolean, say: Say): HTMLElement =
 /** What a fall does to somebody who is well, said before it happens. */
 export const warnOfFalls = ({ falls, below, low }: WoundsView, say: Say): string => [falls ? say('bond.falls', { word: falls }) : '', low ? say('bond.low', { n: below, word: low }) : ''].filter(Boolean).join(' ');
 /** Those who march and do not survive one more fall; the hero as well. */
-export const onTheEdge = (wounds: WoundsView, people: readonly PersonView[]): string[] => wounds.hurt.filter(w => w.deadly && people.some(p => p.id === w.who && p.marches)).map(w => w.name);
+export const onTheEdge = (wounds: WoundsView, people: readonly PersonView[]): string[] => marchHurt(wounds, people).filter(w => w.deadly).map(w => w.name);
+export const marchHurt = (wounds: WoundsView, people: readonly PersonView[]): readonly WoundView[] => wounds.hurt.filter(w => people.some(p => p.id === w.who && p.marches));
 
 const memory = (m: MemoryView, say: Say): string => say(m.kind === 'fell' && !m.name ? 'bond.fellAlone' : `bond.${m.kind}`, { name: m.name ?? '', where: m.where });
 /** What they did, in short sentences (`own` for the hero, who marches with nobody else): first how long they have been there, then what is worth telling, the newest first. */
@@ -35,14 +36,14 @@ export const deedsOf = (r: RenownView | undefined, say: Say, own = false): { kin
 export const knotsOf = (pacts: PactsView, p: PactView): { at: number; tied: boolean; name: string }[] => pacts.ranks.map(r => ({ at: r.from / p.most, tied: p.loyalty >= r.from, name: r.name }));
 export type { Hang };
 
-/** What the player has been shown once. It is remembered as long as the book is open, also when it is loaded anew. */
+/** What the player has been shown once. It is remembered for good: nothing is shown twice because the tale is opened another day. */
 const shown = (key: string) => {
   let here: string[] = [];
-  const read = (): string[] => { try { return JSON.parse(sessionStorage.getItem(key) ?? '[]') as string[]; } catch { return []; } };
+  const read = (): string[] => { try { return JSON.parse(localStorage.getItem(key) ?? '[]') as string[]; } catch { return []; } };
   return {
     has: (what: string): boolean => here.includes(what) || read().includes(what),
-    add: (what: readonly string[]): void => { here = [...new Set([...read(), ...here, ...what])].slice(-60); try { sessionStorage.setItem(key, JSON.stringify(here)); } catch { /* Then it holds until the page is loaded anew. */ } },
-    forget: (): void => { here = []; try { sessionStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
+    add: (what: readonly string[]): void => { here = [...new Set([...read(), ...here, ...what])].slice(-60); try { localStorage.setItem(key, JSON.stringify(here)); } catch { /* Then it holds until the page is loaded anew. */ } },
+    forget: (): void => { here = []; try { localStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
   };
 };
 const mourned = shown('keepverse.mourned'), met = shown('keepverse.met');
@@ -54,22 +55,8 @@ type Captured = CapturesView['last'][number];
 /** Those who fell under the seal in the last fight and have not stood before the hero yet. */
 export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
-/** What one of the dead wore and the last fight brought home, because the captain who wore it was beaten. */
-export interface Relic { who: string; item: ItemView }
-const HOME = 'keepverse.home';
-export const cameHome = (): readonly Relic[] => { try { return JSON.parse(sessionStorage.getItem(HOME) ?? '[]') as Relic[]; } catch { return []; } };
-export const relicsHome = (before: WoundsView | null, after: WoundsView | null): Relic[] => {
-  const away = new Set(before?.graves.flatMap(g => g.left.filter(l => l.where !== 'home').map(l => l.item.id)));
-  return after?.graves.flatMap(g => g.left.filter(l => l.where === 'home' && away.has(l.item.id)).map(l => ({ who: g.name, item: l.item }))) ?? [];
-};
-/** Leaves the field, and keeps what only shows between before and after: whose things came home. */
-export const leaveFight = async (client: GameClient): Promise<Place> => {
-  const wounds = () => client.read('wounds').catch(() => null), before = await wounds(), { place } = await client.send('battle.leave', null), home = relicsHome(before, await wounds());
-  // Whoever fell under the seal now has not been met, though one of the same name may have been.
-  met.forget();
-  try { sessionStorage.setItem(HOME, JSON.stringify(home)); } catch { /* Then it is not told. */ }
-  return place;
-};
+/** Leaves the field. Whoever fell under the seal now has not been met, though one of the same name may have been. */
+export const leaveFight = async (client: GameClient): Promise<Place> => { const { place } = await client.send('battle.leave', null); met.forget(); return place; };
 /** The page for whoever has died and has not been parted from, or the one where a tale waits; null when neither is called for. */
 export const lastRites = async (client: GameClient): Promise<Place | null> => {
   const wounds = await client.read('wounds').catch(() => null), dead = wounds ? toMourn(wounds) : [];
