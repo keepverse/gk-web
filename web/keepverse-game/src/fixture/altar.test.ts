@@ -23,3 +23,10 @@ test('ten who are called rest in camp with names of their own, and one of them m
   expect(line.leaders.find(l => l.id === came[3]!.id)!.marches).toBe(true);
   expect((await client.read('people')).find(p => p.id === came[3]!.id)!.marches).toBe(true);
 });
+
+test('anybody has a sheet of their own, and a stranger has none', async () => {
+  const client = fixtureClient(), p = people.find(x => x.rarity)!, sheet = await client.read(`hero/${p.id}`);
+  expect([sheet.hero.name, sheet.hero.species, sheet.hero.level]).toEqual([p.name, p.kind, p.level]);
+  expect((await client.read(`tree/${p.id}`)).nodes.length).toBeGreaterThan(0);
+  await expect(client.read('hero/nobody')).rejects.toThrow('nobody of that name');
+});

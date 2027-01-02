@@ -48,8 +48,14 @@ export function fixtureClient(): GameClient {
     'legion.send': give => legion.send({ do: 'legion.send', give }), 'legion.name': give => legion.send({ do: 'legion.name', give }), 'legion.accept': give => legion.send({ do: 'legion.accept', give }),
     'legion.lead': give => legion.send({ do: 'legion.lead', give }), 'legion.station': give => legion.send({ do: 'legion.station', give }),
   };
+  /** A page about somebody. */
+  const about = (page: string): unknown => {
+    const [name, who] = page.split('/'), p = altar.people().find(x => x.id === who);
+    if (!p) throw new Refused('There is nobody of that name.');
+    return name === 'tree' ? tree.view() : who === 'hero' ? pages.hero : pages.someone(p);
+  };
   return {
-    read: async <P extends keyof Views>(page: P) => { const r: unknown = read[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },
+    read: async <P extends keyof Views>(page: P) => { const r: unknown = page.includes('/') ? about(page) : (read as Record<string, unknown>)[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },
     preview: async <C extends keyof Commands>(command: C, give: Commands[C]['give'], page?: keyof Views) => copy(((page ? then[command]?.(give as never, page) : previews[command]?.(give)) ?? null) as never),
     send: async (command, give) => copy(sends[command](give) as never),
   };

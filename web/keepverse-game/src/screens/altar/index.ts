@@ -1,6 +1,6 @@
 import { blot, figureOf, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star } from '#art';
 import { defineScreen, elementOf, h, rim, sheet, svg } from '#kit';
-import { changesOf, peopleCss, stepper, warning } from '#people';
+import { changesOf, peopleCss, personHead, stepper, traitsOf, warning } from '#people';
 import type { AltarView, BodyOffer, LegionView, PersonView } from '#port';
 import { seen, Stage, Vfx, type View, type Window } from '#stage';
 import type { Vector3 } from 'three';
@@ -111,9 +111,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   // ---- who came
   const marching = () => new Set(legion?.leaders.filter(l => l.marches).map(l => l.id) ?? []);
   const drawCard = (p: PersonView) => {
-    const art = rungArtOf(p.rarity ?? ''), name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('altar.name') }), species = view.rungs.flatMap(r => r.kinds).find(k => k.kind === p.kind), on = marching().has(p.id), others = came.length > 1;
-    const write = async () => { const text = name.value.trim(); if (!text || text === p.name) { name.value = p.name; return; } try { const all = await client.send('person.name', { who: p.id, name: text }); came = came.map(c => all.find(x => x.id === c.id) ?? c); gate.renamed(all); sound.play('rustle'); drawMet(); } catch (e) { name.value = p.name; tell(e); } };
-    name.addEventListener('change', () => void write(), { signal }); name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
+    const species = view.rungs.flatMap(r => r.kinds).find(k => k.kind === p.kind), on = marching().has(p.id), others = came.length > 1;
+    const rename = async (name: string) => { try { const all = await client.send('person.name', { who: p.id, name }); came = came.map(c => all.find(x => x.id === c.id) ?? c); gate.renamed(all); sound.play('rustle'); drawMet(); } catch (e) { tell(e); throw e; } };
     const march = sheet({ tag: 'button', seed: 361, corner: 8, className: `act${on ? ' quiet' : ''} marches` }, on ? say('altar.marches') : say('altar.march')) as HTMLButtonElement, places = h('small', { class: 'places', role: 'status' }), camp = sheet({ tag: 'button', seed: 362, corner: 8, className: 'act quiet' }, others ? say('altar.allCamp') : on ? say('altar.goOn') : say('altar.camp')) as HTMLButtonElement;
     march.disabled = on;
     const beside = legion ? [Math.max(0, marching().size - 1), legion.commanders] as const : null;
@@ -122,8 +121,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     march.addEventListener('click', () => void (async () => { if (busy) return; busy = true; try { legion = await client.send('legion.station', { who: p.id, marches: true }); } catch (e) { busy = false; tell(e); return; } busy = false; sound.play('turn'); gate.greet(p.id); draw(); })(), { signal });
     camp.addEventListener('click', () => void part(), { signal });
     const again = lastCall && view.rites.find(r => r.id === lastCall!.rite), cost = again && lastCall ? (lastCall.count === 10 ? again.ten : again.one) : Infinity;
-    return [h('header', { class: `card-head${p.shining ? ' shines' : ''}`, style: `--rung:${art.ink};--of:${homeOf(p.kind).pale}` }, h('img', { src: portraitOf(p.kind, 'warband'), alt: '' }), h('div', null, h('p', { class: 'rung' }, svg(rungSeal(p.rarity ?? '')), h('b', null, p.rarity ?? ''), p.shining ? h('em', null, say('altar.shining')) : null), h('label', { class: 'name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'kind' }, `${species?.name ?? ''}, ${say('common.level', { n: p.level })}`))),
-      species ? h('p', { class: 'does' }, species.text) : null, h('ul', { class: 'traits' }, ...p.traits.map(t => h('li', null, h('b', null, t.name), t.text))), h('div', { class: 'ways' }, places, march, camp), again && cost <= view.souls ? h('button', { type: 'button', class: 'deed', onclick: () => void part().then(() => lastCall && call(lastCall.rite, lastCall.count)) }, svg(soul()), h('span', null, `${say('altar.again')} (${say(lastCall!.count === 10 ? 'altar.ten' : 'altar.one').toLowerCase()})`), h('span', { class: 'price' }, grouped(cost))) : null].filter(n => n !== null);
+    return [personHead(p, species?.name ?? '', { say, signal, rename }),
+      species ? h('p', { class: 'does' }, species.text) : null, traitsOf(p), h('div', { class: 'ways' }, places, march, camp), again && cost <= view.souls ? h('button', { type: 'button', class: 'deed', onclick: () => void part().then(() => lastCall && call(lastCall.rite, lastCall.count)) }, svg(soul()), h('span', null, `${say('altar.again')} (${say(lastCall!.count === 10 ? 'altar.ten' : 'altar.one').toLowerCase()})`), h('span', { class: 'price' }, grouped(cost))) : null].filter(n => n !== null);
   };
   /** A name under everybody who came. */
   const drawMet = () => { const on = marching(); met.replaceChildren(...came.map(p => h('button', { type: 'button', class: `one${p.id === who ? ' chosen' : ''}${p.shining ? ' shines' : ''}${on.has(p.id) ? ' marching' : ''}`, 'data-who': p.id, style: `--rung:${rungArtOf(p.rarity ?? '').ink}`, 'aria-pressed': p.id === who, onclick: () => choose(p.id), onpointerenter: () => { gate.eager = p.id; }, onpointerleave: () => { gate.eager = null; } }, svg(rungSeal(p.rarity ?? '')), h('b', null, p.name), on.has(p.id) ? svg(iconOf('mark.rein')) : null))); };

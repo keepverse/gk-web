@@ -1,6 +1,6 @@
 import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, numberIconOf, portraitOf, puff, satchel, star, type Outfit } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type Cue, type Need } from '#kit';
-import type { ChangeView, GiftView, HeroView, ItemSlot, ItemView, NumberView, SkillView } from '#port';
+import type { ChangeView, GiftView, HeroView, ItemSlot, ItemView, NumberView, Place, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './hero.css?inline';
 import { Scene } from './scene.ts';
@@ -13,14 +13,18 @@ type Aim = { on: 'slot'; slot: ItemSlot } | { on: 'bag'; item: string } | { on: 
 const keyOf = (a: Aim): string => `${a.on}:${a.on === 'slot' ? a.slot : a.on === 'bag' ? a.item : a.id}`;
 const ofKey = (key: string): Aim => { const cut = key.indexOf(':'), on = key.slice(0, cut), id = key.slice(cut + 1); return on === 'slot' ? { on, slot: id as ItemSlot } : on === 'bag' ? { on, item: id } : { on: on as 'skill', id }; };
 
-/** One page where a build is made: the hero wears it, the seals and skills answer, the slip below tells why. */
-export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
+/** One page where a build is made, the hero's or anybody else's: they wear it, the seals and skills answer, the slip below tells why. */
+export const mount = defineScreen(css, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
   const optional = <T>(read: Promise<T>) => read.catch(() => null);
-  const [first, camp, tree] = await Promise.all([client.read('hero'), optional(client.read('camp')), optional(client.read('tree'))]);
+  /** Everything here is asked about one person; the hero needs not be named. */
+  const other = of && of !== 'hero' ? of : null, about = other ? { who: other } : {}, placeOf = (id: string): Place => (id === 'hero' ? 'hero' : `hero/${id}`);
+  /** The first stack they lead shows what their gifts do for a stack. */
+  const firstTroop = async () => { if (!other) return (await optional(client.read('camp')))?.troops[0] ?? null; const legion = await optional(client.read('legion')), id = legion?.leaders.find(l => l.id === other)?.leads[0]; return legion?.stacks.find(s => s.id === id) ?? null; };
+  const [first, theirs, tree, people] = await Promise.all([client.read(placeOf(of ?? 'hero') as 'hero'), firstTroop(), optional(client.read(other ? `tree/${other}` : 'tree')), optional(client.read('people'))]);
   if (signal.aborted) return;
-  let view: HeroView = first, troop = camp?.troops[0] ?? null, busy = true;
+  let view: HeroView = first, troop = theirs, busy = true;
   const isOf = (n: NumberView, s: SkillView) => n.of === s.id, isTroop = (n: NumberView) => n.of !== null && !view.skills.some(s => s.id === n.of);
   const damageOf = (s: SkillView) => view.numbers.find(n => !isTroop(n) && isOf(n, s));
   const itemOf = (a: Aim): ItemView | null => a.on === 'slot' ? view.worn[a.slot] : a.on === 'bag' ? view.bag.find(b => b.id === a.item) ?? null : null;
@@ -50,15 +54,18 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the page
   const worn = h('section', { class: 'worn', 'aria-label': say('hero.worn') }), bag = h('div', { class: 'bag-row', role: 'group', 'aria-label': say('hero.bag') }), vitals = h('div', { class: 'vitals', role: 'group', 'aria-label': say('hero.numbers') });
   const crew = h('div', { class: 'crew' }), seals = h('div', { class: 'seals', role: 'group', 'aria-label': say('hero.attributes') }), points = h('p', { class: 'points', role: 'status' }), skills = h('ul', { class: 'skills', 'aria-label': say('hero.skills') }), slip = h('section', { class: 'slip', 'aria-live': 'polite' });
-  const way = (text: string, place: 'camp' | 'map' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
+  const way = (text: string, place: Place, quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
   const ways = h('nav', { class: 'ways' }), near = h('section', { class: 'near', 'aria-label': say('hero.near') });
   const name = h('header', { class: 'name' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h1', null, view.hero.name), h('div', { class: 'xp' }, h('b', { style: `width:${view.hero.xpToNext ? Math.min(100, (view.hero.xp / view.hero.xpToNext) * 100) : 100}%` }), h('span', null, say('common.level', { n: view.hero.level })))));
+  // From one to the next, as they stand on the page of all people.
+  const order = [...(people ?? [])].sort((a, b) => Number(b.marches) - Number(a.marches)), here = order.findIndex(p => p.id === (other ?? 'hero'));
+  if (order.length > 1) name.append(h('nav', { class: 'others' }, ...([[-1, 'mark.left'], [1, 'mark.right']] as const).map(([by, icon]) => { const p = order[(here + by + order.length) % order.length]!; return h('button', { type: 'button', 'aria-label': p.name, title: p.name, onclick: () => { sound.play('rustle'); emit({ type: 'go', place: placeOf(p.id) }); } }, svg(iconOf(icon))); })));
   const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, near, ways));
   root.append(name, worn, vitals, crew, h('section', { class: 'bag' }, svg(satchel(false), 'bag-back'), bag, svg(satchel(true), 'bag-front')), page);
 
   /** Anything above the one point everybody starts with can be taken back. */
   const spent = () => view.attributes.some(a => a.score > 1), reset = h('button', { class: 'reset', type: 'button' }, say('hero.reset'));
-  reset.addEventListener('click', () => void again(() => client.send('attribute.reset', null), 'rustle'));
+  reset.addEventListener('click', () => void again(() => client.send('attribute.reset', other ? about : null), 'rustle'));
 
   /** What waits for the fewest points: the reason to spend the next one. */
   const reach = (): HTMLElement[] => {
@@ -93,12 +100,14 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return h('button', { class: `seal${can ? ' can' : ''}`, type: 'button', 'data-key': `attribute:${a.id}`, style: `--at:${attributeArtOf(a.id).ink}`, 'aria-label': `${a.name} ${a.score}. ${a.gives}` },
         h('span', { class: 'wax' }, h('i', null), svg(attributeArtOf(a.id).icon), can ? h('span', { class: 'plus' }, '+') : null), h('b', { class: 'score' }, a.score), h('span', { class: 'seal-name' }, a.name), h('span', { class: 'ahead' }, ...ahead.map(x => h('span', null, x.picture, h('small', null, x.at)))));
     }));
+    // Two rows at most, so that there is always room for the slip below.
+    skills.style.setProperty('--across', String(Math.max(5, Math.ceil(view.skills.length / 2))));
     skills.replaceChildren(...view.skills.map(s => {
       const n = damageOf(s);
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
         h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? null : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
-    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), ...(view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
+    ways.replaceChildren(way(say('hero.tree'), other ? `tree/${other}` : 'tree', true, view.hero.nodes), ...(order.length > 1 ? [way(say('hero.people'), 'people', !other)] : []), ...(other ? [] : view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
     near.replaceChildren(...reach());
     if (held) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
@@ -133,7 +142,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     const key = keyOf(a);
     if (a.on === 'skill' || a.on === 'number' || (a.on === 'slot' && !view.worn[a.slot]) || (a.on === 'attribute' && !view.hero.points)) return null;
     let answer = seen.get(key);
-    if (!answer) seen.set(key, (answer = (a.on === 'slot' ? client.preview('gear.remove', { slot: a.slot }) : a.on === 'bag' ? client.preview('gear.wear', { item: a.item }) : client.preview('attribute.raise', { attribute: a.id })).then(c => c ?? [], (e: unknown) => e instanceof Error ? e.message : String(e))));
+    if (!answer) seen.set(key, (answer = (a.on === 'slot' ? client.preview('gear.remove', { slot: a.slot, ...about }) : a.on === 'bag' ? client.preview('gear.wear', { item: a.item, ...about }) : client.preview('attribute.raise', { attribute: a.id, ...about })).then(c => c ?? [], (e: unknown) => e instanceof Error ? e.message : String(e))));
     return answer;
   };
   const outfit = (a: Aim | null): Outfit => { const item = a && itemOf(a); return a?.on === 'bag' && item ? { ...view.worn, [item.slot]: item } : a?.on === 'slot' ? { ...view.worn, [a.slot]: null } : view.worn; };
@@ -182,7 +191,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     if (busy) return;
     if (a.on === 'skill' || a.on === 'number') { pinned = a; sound.play('select'); show(); return; }
     if ((a.on === 'slot' && !view.worn[a.slot]) || (a.on === 'attribute' && !view.hero.points)) { sound.play('denied'); return; }
-    await again(() => a.on === 'slot' ? client.send('gear.remove', { slot: a.slot }) : a.on === 'bag' ? client.send('gear.wear', { item: a.item }) : client.send('attribute.raise', { attribute: a.id }), a.on === 'attribute' ? 'ward' : a.on === 'bag' ? 'unfold' : 'rustle', a);
+    await again(() => a.on === 'slot' ? client.send('gear.remove', { slot: a.slot, ...about }) : a.on === 'bag' ? client.send('gear.wear', { item: a.item, ...about }) : client.send('attribute.raise', { attribute: a.id, ...about }), a.on === 'attribute' ? 'ward' : a.on === 'bag' ? 'unfold' : 'rustle', a);
   };
 
   /** Gives a command that answers with the hero anew, and shows what it changed. */
@@ -209,7 +218,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     for (const s of opened) root.querySelector(`[data-key="skill:${CSS.escape(s.id)}"]`)?.classList.add('born');
     if (opened.length) sound.play('turn');
     if (a?.on === 'attribute') root.querySelector(`[data-key="${CSS.escape(keyOf(a))}"]`)?.classList.add('pressed');
-    troop = (await optional(client.read('camp')))?.troops[0] ?? null;
+    troop = await firstTroop();
     if (!signal.aborted && troop) void world.troop(troop.bodies);
   };
 
