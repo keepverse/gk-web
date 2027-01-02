@@ -43,7 +43,8 @@ export interface WareView {
   item: ItemView | null;
 }
 
-export interface ThingView { id: string; name: string; n: number }
+/** `item`: the piece itself, when it is gear, also when it is the band's no longer. */
+export interface ThingView { id: string; name: string; n: number; item?: ItemView | null }
 /** What lies on the ground until the next fight begins: of the spoils of the last one, or what was the band's own before.
  *  `byHand`: the player put it there, so it stays; anything else is picked up as soon as there is room. */
 export interface LyingView extends ThingView { from: 'spoils' | 'yours'; byHand: boolean; gear: boolean }
