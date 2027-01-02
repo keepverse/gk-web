@@ -1,4 +1,4 @@
-import { dressed, figureOf, goodPicture, heldBy, inksOf, itemPicture, marchHill, marchRoad, packPicture, packPlace, packSpots, packStrap, placeOf, spread, type PackSize } from '#art';
+import { dressed, figureOf, goodPicture, heldBy, inksOf, itemPicture, marchHill, marchRoad, packLoad, packPicture, packPlace, packStrap, placeOf, spread, type PackSize } from '#art';
 import { chance, ease, Spring, type Clock } from '#kit';
 import type { BackView, BurdenView, HeroBrief, ItemView } from '#port';
 import { assemble, cut, extent, layFlat, Puppet, SCALE, STEP, Tome, type Cutout, type PaperMaterial, type Stage, type Vfx } from '#stage';
@@ -104,7 +104,7 @@ export class March extends Tome {
       const w = this.#walkers.get(b.id);
       if (!w) continue;
       const level = Math.max(0, view.levels.findIndex(l => l.id === b.level.id)), size = (b.pack.length ? Math.min(2, level) : null) as PackSize | null, by = b.share - w.share;
-      const goods = [...b.pack].sort((a, c) => Number(a.gear) - Number(c.gear) || c.n - a.n).map(p => p.id), wears = `${size} ${goods.join()}`;
+      const food = (p: { id: string }) => p.id === 'good.grain' || p.id === 'good.meat', goods = [...b.pack].sort((a, c) => Number(food(c)) - Number(food(a)) || Number(a.gear) - Number(c.gear) || c.n - a.n).map(p => p.id), wears = `${size} ${goods.join()}`;
       if (wears !== w.wears) { w.wears = wears; this.#dress(w, size, goods); }
       if (Math.abs(by) > 0.5) { w.sink.speed += Math.max(-7, Math.min(9, by * 0.3)); if (real && by > 0) { weight = Math.max(weight, by); if (this.#open) this.#vfx.dust(w.puppet.root.position.clone().setY(w.spot.y + 0.1), by > 20 ? 7 : 4, by > 20 ? 1 : 0.7); } }
       if (level !== w.level) {
@@ -123,10 +123,10 @@ export class March extends Tome {
   #dress(w: Walker, size: PackSize | null, goods: readonly string[]): void {
     const pack = size === null ? null : this.#pictures.get(`pack ${size}`);
     if (size === null || !pack) { w.pack.lay([]); return; }
-    const place = (x: number, y: number) => ({ x: (x - packStrap[0]) * SCALE, y: (packStrap[1] - y) * SCALE }), spots = packSpots(size), many = goods.length > 1 || size === 0 ? Math.min(spots.length, goods.length) : spots.length;
+    const place = (x: number, y: number) => ({ x: (x - packStrap[0]) * SCALE, y: (packStrap[1] - y) * SCALE });
     // What there is most of is seen most: the goods go round until every loop of the pack holds something.
     w.pack.lay([{ id: `pack ${size}`, cutout: pack, ...place(150, 280), z: 0, size: 1, turn: 0 },
-      ...spots.slice(0, size === 0 ? many : spots.length).flatMap(([x, y, k, turn, z], i) => { const id = goods[i % goods.length]!, cutout = this.#pictures.get(id); return cutout ? [{ id, cutout, ...place(x, y), z: z * 0.055, size: k * (id.startsWith('good') ? 1 : 0.68), turn }] : []; })]);
+      ...packLoad(size, goods).flatMap(({ id, spot: [x, y, k, turn, z] }) => { const cutout = this.#pictures.get(id); return cutout ? [{ id, cutout, ...place(x, y), z: z * 0.055, size: k * (id.startsWith('good') ? 1 : 0.68), turn }] : []; })]);
   }
 
   override async open(): Promise<void> {

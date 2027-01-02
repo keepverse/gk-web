@@ -903,5 +903,73 @@
    },
    "share": 100
   }
+ ],
+ "food": [
+  {
+   "id": "good.grain",
+   "name": "Grain",
+   "text": "And whatever else keeps: peas, dried roots, a hard loaf. One is food for four days.",
+   "n": 14,
+   "days": 1.4,
+   "ways": [
+    [
+     {
+      "id": "good.ore",
+      "name": "Ore",
+      "n": 1,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.amber",
+      "name": "Amber",
+      "n": 2,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 1,
+      "all": false
+     }
+    ]
+   ]
+  },
+  {
+   "id": "good.skin",
+   "name": "Empty Skins",
+   "text": "It holds water for four days as soon as there is some.",
+   "n": 2,
+   "days": 0.4,
+   "ways": [
+    [
+     {
+      "id": "good.ore",
+      "name": "Ore",
+      "n": 1,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.amber",
+      "name": "Amber",
+      "n": 2,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 1,
+      "all": false
+     }
+    ]
+   ]
+  }
  ]
 }

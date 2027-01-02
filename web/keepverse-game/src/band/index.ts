@@ -9,5 +9,6 @@ export * from './haul.ts';
 export * from './promise.ts';
 export * from './sent.ts';
 export * from './share.ts';
+export * from './stores.ts';
 export * from './things.ts';
 export * from './wants.ts';

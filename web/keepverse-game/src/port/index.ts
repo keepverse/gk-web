@@ -318,6 +318,18 @@ export interface ContractView {
 
 export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean; /** What it cost that the hero fell, as a sentence; null when the hero stood. */ cost: string | null; /** What the player's dead wore, won back in this fight. It is theirs already, and no choice. */ home: readonly ItemView[] }
 
+/** What one body of somebody has left of a pool that can run low. */
+export interface PoolView {
+  id: string;
+  name: string;
+  left: number;
+  most: number;
+  /** What that makes of them; null while they have enough. */
+  status: Word | null;
+  /** The same in numbers, as the rules word it. */
+  takes: readonly string[];
+}
+
 export interface HeroView {
   hero: HeroBrief;
   attributes: readonly AttributeView[];
@@ -331,6 +343,8 @@ export interface HeroView {
   bag: readonly ItemView[];
   /** Gifts carried but not in force yet. */
   locked: readonly GiftView[];
+  /** What one body of theirs has left of what it spends. */
+  pools: readonly PoolView[];
 }
 
 export interface TreeView {

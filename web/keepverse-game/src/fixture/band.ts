@@ -1,4 +1,4 @@
-import { Refused, type Barter, type BackView, type BurdenView, type Commands, type LineView, type MarketView, type Why, type Ways, type ScaleView, type ThingView } from '#port';
+import { Refused, type Barter, type BackView, type BurdenView, type Commands, type LineView, type MarketView, type Why, type Ways, type ScaleView, type StoresView, type ThingView } from '#port';
 
 type Move = Commands['band.move']['give'];
 interface State { burden: BurdenView; market: MarketView }
@@ -54,18 +54,26 @@ export class ToyBand {
   }
   #counted(v: BurdenView): BurdenView { const on = (id: string) => v.line.reduce((k, b) => k + (b.pack.find(p => p.id === id)?.n ?? 0), 0); return { ...v, goods: v.goods.map(g => ({ ...g, n: on(g.id) })), gear: v.gear.map(g => ({ ...g, n: on(g.id) })) }; }
 
+  /** What a night makes of the stores, at the fire or out on the land: rough again. */
+  night(atCamp: boolean): BurdenView {
+    const s = this.burden.stores, less = (n: number, by: number) => round(Math.max(0, n - by), 10);
+    return { ...this.burden, stores: { ...s, food: less(s.food, 1), water: atCamp ? s.water : less(s.water, 1), fresh: Math.min(100, s.fresh + (atCamp ? 40 : 15)), soon: s.soon.filter(x => x.nights > 1).map(x => ({ ...x, nights: x.nights - 1 })), spoilt: s.soon.filter(x => x.nights <= 1).map(x => ({ id: x.id, name: x.name, n: x.n })) } };
+  }
+  sleep(atCamp: boolean): void { this.#state = { ...this.#state, burden: this.night(atCamp) }; }
+
   // ---- the peddler
   /** What they give for the next `n` of a good, from now. The pages tell no amounts, so the toy counts in what they do tell: how a good stands to the best. */
   #worth(id: string, n: number): number { const y = this.market.yours.find(g => g.id === id)!, step = this.market.peddler.step; let sum = 0; for (let i = 0; i < n; i++) sum += round(y.share * 0.9 ** (i < y.until ? 0 : 1 + Math.floor((i - y.until) / step))); return round(sum); }
   /** What they ask, from the first way to pay it; what cannot be paid is dearer than anything. */
   #asks(ways: Ways): number { const way = ways[0]; return way ? round(way.reduce((k, t) => k + (this.market.yours.some(y => y.id === t.id) ? this.#worth(t.id, t.n) : this.market.spare.find(s => s.item.id === t.id)?.share ?? 0), 0)) : 1e6; }
   #scale({ give, take }: Barter): ScaleView {
-    const m = this.market, goods = Object.entries(give.goods).filter(([, n]) => n > 0), bodies = Object.entries(take.bodies).filter(([, n]) => n > 0);
+    const m = this.market, goods = Object.entries(give.goods).filter(([, n]) => n > 0), bodies = Object.entries(take.bodies).filter(([, n]) => n > 0), food = Object.entries(take.food ?? {}).filter(([, n]) => n > 0);
     for (const [id, n] of goods) if ((m.yours.find(y => y.id === id)?.have ?? 0) < n) throw new Refused('You do not carry so much of it.');
     for (const [kind, n] of bodies) if ((m.people.find(p => p.kind === kind)?.bodies ?? 0) < n) throw new Refused('There are not so many of them.');
+    for (const [id, n] of food) if ((m.food.find(f => f.id === id)?.n ?? 0) < n) throw new Refused('There is not so much of it.');
     const gave: LineView[] = [...goods.map(([id, n]): LineView => { const y = m.yours.find(g => g.id === id)!; return { id, name: y.name, n, why: [...new Set<Why>([...y.why, ...(n > y.until ? ['tiring' as const] : [])])] }; }), ...give.items.map((id): LineView => { const s = m.spare.find(x => x.item.id === id)!; return { id, name: s.item.name, n: 1, why: [] }; })];
-    const took: LineView[] = [...take.items.map((id): LineView => { const g = m.gear.find(x => x.item.id === id)!; return { id, name: g.item.name, n: 1, why: [] }; }), ...bodies.map(([kind, n]): LineView => { const p = m.people.find(x => x.kind === kind)!; return { id: kind, name: p.name, n, why: [] }; })];
-    const gives = round(goods.reduce((k, [id, n]) => k + this.#worth(id, n), 0) + give.items.reduce((k, id) => k + m.spare.find(x => x.item.id === id)!.share, 0)), asks = round(take.items.reduce((k, id) => k + this.#asks(m.gear.find(x => x.item.id === id)!.ways), 0) + bodies.reduce((k, [kind, n]) => k + this.#asks(m.people.find(x => x.kind === kind)!.ways) * n, 0));
+    const took: LineView[] = [...take.items.map((id): LineView => { const g = m.gear.find(x => x.item.id === id)!; return { id, name: g.item.name, n: 1, why: [] }; }), ...food.map(([id, n]): LineView => ({ id, name: m.food.find(f => f.id === id)!.name, n, why: [] })), ...bodies.map(([kind, n]): LineView => { const p = m.people.find(x => x.kind === kind)!; return { id: kind, name: p.name, n, why: [] }; })];
+    const gives = round(goods.reduce((k, [id, n]) => k + this.#worth(id, n), 0) + give.items.reduce((k, id) => k + m.spare.find(x => x.item.id === id)!.share, 0)), asks = round(take.items.reduce((k, id) => k + this.#asks(m.gear.find(x => x.item.id === id)!.ways), 0) + bodies.reduce((k, [kind, n]) => k + this.#asks(m.people.find(x => x.kind === kind)!.ways) * n, 0) + food.reduce((k, [id, n]) => k + this.#asks(m.food.find(f => f.id === id)!.ways) * n, 0));
     const even = this.#even(give.goods, gives, asks);
     const level = gives >= asks;
     return { give: gave, take: took, level, stand: level ? even?.back.length ? 'over' : 'level' : gives < asks * 0.75 ? 'far' : 'nearly', tips: Math.round((100 * (gives - asks)) / Math.max(gives, asks, 1)), even, ground: this.burden.ground };
@@ -91,6 +99,14 @@ export class ToyBand {
     v = { ...v, line: v.line.map(b => { const more = take.bodies[b.kind] ?? 0; if (!more || b.id === 'hero') return b; const k = b.bodies / (b.bodies + more), fresh: Open<BackView> = { ...b, bodies: b.bodies + more, share: Math.round(b.share * k), load: { ...b.load, has: round(b.load.has / k, 10) }, slots: { ...b.slots, has: round(b.slots.has / k, 10) } }; this.#level(fresh); return fresh; }),
       gear: [...v.gear.filter(w => !give.items.includes(w.id)), ...bought.map(g => ({ id: g.item.id, name: g.item.name, text: '', n: 0, weight: 4, perSlot: 1, tags: [], best: v.line.map(b => ({ back: b.id, name: b.name, each: 3 })), item: g.item }))] };
     for (const g of bought) { const b = [...v.line].sort((x, y) => x.share - y.share)[0] as Open<BackView> | undefined; if (b) this.#load(v, b, g.item.id, 1); }
-    return { burden: this.#counted(v), market: m };
+    // Food goes onto the first back, and the stores last so much longer.
+    const stores: Open<StoresView> = { ...v.stores }, first = v.line[0] as Open<BackView> | undefined;
+    for (const [id, n] of Object.entries(take.food ?? {})) {
+      const f = m.food.find(x => x.id === id)!, more = (f.days / f.n) * n;
+      if (id === 'good.grain' || id === 'good.meat') stores.food = round(stores.food + more, 10); else stores.water = round(stores.water + more, 10);
+      if (first) this.#load(v, first, id, n);
+    }
+    m = { ...m, food: m.food.map(f => ({ ...f, n: f.n - (take.food?.[f.id] ?? 0), days: round((f.days / f.n) * (f.n - (take.food?.[f.id] ?? 0)), 10) })).filter(f => f.n > 0) };
+    return { burden: { ...this.#counted(v), stores }, market: m };
   }
 }
