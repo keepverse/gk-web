@@ -1,7 +1,6 @@
 import { attributeArtOf, dressed, figureOf, heldBy, inksOf, keep, paradeGround, pine, ridge } from '#art';
 import { chance, ease, Spring } from '#kit';
 import type { HeroBrief, LegionView, StackView } from '#port';
-import { lacking } from '#people';
 import { cut, extent, layFlat, Puppet, Reins, Tome, type Cutout, type Stage, type Stand, type Strand, type Vfx } from '#stage';
 import { Group, Vector3 } from 'three';
 
@@ -128,7 +127,7 @@ export class Parade extends Tome {
     const want = new Map<string, { held: number; colour: string; beside: number }>();
     for (const s of view.stacks) {
       if (!s.led && !s.short) continue;
-      const out = new Set(lacking(s, view).map(a => a.id));
+      const out = new Set(s.lacks.map(a => a.id));
       s.asks.forEach((a, i) => want.set(`${s.id} ${a.id}`, { held: !s.short ? 1 : out.has(a.id) ? (s.led ? 0.42 : 0) : s.led ? 0.86 : 0.3, colour: attributeArtOf(a.id).ink, beside: i - (s.asks.length - 1) / 2 }));
     }
     for (const [key, w] of want) { const c = this.#cords.get(key) ?? { held: new Spring(w.held, 70, 9), strength: new Spring(0, 90, 16), colour: w.colour, beside: w.beside }; c.held.target = w.held; c.beside = w.beside; c.strength.target = 1; this.#cords.set(key, c); }
