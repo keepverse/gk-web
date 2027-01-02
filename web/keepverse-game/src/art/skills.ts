@@ -37,6 +37,7 @@ const skills: Record<string, SkillArt> = {
   'skill.spill': { before: 'ready', action: 'cast', form: 'pour', weight: 0.6, ink: '#3c9cc4' },
   'skill.wash': { before: 'ready', action: 'cast', form: 'pour', weight: 0.6, ink: '#3c9cc4' },
   'skill.heave': { before: 'ready', action: 'strike', form: 'blow', weight: 0.9 },
+  'skill.shed-brambles': { before: 'ready', action: 'cast', form: 'pour', weight: 0.7, ink: '#4f9a63' },
   'skill.light': { before: 'ready', action: 'cast', form: 'pour', weight: 0.7, ink: '#ff8a24' },
   'skill.trade-places': { before: 'ready', action: 'ready', form: 'go', weight: 0.5 },
   'skill.dragonfire': { before: 'ready', action: 'breathe', form: 'breath', weight: 1.5, trace: 'line' },

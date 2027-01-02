@@ -8,6 +8,7 @@ export * from './figures.ts';
 export * from './grounds.ts';
 export * from './icons.ts';
 export * from './items.ts';
+export * from './land.ts';
 export * from './legion.ts';
 export * from './nodes.ts';
 export * from './places.ts';

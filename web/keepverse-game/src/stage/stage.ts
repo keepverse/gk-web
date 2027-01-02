@@ -232,9 +232,12 @@ export class Stage {
     this.camera.lookAt(target);
     this.camera.translateX(k.x.value * 0.1); this.camera.translateY(k.y.value * 0.1); this.camera.rotateZ(k.roll.value * 0.1);
     this.camera.updateMatrixWorld();
+    // Over a page larger than a field the eye sees farther, and as much more of it is sharp.
+    const far = Math.max(90, away * 1.7);
+    if (far !== this.camera.far) { this.camera.far = far; this.camera.updateProjectionMatrix(); this.#pass.final.uniforms.uFar!.value = far; }
     this.#shade(target, Math.max(1, Math.ceil(v.near.value * wide * 4) / 4));
     this.#pass.final.uniforms.uFocus!.value = away;
-    this.#pass.final.uniforms.uRange!.value = 7.2 * wide;
+    this.#pass.final.uniforms.uRange!.value = 7.2 * wide * Math.max(1, v.near.value / 1.3);
   }
 
   /** Shadows belong to the part of the page that is looked at. They move by whole grains of the shadow map, as seen

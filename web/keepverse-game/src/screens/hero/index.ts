@@ -50,7 +50,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   // ---- the page
   const worn = h('section', { class: 'worn', 'aria-label': say('hero.worn') }), bag = h('div', { class: 'bag-row', role: 'group', 'aria-label': say('hero.bag') }), vitals = h('div', { class: 'vitals', role: 'group', 'aria-label': say('hero.numbers') });
   const crew = h('div', { class: 'crew' }), seals = h('div', { class: 'seals', role: 'group', 'aria-label': say('hero.attributes') }), points = h('p', { class: 'points', role: 'status' }), skills = h('ul', { class: 'skills', 'aria-label': say('hero.skills') }), slip = h('section', { class: 'slip', 'aria-live': 'polite' });
-  const way = (text: string, place: 'camp' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
+  const way = (text: string, place: 'camp' | 'map' | 'tree' | 'contracts', quiet: boolean, count = 0) => { const b = sheet({ tag: 'button', seed: text.length + 4, corner: 9, className: `act${quiet ? ' quiet' : ''}` }, text, count ? h('span', { class: 'count' }, count) : null); b.addEventListener('click', () => { sound.play('select'); emit({ type: 'go', place }); }); return b; };
   const ways = h('nav', { class: 'ways' }), near = h('section', { class: 'near', 'aria-label': say('hero.near') });
   const name = h('header', { class: 'name' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h1', null, view.hero.name), h('div', { class: 'xp' }, h('b', { style: `width:${view.hero.xpToNext ? Math.min(100, (view.hero.xp / view.hero.xpToNext) * 100) : 100}%` }), h('span', null, say('common.level', { n: view.hero.level })))));
   const page = h('div', { class: 'leafpage' }, h('i', { class: 'leaf-under', style: `clip-path:${rim(81, 'torn')}` }), h('i', { class: 'leaf-face', style: `clip-path:${rim(80, 'torn')}` }), h('div', { class: 'leaf-on' }, points, seals, skills, slip, near, ways));
@@ -98,7 +98,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
         h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? null : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
-    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false));
+    ways.replaceChildren(way(say('hero.tree'), 'tree', true, view.hero.nodes), ...(view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
     near.replaceChildren(...reach());
     if (held) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };
