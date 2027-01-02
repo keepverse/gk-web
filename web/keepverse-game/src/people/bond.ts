@@ -1,6 +1,6 @@
 import { bandage, type Hang } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { CapturesView, GameClient, GraveView, ItemView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
+import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
 
 /** Everything that ties people to the hero, as one: what ails them, how they feel and what they did. Empty where nobody keeps it. */
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
@@ -54,22 +54,8 @@ type Captured = CapturesView['last'][number];
 /** Those who fell under the seal in the last fight and have not stood before the hero yet. */
 export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
-/** What one of the dead wore and the last fight brought home, because the captain who wore it was beaten. */
-export interface Relic { who: string; item: ItemView }
-const HOME = 'keepverse.home';
-export const cameHome = (): readonly Relic[] => { try { return JSON.parse(sessionStorage.getItem(HOME) ?? '[]') as Relic[]; } catch { return []; } };
-export const relicsHome = (before: WoundsView | null, after: WoundsView | null): Relic[] => {
-  const away = new Set(before?.graves.flatMap(g => g.left.filter(l => l.where !== 'home').map(l => l.item.id)));
-  return after?.graves.flatMap(g => g.left.filter(l => l.where === 'home' && away.has(l.item.id)).map(l => ({ who: g.name, item: l.item }))) ?? [];
-};
-/** Leaves the field, and keeps what only shows between before and after: whose things came home. */
-export const leaveFight = async (client: GameClient): Promise<Place> => {
-  const wounds = () => client.read('wounds').catch(() => null), before = await wounds(), { place } = await client.send('battle.leave', null), home = relicsHome(before, await wounds());
-  // Whoever fell under the seal now has not been met, though one of the same name may have been.
-  met.forget();
-  try { sessionStorage.setItem(HOME, JSON.stringify(home)); } catch { /* Then it is not told. */ }
-  return place;
-};
+/** Leaves the field. Whoever fell under the seal now has not been met, though one of the same name may have been. */
+export const leaveFight = async (client: GameClient): Promise<Place> => { const { place } = await client.send('battle.leave', null); met.forget(); return place; };
 /** The page for whoever has died and has not been parted from, or the one where a tale waits; null when neither is called for. */
 export const lastRites = async (client: GameClient): Promise<Place | null> => {
   const wounds = await client.read('wounds').catch(() => null), dead = wounds ? toMourn(wounds) : [];

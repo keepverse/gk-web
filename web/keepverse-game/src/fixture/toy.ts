@@ -255,7 +255,7 @@ class Run {
   do(command: BattleCommand): void {
     const who = this.active;
     if (!who || this.s.result) throw new Refused('The battle is over.');
-    if (command.do === 'end') { this.finish(); return; }
+    if (command.do === 'end' || command.do === 'auto') { this.finish(); return; }
     if (command.do === 'hold') {
       if (this.s.held.includes(who.id) || this.s.moved || this.s.main || this.s.quick) throw new Refused('Too late to hold.');
       this.s.held.push(who.id);

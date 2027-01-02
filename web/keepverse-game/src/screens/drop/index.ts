@@ -144,7 +144,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
     await farewell(root, legion, altar?.last ?? [], bond, {
-      say, signal, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
+      say, signal, home: view.home, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });
     if (signal.aborted) return;

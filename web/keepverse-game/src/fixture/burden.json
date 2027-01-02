@@ -1627,6 +1627,126 @@
     }
    ],
    "item": null
+  },
+  {
+   "id": "good.wyrm-tooth",
+   "name": "Wyrm Tooth",
+   "text": "It has worn down hills. It breaks when its owner is run down or thrown to death against something.",
+   "n": 0,
+   "weight": 12,
+   "perSlot": 1,
+   "worth": 240,
+   "tags": [
+    "Dense"
+   ],
+   "best": [
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 1.2
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 1.2
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 1
+    },
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 0.9
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 0.8
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 0.8
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 0.8
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 0.8
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 0.6
+    }
+   ],
+   "item": null
+  },
+  {
+   "id": "good.wyrm-plate",
+   "name": "Wyrm Plate",
+   "text": "Half rock, and it took a lifetime to grow. It cracks when its owner burns.",
+   "n": 0,
+   "weight": 18,
+   "perSlot": 1,
+   "worth": 220,
+   "tags": [
+    "Dense"
+   ],
+   "best": [
+    {
+     "back": "person-2",
+     "name": "Dunstan",
+     "each": 0.8
+    },
+    {
+     "back": "stack-3",
+     "name": "Swordsmen",
+     "each": 0.8
+    },
+    {
+     "back": "stack-4",
+     "name": "Lancers",
+     "each": 0.7
+    },
+    {
+     "back": "hero",
+     "name": "Maren Vale",
+     "each": 0.6
+    },
+    {
+     "back": "stack-1",
+     "name": "Spearmen",
+     "each": 0.6
+    },
+    {
+     "back": "stack-5",
+     "name": "Gryphons",
+     "each": 0.6
+    },
+    {
+     "back": "person-4",
+     "name": "Rafe",
+     "each": 0.5
+    },
+    {
+     "back": "stack-2",
+     "name": "Bowmen",
+     "each": 0.5
+    },
+    {
+     "back": "stack-6",
+     "name": "Reed Witches",
+     "each": 0.4
+    }
+   ],
+   "item": null
   }
  ],
  "gear": [
@@ -2208,8 +2328,23 @@
   "fights": 0,
   "craves": [
    {
-    "id": "good.ash-pelt",
-    "name": "Ash Pelt"
+    "id": "good.oil",
+    "name": "Oil"
+   },
+   {
+    "id": "good.cloth",
+    "name": "Cloth"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "craved": 180,
+  "enough": [
+   {
+    "id": "good.split-tusk",
+    "name": "Split Tusk"
    },
    {
     "id": "good.boar-hide",
@@ -2218,21 +2353,6 @@
    {
     "id": "good.star-iron",
     "name": "Star Iron"
-   }
-  ],
-  "craved": 180,
-  "enough": [
-   {
-    "id": "good.herbs",
-    "name": "Herbs"
-   },
-   {
-    "id": "good.salt",
-    "name": "Salt"
-   },
-   {
-    "id": "good.hides",
-    "name": "Hides"
    }
   ],
   "had": 50,

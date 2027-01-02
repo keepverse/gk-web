@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "70000000000000001798882062722156",
+    "id": "70000000000000001798882688463274",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "70000000000000001798882062722156",
+     "save": "70000000000000001798882688463274",
      "place": "camp"
     },
     "note": "You won. 288 experience.",
@@ -403,6 +403,31 @@
      "species.spearman": 4
     },
     "skills": []
+   },
+   {
+    "id": "species.quarry-wyrm",
+    "name": "Quarry Wyrm",
+    "gift": "Goes through rock as others go through grass. Breaks the ground open along a whole line, and does not ask who stands there. Nothing throws it far.",
+    "blow": {
+     "power": 58,
+     "range": 1,
+     "tags": [
+      "Iron"
+     ]
+    },
+    "bodies": {
+     "species.swordsman": 1,
+     "species.bowman": 1,
+     "species.spearman": 1
+    },
+    "skills": [
+     {
+      "id": "skill.fault-line",
+      "name": "Fault Line",
+      "slot": "Main",
+      "text": "Throws its weight on the ground. When it acts again, the ground breaks open down the whole line and around its end: whoever stands there then is struck and pushed 1 away, friend or not. Stone does not stop it."
+     }
+    ]
    }
   ],
   "stacks": [
@@ -924,7 +949,8 @@
   ],
   "xp": 288,
   "levelled": false,
-  "cost": "Maren Vale fell in the fight. That cost you 1 of 3 prizes."
+  "cost": "Maren Vale fell in the fight. That cost you 1 of 3 prizes.",
+  "home": []
  },
  "hero": {
   "hero": {
@@ -949,7 +975,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798882062722156",
+   "save": "70000000000000001798882688463274",
    "place": "camp"
   },
   "attributes": [
@@ -1459,7 +1485,9 @@
     "text": "Hit one target with what you hold, or with what you were born with.",
     "open": true,
     "needs": "",
-    "missing": []
+    "missing": [],
+    "carried": true,
+    "places": false
    },
    {
     "id": "skill.trade-places",
@@ -1471,7 +1499,9 @@
     "text": "Change places with whoever stands beside you, friend or enemy.",
     "open": true,
     "needs": "",
-    "missing": []
+    "missing": [],
+    "carried": true,
+    "places": false
    },
    {
     "id": "skill.seal",
@@ -1481,7 +1511,9 @@
     "text": "Bind somebody with a name. If they fall while the seal holds and you win, they may serve you. Whoever gets away makes the next one likelier.",
     "open": true,
     "needs": "",
-    "missing": []
+    "missing": [],
+    "carried": true,
+    "places": false
    },
    {
     "id": "skill.cinder-sweep",
@@ -1506,7 +1538,9 @@
       "minimum": 3,
       "met": false
      }
-    ]
+    ],
+    "carried": false,
+    "places": true
    },
    {
     "id": "skill.rime-lance",
@@ -1526,7 +1560,9 @@
       "minimum": 4,
       "met": false
      }
-    ]
+    ],
+    "carried": false,
+    "places": true
    },
    {
     "id": "skill.forked-spark",
@@ -1550,7 +1586,9 @@
       "minimum": 3,
       "met": false
      }
-    ]
+    ],
+    "carried": false,
+    "places": true
    },
    {
     "id": "skill.shoulder-charge",
@@ -1570,7 +1608,9 @@
       "minimum": 3,
       "met": false
      }
-    ]
+    ],
+    "carried": false,
+    "places": true
    },
    {
     "id": "skill.hookline",
@@ -1589,7 +1629,9 @@
       "minimum": 3,
       "met": true
      }
-    ]
+    ],
+    "carried": true,
+    "places": true
    },
    {
     "id": "skill.slipstep",
@@ -1607,7 +1649,9 @@
       "minimum": 5,
       "met": false
      }
-    ]
+    ],
+    "carried": false,
+    "places": true
    },
    {
     "id": "skill.stone-oath",
@@ -1625,7 +1669,9 @@
       "minimum": 3,
       "met": true
      }
-    ]
+    ],
+    "carried": true,
+    "places": true
    },
    {
     "id": "skill.rally",
@@ -1643,7 +1689,9 @@
       "minimum": 3,
       "met": true
      }
-    ]
+    ],
+    "carried": true,
+    "places": true
    },
    {
     "id": "skill.red-thread",
@@ -1661,7 +1709,9 @@
       "minimum": 4,
       "met": true
      }
-    ]
+    ],
+    "carried": true,
+    "places": true
    }
   ],
   "worn": {
@@ -2052,7 +2102,9 @@
     "once": "Vigdis Brightwater"
    }
   ],
-  "locked": []
+  "locked": [],
+  "skillPlaces": 5,
+  "againPrice": 0
  },
  "camp": {
   "hero": {
@@ -2077,7 +2129,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798882062722156",
+   "save": "70000000000000001798882688463274",
    "place": "camp"
   },
   "troops": [
@@ -2190,7 +2242,7 @@
       },
       {
        "name": "Skills",
-       "value": "Seal, Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep, Stone Oath, Red Thread",
+       "value": "Seal, Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep, Red Thread",
        "kind": "skills"
       },
       {

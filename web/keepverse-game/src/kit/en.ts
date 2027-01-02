@@ -95,6 +95,7 @@ export const en = {
   'bond.felled': '{felled} fell to them.',
   'bond.fought': 'Marched with you {n} times and won {won}.',
   'bond.captain': 'Felled {name} in \u201c{where}\u201d.',
+  'bond.alive': 'Brought {name} down alive, in \u201c{where}\u201d.',
   'bond.greatest': 'Their greatest: {name}, in \u201c{where}\u201d.',
   'bond.last': 'The last one standing, and won: \u201c{where}\u201d.',
   'bond.fell': 'Fell to {name} in \u201c{where}\u201d.',

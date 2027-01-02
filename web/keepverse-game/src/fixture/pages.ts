@@ -1,6 +1,7 @@
-import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
+import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, FusionView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
 import souls from './altar.json';
 import ties from './bond.json';
+import pressed from './fusion.json';
 import carried from './burden.json';
 import creatures from './compendium.json';
 import band from './legion.json';
@@ -67,3 +68,5 @@ export const sets: readonly SetView[] = [
   { id: 'set.boar', name: "The Boar's Own", kind: 'species.bramble-boar', pieces: [{ base: 'base.tusk-ram', name: 'Tusk Ram', worn: true, have: true }, { base: 'base.bramble-coat', name: 'Bramble Coat', worn: true, have: true }], whole: true, does: 'Whoever you run down is thrown 1 hex further.', next: 'Whoever you run down is thrown 2 hexes further.', needs: [{ good: 'good.boar-tusk', name: 'Boar Tusk', needs: 3, have: 8 }, { good: 'good.boar-hide', name: 'Bramble Hide', needs: 3, have: 4 }], ready: true },
   { id: 'set.gryphon', name: "The Gryphon's Own", kind: 'species.gryphon', pieces: [{ base: 'base.pinion-mantle', name: 'Pinion Mantle', worn: false, have: false }, { base: 'base.star-grip', name: 'Star Grip', worn: false, have: true }], whole: false, does: 'You move 1 hex further.', next: 'You move 2 hexes further.', needs: [], ready: false },
 ];
+export const fusion = pressed as unknown as FusionView;
+export const carrying = (skills: readonly string[]): HeroView => ({ ...hero, skills: hero.skills.map(k => ({ ...k, carried: !k.places || !k.open || skills.includes(k.id) })) });

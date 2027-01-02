@@ -15,7 +15,7 @@
    },
    "Charm": null
   },
-  "save": "70000000000000001798882062722156",
+  "save": "70000000000000001798882688463274",
   "place": "camp"
  },
  "attributes": [
@@ -471,7 +471,9 @@
    "text": "Hit one target with what you hold, or with what you were born with.",
    "open": true,
    "needs": "",
-   "missing": []
+   "missing": [],
+   "carried": true,
+   "places": false
   },
   {
    "id": "skill.take-the-blow",
@@ -483,7 +485,9 @@
    "text": "Until your next turn, hits on a friend beside you land on you instead.",
    "open": true,
    "needs": "",
-   "missing": []
+   "missing": [],
+   "carried": true,
+   "places": false
   },
   {
    "id": "skill.seal",
@@ -493,7 +497,9 @@
    "text": "Bind somebody with a name. If they fall while the seal holds and you win, they may serve you. Whoever gets away makes the next one likelier.",
    "open": true,
    "needs": "",
-   "missing": []
+   "missing": [],
+   "carried": true,
+   "places": false
   },
   {
    "id": "skill.cinder-sweep",
@@ -518,7 +524,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.rime-lance",
@@ -538,7 +546,9 @@
      "minimum": 4,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.forked-spark",
@@ -562,7 +572,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.shoulder-charge",
@@ -582,7 +594,9 @@
      "minimum": 3,
      "met": true
     }
-   ]
+   ],
+   "carried": true,
+   "places": true
   },
   {
    "id": "skill.hookline",
@@ -601,7 +615,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.slipstep",
@@ -619,7 +635,9 @@
      "minimum": 5,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.stone-oath",
@@ -637,7 +655,9 @@
      "minimum": 3,
      "met": true
     }
-   ]
+   ],
+   "carried": true,
+   "places": true
   },
   {
    "id": "skill.rally",
@@ -655,7 +675,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.red-thread",
@@ -673,7 +695,9 @@
      "minimum": 4,
      "met": true
     }
-   ]
+   ],
+   "carried": true,
+   "places": true
   }
  ],
  "worn": {
@@ -1023,5 +1047,7 @@
     }
    ]
   }
- ]
+ ],
+ "skillPlaces": 5,
+ "againPrice": 0
 }

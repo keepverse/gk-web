@@ -4,8 +4,23 @@
   "fights": 0,
   "craves": [
    {
-    "id": "good.ash-pelt",
-    "name": "Ash Pelt"
+    "id": "good.oil",
+    "name": "Oil"
+   },
+   {
+    "id": "good.cloth",
+    "name": "Cloth"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "craved": 180,
+  "enough": [
+   {
+    "id": "good.split-tusk",
+    "name": "Split Tusk"
    },
    {
     "id": "good.boar-hide",
@@ -14,21 +29,6 @@
    {
     "id": "good.star-iron",
     "name": "Star Iron"
-   }
-  ],
-  "craved": 180,
-  "enough": [
-   {
-    "id": "good.herbs",
-    "name": "Herbs"
-   },
-   {
-    "id": "good.salt",
-    "name": "Salt"
-   },
-   {
-    "id": "good.hides",
-    "name": "Hides"
    }
   ],
   "had": 50,
@@ -498,9 +498,9 @@
    "id": "good.boar-hide",
    "name": "Bramble Hide",
    "have": 4,
-   "want": 180,
-   "why": "craved",
-   "next": 10.8,
+   "want": 50,
+   "why": "enough",
+   "next": 3,
    "given": 0,
    "until": 6
   },
@@ -518,9 +518,9 @@
    "id": "good.cloth",
    "name": "Cloth",
    "have": 38,
-   "want": 100,
-   "why": "plain",
-   "next": 7,
+   "want": 180,
+   "why": "craved",
+   "next": 12.6,
    "given": 0,
    "until": 6
   },
@@ -528,9 +528,9 @@
    "id": "good.herbs",
    "name": "Herbs",
    "have": 16,
-   "want": 50,
-   "why": "enough",
-   "next": 2,
+   "want": 100,
+   "why": "plain",
+   "next": 4,
    "given": 0,
    "until": 6
   },
@@ -538,9 +538,9 @@
    "id": "good.hides",
    "name": "Hides",
    "have": 52,
-   "want": 50,
-   "why": "enough",
-   "next": 2.5,
+   "want": 100,
+   "why": "plain",
+   "next": 5,
    "given": 0,
    "until": 6
   },
@@ -548,9 +548,9 @@
    "id": "good.oil",
    "name": "Oil",
    "have": 19,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "want": 180,
+   "why": "craved",
+   "next": 16.2,
    "given": 0,
    "until": 6
   },
@@ -568,9 +568,9 @@
    "id": "good.salt",
    "name": "Salt",
    "have": 46,
-   "want": 50,
-   "why": "enough",
-   "next": 3.5,
+   "want": 100,
+   "why": "plain",
+   "next": 7,
    "given": 0,
    "until": 6
   },
@@ -578,9 +578,9 @@
    "id": "good.split-tusk",
    "name": "Split Tusk",
    "have": 5,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "want": 50,
+   "why": "enough",
+   "next": 4.5,
    "given": 0,
    "until": 6
   },
