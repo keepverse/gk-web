@@ -23,4 +23,5 @@ export * from './skills.ts';
 export * from './species.ts';
 export * from './spoils.ts';
 export * from './statuses.ts';
+export * from './traces.ts';
 export * from './tree.ts';

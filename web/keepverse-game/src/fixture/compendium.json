@@ -1,15 +1,15 @@
 {
  "hero": {
-  "name": "Maren Vale",
-  "species": "species.fenner",
-  "level": 8,
-  "xp": 28,
-  "xpToNext": 625,
-  "points": 2,
+  "name": "Sorrel",
+  "species": "species.ashling",
+  "level": 4,
+  "xp": 210,
+  "xpToNext": 325,
+  "points": 0,
   "nodes": 1,
   "worn": {
    "Weapon": {
-    "base": "base.long-bow",
+    "base": "base.ember-staff",
     "fabled": null
    },
    "Armour": {
@@ -21,15 +21,327 @@
     "fabled": null
    }
   },
-  "save": "70000000000000000000000000000003",
-  "place": "camp"
+  "save": "rich1",
+  "place": "map"
  },
  "creatures": [
+  {
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "text": "Fly over everything. Answer every melee hit at 50%.",
+   "habit": null,
+   "watched": {
+    "days": 1,
+    "of": 3
+   },
+   "skills": [
+    {
+     "id": "skill.strike",
+     "name": "Strike",
+     "slot": "Main",
+     "tags": [
+      "Iron",
+      "Melee",
+      "Strike"
+     ],
+     "text": "Hit one target with what you hold, or with what you were born with.",
+     "open": true,
+     "needs": "",
+     "missing": []
+    },
+    {
+     "id": "skill.break-off",
+     "name": "Break Off",
+     "slot": "Quick",
+     "tags": [
+      "Travel"
+     ],
+     "text": "After a Main skill, get up to 3 hexes away. Nobody gets a parting blow.",
+     "open": true,
+     "needs": "",
+     "missing": []
+    }
+   ],
+   "facts": [
+    {
+     "name": "Armour",
+     "value": "1.5",
+     "kind": null
+    },
+    {
+     "name": "Move",
+     "value": "5",
+     "kind": null
+    },
+    {
+     "name": "Speed",
+     "value": "14",
+     "kind": null
+    },
+    {
+     "name": "Strike",
+     "value": "17.4 at range 1",
+     "kind": null
+    }
+   ],
+   "parts": [
+    {
+     "id": "good.gryphon-pinion",
+     "name": "Pinion",
+     "text": "As long as an arm, and it still wants to be up. Nothing is left of it when its owner burns.",
+     "have": 15,
+     "uses": [
+      "Pinion Mantle",
+      "Moonlit Mantle"
+     ]
+    },
+    {
+     "id": "good.gryphon-talon",
+     "name": "Talon",
+     "text": "It lets go when it wants to. It breaks when its owner is run down or thrown to death against something.",
+     "have": 3,
+     "uses": [
+      "Talon Grip",
+      "Star Grip"
+     ]
+    }
+   ],
+   "where": [
+    {
+     "id": "wild-3.42",
+     "place": "Bell Meadow",
+     "at": {
+      "q": 17,
+      "r": 9
+     },
+     "bodies": 26,
+     "level": 5,
+     "ago": 0,
+     "hearsay": false
+    }
+   ],
+   "recipes": [
+    {
+     "id": "recipe.pinion-mantle",
+     "makes": {
+      "id": "made-recipe.pinion-mantle",
+      "base": "base.pinion-mantle",
+      "name": "Pinion Mantle",
+      "slot": "Armour",
+      "rarity": "wrought",
+      "level": 4,
+      "gifts": [
+       {
+        "from": "base.pinion-mantle",
+        "source": "Pinion Mantle",
+        "text": "+1.5 armour",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       },
+       {
+        "from": "base.pinion-mantle",
+        "source": "Pinion Mantle",
+        "text": "You fly over everything and everyone.",
+        "op": "tag",
+        "tags": [],
+        "needs": []
+       }
+      ],
+      "fabled": null
+     },
+     "needs": [
+      {
+       "good": "good.gryphon-pinion",
+       "name": "Pinion",
+       "needs": 5,
+       "have": 15
+      }
+     ],
+     "ready": true,
+     "owned": null,
+     "from": null,
+     "changes": [
+      {
+       "name": "Armour",
+       "before": "2",
+       "after": "1.5",
+       "better": false,
+       "of": null
+      },
+      {
+       "name": "Move",
+       "before": "4",
+       "after": "3",
+       "better": false,
+       "of": null
+      },
+      {
+       "name": "Pinion Mantle",
+       "before": "none",
+       "after": "You fly over everything and everyone.",
+       "better": null,
+       "of": null
+      }
+     ]
+    },
+    {
+     "id": "recipe.star-grip",
+     "makes": {
+      "id": "made-recipe.star-grip",
+      "base": "base.star-grip",
+      "name": "Star Grip",
+      "slot": "Charm",
+      "rarity": "wrought",
+      "level": 4,
+      "gifts": [
+       {
+        "from": "base.star-grip",
+        "source": "Star Grip",
+        "text": "You learn to Break Off. Whoever you hit in melee is Charged: the next hit that is not Storm hits harder.",
+        "op": "action",
+        "tags": [],
+        "needs": []
+       }
+      ],
+      "fabled": null
+     },
+     "needs": [
+      {
+       "good": "good.gryphon-talon",
+       "name": "Talon",
+       "needs": 3,
+       "have": 3
+      },
+      {
+       "good": "good.star-iron",
+       "name": "Star Iron",
+       "needs": 2,
+       "have": 0
+      }
+     ],
+     "ready": false,
+     "owned": 4,
+     "from": null,
+     "changes": [
+      {
+       "name": "Strike damage",
+       "before": "20.3",
+       "after": "18.1",
+       "better": false,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Cinder Sweep damage",
+       "before": "31.7",
+       "after": "28.3",
+       "better": false,
+       "of": "skill.cinder-sweep"
+      },
+      {
+       "name": "Cinder Sweep: damage for each hex a wall or body cuts short",
+       "before": "9.5",
+       "after": "8.5",
+       "better": false,
+       "of": "skill.cinder-sweep"
+      },
+      {
+       "name": "Rime Lance damage",
+       "before": "24.4",
+       "after": "21.8",
+       "better": false,
+       "of": "skill.rime-lance"
+      },
+      {
+       "name": "Shoulder Charge damage",
+       "before": "10",
+       "after": "9",
+       "better": false,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+       "before": "7.7",
+       "after": "6.8",
+       "better": false,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Troops: Bodies",
+       "before": "40",
+       "after": "33",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Health",
+       "before": "2680",
+       "after": "2211",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Strike damage",
+       "before": "457.8",
+       "after": "379.6",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Boar's Run damage",
+       "before": "869.8",
+       "after": "721.3",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Boar's Run: damage for each hex a wall or body cuts short",
+       "before": "192.3",
+       "after": "159.4",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Break Off range",
+       "before": "none",
+       "after": "3",
+       "better": true,
+       "of": "skill.break-off"
+      },
+      {
+       "name": "Break Off cooldown",
+       "before": "none",
+       "after": "2",
+       "better": false,
+       "of": "skill.break-off"
+      },
+      {
+       "name": "Star Grip",
+       "before": "none",
+       "after": "You learn to Break Off. Whoever you hit in melee is Charged: the next hit that is not Storm hits harder.",
+       "better": null,
+       "of": null
+      },
+      {
+       "name": "Break Off",
+       "before": "none",
+       "after": "open",
+       "better": true,
+       "of": "skill.break-off"
+      }
+     ]
+    }
+   ]
+  },
   {
    "kind": "species.bramble-boar",
    "name": "Bramble Boars",
    "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
    "habit": "They sleep in brush and drink every third day. They fear nothing that stands still. Left alone, they breed.",
+   "watched": {
+    "days": 3,
+    "of": 3
+   },
    "skills": [
     {
      "id": "skill.strike",
@@ -73,7 +385,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "2.1",
+     "value": "1.5",
      "kind": null
     },
     {
@@ -88,7 +400,7 @@
     },
     {
      "name": "Strike",
-     "value": "20.5 at range 1",
+     "value": "14.5 at range 1",
      "kind": null
     }
    ],
@@ -97,7 +409,7 @@
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
      "text": "Whole. It splits when its owner is run down or thrown to death against something.",
-     "have": 3,
+     "have": 35,
      "uses": [
       "Tusk Ram"
      ]
@@ -106,7 +418,7 @@
      "id": "good.split-tusk",
      "name": "Split Tusk",
      "text": "Only from one that was run down, or thrown to death against something.",
-     "have": 5,
+     "have": 0,
      "uses": [
       "Split Ram"
      ]
@@ -115,7 +427,7 @@
      "id": "good.boar-hide",
      "name": "Bramble Hide",
      "text": "The hedge has grown into it. Nothing is left of it when its owner burns.",
-     "have": 4,
+     "have": 29,
      "uses": [
       "Bramble Coat"
      ]
@@ -124,125 +436,41 @@
      "id": "good.bled-hide",
      "name": "Bled Hide",
      "text": "Only from one that was bleeding when it fell, and not burning.",
-     "have": 1,
+     "have": 0,
      "uses": [
       "Bled Coat"
      ]
     }
    ],
-   "herds": [
+   "where": [
     {
-     "id": "herd-1",
-     "strength": "Safe",
-     "level": 7,
-     "bodies": 11,
-     "met": 0,
-     "full": 11,
-     "grounds": [
-      "ground.brush",
-      "ground.stone",
-      "ground.water"
-     ],
-     "opening": {
-      "id": "opening.head-on",
-      "name": "Head On",
-      "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
+     "id": "wild-2.50",
+     "place": "Widow's Ford",
+     "at": {
+      "q": 15,
+      "r": 6
      },
-     "words": {
-      "ground.brush": {
-       "name": "Brush",
-       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-      },
-      "ground.stone": {
-       "name": "Stone",
-       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-      },
-      "ground.water": {
-       "name": "Water",
-       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
-      }
-     }
-    },
-    {
-     "id": "herd-2",
-     "strength": "Even",
-     "level": 8,
-     "bodies": 33,
-     "met": 0,
-     "full": 33,
-     "grounds": [
-      "ground.brush",
-      "ground.stone",
-      "ground.water"
-     ],
-     "opening": {
-      "id": "opening.both-sides",
-      "name": "From Both Sides",
-      "text": "They stand on two sides of you and close in."
-     },
-     "words": {
-      "ground.brush": {
-       "name": "Brush",
-       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-      },
-      "ground.stone": {
-       "name": "Stone",
-       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-      },
-      "ground.water": {
-       "name": "Water",
-       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
-      }
-     }
-    },
-    {
-     "id": "herd-3",
-     "strength": "Bold",
-     "level": 9,
-     "bodies": 67,
-     "met": 0,
-     "full": 67,
-     "grounds": [
-      "ground.brush",
-      "ground.stone",
-      "ground.water"
-     ],
-     "opening": {
-      "id": "opening.head-on",
-      "name": "Head On",
-      "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
-     },
-     "words": {
-      "ground.brush": {
-       "name": "Brush",
-       "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-      },
-      "ground.stone": {
-       "name": "Stone",
-       "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-      },
-      "ground.water": {
-       "name": "Water",
-       "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
-      }
-     }
+     "bodies": 26,
+     "level": 4,
+     "ago": 4,
+     "hearsay": false
     }
    ],
    "recipes": [
     {
-     "id": "recipe.tusk-ram",
+     "id": "recipe.split-ram",
      "makes": {
-      "id": "made-recipe.tusk-ram",
-      "base": "base.tusk-ram",
-      "name": "Tusk Ram",
+      "id": "made-recipe.split-ram",
+      "base": "base.split-ram",
+      "name": "Split Ram",
       "slot": "Charm",
       "rarity": "wrought",
-      "level": 8,
+      "level": 4,
       "gifts": [
        {
-        "from": "base.tusk-ram",
-        "source": "Tusk Ram",
-        "text": "You learn the Boar's Run: down a whole line, when you act again.",
+        "from": "base.split-ram",
+        "source": "Split Ram",
+        "text": "You learn the Boar's Run. A charge that fells someone gives your action back, once a round.",
         "op": "action",
         "tags": [],
         "needs": []
@@ -252,62 +480,97 @@
      },
      "needs": [
       {
-       "good": "good.boar-tusk",
-       "name": "Boar Tusk",
-       "needs": 6,
-       "have": 3
+       "good": "good.split-tusk",
+       "name": "Split Tusk",
+       "needs": 5,
+       "have": 0
       }
      ],
      "ready": false,
      "owned": null,
-     "from": null,
+     "from": "Tusk Ram",
      "changes": [
       {
-       "name": "Health",
-       "before": "220",
-       "after": "185",
+       "name": "Strike damage",
+       "before": "20.3",
+       "after": "18.1",
        "better": false,
-       "of": null
+       "of": "skill.strike"
       },
       {
-       "name": "Stone Oath Ward",
-       "before": "44",
-       "after": "37",
+       "name": "Cinder Sweep damage",
+       "before": "31.7",
+       "after": "28.3",
        "better": false,
-       "of": "skill.stone-oath"
+       "of": "skill.cinder-sweep"
       },
       {
-       "name": "Red Thread healing",
-       "before": "66",
-       "after": "55.5",
+       "name": "Cinder Sweep: damage for each hex a wall or body cuts short",
+       "before": "9.5",
+       "after": "8.5",
        "better": false,
-       "of": "skill.red-thread"
+       "of": "skill.cinder-sweep"
+      },
+      {
+       "name": "Rime Lance damage",
+       "before": "24.4",
+       "after": "21.8",
+       "better": false,
+       "of": "skill.rime-lance"
+      },
+      {
+       "name": "Shoulder Charge damage",
+       "before": "10",
+       "after": "9",
+       "better": false,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+       "before": "7.7",
+       "after": "6.8",
+       "better": false,
+       "of": "skill.shoulder-charge"
       },
       {
        "name": "Troops: Bodies",
-       "before": "48",
-       "after": "40",
+       "before": "40",
+       "after": "33",
        "better": false,
-       "of": "species.spearman"
+       "of": "species.bramble-boar"
       },
       {
        "name": "Troops: Health",
-       "before": "8352",
-       "after": "6000",
+       "before": "2680",
+       "after": "2211",
        "better": false,
-       "of": "species.spearman"
+       "of": "species.bramble-boar"
       },
       {
        "name": "Troops: Strike damage",
-       "before": "1508.6",
-       "after": "1082",
+       "before": "457.8",
+       "after": "379.6",
        "better": false,
-       "of": "species.spearman"
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Boar's Run damage",
+       "before": "869.8",
+       "after": "721.3",
+       "better": false,
+       "of": "species.bramble-boar"
+      },
+      {
+       "name": "Troops: Boar's Run: damage for each hex a wall or body cuts short",
+       "before": "192.3",
+       "after": "159.4",
+       "better": false,
+       "of": "species.bramble-boar"
       },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "56.9",
+       "after": "30.9",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -335,7 +598,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "12.6",
+       "after": "6.8",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -347,6 +610,13 @@
        "of": "skill.boars-run"
       },
       {
+       "name": "Split Ram",
+       "before": "none",
+       "after": "You learn the Boar's Run. A charge that fells someone gives your action back, once a round.",
+       "better": null,
+       "of": null
+      },
+      {
        "name": "Boar's Run",
        "before": "none",
        "after": "open",
@@ -356,35 +626,35 @@
      ]
     },
     {
-     "id": "recipe.bramble-coat",
+     "id": "recipe.bled-coat",
      "makes": {
-      "id": "made-recipe.bramble-coat",
-      "base": "base.bramble-coat",
-      "name": "Bramble Coat",
+      "id": "made-recipe.bled-coat",
+      "base": "base.bled-coat",
+      "name": "Bled Coat",
       "slot": "Armour",
       "rarity": "wrought",
-      "level": 8,
+      "level": 4,
       "gifts": [
        {
-        "from": "base.bramble-coat",
-        "source": "Bramble Coat",
-        "text": "+6.2 armour",
+        "from": "base.bled-coat",
+        "source": "Bled Coat",
+        "text": "+4.4 armour",
         "op": "flat",
         "tags": [],
         "needs": []
        },
        {
-        "from": "base.bramble-coat",
-        "source": "Bramble Coat",
+        "from": "base.bled-coat",
+        "source": "Bled Coat",
         "text": "100% increased status strength",
         "op": "increased",
         "tags": [],
         "needs": []
        },
        {
-        "from": "base.bramble-coat",
-        "source": "Bramble Coat",
-        "text": "Whoever comes next to you bleeds, and what you leave on someone is twice as strong.",
+        "from": "base.bled-coat",
+        "source": "Bled Coat",
+        "text": "Whoever comes next to you bleeds, and so does whoever hits you. What you leave on someone is twice as strong.",
         "op": "trigger",
         "tags": [],
         "needs": []
@@ -394,76 +664,62 @@
      },
      "needs": [
       {
-       "good": "good.boar-hide",
-       "name": "Bramble Hide",
-       "needs": 6,
-       "have": 4
+       "good": "good.bled-hide",
+       "name": "Bled Hide",
+       "needs": 4,
+       "have": 0
       }
      ],
      "ready": false,
      "owned": null,
-     "from": null,
+     "from": "Bramble Coat",
      "changes": [
       {
-       "name": "Health",
-       "before": "220",
-       "after": "185",
-       "better": false,
-       "of": null
-      },
-      {
        "name": "Armour",
-       "before": "3.8",
-       "after": "6.2",
+       "before": "2",
+       "after": "4.4",
        "better": true,
        "of": null
       },
       {
        "name": "Move",
-       "before": "6",
-       "after": "5",
+       "before": "4",
+       "after": "3",
        "better": false,
        "of": null
       },
       {
-       "name": "Hookline status strength",
-       "before": "110",
-       "after": "220",
+       "name": "Strike status strength",
+       "before": "203",
+       "after": "343",
        "better": true,
-       "of": "skill.hookline"
+       "of": "skill.strike"
       },
       {
-       "name": "Stone Oath Ward",
-       "before": "44",
-       "after": "37",
-       "better": false,
-       "of": "skill.stone-oath"
+       "name": "Light status strength",
+       "before": "203",
+       "after": "343",
+       "better": true,
+       "of": "skill.light"
       },
       {
-       "name": "Red Thread healing",
-       "before": "66",
-       "after": "55.5",
-       "better": false,
-       "of": "skill.red-thread"
+       "name": "Cinder Sweep status strength",
+       "before": "203",
+       "after": "343",
+       "better": true,
+       "of": "skill.cinder-sweep"
       },
       {
-       "name": "Troops: Health",
-       "before": "8352",
-       "after": "7200",
-       "better": false,
-       "of": "species.spearman"
+       "name": "Rime Lance status strength",
+       "before": "203",
+       "after": "343",
+       "better": true,
+       "of": "skill.rime-lance"
       },
       {
-       "name": "Troops: Strike damage",
-       "before": "1508.6",
-       "after": "1293.1",
-       "better": false,
-       "of": "species.spearman"
-      },
-      {
-       "name": "Bramble Coat",
+       "name": "Bled Coat",
        "before": "none",
-       "after": "Whoever comes next to you bleeds, and what you leave on someone is twice as strong.",
+       "after": "Whoever comes next to you bleeds, and so does whoever hits you. What you leave on someone is twice as strong.",
        "better": null,
        "of": null
       }
@@ -472,21 +728,5 @@
    ]
   }
  ],
- "last": {
-  "won": true,
-  "fell": 3,
-  "escaped": 0,
-  "lost": 0,
-  "dodged": 2,
-  "walled": 0,
-  "notable": [
-   "won-6"
-  ],
-  "parts": {
-   "good.boar-tusk": 1,
-   "good.split-tusk": 1,
-   "good.boar-hide": 1,
-   "good.bled-hide": 1
-  }
- }
+ "unknown": 1
 }

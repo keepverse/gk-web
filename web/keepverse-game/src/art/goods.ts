@@ -56,11 +56,30 @@ const goods: Record<string, string> = {
   // The hedge has let go, and the skin keeps what it drank.
   'good.bled-hide': pelt('#e6b0a2', '#a33a4c', '#651c36')
     + [[84, 88, 1], [150, 96, 1.25], [118, 142, 1.5], [158, 158, 0.9], [88, 168, 0.9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})">${shape('M0 -18C8 -4 13 2 13 9C13 17 7 22 0 22C-7 22 -13 17 -13 9C-13 2 -8 -4 0 -18Z', '#e0304e', 6) + flat('M-7 8C-7 13 -4 16 0 17C-3 12 -4 8 -3 2Z', '#ffd9d2')}</g>`).join(''),
+  // Still growing: a small one stands beside the large one.
+  'good.moon-cap': shape('M96 226C106 190 104 160 96 128L150 128C146 160 150 192 164 224C142 238 116 238 96 226Z', '#f4efe2', 8) + cuts([114, 140, 116, 216], [136, 140, 144, 214], 3, 5, '#a9a3b4')
+    + shape('M16 128C18 58 70 14 122 14C176 14 224 58 226 128C180 156 62 156 16 128Z', '#e6ecfb', 9) + flat('M150 20C196 34 224 72 226 128C196 146 152 150 118 148C184 122 196 66 150 20Z', '#9fabd8') + flat('M34 130C80 146 162 146 208 130C176 156 66 156 34 130Z', '#6f79ad')
+    + dot(72, 74, 14, '#ffffff') + dot(124, 48, 11, '#ffffff') + dot(118, 96, 13, '#ffffff') + dot(50, 110, 8, '#ffffff')
+    + shape('M186 228C190 214 190 204 186 194L206 194C204 206 206 216 212 228Z', '#f4efe2', 6) + shape('M164 196C166 166 184 156 198 156C214 156 230 168 232 196C214 206 182 206 164 196Z', '#e6ecfb', 7),
+  // A lump that was broken out, with what still runs in it.
+  'good.star-iron': shape('M28 158L42 86L100 36L170 30L216 92L210 168L156 214L72 208Z', '#4b5a8f', 9) + flat('M170 30L216 92L210 168L156 214L118 212C172 160 178 90 130 34Z', '#2c3566') + cuts([58, 104, 52, 160], [92, 70, 84, 196], 3, 6, '#7c8cc4', 5)
+    + line('M100 36L122 92L84 132L128 172L112 210M122 92L180 86L214 110M128 172L180 158', '#8fe0ff', 15) + line('M100 36L122 92L84 132L128 172L112 210M122 92L180 86L214 110M128 172L180 158', '#f2fdff', 5) + shape('M196 8L204 32L228 40L204 48L196 72L188 48L164 40L188 32Z', '#f2fdff', 6),
+  // As long as an arm.
+  'good.gryphon-pinion': shape('M38 214C34 150 62 74 128 34C158 16 192 12 212 20C214 52 204 92 184 122L168 116L170 138L148 160L136 152L134 172C104 192 76 196 58 190Z', '#b22f4d', 9) + flat('M52 196C104 150 160 88 212 20C214 52 204 92 184 122L168 116L170 138L148 160L136 152L134 172C104 192 76 196 58 190Z', '#5c1230')
+    + line('M22 226C80 160 148 92 208 26', c.ink, 13) + line('M24 224C82 158 150 90 206 28', '#fbf1da', 6) + cuts([74, 104, 92, 148], [142, 44, 156, 86], 6, 4.4, '#e78a9a', 4) + cuts([92, 178, 108, 142], [176, 92, 172, 72], 5, 4.4, '#8f2440', 4),
+  // The toe it grew on is still there.
+  'good.gryphon-talon': shape('M28 54C58 22 118 18 150 44L146 96C116 112 64 116 34 98Z', '#e0a94a', 9) + flat('M34 84C64 98 116 96 148 76L146 96C116 112 64 116 34 98Z', '#9c6a22') + cuts([52, 50, 50, 84], [126, 44, 130, 78], 5, 5, c.ink)
+    + shape('M66 92C70 152 116 206 210 222C176 180 166 136 168 62C140 42 96 50 66 92Z', '#3c4358', 9) + flat('M122 58C136 52 154 54 168 62C166 136 176 180 210 222C160 196 128 140 122 58Z', '#1f2336') + line('M88 98C94 134 116 164 142 184', '#a9b4cf', 8),
+  // It glows for years.
+  'good.ash-antler': shape('M96 226C72 190 74 150 92 120C60 120 32 96 22 54L50 78L52 34L76 80C86 88 96 92 106 92C106 64 112 38 130 12C138 40 138 62 134 84L160 44L160 92L204 54C202 100 176 130 142 138C128 162 128 192 140 220Z', '#d9cfbd', 9) + flat('M134 84L160 44L160 92L204 54C202 100 176 130 142 138C128 162 128 192 140 220L116 224C100 180 108 130 134 84Z', '#8f8371')
+    + cuts([92, 150, 90, 200], [110, 142, 110, 204], 3, 4.6, c.ink) + [[22, 54], [52, 34], [130, 12], [160, 44], [204, 54]].map(([x, y]) => dot(x!, y! + 8, 15, c.ink) + dot(x!, y! + 8, 10.5, '#ea4f24') + dot(x! - 2, y! + 6, 5, '#ffe08a')).join(''),
+  'good.ash-pelt': pelt('#c9c6cf', '#8d8b98', '#4f4d5b') + [[92, 92, 6], [150, 84, 5], [120, 130, 7], [84, 150, 5], [158, 150, 6], [122, 180, 5], [60, 184, 4], [182, 184, 4]].map(([x, y, r]) => dot(x!, y!, r! + 3, c.ink) + dot(x!, y!, r!, '#ffb13d')).join(''),
 };
-/** A tied bundle: something nobody has drawn yet. */
+/** A tied bundle: a piece of gear of which no more is told than that it is there. */
 const bundle = shape('M52 92C28 128 26 190 48 214C84 232 156 232 192 214C214 190 212 128 188 92L120 78Z', '#b9966a', 9) + flat('M120 78L188 92C212 128 214 190 192 214C174 224 148 228 126 228C158 186 158 124 120 78Z', '#7d5b3c') + cuts([66, 118, 58, 200], [110, 112, 108, 214], 4, 5, c.ink, 5)
   + shape('M62 92L44 40L84 58L104 26L124 56L156 28L160 62L198 46L178 92C150 104 92 104 62 92Z', '#cfb78c', 9) + line('M60 94C96 110 146 110 180 94', c.ink, 18) + line('M60 94C96 110 146 110 180 94', '#b22f4d', 8);
 
-/** A good as SVG. Unknown ids get a plain bundle. */
-export const goodPicture = (id: string): string => picture(240, 240, goods[id] ?? bundle);
+const undrawn = (id: string): never => { throw new Error(`nobody has drawn '${id}'`); };
+/** Anything that can be carried, as SVG. A good must have a drawing of its own; whatever else is carried is gear. */
+export const goodPicture = (id: string): string => picture(240, 240, goods[id] ?? (id.startsWith('good.') ? undrawn(id) : bundle));
 export const hasPicture = (good: string): boolean => good in goods;

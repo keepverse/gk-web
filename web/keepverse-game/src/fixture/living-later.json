@@ -1,0 +1,257 @@
+{
+ "rows": [
+  "~,.~~.~\"\"#.....\"\".......~.\"\".#..",
+  ",~~~.~\"\"\"##....\"\"......~.\"\".#...",
+  ",,,~\".~\"\"..#............~....\"..",
+  ",,~\".~\"\"\"\".#.......\"...~..#.\"\"..",
+  "\",.\"\"~...\"\".##.....\".\"....#...\".",
+  "..\"\"\"~.......&...\"\"\"\"....#......",
+  ".....\"~.......&......\"..........",
+  ".....~........&########.........",
+  "......~....\"\"\"..####...#........",
+  "......~~.~.\".\"..#......#........",
+  "......~~~~....##~...\"\"\"#&.......",
+  "....#~~~~~.....~.....\"\".&&#.....",
+  "..\"\"#.~~~~.....~.\"....\"\"...#....",
+  "#\".#..\"\"\"~....~.\"\"......\"\"\"##...",
+  "....#.\"\"..~~.~~.\"\".....\"\"\"\"\"\"#..",
+  "....#\"\"....~~........\"..\"\"..##..",
+  "......##..............\"...\"\"\".##",
+  "\"\"....#.............\"\"\"..\"~...# ",
+  ".\"....................\"\"..~~~..#",
+  "\"\".........~.............~~~~..."
+ ],
+ "pieces": [
+  {
+   "id": "rule.moon-caps-45",
+   "kind": "thing",
+   "what": "thing.moon-cap",
+   "name": "Moon Cap",
+   "text": "A pale ring of them, each as wide as a shield. They come up after rain. Cut it, or wait and see who else likes it.",
+   "at": {
+    "q": 13,
+    "r": 2
+   },
+   "ago": 0,
+   "hearsay": false,
+   "bodies": 0,
+   "level": 0,
+   "mood": null,
+   "state": "Full grown",
+   "uses": [
+    {
+     "with": "hand",
+     "deed": null,
+     "effort": 2,
+     "gives": [
+      {
+       "id": "good.moon-cap",
+       "name": "Moon Cap",
+       "text": "Pale, cold, and still growing when it is cut. Found after rain beside water, or in whoever ate one.",
+       "have": 1,
+       "uses": [
+        "Moonlit Mantle"
+       ]
+      }
+     ],
+     "sees": 0
+    }
+   ],
+   "fortune": {
+    "name": null,
+    "trait": "Moonfed",
+    "text": "Heals a tenth of its health at the start of each turn, and those with it are a quarter tougher.",
+    "by": [
+     "Bramble Boars"
+    ],
+    "draws": 9,
+    "within": 2,
+    "chance": 50,
+    "leaves": [
+     {
+      "id": "good.moon-cap",
+      "name": "Moon Cap",
+      "text": "Pale, cold, and still growing when it is cut. Found after rain beside water, or in whoever ate one.",
+      "have": 2,
+      "uses": [
+       "Moonlit Mantle"
+      ]
+     }
+    ]
+   },
+   "asks": null,
+   "home": null
+  },
+  {
+   "id": "wild-5",
+   "kind": "wild",
+   "what": "species.bramble-boar",
+   "name": "Bramble Boars",
+   "text": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
+   "at": {
+    "q": 14,
+    "r": 5
+   },
+   "ago": 0,
+   "hearsay": false,
+   "bodies": 4,
+   "level": 1,
+   "mood": "wary",
+   "state": null,
+   "uses": [],
+   "fortune": null,
+   "asks": null,
+   "home": null
+  },
+  {
+   "id": "wild-4.20",
+   "kind": "wild",
+   "what": "species.ash-hart",
+   "name": "Ash Harts",
+   "text": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone.",
+   "at": {
+    "q": 22,
+    "r": 6
+   },
+   "ago": 0,
+   "hearsay": false,
+   "bodies": 3,
+   "level": 1,
+   "mood": "eager",
+   "state": null,
+   "uses": [],
+   "fortune": null,
+   "asks": null,
+   "home": null
+  },
+  {
+   "id": "wild-6",
+   "kind": "wild",
+   "what": "species.gryphon",
+   "name": "Gryphons",
+   "text": "Fly over everything. Answer every melee hit at 50%.",
+   "at": {
+    "q": 24,
+    "r": 10
+   },
+   "ago": 0,
+   "hearsay": false,
+   "bodies": 6,
+   "level": 2,
+   "mood": "hostile",
+   "state": null,
+   "uses": [],
+   "fortune": null,
+   "asks": null,
+   "home": null
+  }
+ ],
+ "nights": {
+  "1": {
+   "piece": {
+    "id": "rule.falling-star-21",
+    "kind": "thing",
+    "what": "thing.fallen-star",
+    "name": "Fallen Star",
+    "text": "It lies in a hole of its own making, and it hums. It has to be broken out of the ground. Until then, whatever likes the warmth will come and lie on it.",
+    "at": {
+     "q": 21,
+     "r": 4
+    },
+    "ago": 0,
+    "hearsay": false,
+    "bodies": 0,
+    "level": 0,
+    "mood": null,
+    "state": "Still warm",
+    "uses": [
+     {
+      "with": "deed.smash",
+      "deed": "Smash",
+      "effort": 0,
+      "gives": [
+       {
+        "id": "good.star-iron",
+        "name": "Star Iron",
+        "text": "It hums when something comes near. Found where a star fell, or in whoever lay on one.",
+        "have": 1,
+        "uses": [
+         "Star Grip"
+        ]
+       }
+      ],
+      "sees": 0
+     },
+     {
+      "with": "deed.work",
+      "deed": "Clear",
+      "effort": 0,
+      "gives": [
+       {
+        "id": "good.star-iron",
+        "name": "Star Iron",
+        "text": "It hums when something comes near. Found where a star fell, or in whoever lay on one.",
+        "have": 1,
+        "uses": [
+         "Star Grip"
+        ]
+       }
+      ],
+      "sees": 0
+     }
+    ],
+    "fortune": {
+     "name": null,
+     "trait": "Star-struck",
+     "text": "Whoever hits it is Charged, and those with it move 1 further.",
+     "by": [
+      "Gryphons",
+      "Bramble Boars"
+     ],
+     "draws": 9,
+     "within": 2,
+     "chance": 40,
+     "leaves": [
+      {
+       "id": "good.star-iron",
+       "name": "Star Iron",
+       "text": "It hums when something comes near. Found where a star fell, or in whoever lay on one.",
+       "have": 2,
+       "uses": [
+        "Star Grip"
+       ]
+      }
+     ]
+    },
+    "asks": null,
+    "home": null
+   }
+  },
+  "2": {
+   "omen": {
+    "rule": "rule.thorns",
+    "name": "Thorns",
+    "text": "All this rain has set the thorns growing. What is a thicket here will be a wall.",
+    "at": {
+     "q": 16,
+     "r": 5
+    },
+    "in": 3,
+    "lays": "ground.bramble"
+   }
+  },
+  "3": {
+   "heard": "wild-3"
+  }
+ },
+ "leader": "Hollow-Tooth",
+ "heard": [
+  {
+   "name": "Star-struck",
+   "who": "Bramble Boar",
+   "thing": "Fallen Star",
+   "place": "Mother's Chair",
+   "ago": 2
+  }
+ ]
+}

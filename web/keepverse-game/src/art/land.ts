@@ -80,20 +80,46 @@ const pitchPool = (full: boolean) => picture(460, 300, `<ellipse cx="230" cy="21
   : [line('M92 212L150 196L204 222L262 194L318 224L372 204M204 222L214 256M262 194L250 168', ink, 7), shape('M150 180C130 150 168 132 150 100C186 118 184 150 170 180Z', '#a9a3ab', 5), shape('M290 176C274 140 310 126 296 92C330 112 330 148 312 176Z', '#c9c3c8', 5)]),
   // A torch somebody left: it says what this is good for.
   line('M392 226L412 60', ink, 17), line('M392 226L412 60', '#a5713f', 9), full ? shape('M400 66C388 44 404 32 410 8C432 30 436 50 424 68Z', '#4a3a30', 6) : shape('M402 66L406 44L414 52L422 40L424 68Z', '#2f2833', 6));
-/** Something nobody has drawn yet: a heap under a flag that asks. */
-const unknown = () => picture(300, 380, line('M150 352L150 40', ink, 16), line('M150 352L150 40', '#a5713f', 8), shape('M156 44L276 62L250 112L276 160L156 152Z', '#e6ab2f', 8), line('M190 84C192 66 226 66 224 90C222 104 206 104 206 118', ink, 10), dot(206, 136, 6.5, ink),
-  shape('M44 356L66 300L112 282L134 246L186 250L206 290L244 306L262 356Z', '#9a9aa8', 9), flat('M186 250L206 290L244 306L262 356L190 356L176 300Z', '#666a7e'), cuts([78, 306, 72, 346], [146, 262, 148, 346], 5, 6, ink));
-const things: Record<string, (full: boolean) => string> = { 'thing.rubbing-stone': rubbingStone, 'thing.lookout': lookout, 'thing.dam': dam, 'thing.pitch-pool': pitchPool };
+/** One pale cap on its stem, as wide as a shield; `bitten` after somebody liked it. */
+const cap = (x: number, y: number, size: number, lean = 0, bitten = false) => `<g transform="translate(${x} ${y}) rotate(${lean}) scale(${size})">${shape('M-15 0C-10 -24 -12 -46 -16 -66L16 -66C13 -44 14 -22 20 0C8 8 -6 8 -15 0Z', '#f4efe2', 6)}${cuts([-4, -58, -2, -6], [8, -58, 12, -8], 2, 3, '#a9a3b4')}${bitten
+  ? shape('M-66 -62C-64 -108 -34 -132 -8 -134L2 -112L-12 -98L8 -86L-2 -70L14 -54C-16 -46 -52 -50 -66 -62Z', '#cfd6ef', 7)
+  : shape('M-68 -60C-68 -112 -32 -138 0 -138C32 -138 68 -112 68 -60C40 -44 -40 -44 -68 -60Z', '#e6ecfb', 7) + flat('M20 -134C48 -126 68 -102 68 -60C52 -50 24 -48 0 -48C40 -68 46 -106 20 -134Z', '#9fabd8') + flat('M-58 -62C-30 -54 30 -54 58 -62C40 -50 -40 -50 -58 -62Z', '#6f79ad') + dot(-30, -96, 9, '#ffffff') + dot(2, -114, 7, '#ffffff') + dot(10, -82, 8, '#ffffff')}</g>`;
+const moonRing = `<ellipse cx="230" cy="262" rx="206" ry="60" fill="#5d7c4a"/><ellipse cx="230" cy="258" rx="150" ry="36" fill="#87a35c"/>`;
+const moonCap = () => picture(460, 330, moonRing, cap(150, 222, 0.66, -6), cap(302, 220, 0.7, 5), cap(226, 212, 0.6), cap(84, 272, 0.94, -8), cap(378, 270, 0.98, 8), cap(172, 302, 1.16, -3), cap(296, 306, 1.24, 4));
+const moonEaten = () => picture(460, 330, `<ellipse cx="230" cy="262" rx="206" ry="60" fill="#5a3f33"/><ellipse cx="230" cy="256" rx="160" ry="38" fill="#7a5844"/>`, cuts([60, 262, 96, 284], [380, 240, 420, 262], 9, 6, '#3c2822', 8), cap(146, 232, 0.6, 24, true), cap(318, 262, 0.9, -38, true), cap(118, 286, 0.86, -56, true),
+  ...[[196, 262], [250, 284], [366, 282], [214, 300]].map(([x, y]) => flat(`M${x! - 20} ${y}C${x! - 16} ${y! - 14} ${x! + 4} ${y! - 16} ${x! + 22} ${y! - 3}ZM${x! - 20} ${y! + 4}L${x! + 22} ${y! + 1}C${x! + 6} ${y! + 15} ${x! - 14} ${y! + 15} ${x! - 20} ${y! + 4}Z`, '#2c1b1a')));
+const moonCut = () => picture(460, 330, moonRing, ...[[150, 226], [302, 224], [226, 214], [72, 262], [390, 260], [172, 296], [296, 298]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="9" fill="#f4efe2" stroke="${ink}" stroke-width="6"/>${line(`M${x! - 12} ${y! + 6}L${x! - 14} ${y! + 18}M${x! + 12} ${y! + 6}L${x! + 14} ${y! + 18}`, ink, 6)}`), cuts([44, 292, 52, 316], [420, 286, 412, 312], 9, 5, '#47633a', 4));
+/** The hole a star makes, with the earth it has thrown up; `inside` lies at its bottom, before the near rim. */
+const crater = (...inside: string[]) => picture(460, 330, shape('M20 236L58 196L92 206L122 168L168 184L206 156L250 176L296 154L332 182L372 170L402 206L440 222L446 276C360 322 100 322 16 276Z', '#8a5f3c', 8), `<ellipse cx="230" cy="240" rx="164" ry="52" fill="#2b1a26"/><ellipse cx="230" cy="252" rx="130" ry="36" fill="#4a2f33"/>`, ...inside,
+  shape('M16 262C60 250 78 282 128 284C176 294 290 296 338 284C380 280 404 250 446 260L440 286C350 324 104 324 20 286Z', '#a9774a', 7), cuts([60, 280, 84, 298], [392, 278, 372, 298], 9, 4.5, '#5b3b2a', 4));
+const star = (hot: boolean) => shape('M152 250L146 196L176 150L222 124L282 136L316 182L312 246L270 268L192 268Z', hot ? '#4b5a8f' : '#4a4658', 9) + flat('M222 124L282 136L316 182L312 246L270 268L232 268C262 220 262 166 222 124Z', hot ? '#2c3566' : '#2e2b3c') + line('M176 150L214 184L196 226L232 262M214 184L262 170L296 196M262 170L256 136', hot ? '#8fe0ff' : '#6d6980', hot ? 11 : 6) + (hot ? line('M176 150L214 184L196 226L232 262M214 184L262 170L296 196', '#f2fdff', 4) : '');
+const fallenStar = () => crater(flat('M104 244C110 140 160 84 230 84C300 84 350 140 356 244Z', '#8fe0ff').replace('/>', ' opacity=".28"/>'), star(true)).replace('</svg>', line('M104 130C92 106 96 82 112 64M138 92C130 74 134 56 146 44M356 130C368 106 364 82 348 64M322 92C330 74 326 56 314 44', '#8fe0ff', 9) + flat('M230 6L240 38L272 48L240 58L230 90L220 58L188 48L220 38Z', '#f2fdff') + line('M230 6L240 38L272 48L240 58L230 90L220 58L188 48L220 38Z', ink, 6) + '</svg>');
+/** What was in it is gone, and who took it has left hair and a hollow. */
+const coldStar = () => crater(star(false), flat('M168 146C196 168 262 170 296 152L282 134L222 122Z', '#77738a'), cuts([120, 222, 148, 232], [126, 250, 158, 254], 4, 5, '#d9b98c', 6), cuts([326, 214, 348, 226], [322, 246, 346, 254], 4, 5, '#d9b98c', -6));
+const starHole = () => crater(shape('M170 262L186 236L206 262ZM232 270L246 246L268 268ZM290 256L300 236L318 254Z', '#4a4658', 5), line('M340 236L398 120', ink, 18), line('M340 236L398 120', '#a5713f', 9), shape('M356 108C382 92 418 104 436 132C412 126 388 124 366 130Z', '#c3ccd2', 6));
+/** Every thing in every state it can be in, as the land names it. */
+const things: Record<string, Record<string, () => string>> = {
+  'thing.rubbing-stone': { 'Tusks lie around it': () => rubbingStone(true), Bare: () => rubbingStone(false) },
+  'thing.lookout': { 'It can be climbed': lookout },
+  'thing.dam': { 'It holds': () => dam(true), Broken: () => dam(false) },
+  'thing.pitch-pool': { Still: () => pitchPool(true), 'Burnt out': () => pitchPool(false) },
+  'thing.moon-cap': { 'Full grown': moonCap, Eaten: moonEaten, Cut: moonCut },
+  'thing.fallen-star': { 'Still warm': fallenStar, Cold: coldStar, 'A hole in the ground': starHole },
+};
 /** How much taller than a figure a thing stands. */
 const tall: Record<string, number> = { 'thing.lookout': 1.75 };
 export const tallOf = (id: string): number => tall[id] ?? 1;
-/** A thing of the land. `full` while something can still be done with it. */
-export const thingPicture = (id: string, full: boolean): string => (things[id] ?? unknown)(full);
+/** A thing of the land, as it is. One without a drawing is a mistake in the content or here, so it is said aloud. */
+export function thingPicture(id: string, state: string | null): string {
+  const draw = things[id]?.[state ?? ''];
+  if (!draw) throw new Error(`There is no drawing for '${id}' in the state '${state}'.`);
+  return draw();
+}
 
 const flag = () => picture(200, 380, `<ellipse cx="62" cy="364" rx="44" ry="12" fill="#6d4630"/>`, line('M62 362L62 24', ink, 17), line('M62 362L62 24', '#a5713f', 9), shape('M68 32C106 18 130 52 184 34L164 78L186 122C138 140 108 106 68 122Z', '#1f8c7c', 8), cuts([84, 46, 82, 108], [150, 56, 148, 112], 6, 4, '#0e4c4b'), dot(62, 22, 12, '#e6ab2f'));
 /** What stands on the page beside creatures: it is cut, lit and pointed at as they are. */
-const standing = (draw: () => string): FigureArt => ({ draw, size: 1, hover: 0, poses: { rest: {} }, face: [0, 0, 300], sway: {}, wears: {}, grand: 1, veils: [] });
-export const thingArt = (id: string, full: boolean): FigureArt => standing(() => thingPicture(id, full));
+export const standing = (draw: () => string): FigureArt => ({ draw, size: 1, hover: 0, poses: { rest: {} }, face: [0, 0, 300], sway: {}, wears: {}, grand: 1, veils: [] });
+export const thingArt = (id: string, state: string | null): FigureArt => standing(() => thingPicture(id, state));
 export const campArt = standing(tent), goalArt = standing(flag);
 
 // ---- light from morning to night
@@ -130,6 +156,17 @@ const signs = {
   tree: sign(flat('M32 2C44 2 50 10 48 18C58 20 62 30 54 38C48 46 40 44 36 42L36 54L44 62L20 62L28 54L28 42C24 44 16 46 10 38C2 30 6 20 16 18C14 10 20 2 32 2Z', I)),
   book: sign(flat('M4 12C14 6 24 8 30 14L30 58C24 52 14 50 4 54ZM60 12C50 6 40 8 34 14L34 58C40 52 50 50 60 54Z', I), cuts([10, 20, 24, 22], [10, 40, 24, 42], 3, 2, P)),
   next: sign(flat('M16 8L50 32L16 56L24 32Z', I)),
+  dry: sign(dot(32, 22, 12, I), bar('M32 2L32 4M12 22L14 22M50 22L52 22M17 8L19 10M47 8L45 10', 5), bar('M4 46q7 -8 14 0t14 0t14 0t14 0M12 60q7 -8 14 0t14 0t14 0', 5)),
+  wet: sign(flat('M16 40C4 40 2 24 14 22C14 6 38 2 44 16C58 14 64 30 54 38C52 40 50 40 48 40Z', I), bar('M16 48L12 60M32 48L28 60M48 48L44 60', 6)),
+  // How somebody out there takes to us: each is a shape of its own, so that none needs a colour.
+  eager: sign(flat('M32 60C8 42 2 30 4 18C8 2 26 2 32 16C38 2 56 2 60 18C62 30 56 42 32 60Z', I)),
+  open: sign('<circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="10"/>'),
+  wary: sign(flat('M8 2C20 8 26 18 28 26L36 26C38 18 44 8 56 2C60 18 54 32 48 36C50 50 42 62 32 62C22 62 14 50 16 36C10 32 4 18 8 2Z', I), dot(24, 42, 4, P), dot(40, 42, 4, P)),
+  hostile: sign(flat('M2 6L62 6L62 20L54 38L46 20L39 32L32 20L25 32L18 20L10 38L2 20Z', I), flat('M4 60L60 60L60 52L52 40L45 52L38 42L32 52L26 42L19 52L12 40L4 52Z', I)),
+  omen: sign(flat('M2 52L16 36C18 20 30 10 42 12C46 4 58 6 58 16L64 21L56 25C55 42 44 50 32 50L30 62L24 62L25 50L18 49Z', I), dot(50, 16, 3, P)),
+  fortune: sign(flat('M32 1L40 24L63 32L40 40L32 63L24 40L1 32L24 24Z', I)),
+  home: sign(flat('M2 58C2 24 16 8 32 8C48 8 62 24 62 58Z', I), flat('M20 58C20 40 25 32 32 32C39 32 44 40 44 58Z', P)),
+  track: sign('<path transform="translate(0 -2) scale(.58)" d="M6 30C-2 20 2 5 18 6C36 8 54 20 64 30ZM6 34L64 34C54 44 36 56 18 58C2 59 -2 44 6 34Z" fill="currentColor"/><path transform="translate(26 29) scale(.58)" d="M6 30C-2 20 2 5 18 6C36 8 54 20 64 30ZM6 34L64 34C54 44 36 56 18 58C2 59 -2 44 6 34Z" fill="currentColor"/>'),
   day: sign(dot(32, 32, 13, I), bar('M32 4L32 12M32 52L32 60M4 32L12 32M52 32L60 32M12 12L18 18M46 46L52 52M52 12L46 18M12 52L18 46', 5)),
 } as const;
 export type LandSign = keyof typeof signs;

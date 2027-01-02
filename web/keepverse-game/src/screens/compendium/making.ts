@@ -1,40 +1,26 @@
 import { attributeArtOf, goodPicture, iconOf, itemImage } from '#art';
 import { changeLine, elementOf, groupChanges, h, rim, sheet, svg, type Say } from '#kit';
-import type { CompendiumView, CreatureView, GoodView, RecipeView } from '#port';
+import type { CreatureView, GoodView, RecipeView } from '#port';
 import { pic, url } from './creature.ts';
-import { little } from './herds.ts';
 
 const rarities = { plain: 'item.plain', wrought: 'item.wrought', fabled: 'item.fabled' } as const, slots = { Weapon: 'hero.Weapon', Armour: 'hero.Armour', Charm: 'hero.Charm' } as const;
 const good = (id: string, name = '', style = '') => pic(name, url(goodPicture(id)), style);
-type Last = NonNullable<CompendiumView['last']>;
 
-/** The last fight, told from its numbers: a headline and a line or two. */
-export function tale(last: Last, kind: string, say: Say): HTMLElement {
-  const { won, fell, escaped, lost, dodged, walled } = last;
-  const why = last.notable.map(n => { const row = /^(won|lost)-(\d+)$/.exec(n); return row ? say(row[1] === 'won' ? 'compendium.wonRow' : 'compendium.lostRow', { n: row[2]! }) : n === 'first' || n === 'longest' || n === 'narrowest' || n === 'largest' ? say(`compendium.${n}`) : null; }).find(w => w !== null);
-  const field = `${say(fell ? 'compendium.fell' : 'compendium.fellNone', { n: fell })}, ${say(escaped ? 'compendium.escaped' : 'compendium.escapedNone', { n: escaped })}.`;
-  const more = [dodged ? say(dodged === 1 ? 'compendium.dodgedOne' : 'compendium.dodged', { n: dodged }) : null, walled ? say(walled === 1 ? 'compendium.walledOne' : 'compendium.walled', { n: walled }) : null, say(lost ? 'compendium.fallen' : 'compendium.fallenNone', { n: lost })].filter(Boolean).join(' ');
-  return h('aside', { class: `tale ${won ? 'won' : 'lost'}` }, h('i', { class: 'under', style: `clip-path:${rim(301, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(302, 'torn')}` }),
-    h('div', null, h('p', null, h('b', null, say(won ? 'compendium.won' : 'compendium.lost')), why ? h('em', null, why) : null), h('p', null, h('strong', null, field), ' ', more)),
-    // The same in pictures: who lies there, and who is already on the way out.
-    h('div', { class: 'told', 'aria-hidden': 'true' }, ...([['down', fell], ['off', escaped]] as const).map(([name, n]) => n ? h('span', { class: name }, ...Array.from({ length: Math.min(n, 4) }, (_, k) => pic('', little(kind, 20), `--k:${k};--turn:${(k % 2 ? 7 : -6)}deg`))) : null)));
-}
-
-/** One thing they give. What the last fight brought falls onto the pile. */
-function part(g: GoodView, won: number, say: Say, i: number): HTMLElement {
+/** One thing they give. */
+function part(g: GoodView, say: Say): HTMLElement {
   return h('li', { class: `part${g.have ? '' : ' none'}`, 'data-good': g.id },
-    h('div', { class: 'pile', role: 'img', 'aria-label': say('compendium.have', { n: g.have, name: g.name }) }, good(g.id, 'big'), ...Array.from({ length: Math.min(won, 6) }, (_, k) => good(g.id, 'drop', `--k:${k};--i:${i};--turn:${(k % 2 ? 1 : -1) * (20 + k * 9)}deg`)), h('b', { class: 'have' }, `${g.have}`), won ? h('em', { class: 'gained', style: `--i:${i}` }, say('compendium.gained', { n: won })) : null),
+    h('div', { class: 'pile', role: 'img', 'aria-label': say('compendium.have', { n: g.have, name: g.name }) }, good(g.id, 'big'), h('b', { class: 'have' }, `${g.have}`)),
     h('div', null, h('h3', null, g.name, ...g.uses.map(name => h('small', null, say('compendium.uses', { name })))), h('p', null, g.text)));
 }
-export const partsOf = (c: CreatureView, last: Last | null, say: Say): HTMLElement =>
-  h('section', { class: 'dead', 'aria-labelledby': 'dead' }, h('h2', { id: 'dead' }, say('compendium.parts')), h('ul', { class: 'parts' }, ...c.parts.map((g, i) => part(g, last?.parts[g.id] ?? 0, say, i))));
+export const partsOf = (c: CreatureView, say: Say): HTMLElement =>
+  h('section', { class: 'dead', 'aria-labelledby': 'dead' }, h('h2', { id: 'dead' }, say('compendium.parts')), h('ul', { class: 'parts' }, ...c.parts.map(g => part(g, say))));
 
 /** What it would do for this hero: first its own rule, then a few numbers. */
 function effects({ makes: item, changes, from }: RecipeView, c: CreatureView, say: Say): HTMLElement[] {
   const groups = groupChanges(changes, c.skills, null).filter(g => !g.words), learnt = groups.find(g => g.skill && g.lines.every(l => l.before === 'none')), rules = item.gifts.filter(g => ['tag', 'trigger', 'action'].includes(g.op));
   // A skill that is new has no numbers to compare with, so they stand alone; what is long is told by the skill itself.
   // Who makes more of a thing knows its skill already.
-  const fresh = (from ? null : learnt)?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, 4);
+  const fresh = (from ? null : learnt)?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, fresh.length ? 2 : 4);
   return [
     ...rules.map(g => h('p', { class: 'rule' }, learnt?.skill && g.op === 'action' ? h('i', { class: 'disc', style: `--el:${elementOf(learnt.skill.tags).ink}` }, svg(iconOf(learnt.skill.id, learnt.skill.tags))) : null, h('span', null, g.text,
       ...g.needs.filter(n => !n.met).map(n => h('em', null, svg(attributeArtOf(n.score).icon), say('common.need', { what: n.minimum })))))),
