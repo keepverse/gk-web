@@ -1,4 +1,4 @@
-import { Refused, type ContentId, type Commands, type LegionView, type StackView } from '#port';
+import { Refused, type ContentId, type Commands, type LegionView, type PersonView, type StackView } from '#port';
 
 type Troop = Pick<StackView, 'id' | 'kind' | 'name' | 'text' | 'tier' | 'asks' | 'facts' | 'bodies' | 'lent'> & { leader: string };
 type Order = { [C in Extract<keyof Commands, `legion.${string}`>]: { do: C; give: Commands[C]['give'] } }[Extract<keyof Commands, `legion.${string}`>];
@@ -8,7 +8,7 @@ const HERO = 'hero', by = (id: string) => Number(/\d+$/.exec(id)?.[0] ?? 0);
 /** A stand-in for the legion of a server, so that the screen can be tried alone. It starts from the recorded one and a test
  *  keeps it honest about that; like the toy fight it is no place to read or add a rule. */
 export class ToyLegion {
-  readonly #from: LegionView;
+  #from: LegionView;
   #state: State;
   constructor(from: LegionView) {
     this.#from = from;
@@ -43,6 +43,15 @@ export class ToyLegion {
         control, astray: control < 100 ? Math.round(1000 / (100 - control)) / 10 : null, wild: control < 50, late: control < 75, leaves: Math.ceil(Math.max(0, 50 - control) * 2) };
     });
   }
+
+  /** Someone new has a name now. They rest, and could lead. */
+  born(p: PersonView): void {
+    const like = this.#from.leaders.find(l => l.kind === p.kind && l.id !== HERO) ?? this.#from.leaders.at(-1)!;
+    this.#from = { ...this.#from, leaders: [...this.#from.leaders, { ...like, id: p.id, kind: p.kind, name: p.name, level: p.level, marches: false, rests: 0, leads: [], leadership: like.leadership.map(x => ({ ...x, used: 0 })) }] };
+  }
+  take(kind: ContentId, name: string, bodies: number): void { this.#take(this.#state, kind, name, bodies); this.#state.mine = this.#state.mine.filter(t => t.bodies > 0); }
+  /** The legion with them in it. */
+  with(kind: ContentId, name: string, bodies: number): LegionView { const s = structuredClone(this.#state); this.#take(s, kind, name, bodies); return this.view(s); }
 
   /** Bodies from elsewhere: to their own kind, or to a place of their own. */
   #take(s: State, kind: ContentId, name: string, bodies: number): void {

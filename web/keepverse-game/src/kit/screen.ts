@@ -17,6 +17,8 @@ export type ScreenEvent =
 
 export interface MountOptions {
   client: GameClient;
+  /** Whom the page is about, where it can be about several: what follows the `/` in a place. */
+  of?: string | undefined;
   onEvent?: ((event: ScreenEvent) => void) | undefined;
   theme?: Partial<Theme> | undefined;
   settings?: Partial<Settings> | undefined;
@@ -33,6 +35,8 @@ export interface ScreenContext {
   /** Inside a shadow root, so host styles and screen styles never touch. */
   root: HTMLElement;
   client: GameClient;
+  /** Whom it is about; null for the one it is about by itself. */
+  of: string | null;
   emit: (event: ScreenEvent) => void;
   theme: Theme;
   settings: Settings;
@@ -72,7 +76,7 @@ export function defineScreen(css: string, run: (screen: ScreenContext) => void |
           h('button', { onclick: () => { leave.abort(); open(); } }, say('common.retry'))));
       };
       void loadFonts().then(() => signal.aborted ? undefined : run({
-        root, client: options.client, emit, theme, settings, say, sound, signal,
+        root, client: options.client, of: options.of ?? null, emit, theme, settings, say, sound, signal,
         onLeave: clean => signal.addEventListener('abort', clean),
       })).then(() => emit({ type: 'ready' })).catch(fail);
     };
@@ -95,6 +99,7 @@ export function defineElement(tag: string, mount: Mount): void {
     #unmount: (() => void) | null = null;
     get client(): GameClient | undefined { return this.#options.client; }
     set client(value: GameClient | undefined) { this.#options = { ...this.#options, client: value }; this.#refresh(); }
+    set of(value: string | undefined) { this.#options = { ...this.#options, of: value }; this.#refresh(); }
     set theme(value: Partial<Theme>) { this.#options = { ...this.#options, theme: value }; this.#refresh(); }
     set settings(value: Partial<Settings>) { this.#options = { ...this.#options, settings: value }; this.#refresh(); }
     connectedCallback() { if (!this.style.display) this.style.display = 'block'; this.#refresh(); }

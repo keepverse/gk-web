@@ -9,19 +9,21 @@ import css from './tree.css?inline';
 
 /** The route a player has in mind, kept in this browser for each save. It is a note of the player's, not a rule, so the port knows nothing of it. */
 const notes = {
-  key: (hero: HeroBrief): string => `keepverse.route.${hero.save ?? hero.name}`,
-  read: (hero: HeroBrief): ContentId[] => { try { const kept: unknown = JSON.parse(localStorage.getItem(notes.key(hero)) ?? '[]'); return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []; } catch { return []; } },
-  write: (hero: HeroBrief, goals: readonly ContentId[]): void => { try { if (goals.length) localStorage.setItem(notes.key(hero), JSON.stringify(goals)); else localStorage.removeItem(notes.key(hero)); } catch { /* Then it holds for this visit. */ } },
+  key: (hero: HeroBrief, who: string | null): string => `keepverse.route.${hero.save ?? hero.name}${who ? `.${who}` : ''}`,
+  read: (hero: HeroBrief, who: string | null): ContentId[] => { try { const kept: unknown = JSON.parse(localStorage.getItem(notes.key(hero, who)) ?? '[]'); return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []; } catch { return []; } },
+  write: (hero: HeroBrief, who: string | null, goals: readonly ContentId[]): void => { try { if (goals.length) localStorage.setItem(notes.key(hero, who), JSON.stringify(goals)); else localStorage.removeItem(notes.key(hero, who)); } catch { /* Then it holds for this visit. */ } },
 };
 
-export const mount = defineScreen(css, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(css, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [first, self] = await Promise.all([client.read('tree'), client.read('hero')]);
+  // Anybody of the player's people has one; the hero needs not be named.
+  const other = of && of !== 'hero' ? of : null, about = other ? { who: other } : {};
+  const [first, self] = await Promise.all([client.read(other ? `tree/${other}` : 'tree'), client.read(other ? `hero/${other}` : 'hero')]);
   if (signal.aborted) return;
   let view: TreeView = first, paths = new Paths(view, self.attributes);
-  const goals = notes.read(self.hero);
+  const goals = notes.read(self.hero, other);
   for (const id of [...goals]) if ((paths.nodes.get(id)?.state ?? 'owned') === 'owned') goals.splice(goals.indexOf(id), 1);
 
   const stage = new Stage(scene, settings, { x: 1.1, y: 5.9, z: -1.6, near: 0.955, pitch: 0.2 });
@@ -49,13 +51,13 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     field.append(flag);
     return [{ id: end.id, flag, side: end.x < 0 ? -1 : 1 }];
   });
-  const purse = h('div', { class: 'purse' }), plaque = h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(4, 'torn')}` }), h('div', null, h('h1', null, say('tree.title')), purse));
+  const purse = h('div', { class: 'purse' }), plaque = h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(4, 'torn')}` }), h('div', null, h('h1', null, other ? say('tree.of', { name: self.hero.name }) : say('tree.title')), purse));
   const plan = h('section', { class: 'plan' }), slip = h('section', { class: 'about' });
-  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, say(self.hero.place === 'map' ? 'common.backLand' : 'common.back')) as HTMLButtonElement;
+  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, other ? say('tree.back', { name: self.hero.name }) : say(self.hero.place === 'map' ? 'common.backLand' : 'common.back')) as HTMLButtonElement;
   const reset = sheet({ tag: 'button', seed: 8, corner: 10, className: 'act quiet' }, say('tree.reset')) as HTMLButtonElement;
   const word = h('p', { class: 'word', role: 'status' });
-  const on = sheet({ tag: 'button', seed: 6, corner: 10, className: 'act' }, say('common.contracts')) as HTMLButtonElement;
-  on.addEventListener('click', () => emit({ type: 'go', place: 'contracts' }));
+  const on = sheet({ tag: 'button', seed: 6, corner: 10, className: 'act' }, say(other ? 'hero.people' : 'common.contracts')) as HTMLButtonElement;
+  on.addEventListener('click', () => emit({ type: 'go', place: other ? 'people' : 'contracts' }));
   const foot = h('footer', null, reset, back, on, word);
   root.append(h('div', { class: 'page' }, field, plaque, plan, slip, foot, live));
 
@@ -66,7 +68,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   /** What the port says would change; a refusal comes back as its words. */
   const ask = (id: ContentId) => {
     let answer = seen.get(id);
-    if (!answer) seen.set(id, (answer = client.preview('tree.open', { node: id }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))));
+    if (!answer) seen.set(id, (answer = client.preview('tree.open', { node: id, ...about }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))));
     return answer;
   };
   const mini = (id: ContentId, extra = '') => h('i', { class: `mini ${nodeRankOf(id)}${extra}`, style: `--arm:${attributeArtOf(paths.nodes.get(id)!.arm).ink}` }, svg(nodeIconOf(id)));
@@ -140,7 +142,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     purse.replaceChildren(...Array.from({ length: Math.min(9, view.points) }, (_, i) => h('i', { class: 'seed', style: `--i:${i}` }, svg(nodeIconOf('centre')))), h('span', null, view.points === 1 ? say('tree.point') : view.points ? say('tree.points', { n: view.points }) : say('tree.none')), h('small', null, say('tree.most', { n: view.nodes.filter(n => n.state === 'owned').length - 1, most: view.most })));
     reset.hidden = view.nodes.filter(n => n.state === 'owned').length < 2;
     draft(); wind();
-    notes.write(self.hero, goals);
+    notes.write(self.hero, other, goals);
     void tell();
   };
 
@@ -163,7 +165,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     busy = true;
     root.classList.add('growing');
     try {
-      const next = await client.send('tree.open', { node: id });
+      const next = await client.send('tree.open', { node: id, ...about });
       if (signal.aborted) return;
       view = next; paths = new Paths(view, self.attributes); seen.clear();
       const reached = goals.indexOf(id);
@@ -176,13 +178,13 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
     root.classList.remove('growing');
   };
 
-  back.addEventListener('click', () => emit({ type: 'go', place: self.hero.place }));
+  back.addEventListener('click', () => emit({ type: 'go', place: other ? `hero/${other}` : self.hero.place }));
   reset.title = say('tree.resetHint');
   reset.addEventListener('click', () => void (async () => {
     if (busy) return;
     busy = true;
     try {
-      const next = await client.send('tree.reset', null);
+      const next = await client.send('tree.reset', other ? about : null);
       if (signal.aborted) return;
       view = next; paths = new Paths(view, self.attributes); seen.clear();
       sound.play('fall');
