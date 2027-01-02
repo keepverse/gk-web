@@ -15,6 +15,8 @@ const icons: Record<string, string> = {
   'skill.shoulder-charge': icon(flat('M24 10C36 2 56 10 60 30C62 46 52 60 38 60L30 44L18 46L26 34L16 26L28 24Z', I), bar('M2 18L16 18M2 32L12 32M2 46L14 46', 5), cuts([40, 16, 46, 48], [50, 20, 54, 42], 3, 1.8, P)),
   // A tusk, and the dust of a run.
   'skill.boars-run': icon(flat('M18 62C44 62 62 44 62 18C62 8 58 2 52 0C56 24 44 40 22 42C14 43 10 50 12 56C13 60 15 62 18 62Z', I), bar('M2 14L26 14M2 26L18 26M8 2L30 2', 5), cuts([30, 48, 48, 34], [34, 54, 54, 34], 3, 1.8, P)),
+  // The ground, open from end to end.
+  'skill.fault-line': icon(flat('M0 22L18 26L22 18L36 26L44 16L64 20L64 6L46 2L30 8L14 4L0 10Z', I), flat('M0 42L16 36L24 46L38 36L46 44L64 34L64 56L44 62L28 56L12 62L0 56Z', I), bar('M8 31L60 27', 3), cuts([12, 44, 20, 56], [50, 46, 56, 54], 3, 1.8, P)),
   'skill.hookline': icon(bar('M4 8C20 8 22 22 30 30', 5), flat('M28 24L40 36C48 44 46 54 36 54C28 54 26 46 30 42C16 44 16 62 36 63C56 62 60 44 46 30L36 18Z', I), flat('M24 48L32 38L38 46Z', I)),
   'skill.slipstep': icon(bar('M4 56C10 24 36 18 46 34', 5), flat('M36 30L60 26L52 50Z', I), bar('M2 40L12 40M10 26L20 28', 4)),
   'skill.stone-oath': icon(flat('M8 8C24 10 40 10 56 8C58 32 52 52 32 63C12 52 6 32 8 8Z', I), flat('M32 17L36 28L47 32L36 36L32 50L28 36L17 32L28 28Z', P)),

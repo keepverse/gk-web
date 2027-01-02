@@ -2,7 +2,7 @@ import { cuts, dot, flat, line, part, shape, type Inks } from '../draw.ts';
 import type { Layers } from './weapons.ts';
 import type { Shown } from './worn.ts';
 
-/** Things made from what flies and from what burns, in the frame of `worn.ts`. */
+/** Things made from what flies, from what burns and from what lies under a hill, in the frame of `worn.ts`. */
 const mid = [180, 180] as const;
 
 /** One feather hanging from x, y; `lean` turns it about its root. */
@@ -51,3 +51,20 @@ export const ashCloak: Shown = c => part('back', mid, -1, shape('M124 70C140 22 
     + line('M44 300L66 292L78 316L100 294L118 323L142 300L160 327L180 302L200 327L218 300L242 323L260 294L282 316L294 292L316 300', '#ea4f24', 9) + line('M46 298L66 290L78 313L100 292L118 320L142 298L160 324L180 300L200 324L218 298L242 320L260 292L282 313L294 290L314 298', '#ffc24a', 3.5))
   + part('hood', mid, 1, shape('M180 26C226 26 254 66 246 116L214 142L180 112L146 142L114 116C106 66 134 26 180 26Z', '#a5a3af') + flat('M180 26C226 26 254 66 246 116L214 142L180 112C212 92 212 52 180 26Z', '#6e6c7a') + shape('M180 52C206 52 220 76 214 106L180 112L146 106C140 76 154 52 180 52Z', '#1b1830', 5) + cuts([128, 74, 134, 112], [150, 44, 154, 54], 3, 3.6, c.ink) + shape('M180 118L196 136L180 156L164 136Z', c.accent, 5))
   + part('sparks', mid, 1.6, ...[[92, 208, 5], [132, 250, 4], [226, 216, 5], [262, 250, 4], [180, 226, 4], [112, 168, 3.5], [250, 172, 3.5]].map(([x, y, r]) => dot(x!, y!, r! + 2.5, c.ink) + dot(x!, y!, r!, '#ffb13d')));
+
+/** The tooth of a wyrm wedged crosswise on a beam, with tusks to hold it. */
+export const wyrmMaul: Layers = c => [
+  shape('M-13 154L-11 -150L13 -152L14 154Z', '#8a5a32') + flat('M3 154L3 -152L13 -152L14 154Z', '#5d3426') + cuts([-7, 88, -6, 140], [7, 84, 8, 136], 3, 2.4, c.ink) + shape('M-15 -36L15 -38L16 52L-14 54Z', '#4a4e6b', 5) + line('M-14 -18L15 -24M-14 2L15 -4M-14 22L15 16M-14 42L15 36', '#b6bccf', 3.5),
+  // The root behind, the point before.
+  shape('M-92 -236L-54 -262L-12 -252L26 -264L66 -244C110 -226 142 -192 156 -146C112 -148 78 -152 48 -148L8 -140L-34 -146L-84 -152L-104 -190Z', '#fbf1da', 6.5) + flat('M156 -146C112 -148 78 -152 48 -148L8 -140L-34 -146L-84 -152L-100 -182C-50 -170 20 -178 70 -184C104 -186 134 -172 156 -146Z', '#d3b98a') + shape('M-92 -236L-54 -262L-42 -228L-48 -200L-40 -147L-84 -152L-104 -190Z', '#a52a48', 6) + cuts([-82, -222, -74, -168], [-60, -236, -56, -164], 3, 3, '#651c36') + cuts([20, -246, 60, -172], [78, -228, 110, -166], 4, 3.4, '#8d7350', 5) + line('M70 -226C100 -212 122 -192 136 -168', '#fffdf4', 5),
+  // Two tusks driven through the beam.
+  shape('M-16 -138C-46 -128 -62 -104 -58 -76C-44 -92 -26 -102 -8 -104Z', '#efe7d8', 5) + shape('M16 -138C46 -128 62 -104 58 -76C44 -92 26 -102 8 -104Z', '#d3b98a', 5),
+  shape('M-26 -256L24 -260L30 -118L-28 -114Z', '#5d3426', 6) + line('M-24 -236L26 -206M26 -240L-25 -204M-26 -182L28 -152M28 -186L-27 -150', c.ink, 8) + line('M-24 -236L26 -206M26 -240L-25 -204M-26 -182L28 -152M28 -186L-27 -150', '#b07a48', 3.5) + shape('M-18 146L18 144L18 164L-18 166Z', c.gold, 4.5),
+];
+
+/** One plate of a wyrm for the breast and its splinters for the shoulders, on hide. It was not made to be moved. */
+export const quarryMail: Shown = c => part('back', mid, -1, shape('M116 72C140 34 220 34 244 72L254 140L106 140Z', '#2b2740'))
+  + part('skirt', mid, 0, shape('M92 214L268 214L292 318L246 334L214 314L180 340L146 314L114 334L68 318Z', '#6d4630') + cuts([104, 236, 92, 308], [256, 236, 268, 308], 8, 4, c.ink) + line('M96 226L264 226', c.ink, 17) + line('M96 226L264 226', c.gold, 8))
+  + part('breast', mid, 1, shape('M104 92L146 66L180 84L214 66L256 92L266 150L250 212L216 238L180 246L144 238L110 212L94 150Z', '#7a7f9c') + flat('M180 84L214 66L256 92L266 150L250 212L216 238L180 246L188 160Z', '#4a4e6b') + flat('M112 98L146 78L172 92L164 138L126 150L106 184L102 150Z', '#b6bccf') + line('M180 84L188 160L180 242M188 160L260 138M188 160L128 150', '#2b2740', 6) + cuts([206, 88, 222, 140], [214, 176, 240, 206], 5, 4, c.ink, 4) + cuts([124, 176, 136, 222], [156, 176, 160, 232], 3, 4, c.ink))
+  + part('shoulders', mid, 1.6, shape('M112 112L58 128L36 96L62 74L56 42L98 54L126 40L138 82Z', '#7a7f9c') + flat('M62 74L56 42L98 54L126 40L122 66L86 84Z', '#b6bccf') + shape('M248 112L302 128L324 96L298 74L304 42L262 54L234 40L222 82Z', '#5d6280') + flat('M298 74L304 42L262 54L234 40L238 66L274 84Z', '#9aa0b8') + line('M86 84L100 112M274 84L260 112', '#2b2740', 5)
+    + [[76, 62, 6], [88, 72, 4.5], [284, 60, 6], [272, 70, 4.5]].map(([x, y, r]) => dot(x!, y!, r! + 2.6, c.ink) + dot(x!, y!, r!, '#8fa35a')).join('') + shape('M180 96L198 116L180 138L162 116Z', c.accent, 6));

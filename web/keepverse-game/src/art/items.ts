@@ -1,5 +1,5 @@
 import { part, picture, plainInks, rareRim, rimmed, type Inks } from './draw.ts';
-import { antlerBrand, ashCloak, moonlitMantle, pinionMantle, starGrip, talonGrip } from './items/beasts.ts';
+import { antlerBrand, ashCloak, moonlitMantle, pinionMantle, quarryMail, starGrip, talonGrip, wyrmMaul } from './items/beasts.ts';
 import { bledCoat, brambleCoat, splitRam, tuskRam } from './items/made.ts';
 import { emberStaff, glassAnvil, hookAxe, longBow, longQuarrelBolt, loosed, theLongQuarrel, type Layers } from './items/weapons.ts';
 import { coat, drum, lens, packCoat, plate, theEmptyBanner, widowsKettle, yokes, type Shown } from './items/worn.ts';
@@ -21,6 +21,7 @@ const items: Record<string, ItemArt> = {
   'base.coat': { shown: coat }, 'base.plate': { shown: plate }, 'base.drum': { shown: drum }, 'base.lens': { shown: lens }, 'base.pack-coat': { shown: packCoat }, 'base.yokes': { shown: yokes },
   'base.tusk-ram': { shown: tuskRam }, 'base.split-ram': { shown: splitRam }, 'base.bramble-coat': { shown: brambleCoat }, 'base.bled-coat': { shown: bledCoat },
   'base.pinion-mantle': { shown: pinionMantle }, 'base.moonlit-mantle': { shown: moonlitMantle }, 'base.talon-grip': { shown: talonGrip }, 'base.star-grip': { shown: starGrip }, 'base.antler-brand': { shown: leaning(antlerBrand, 0.72, 66), held: { way: 'axe', layers: antlerBrand } }, 'base.ash-cloak': { shown: ashCloak },
+  'base.wyrm-maul': { shown: leaning(wyrmMaul, 0.72, 70), held: { way: 'axe', layers: wyrmMaul } }, 'base.quarry-mail': { shown: quarryMail },
   'unique.glass-anvil': { shown: leaning(glassAnvil, 0.74, 66), held: { way: 'axe', layers: glassAnvil } }, 'unique.the-long-quarrel': { shown: leaning(theLongQuarrel, 0.68, 0, longQuarrelBolt), held: { way: 'bow', layers: theLongQuarrel } },
   'unique.widows-kettle': { shown: widowsKettle }, 'unique.the-empty-banner': { shown: theEmptyBanner },
 };

@@ -263,7 +263,7 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
   };
 
   /** What happens while nobody walks. */
-  const nightly = new Set(['roamed', 'gone', 'foretold', 'came', 'averted', 'found', 'heard', 'held']);
+  const nightly = new Set(['roamed', 'gone', 'foretold', 'came', 'averted', 'found', 'heard', 'held', 'shook', 'broke', 'eaten']);
   /** What is nothing to stop for: it can be seen without being told. */
   const quiet = new Set(['moved', 'roamed', 'changed', 'tracks']);
   let lately: readonly Told[] = [];

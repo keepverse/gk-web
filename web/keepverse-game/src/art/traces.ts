@@ -10,6 +10,8 @@ const prints: Record<string, string> = {
   'species.bramble-boar': 'M9 30C1 20 2 4 20 4C40 5 56 18 64 30ZM9 34L64 34C56 46 40 59 20 60C2 60 1 44 9 34Z',
   // Long and narrow, like two leaves.
   'species.ash-hart': 'M6 30C-2 22 2 13 14 14C34 16 50 23 64 30ZM6 34L64 34C50 41 34 48 14 50C2 51 -2 42 6 34Z',
+  // No foot at all: two ridges of what it pushed aside, and the plates between them.
+  'species.quarry-wyrm': 'M0 2C14 10 22 -2 36 6C48 12 54 0 64 6L64 18C52 14 44 22 32 16C20 12 12 20 0 14ZM4 24L18 24L24 32L18 40L4 40L10 32ZM34 24L48 24L54 32L48 40L34 40L40 32ZM0 50C12 44 20 52 32 48C44 42 52 50 64 46L64 58C54 64 48 52 36 58C22 66 14 54 0 62Z',
   'species.gryphon': 'M22 26L54 6L62 12L34 31L64 29L64 36L34 34L62 52L54 58L22 38L1 35L1 29Z',
 };
 export function printOf(species: string): string {
