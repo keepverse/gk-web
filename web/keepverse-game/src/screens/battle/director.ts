@@ -229,12 +229,21 @@ export class Director {
         return;
       }
       if (art.form === 'breath' || art.form === 'gust') { await this.#beast(e, art, struck); return; }
-      const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
+      const calm = ['gift', 'thread', 'order', 'doom', 'bind'].includes(art.form);
       this.#focus(from, to, calm ? 0.7 : 0.53);
       this.#aim(e.actor, struck);
       if (calm) { await c.figures.pose(e.actor, art.before, 120); void c.figures.pose(e.actor, art.action, 110); this.#settling.push(clock.wait(520).then(() => c.figures.pose(e.actor, 'rest', 300))); }
       if (art.form === 'order') { c.audio.play('select'); await c.vfx.lift(banner(iconOf(e.skill, e.tags), ink.ink), this.#chest(e.actor).add(new Vector3(0, 0.4, 0.2)), 0.8, 0.5); return; }
       if (art.form === 'thread') { const a = this.#chest(e.actor), b = target ? this.#chest(target) : to.clone().setY(1), up = new Vector3(0, 0.9, 0); c.audio.play('heal'); await c.vfx.thread(target === e.actor ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => a.clone().add(new Vector3(Math.cos(i * 1.3) * 0.7, i * 0.16 - 0.7, Math.sin(i * 1.3) * 0.5))) : [a, a.clone().lerp(b, 0.3).add(up), a.clone().lerp(b, 0.7).add(up), b], '#c22f4c', '#ff9db0', 0.05, 340, { hold: 500 }); return; }
+      if (art.form === 'bind') {
+        // The cord flies over, goes around them twice and is pulled tight.
+        const a = this.#chest(e.actor), b = target ? this.#chest(target) : to.clone().setY(1);
+        c.audio.play('swing', 0.6); void c.vfx.thread([a, a.clone().lerp(b, 0.5).add(new Vector3(0, 0.7, 0)), b], '#a52a48', '#e3a72c', 0.05, 170, { hold: 380 });
+        await clock.wait(150); c.audio.play('rustle');
+        await c.vfx.thread(Array.from({ length: 17 }, (_, i) => b.clone().add(new Vector3(Math.cos(i * 0.79) * 0.78, 0.34 - i * 0.045, Math.sin(i * 0.79) * 0.6))), '#a52a48', '#e3a72c', 0.05, 300, { hold: 120 });
+        c.audio.play('stone', 0.7); c.vfx.sparks(b, '#e77b92', 14, 0.8);
+        return;
+      }
       if (calm) { if (art.form === 'doom') await this.#sweep(e.area, el, ink.ink, 30); return; }
 
       await this.#swingAt(e.actor, to, art, false);

@@ -1,4 +1,4 @@
-import { cuts, dot, flat, line, part, picture, shape } from './draw.ts';
+import { cuts, dot, flat, line, part, picture, shape, type Inks } from './draw.ts';
 import { figureOf, inksOf } from './figures.ts';
 
 type Dice = () => number;
@@ -72,6 +72,17 @@ export function grave(dice: Dice, lit: boolean): string {
   return picture(150, 200, `<g transform="rotate(${lean.toFixed(1)} 75 196)">`, shape(`M26 196L22 ${r(196 - tall + 30)}C26 ${r(196 - tall - 8)} 124 ${r(196 - tall - 8)} 128 ${r(196 - tall + 30)}L124 196Z`, '#5f6284', 6), flat(`M78 ${r(196 - tall + 4)}C110 ${r(196 - tall + 2)} 126 ${r(196 - tall + 14)} 126 ${r(196 - tall + 30)}L122 193L84 193Z`, '#43456a'), line(`M50 ${r(196 - tall + 46)}L98 ${r(196 - tall + 46)}M56 ${r(196 - tall + 62)}L92 ${r(196 - tall + 62)}`, ink, 5), '</g>',
     lit ? shape('M104 196L104 172L124 172L124 196Z', '#fbf1da', 4) + flat('M114 146C122 156 124 162 120 168C116 173 110 172 108 167C106 160 112 156 114 146Z', '#ffc04d') : '');
 }
+
+/** A stone for somebody with a name: their face is cut into it. */
+export function headstone(dice: Dice, kind: string): string {
+  const cutInto: Inks = { ink: '#2b2b47', paper: '#9fa3c4', cloth: '#777b9f', deep: '#565a80', metal: '#8d91b5', metalDeep: '#565a80', wood: '#6a6e94', skin: '#a9adcc', gold: '#9296ba', accent: '#6a6e94' }, art = figureOf(kind), [x, y, size] = art.face, lean = (dice() - 0.5) * 7, moss = (mx: number, my: number, k: number) => cuts([mx - 14 * k, my - 7, mx - 4, my + 6], [mx + 14 * k, my - 8, mx + 4, my + 6], 4, 3.4, '#6f9a6a');
+  const face = (art.bare ?? art.draw)(cutInto).replace(/ data-part="[^"]*"/g, '').replaceAll('#1b1830', cutInto.ink).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `x="62" y="66" width="176" height="176" viewBox="${x} ${y} ${size} ${size}"`);
+  return picture(300, 400, `<g transform="rotate(${lean.toFixed(1)} 150 392)">`, shape('M34 392L30 150C34 60 86 18 150 16C214 18 266 60 270 150L266 392Z', '#9a9ec2', 7), flat('M168 20C226 30 262 70 264 150L260 388L196 388C206 260 206 120 168 20Z', '#7579a3'), cuts([52, 250, 50, 372], [92, 300, 90, 376], 4, 4, '#4a4d72'),
+    '<defs><clipPath id="oval"><ellipse cx="150" cy="154" rx="84" ry="92"/></clipPath><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2 .36 .1 0 .1  .2 .37 .1 0 .11  .24 .42 .12 0 .2  0 0 0 1 0"/></filter></defs><ellipse cx="150" cy="154" rx="90" ry="98" fill="#565a80" stroke="#2b2b47" stroke-width="6"/>', `<g clip-path="url(#oval)"><g filter="url(#cut)">${face}</g></g>`, '<ellipse cx="150" cy="154" rx="84" ry="92" fill="none" stroke="#a9adcc" stroke-width="4"/>',
+    line('M88 282L212 282M104 306L196 306M118 330L182 330', '#3b3e62', 7), moss(58, 378, 1.6), moss(236, 372, 1.4), moss(70, 60, 1), '</g>');
+}
+/** A small light that somebody has set down. */
+export const graveLight = (): string => picture(60, 110, shape('M18 108L20 52L42 52L44 108Z', '#fbf1da', 5), line('M31 52L31 42', ink, 4), flat('M31 6C42 20 46 30 40 40C35 48 25 47 22 39C19 29 27 22 31 6Z', '#ffc04d'), flat('M31 22C36 30 37 35 34 40C31 43 28 42 27 38C26 33 30 29 31 22Z', '#fff6d0'));
 
 /** The hill behind the camp, with a way up between stones and small lights. */
 export function knoll(): string {

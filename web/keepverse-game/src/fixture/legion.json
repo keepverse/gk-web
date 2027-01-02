@@ -27,8 +27,8 @@
    "led": 0,
    "short": 0,
    "lacks": [],
-   "control": 87.0,
-   "astray": 7.7,
+   "control": 100,
+   "astray": null,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -50,7 +50,7 @@
     },
     {
      "name": "Strike",
-     "value": "1325.2 at range 1",
+     "value": "1523.2 at range 1",
      "kind": null
     }
    ]
@@ -63,8 +63,8 @@
    "level": 8,
    "xp": 248,
    "xpToNext": 625,
-   "bodies": 34,
-   "lent": 7,
+   "bodies": 32,
+   "lent": 6,
    "tier": 1,
    "asks": [
     {
@@ -78,12 +78,12 @@
      "amount": 6
     }
    ],
-   "covered": 34,
+   "covered": 32,
    "led": 0,
    "short": 0,
    "lacks": [],
-   "control": 87.0,
-   "astray": 7.7,
+   "control": 100,
+   "astray": null,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -105,69 +105,7 @@
     },
     {
      "name": "Strike",
-     "value": "1032.6 at range 4",
-     "kind": null
-    }
-   ]
-  },
-  {
-   "id": "stack-4",
-   "kind": "species.swordsman",
-   "name": "Swordsmen",
-   "text": "Friends beside them take 20% less from hits. Hard to push.",
-   "level": 8,
-   "xp": 248,
-   "xpToNext": 625,
-   "bodies": 26,
-   "lent": 5,
-   "tier": 2,
-   "asks": [
-    {
-     "id": "might",
-     "name": "Might",
-     "amount": 12.0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 18.0
-    }
-   ],
-   "covered": 6,
-   "led": 5,
-   "short": 15,
-   "lacks": [
-    {
-     "id": "vigour",
-     "name": "Vigour",
-     "left": 10.0,
-     "asks": 18.0
-    }
-   ],
-   "control": 36.888,
-   "astray": 1.6,
-   "wild": true,
-   "late": true,
-   "leaves": 27,
-   "facts": [
-    {
-     "name": "Armour",
-     "value": "6.2",
-     "kind": null
-    },
-    {
-     "name": "Move",
-     "value": "3",
-     "kind": null
-    },
-    {
-     "name": "Speed",
-     "value": "2",
-     "kind": null
-    },
-    {
-     "name": "Strike",
-     "value": "365.2 at range 1",
+     "value": "1117 at range 4",
      "kind": null
     }
    ]
@@ -180,7 +118,7 @@
    "level": 8,
    "xp": 248,
    "xpToNext": 625,
-   "bodies": 11,
+   "bodies": 9,
    "lent": 2,
    "tier": 3,
    "asks": [
@@ -195,12 +133,12 @@
      "amount": 18.0
     }
    ],
-   "covered": 0,
-   "led": 11,
+   "covered": 8,
+   "led": 1,
    "short": 0,
    "lacks": [],
-   "control": 87.0,
-   "astray": 7.7,
+   "control": 100,
+   "astray": null,
    "wild": false,
    "late": false,
    "leaves": 0,
@@ -222,7 +160,7 @@
     },
     {
      "name": "Strike",
-     "value": "283.4 at range 1",
+     "value": "266.6 at range 1",
      "kind": null
     }
    ]
@@ -241,11 +179,9 @@
    "name": "Maren Vale",
    "level": 8,
    "marches": true,
-   "rests": 0,
    "leads": [
     "stack-2",
     "stack-3",
-    "stack-4",
     "stack-6"
    ],
    "most": null,
@@ -254,13 +190,13 @@
      "id": "might",
      "name": "Might",
      "has": 500,
-     "used": 258.0
+     "used": 18.0
     },
     {
      "id": "finesse",
      "name": "Finesse",
      "has": 700,
-     "used": 132.0
+     "used": 12.0
     },
     {
      "id": "wits",
@@ -272,7 +208,7 @@
      "id": "vigour",
      "name": "Vigour",
      "has": 100,
-     "used": 90.0
+     "used": 0
     },
     {
      "id": "command",
@@ -283,103 +219,18 @@
    ]
   },
   {
-   "id": "person-2",
-   "kind": "species.spearman",
-   "name": "Harl",
-   "level": 1,
-   "marches": true,
-   "rests": 0,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "command",
-     "name": "Command",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
-   "id": "person-9",
-   "kind": "species.gryphon",
-   "name": "Torvald of the Ford",
-   "level": 1,
-   "marches": true,
-   "rests": 0,
-   "leads": [],
-   "most": 2,
-   "leadership": [
-    {
-     "id": "might",
-     "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 100,
-     "used": 0
-    },
-    {
-     "id": "command",
-     "name": "Command",
-     "has": 100,
-     "used": 0
-    }
-   ]
-  },
-  {
    "id": "person-1",
-   "kind": "species.reed-witch",
-   "name": "Brida the Steady",
+   "kind": "species.gryphon",
+   "name": "Gudrun",
    "level": 4,
-   "marches": false,
-   "rests": 2,
+   "marches": true,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 100,
+     "has": 400,
      "used": 0
     },
     {
@@ -391,13 +242,54 @@
     {
      "id": "wits",
      "name": "Wits",
-     "has": 400,
+     "has": 100,
      "used": 0
     },
     {
      "id": "vigour",
      "name": "Vigour",
      "has": 100,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-2",
+   "kind": "species.lancer",
+   "name": "Ysolt Oakheart",
+   "level": 4,
+   "marches": true,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 500,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 200,
      "used": 0
     },
     {
@@ -410,24 +302,23 @@
   },
   {
    "id": "person-3",
-   "kind": "species.bramble-boar",
-   "name": "Freya",
+   "kind": "species.bowman",
+   "name": "Alaric",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 100,
      "used": 0
     },
     {
      "id": "finesse",
      "name": "Finesse",
-     "has": 100,
+     "has": 500,
      "used": 0
     },
     {
@@ -439,7 +330,7 @@
     {
      "id": "vigour",
      "name": "Vigour",
-     "has": 300,
+     "has": 200,
      "used": 0
     },
     {
@@ -452,18 +343,17 @@
   },
   {
    "id": "person-4",
-   "kind": "species.spearman",
-   "name": "Petra",
+   "kind": "species.swordsman",
+   "name": "Una",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 300,
      "used": 0
     },
     {
@@ -481,7 +371,7 @@
     {
      "id": "vigour",
      "name": "Vigour",
-     "has": 300,
+     "has": 400,
      "used": 0
     },
     {
@@ -494,24 +384,23 @@
   },
   {
    "id": "person-5",
-   "kind": "species.korrin",
-   "name": "Ingram",
+   "kind": "species.fenner",
+   "name": "Merrick",
    "level": 4,
    "marches": false,
-   "rests": 2,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 100,
      "used": 0
     },
     {
      "id": "finesse",
      "name": "Finesse",
-     "has": 100,
+     "has": 400,
      "used": 0
     },
     {
@@ -523,31 +412,30 @@
     {
      "id": "vigour",
      "name": "Vigour",
-     "has": 300,
+     "has": 100,
      "used": 0
     },
     {
      "id": "command",
      "name": "Command",
-     "has": 100,
+     "has": 300,
      "used": 0
     }
    ]
   },
   {
    "id": "person-6",
-   "kind": "species.bramble-boar",
-   "name": "Osric",
+   "kind": "species.lancer",
+   "name": "Quenna",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
+     "has": 500,
      "used": 0
     },
     {
@@ -565,7 +453,7 @@
     {
      "id": "vigour",
      "name": "Vigour",
-     "has": 300,
+     "has": 200,
      "used": 0
     },
     {
@@ -579,10 +467,9 @@
   {
    "id": "person-7",
    "kind": "species.spearman",
-   "name": "Lorcan",
+   "name": "Hilde",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
@@ -620,36 +507,76 @@
   },
   {
    "id": "person-8",
-   "kind": "species.reed-witch",
-   "name": "Ada",
-   "level": 4,
+   "kind": "species.bramble-boar",
+   "name": "Vigdis",
+   "level": 1,
    "marches": false,
-   "rests": 2,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 100,
+     "has": 400,
      "used": 0
     },
     {
      "id": "finesse",
      "name": "Finesse",
-     "has": 300,
+     "has": 100,
      "used": 0
     },
     {
      "id": "wits",
      "name": "Wits",
-     "has": 400,
+     "has": 100,
      "used": 0
     },
     {
      "id": "vigour",
      "name": "Vigour",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "command",
+     "name": "Command",
      "has": 100,
+     "used": 0
+    }
+   ]
+  },
+  {
+   "id": "person-9",
+   "kind": "species.swordsman",
+   "name": "Rowan",
+   "level": 1,
+   "marches": false,
+   "leads": [],
+   "most": 2,
+   "leadership": [
+    {
+     "id": "might",
+     "name": "Might",
+     "has": 300,
+     "used": 0
+    },
+    {
+     "id": "finesse",
+     "name": "Finesse",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "wits",
+     "name": "Wits",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigour",
+     "name": "Vigour",
+     "has": 400,
      "used": 0
     },
     {
@@ -662,24 +589,23 @@
   },
   {
    "id": "person-10",
-   "kind": "species.bowman",
-   "name": "Nessa",
+   "kind": "species.lancer",
+   "name": "Dagny",
    "level": 1,
    "marches": false,
-   "rests": 0,
    "leads": [],
    "most": 2,
    "leadership": [
     {
      "id": "might",
      "name": "Might",
-     "has": 100,
+     "has": 500,
      "used": 0
     },
     {
      "id": "finesse",
      "name": "Finesse",
-     "has": 500,
+     "has": 100,
      "used": 0
     },
     {
@@ -750,11 +676,36 @@
  "after": {
   "fell": [
    {
-    "kind": "species.gryphon",
-    "name": "Gryphon",
-    "bodies": 1,
+    "kind": "species.bowman",
+    "name": "Bowmen",
+    "bodies": 2,
     "level": 1
    },
+   {
+    "kind": "species.gryphon",
+    "name": "Gryphons",
+    "bodies": 3,
+    "level": 1
+   }
+  ],
+  "down": [
+   {
+    "id": "person-1",
+    "name": "Gudrun",
+    "dead": false
+   },
+   {
+    "id": "person-2",
+    "name": "Ysolt Oakheart",
+    "dead": false
+   },
+   {
+    "id": "person-5",
+    "name": "Merrick",
+    "dead": false
+   }
+  ],
+  "left": [
    {
     "kind": "species.reed-witch",
     "name": "Reed Witches",
@@ -762,16 +713,10 @@
     "level": 1
    }
   ],
-  "down": [
-   "Brida the Steady",
-   "Ingram",
-   "Ada"
-  ],
-  "left": [],
   "yielded": {
    "kind": "species.ashling",
    "name": "Ashling",
-   "bodies": 15,
+   "bodies": 13,
    "level": 7
   }
  }

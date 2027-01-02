@@ -2,20 +2,25 @@ import { blot, puff, star } from '#art';
 import { backs, bandCss, gathered, losses, told } from '#band';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, peopleCss, toll, untold } from '#people';
+import { farewell, lastRites, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
+import { askForNight } from './rest.ts';
 import { Camp, type ThingName } from './camp.ts';
 
-interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
+interface Exit { name: ThingName; /** Null for a thing that stays in the camp. */ place: Place | null; button: HTMLButtonElement }
 
 /** Home between fights. The ways out are things in the scene; each has a button lying over it. */
 export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree, compendium, legion, altar, people, burden, lands] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), client.read('burden').catch(() => null), client.read('lands').catch(() => null)]);
+  const [camp, contracts, hero, tree, compendium, legion, altar, people, bond, burden, lands] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), readBond(client), client.read('burden').catch(() => null), client.read('lands').catch(() => null)]);
   if (signal.aborted) return;
+
+  // Whoever died comes before everything else.
+  const rites = bond.wounds.over || toMourn(bond.wounds).length ? await lastRites(client) : null;
+  if (rites) { emit({ type: 'go', place: rites }); return; }
 
   // A narrow screen steps back, so that the whole camp stays in view.
   const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));
@@ -23,7 +28,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar, burden });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: bond.wounds.graves, burden });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -37,7 +42,19 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
   };
-  const go = (name: ThingName, place: Place): void => {
+  /** A night at the fire: it mends who is hurt, and somebody else takes a contract meanwhile. The rules say what it brings. */
+  const rest = async (): Promise<void> => {
+    if (leaving || root.querySelector('.night')) return;
+    sound.play('rustle');
+    const [after, board] = await Promise.all([client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e))), client.preview('camp.rest', null, 'contracts').catch(() => contracts)]);
+    if (signal.aborted) return;
+    if (!await askForNight(root, { after, now: bond.wounds, missed: contracts.filter(c => !board.some(b => b.id === c.id)).map(c => c.title), kinds: new Map(people.map(p => [p.id, p.kind])) }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
+    if (leaving) return;
+    leaving = true; root.classList.add('leaving', 'asleep'); sound.play('bloom');
+    client.send('camp.rest', null).then(async to => { await stage.clock.wait(1100); emit({ type: 'go', place: await placeAfter(client, to.place) }); }, (error: unknown) => { leaving = false; root.classList.remove('leaving', 'asleep'); sound.play('denied'); speak(error instanceof Error ? error.message : String(error)); });
+  };
+  const go = (name: ThingName, place: Place | null): void => {
+    if (!place) { void rest(); return; }
     if (leaving) return;
     leaving = true;
     sound.play('select');
@@ -53,7 +70,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
       speak(error instanceof Error ? error.message : String(error));
     });
   };
-  const exit = (name: ThingName, place: Place, text: string, news: string | null, sign: HTMLElement | null = null): Exit => {
+  const exit = (name: ThingName, place: Place | null, text: string, news: string | null, sign: HTMLElement | null = null): Exit => {
     const button = h('button', { type: 'button', class: `way ${name}`, onclick: () => go(name, place), onpointerenter: () => point(name, true), onpointerleave: () => point(name, false), onfocus: () => { if (button.matches(':focus-visible')) point(name, true); }, onblur: () => point(name, false) },
       sheet({ seed: text.length, corner: 7, className: 'way-name' }, h('b', null, text), sign, news ? h('em', null, news) : null));
     return { name, place, button };
@@ -69,6 +86,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
+    exit('rest', null, say('camp.rest'), bond.wounds.hurt.length ? say(bond.wounds.hurt.length === 1 ? 'camp.hurtOne' : 'camp.hurt', { n: bond.wounds.hurt.length }) : null),
+    ...(land.things.has('graves') ? [exit('graves', 'graves', say('camp.graves'), null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
   // A hero alone is a second way to the same page, for the pointer only.
@@ -87,9 +106,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   root.append(ways, plate, words, all);
 
   // ---- who did not come back: told once aloud, and then still to be seen until the next fight
-  const souls = altar?.last ?? [], goods = losses(burden?.last, say);
-  const tell = () => farewell(root, legion!, souls, { say, signal, goods, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
-  const missed = legion && toll(legion, say, () => { sound.play('rustle'); void tell(); });
+  const souls = altar?.last ?? [], goods = losses(burden?.last, say), tell = () => farewell(root, legion!, souls, bond, { say, signal, goods, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
+  const missed = legion && toll(legion, bond, say, () => { sound.play('rustle'); void tell(); });
   if (missed) plate.after(missed);
   let line = 0, said: HTMLElement | null = null;
   const speak = (own?: string) => {

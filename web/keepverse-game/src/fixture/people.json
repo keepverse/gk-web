@@ -29,22 +29,22 @@
  },
  {
   "id": "person-1",
-  "kind": "species.reed-witch",
-  "name": "Brida the Steady",
+  "kind": "species.gryphon",
+  "name": "Gudrun",
   "level": 4,
-  "marches": false,
+  "marches": true,
   "rarity": "Cultivated",
   "shining": false,
   "locked": false,
   "from": "The Open Rite",
   "traits": [
    {
-    "name": "Regenerator",
-    "text": "Heals 5% of its health at the start of each turn."
+    "name": "Soul Eater",
+    "text": "Heals 15% of its health when it fells a body."
    },
    {
-    "name": "Guardian",
-    "text": "Friends beside it take 15% less from hits."
+    "name": "Steadfast",
+    "text": "Hard to push, and never frozen."
    }
   ],
   "points": 6,
@@ -53,28 +53,32 @@
  },
  {
   "id": "person-2",
-  "kind": "species.spearman",
-  "name": "Harl",
-  "level": 1,
+  "kind": "species.lancer",
+  "name": "Ysolt Oakheart",
+  "level": 4,
   "marches": true,
-  "rarity": "Chaff",
+  "rarity": "Cultivated",
   "shining": false,
   "locked": false,
   "from": "The Open Rite",
   "traits": [
    {
-    "name": "Guardian",
-    "text": "Friends beside it take 15% less from hits."
+    "name": "Steadfast",
+    "text": "Hard to push, and never frozen."
+   },
+   {
+    "name": "Swift",
+    "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 6,
+  "nodes": 3,
   "worn": null
  },
  {
   "id": "person-3",
-  "kind": "species.bramble-boar",
-  "name": "Freya",
+  "kind": "species.bowman",
+  "name": "Alaric",
   "level": 1,
   "marches": false,
   "rarity": "Chaff",
@@ -83,8 +87,8 @@
   "from": "The Open Rite",
   "traits": [
    {
-    "name": "Soul Eater",
-    "text": "Heals 15% of its health when it fells a body."
+    "name": "Swift",
+    "text": "Acts sooner and moves 1 further."
    }
   ],
   "points": 0,
@@ -93,8 +97,8 @@
  },
  {
   "id": "person-4",
-  "kind": "species.spearman",
-  "name": "Petra",
+  "kind": "species.swordsman",
+  "name": "Una",
   "level": 1,
   "marches": false,
   "rarity": "Chaff",
@@ -103,8 +107,8 @@
   "from": "The Open Rite",
   "traits": [
    {
-    "name": "Guardian",
-    "text": "Friends beside it take 15% less from hits."
+    "name": "Regenerator",
+    "text": "Heals 5% of its health at the start of each turn."
    }
   ],
   "points": 0,
@@ -113,72 +117,8 @@
  },
  {
   "id": "person-5",
-  "kind": "species.korrin",
-  "name": "Ingram",
-  "level": 4,
-  "marches": false,
-  "rarity": "Heirloom",
-  "shining": false,
-  "locked": false,
-  "from": "The Open Rite",
-  "traits": [
-   {
-    "name": "Guardian",
-    "text": "Friends beside it take 15% less from hits."
-   },
-   {
-    "name": "Regenerator",
-    "text": "Heals 5% of its health at the start of each turn."
-   }
-  ],
-  "points": 6,
-  "nodes": 3,
-  "worn": null
- },
- {
-  "id": "person-6",
-  "kind": "species.bramble-boar",
-  "name": "Osric",
-  "level": 1,
-  "marches": false,
-  "rarity": "Chaff",
-  "shining": false,
-  "locked": false,
-  "from": "The Open Rite",
-  "traits": [
-   {
-    "name": "Soul Eater",
-    "text": "Heals 15% of its health when it fells a body."
-   }
-  ],
-  "points": 0,
-  "nodes": 0,
-  "worn": null
- },
- {
-  "id": "person-7",
-  "kind": "species.spearman",
-  "name": "Lorcan",
-  "level": 1,
-  "marches": false,
-  "rarity": "Chaff",
-  "shining": false,
-  "locked": false,
-  "from": "The Open Rite",
-  "traits": [
-   {
-    "name": "Guardian",
-    "text": "Friends beside it take 15% less from hits."
-   }
-  ],
-  "points": 0,
-  "nodes": 0,
-  "worn": null
- },
- {
-  "id": "person-8",
-  "kind": "species.reed-witch",
-  "name": "Ada",
+  "kind": "species.fenner",
+  "name": "Merrick",
   "level": 4,
   "marches": false,
   "rarity": "Cultivated",
@@ -200,20 +140,40 @@
   "worn": null
  },
  {
-  "id": "person-9",
-  "kind": "species.gryphon",
-  "name": "Torvald of the Ford",
+  "id": "person-6",
+  "kind": "species.lancer",
+  "name": "Quenna",
   "level": 1,
-  "marches": true,
+  "marches": false,
   "rarity": "Cultivated",
   "shining": false,
   "locked": false,
   "from": "The Open Rite",
   "traits": [
    {
-    "name": "Regenerator",
-    "text": "Heals 5% of its health at the start of each turn."
+    "name": "Soul Eater",
+    "text": "Heals 15% of its health when it fells a body."
    },
+   {
+    "name": "Swift",
+    "text": "Acts sooner and moves 1 further."
+   }
+  ],
+  "points": 0,
+  "nodes": 0,
+  "worn": null
+ },
+ {
+  "id": "person-7",
+  "kind": "species.spearman",
+  "name": "Hilde",
+  "level": 1,
+  "marches": false,
+  "rarity": "Chaff",
+  "shining": false,
+  "locked": false,
+  "from": "The Open Rite",
+  "traits": [
    {
     "name": "Steadfast",
     "text": "Hard to push, and never frozen."
@@ -224,9 +184,9 @@
   "worn": null
  },
  {
-  "id": "person-10",
-  "kind": "species.bowman",
-  "name": "Nessa",
+  "id": "person-8",
+  "kind": "species.bramble-boar",
+  "name": "Vigdis",
   "level": 1,
   "marches": false,
   "rarity": "Chaff",
@@ -237,6 +197,50 @@
    {
     "name": "Soul Eater",
     "text": "Heals 15% of its health when it fells a body."
+   }
+  ],
+  "points": 0,
+  "nodes": 0,
+  "worn": null
+ },
+ {
+  "id": "person-9",
+  "kind": "species.swordsman",
+  "name": "Rowan",
+  "level": 1,
+  "marches": false,
+  "rarity": "Chaff",
+  "shining": false,
+  "locked": false,
+  "from": "The Open Rite",
+  "traits": [
+   {
+    "name": "Swift",
+    "text": "Acts sooner and moves 1 further."
+   }
+  ],
+  "points": 0,
+  "nodes": 0,
+  "worn": null
+ },
+ {
+  "id": "person-10",
+  "kind": "species.lancer",
+  "name": "Dagny",
+  "level": 1,
+  "marches": false,
+  "rarity": "Cultivated",
+  "shining": true,
+  "locked": false,
+  "from": "The Open Rite",
+  "traits": [
+   {
+    "name": "Steadfast",
+    "text": "Hard to push, and never frozen."
+   },
+   {
+    "name": "Swift",
+    "text": "Acts sooner and moves 1 further."
    }
   ],
   "points": 0,

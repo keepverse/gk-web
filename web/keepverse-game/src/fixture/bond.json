@@ -1,0 +1,587 @@
+{
+ "wounds": {
+  "hurt": [
+   {
+    "who": "hero",
+    "name": "Maren Vale",
+    "tier": 2,
+    "tiers": 3,
+    "word": {
+     "name": "Gravely hurt",
+     "text": "Another fall would bring them to death's door."
+    },
+    "health": 30,
+    "until": 9,
+    "left": 6,
+    "deadly": false,
+    "price": 300,
+    "falls": "Near death"
+   },
+   {
+    "who": "person-1",
+    "name": "Gudrun",
+    "tier": 2,
+    "tiers": 3,
+    "word": {
+     "name": "Gravely hurt",
+     "text": "Another fall would bring them to death's door."
+    },
+    "health": 30,
+    "until": 6,
+    "left": 9,
+    "deadly": false,
+    "price": 300,
+    "falls": "Near death"
+   },
+   {
+    "who": "person-2",
+    "name": "Ysolt Oakheart",
+    "tier": 2,
+    "tiers": 3,
+    "word": {
+     "name": "Gravely hurt",
+     "text": "Another fall would bring them to death's door."
+    },
+    "health": 30,
+    "until": 6,
+    "left": 9,
+    "deadly": false,
+    "price": 300,
+    "falls": "Near death"
+   },
+   {
+    "who": "person-5",
+    "name": "Merrick",
+    "tier": 2,
+    "tiers": 3,
+    "word": {
+     "name": "Gravely hurt",
+     "text": "Another fall would bring them to death's door."
+    },
+    "health": 30,
+    "until": 6,
+    "left": 9,
+    "deadly": false,
+    "price": 300,
+    "falls": "Near death"
+   }
+  ],
+  "graves": [],
+  "new": [],
+  "over": null,
+  "falls": "Gravely hurt",
+  "below": 35,
+  "low": "Hurt"
+ },
+ "pacts": {
+  "places": {
+   "now": 6,
+   "max": 6
+  },
+  "price": 300,
+  "won": 15,
+  "lost": 10,
+  "ranks": [
+   {
+    "name": "Bound",
+    "from": 200
+   },
+   {
+    "name": "Sworn",
+    "from": 400
+   },
+   {
+    "name": "Trusted",
+    "from": 600
+   },
+   {
+    "name": "Devoted",
+    "from": 800
+   }
+  ],
+  "people": [
+   {
+    "who": "person-1",
+    "name": "Gudrun",
+    "bound": true,
+    "loyalty": 742,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-2",
+    "name": "Ysolt Oakheart",
+    "bound": true,
+    "loyalty": 150,
+    "most": 1000,
+    "rank": null,
+    "gifts": [],
+    "next": "Bound",
+    "nextAt": 200,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": true,
+    "price": 100,
+    "brings": 80
+   },
+   {
+    "who": "person-3",
+    "name": "Alaric",
+    "bound": true,
+    "loyalty": 560,
+    "most": 1000,
+    "rank": "Sworn",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Trusted",
+    "nextAt": 600,
+    "temper": {
+     "name": "Loyal",
+     "text": "Takes wins to heart and forgives hunger."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-4",
+    "name": "Una",
+    "bound": true,
+    "loyalty": 430,
+    "most": 1000,
+    "rank": "Sworn",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "5% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Trusted",
+    "nextAt": 600,
+    "temper": {
+     "name": "Feral",
+     "text": "Asks for little, trusts slowly, forgets quickly."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-5",
+    "name": "Merrick",
+    "bound": true,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-6",
+    "name": "Quenna",
+    "bound": true,
+    "loyalty": 610,
+    "most": 1000,
+    "rank": "Trusted",
+    "gifts": [
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pact",
+      "source": "The pact",
+      "text": "10% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "next": "Devoted",
+    "nextAt": 800,
+    "temper": {
+     "name": "Loyal",
+     "text": "Takes wins to heart and forgives hunger."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   },
+   {
+    "who": "person-7",
+    "name": "Hilde",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Stoic",
+     "text": "Slow to warm, and slower to turn away."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-8",
+    "name": "Vigdis",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Calculating",
+     "text": "Keeps count, and asks a little more."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-9",
+    "name": "Rowan",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Loyal",
+     "text": "Takes wins to heart and forgives hunger."
+    },
+    "refuses": false,
+    "price": 50,
+    "brings": 0
+   },
+   {
+    "who": "person-10",
+    "name": "Dagny",
+    "bound": false,
+    "loyalty": 300,
+    "most": 1000,
+    "rank": "Bound",
+    "gifts": [],
+    "next": "Sworn",
+    "nextAt": 400,
+    "temper": {
+     "name": "Proud",
+     "text": "Wants the best of everything."
+    },
+    "refuses": false,
+    "price": 100,
+    "brings": 0
+   }
+  ],
+  "dead": []
+ },
+ "renown": [
+  {
+   "who": "hero",
+   "name": "Maren Vale",
+   "fights": 4,
+   "won": 3,
+   "felled": 2,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": "Spearmen",
+     "of": "species.spearman",
+     "where": "Crows by the Drowned Chapel",
+     "contract": 4
+    }
+   ]
+  },
+  {
+   "who": "person-1",
+   "name": "Gudrun",
+   "fights": 2,
+   "won": 1,
+   "felled": 0,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": "Reed Witches",
+     "of": "species.reed-witch",
+     "where": "Crows by the Drowned Chapel",
+     "contract": 4
+    }
+   ]
+  },
+  {
+   "who": "person-2",
+   "name": "Ysolt Oakheart",
+   "fights": 2,
+   "won": 1,
+   "felled": 0,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": "Perrin Ashdown",
+     "of": "species.lancer",
+     "where": "Crows by the Drowned Chapel",
+     "contract": 4
+    }
+   ]
+  },
+  {
+   "who": "person-3",
+   "name": "Alaric",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-4",
+   "name": "Una",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-5",
+   "name": "Merrick",
+   "fights": 2,
+   "won": 1,
+   "felled": 0,
+   "fell": 1,
+   "memories": [
+    {
+     "kind": "fell",
+     "name": null,
+     "of": null,
+     "where": "Crows by the Drowned Chapel",
+     "contract": 4
+    }
+   ]
+  },
+  {
+   "who": "person-6",
+   "name": "Quenna",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-7",
+   "name": "Hilde",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-8",
+   "name": "Vigdis",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-9",
+   "name": "Rowan",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  },
+  {
+   "who": "person-10",
+   "name": "Dagny",
+   "fights": 0,
+   "won": 0,
+   "felled": 0,
+   "fell": 0,
+   "memories": []
+  }
+ ],
+ "patron": {
+  "who": null,
+  "price": 0,
+  "lends": [
+   {
+    "who": "person-3",
+    "name": "Alaric",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-4",
+    "name": "Una",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-5",
+    "name": "Merrick",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 4.6,
+    "guard": 2.3
+   },
+   {
+    "who": "person-6",
+    "name": "Quenna",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 3.4,
+    "guard": 1.7
+   },
+   {
+    "who": "person-7",
+    "name": "Hilde",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-8",
+    "name": "Vigdis",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-9",
+    "name": "Rowan",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 2.4,
+    "guard": 1.2
+   },
+   {
+    "who": "person-10",
+    "name": "Dagny",
+    "tag": "Iron",
+    "element": {
+     "name": "Iron",
+     "text": "Plain steel."
+    },
+    "power": 3.4,
+    "guard": 1.7
+   }
+  ]
+ },
+ "captures": {
+  "here": [],
+  "last": [],
+  "likelier": 0,
+  "perStatus": 10
+ }
+}

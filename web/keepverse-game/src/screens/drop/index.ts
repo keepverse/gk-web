@@ -2,7 +2,7 @@ import { afterFight, bandCss, gathered, losses, things } from '#band';
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
-import { farewell, peopleCss, untold } from '#people';
+import { farewell, lastRites, peopleCss, readBond, toMourn, wasTold } from '#people';
 import { Stage, Vfx } from '#stage';
 import css from './drop.css?inline';
 import { Scene, type Places } from './scene.ts';
@@ -15,8 +15,11 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, legion, altar, troop, burden] = await Promise.all([client.read('drop'), client.read('hero'), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null), client.read('burden').catch(() => null)]);
+  const [view, hero, bond, legion, altar, troop, burden] = await Promise.all([client.read('drop'), client.read('hero'), readBond(client), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
+  // Whoever died comes before everything that was won.
+  const rites = bond.wounds.over || toMourn(bond.wounds).length ? await lastRites(client) : null;
+  if (rites) { emit({ type: 'go', place: rites }); return; }
   const items = view.items.map(i => i.item);
 
   // ---- the page
@@ -29,7 +32,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     const now = hero.worn[item.slot];
     const node = h('article', { class: `find ${item.rarity}`, tabindex: '-1', role: 'group', 'aria-label': `${item.name}, ${say(`item.${item.rarity}`)}` },
       h('i', { class: 'find-back', style: `clip-path:${rim(i + 70)}` }), h('i', { class: 'find-face', style: `clip-path:${rim(i + 60)}` }), h('span', { class: 'rarity' }, say(`item.${item.rarity}`)),
-      h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), now ? h('small', null, say('drop.instead', { name: now.name })) : null),
+      h('div', { class: 'find-on' }, h('div', { class: 'find-head' }, h('h2', null, item.name), item.once ? h('small', { class: 'of-the-dead' }, say('item.once', { name: item.once })) : null, now ? h('small', null, say('drop.instead', { name: now.name })) : null),
         ...own.map(g => h('p', { class: 'rule' }, g.text)),
         ...told.flatMap(g => g.lines.map(l => { const gone = l.after.length < l.before.length; return h('p', { class: `rule${gone ? ' gone' : ''}` }, gone ? l.before : l.after); })),
         h('ul', { class: 'about' }, ...counted.map(g => h('li', null, subject(g, hero, troop?.kind ?? null), h('div', { class: 'chgs' }, g.title ? h('span', { class: 'subject' }, g.title) : null, ...g.lines.map(l => changeLine(l)))))),
@@ -70,7 +73,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
 
   // ---- choosing
   const goods = losses(burden?.last, say);
-  let chosen = -1, ready = false, done = false, quiet = !!legion && untold(legion, altar?.last ?? [], goods), trying = 0;
+  let chosen = -1, ready = false, done = false, quiet = !!legion && !wasTold(legion, altar?.last ?? [], goods), trying = 0;
   const choose = (i: number) => {
     if (!ready || done || i === chosen) return;
     chosen = i;
@@ -136,7 +139,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   if (legion && quiet) {
     // First those it cost, and those who would come. The rest waits.
     stage.dim = 0.5;
-    await farewell(root, legion, altar?.last ?? [], {
+    await farewell(root, legion, altar?.last ?? [], bond, {
       say, signal, goods, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
       take: n => client.send('legion.accept', { bodies: n }).then(() => undefined),
     });

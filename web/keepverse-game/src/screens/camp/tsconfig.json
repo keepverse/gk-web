@@ -26,6 +26,9 @@
     },
     {
       "path": "../../../src/people"
+    },
+    {
+      "path": "../../../src/places"
     }
   ]
 }

@@ -118,7 +118,10 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     const rank = { flat: 0, increased: 1, more: 2, tag: 3, trigger: 3, action: 3 }, gifts = [...n.gifts].sort((a, b) => rank[a.op] - rank[b.op]);
     return h('div', { class: 'sum' }, h('ol', null, ...gifts.map((g, i) => h('li', { class: `gift ${g.op}`, style: `--i:${i}` }, giver(g), h('span', null, h('b', null, g.source), g.text))), h('li', { class: 'total', style: `--i:${gifts.length}` }, h('b', null, n.value))), gifts.length ? null : h('p', null, say('hero.unsourced')));
   };
-  const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn'); };
+  const write = (...content: (Node | null)[]) => { slip.replaceChildren(...content.filter(c => c !== null)); slip.classList.remove('turn'); void slip.offsetWidth; slip.classList.add('turn');
+    // What is asked for comes first: where both have no room, the slip has it all.
+    const over = (e: HTMLElement) => e.scrollHeight > e.clientHeight + 1;
+    slip.classList.remove('tight'); near.hidden = false; near.hidden = over(slip) || over(near); if (over(slip)) slip.classList.add('tight'); slip.classList.toggle('more', over(slip)); };
   const told = (changes: readonly ChangeView[]) => {
     const groups = groupChanges(changes, view.skills, troop?.name ?? null);
     return h('ul', { class: 'told' }, ...groups.map(g => {
@@ -168,7 +171,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
     const mark = item ? h('i', { class: `disc gear big ${item.rarity}` }, thing(item)) : attribute ? attributeDisc(attribute.id) : disc('#8d7350', svg(lock));
     const title = attribute ? (view.hero.points ? say('hero.raise', { name: attribute.name, n: attribute.score + 1 }) : attribute.name) : item ? (a.on === 'bag' ? say('hero.wear', { name: item.name }) : say('hero.takeOff', { name: item.name })) : a.on === 'slot' ? `${say(`hero.${a.slot}`)}: ${say('hero.empty')}` : '';
-    const top = () => head(mark, title, null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
+    const top = () => head(mark, title, item?.once ? say('item.once', { name: item.once }) : null), under = item ? shutRows(item) : attribute ? [h('p', { class: 'what' }, attribute.gives)] : [];
     const answer = ask(a);
     if (!answer) { write(top(), ...under); return; }
     void answer.then(c => {

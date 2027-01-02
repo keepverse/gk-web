@@ -1,18 +1,18 @@
 {
  "hero": {
-  "name": "Harl",
-  "species": "species.spearman",
-  "level": 1,
-  "xp": 0,
-  "xpToNext": 100,
-  "points": 0,
-  "nodes": 0,
+  "name": "Gudrun",
+  "species": "species.gryphon",
+  "level": 4,
+  "xp": 80,
+  "xpToNext": 325,
+  "points": 6,
+  "nodes": 3,
   "worn": {
    "Weapon": null,
    "Armour": null,
    "Charm": null
   },
-  "save": "rich34",
+  "save": "rich28",
   "place": "camp"
  },
  "attributes": [
@@ -25,7 +25,7 @@
   {
    "id": "finesse",
    "name": "Finesse",
-   "score": 1,
+   "score": 3,
    "gives": "6% more Ranged damage, +1 speed for each point"
   },
   {
@@ -37,7 +37,7 @@
   {
    "id": "vigour",
    "name": "Vigour",
-   "score": 3,
+   "score": 1,
    "gives": "8% more health for each point"
   },
   {
@@ -51,20 +51,36 @@
   {
    "id": "hero/health",
    "name": "Health",
-   "value": "64",
+   "value": "58",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+52 health",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+69.6 health",
      "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "wounded",
+     "source": "Wounded",
+     "text": "30% less health",
+     "op": "more",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pact",
+     "source": "The pact",
+     "text": "10% increased health",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
     {
      "from": "vigour",
      "source": "Vigour",
-     "text": "24% more health",
+     "text": "8% more health",
      "op": "more",
      "tags": [],
      "needs": []
@@ -75,12 +91,12 @@
   {
    "id": "hero/armour",
    "name": "Armour",
-   "value": "2",
+   "value": "1.5",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+2 armour",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+1.5 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -91,12 +107,12 @@
   {
    "id": "hero/move",
    "name": "Move",
-   "value": "3",
+   "value": "5",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+3 move",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+5 move",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -107,20 +123,12 @@
   {
    "id": "hero/speed",
    "name": "Speed",
-   "value": "6",
+   "value": "17",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+9 speed",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "burden.laden",
-     "source": "Laden",
-     "text": "-4 speed",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+14 speed",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -128,7 +136,7 @@
     {
      "from": "finesse",
      "source": "Finesse",
-     "text": "+1 speed",
+     "text": "+3 speed",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -142,8 +150,8 @@
    "value": "10",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
+     "from": "species.gryphon",
+     "source": "Gryphons",
      "text": "+10 load",
      "op": "flat",
      "tags": [],
@@ -155,12 +163,12 @@
   {
    "id": "hero/slots",
    "name": "Slots",
-   "value": "4",
+   "value": "2",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+4 slots",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+2 slots",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -171,21 +179,21 @@
   {
    "id": "hero/skill.strike/damage",
    "name": "Strike damage",
-   "value": "13.4",
+   "value": "23.7",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+12 weapon power",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+17.4 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
     },
     {
-     "from": "burden.laden",
-     "source": "Laden",
-     "text": "10% less damage",
-     "op": "more",
+     "from": "pact",
+     "source": "The pact",
+     "text": "10% increased damage",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
@@ -205,21 +213,21 @@
   {
    "id": "hero/skill.shoulder-charge/damage",
    "name": "Shoulder Charge damage",
-   "value": "7.4",
+   "value": "13.1",
    "gifts": [
     {
-     "from": "species.spearman",
-     "source": "Spearmen",
-     "text": "+12 weapon power",
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+17.4 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
     },
     {
-     "from": "burden.laden",
-     "source": "Laden",
-     "text": "10% less damage",
-     "op": "more",
+     "from": "pact",
+     "source": "The pact",
+     "text": "10% increased damage",
+     "op": "increased",
      "tags": [],
      "needs": []
     },
@@ -235,6 +243,40 @@
     }
    ],
    "of": "skill.shoulder-charge"
+  },
+  {
+   "id": "hero/skill.hookline/damage",
+   "name": "Hookline damage",
+   "value": "9",
+   "gifts": [
+    {
+     "from": "species.gryphon",
+     "source": "Gryphons",
+     "text": "+17.4 weapon power",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "pact",
+     "source": "The pact",
+     "text": "10% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "finesse",
+     "source": "Finesse",
+     "text": "18% more Ranged damage",
+     "op": "more",
+     "tags": [
+      "Ranged"
+     ],
+     "needs": []
+    }
+   ],
+   "of": "skill.hookline"
   },
   {
    "id": "troop/bodies",
@@ -266,17 +308,35 @@
    "text": "Hit one target with what you hold, or with what you were born with.",
    "open": true,
    "needs": "",
-   "missing": []
+   "missing": [],
+   "carried": true,
+   "places": false
   },
   {
-   "id": "skill.set-spears",
-   "name": "Set Spears",
+   "id": "skill.break-off",
+   "name": "Break Off",
    "slot": "Quick",
-   "tags": [],
-   "text": "Plant your spears where you have walked. Until your next turn, Strike everyone who steps next to you, at 50%. You cannot move after this.",
+   "tags": [
+    "Travel"
+   ],
+   "text": "After a Main skill, get up to 3 hexes away. Nobody gets a parting blow.",
    "open": true,
    "needs": "",
-   "missing": []
+   "missing": [],
+   "carried": true,
+   "places": false
+  },
+  {
+   "id": "skill.seal",
+   "name": "Seal",
+   "slot": "Quick",
+   "tags": [],
+   "text": "Bind somebody with a name. If they fall while the seal holds and you win, they may serve you. Whoever gets away makes the next one likelier.",
+   "open": true,
+   "needs": "",
+   "missing": [],
+   "carried": true,
+   "places": false
   },
   {
    "id": "skill.cinder-sweep",
@@ -301,7 +361,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.rime-lance",
@@ -321,7 +383,9 @@
      "minimum": 4,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.forked-spark",
@@ -338,14 +402,16 @@
     {
      "score": "finesse",
      "minimum": 3,
-     "met": false
+     "met": true
     },
     {
      "score": "wits",
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.shoulder-charge",
@@ -365,7 +431,9 @@
      "minimum": 3,
      "met": true
     }
-   ]
+   ],
+   "carried": true,
+   "places": true
   },
   {
    "id": "skill.hookline",
@@ -376,15 +444,17 @@
     "Ranged"
    ],
    "text": "The target bleeds, then is pulled 2 towards you.",
-   "open": false,
+   "open": true,
    "needs": "Finesse 3",
    "missing": [
     {
      "score": "finesse",
      "minimum": 3,
-     "met": false
+     "met": true
     }
-   ]
+   ],
+   "carried": true,
+   "places": true
   },
   {
    "id": "skill.slipstep",
@@ -402,7 +472,9 @@
      "minimum": 5,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.stone-oath",
@@ -412,15 +484,17 @@
     "Guard"
    ],
    "text": "You or a friend gains Ward worth 20% of your health.",
-   "open": true,
+   "open": false,
    "needs": "Vigour 3",
    "missing": [
     {
      "score": "vigour",
      "minimum": 3,
-     "met": true
+     "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.rally",
@@ -438,7 +512,9 @@
      "minimum": 3,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   },
   {
    "id": "skill.red-thread",
@@ -456,7 +532,9 @@
      "minimum": 4,
      "met": false
     }
-   ]
+   ],
+   "carried": false,
+   "places": true
   }
  ],
  "worn": {
@@ -466,96 +544,17 @@
  },
  "bag": [
   {
-   "id": "i1-even",
-   "base": "base.long-bow",
-   "name": "Smouldering Long-bow",
-   "slot": "Weapon",
-   "rarity": "wrought",
-   "level": 1,
-   "gifts": [
-    {
-     "from": "base.long-bow",
-     "source": "Long-bow",
-     "text": "+19 weapon power",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "base.long-bow",
-     "source": "Long-bow",
-     "text": "+4 Strike range",
-     "op": "flat",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
-    },
-    {
-     "from": "base.long-bow",
-     "source": "Long-bow",
-     "text": "Strikes from 4 hexes away.",
-     "op": "tag",
-     "tags": [
-      "Strike"
-     ],
-     "needs": []
-    },
-    {
-     "from": "affix.smouldering",
-     "source": "Smouldering",
-     "text": "20% increased status strength",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "affix.farcast",
-     "source": "Farcast",
-     "text": "+1 Ranged range",
-     "op": "flat",
-     "tags": [
-      "Ranged"
-     ],
-     "needs": [
-      {
-       "score": "finesse",
-       "minimum": 4,
-       "met": false
-      }
-     ]
-    },
-    {
-     "from": "affix.forking",
-     "source": "Forking",
-     "text": "+1 Ranged chain",
-     "op": "flat",
-     "tags": [
-      "Ranged"
-     ],
-     "needs": [
-      {
-       "score": "wits",
-       "minimum": 4,
-       "met": false
-      }
-     ]
-    }
-   ],
-   "fabled": null
-  },
-  {
-   "id": "i2-even",
+   "id": "i4-safe",
    "base": "base.pack-coat",
-   "name": "Brisk Pack Coat",
+   "name": "Plated Pack Coat",
    "slot": "Armour",
-   "rarity": "wrought",
-   "level": 2,
+   "rarity": "plain",
+   "level": 7,
    "gifts": [
     {
      "from": "base.pack-coat",
      "source": "Pack Coat",
-     "text": "+1.2 armour",
+     "text": "+1.9 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -577,73 +576,6 @@
      "needs": []
     },
     {
-     "from": "affix.brisk",
-     "source": "Brisk",
-     "text": "-1 Quick cooldown",
-     "op": "flat",
-     "tags": [
-      "Quick"
-     ],
-     "needs": [
-      {
-       "score": "finesse",
-       "minimum": 3,
-       "met": false
-      }
-     ]
-    },
-    {
-     "from": "affix.leeching",
-     "source": "Leeching",
-     "text": "Every hit heals you for part of its damage.",
-     "op": "trigger",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "affix.stout",
-     "source": "Stout",
-     "text": "12% increased health",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "fabled": null
-  },
-  {
-   "id": "i4-safe",
-   "base": "base.coat",
-   "name": "Stout Coat",
-   "slot": "Armour",
-   "rarity": "wrought",
-   "level": 7,
-   "gifts": [
-    {
-     "from": "base.coat",
-     "source": "Coat",
-     "text": "+3.8 armour",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "base.coat",
-     "source": "Coat",
-     "text": "+1 move",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "affix.stout",
-     "source": "Stout",
-     "text": "24% increased health",
-     "op": "increased",
-     "tags": [],
-     "needs": []
-    },
-    {
      "from": "affix.plated",
      "source": "Plated",
      "text": "30% increased armour",
@@ -656,18 +588,13 @@
        "met": true
       }
      ]
-    },
-    {
-     "from": "affix.leeching",
-     "source": "Leeching",
-     "text": "Every hit heals you for part of its damage.",
-     "op": "trigger",
-     "tags": [],
-     "needs": []
     }
    ],
-   "fabled": null
+   "fabled": null,
+   "once": null
   }
  ],
- "locked": []
+ "locked": [],
+ "skillPlaces": 5,
+ "againPrice": 0
 }

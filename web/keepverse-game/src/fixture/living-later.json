@@ -81,7 +81,7 @@
    },
    "asks": null,
    "home": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "wild-5",
@@ -103,7 +103,7 @@
    "fortune": null,
    "asks": null,
    "home": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "wild-4.20",
@@ -125,7 +125,7 @@
    "fortune": null,
    "asks": null,
    "home": null,
-   "held": false
+   "bound": null
   },
   {
    "id": "wild-6",
@@ -147,7 +147,7 @@
    "fortune": null,
    "asks": null,
    "home": null,
-   "held": false
+   "bound": null
   }
  ],
  "nights": {

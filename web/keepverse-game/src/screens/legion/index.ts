@@ -1,6 +1,6 @@
 import { armed, attributeArtOf, blot, homeOf, iconOf, pegAt, portraitOf, puff, restingTent, star } from '#art';
 import { defineScreen, h, rim, svg } from '#kit';
-import { both, changesOf, follows, legionTabs, peopleCss, shifts, stepper, stepUp, uneasy, welcome, type Shift } from '#people';
+import { both, changesOf, follows, legionTabs, peopleCss, readBond, shifts, stepper, stepUp, uneasy, welcome, type Shift } from '#people';
 import type { Commands, LeaderView, LegionView, Place, StackView } from '#port';
 import { fit, Stage, Vfx } from '#stage';
 import css from './legion.css?inline';
@@ -17,7 +17,7 @@ const again = (node: Element, name: string) => { node.classList.remove(name); vo
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' });
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
-  const [first, camp, people] = await Promise.all([client.read('legion'), client.read('camp'), client.read('people').catch(() => [])]);
+  const [first, camp, people, bond] = await Promise.all([client.read('legion'), client.read('camp'), client.read('people').catch(() => []), readBond(client)]);
   if (signal.aborted) return;
   let view: LegionView = first, would: LegionView | null = null, chosen: Chosen = null, lit: string | null = null, busy = false, asked = 0;
   let hand: { stack: string; bodies: number; drag: boolean } | null = null;
@@ -261,10 +261,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const own = view.stacks.filter(s => l.leads.includes(s.id)), p = people.find(x => x.id === l.id), link = (text: string, place: Place, main = false) => h('button', { type: 'button', class: `deed${main ? ' main' : ''}`, onclick: () => go(place) }, h('span', null, text));
     return [h('header', { class: 'who', style: `--of:${homeOf(l.kind).pale}` }, h('img', { src: portraitOf(armed(l.kind), 'warband'), alt: '' }), h('h2', null, l.name), h('p', { class: 'asks' }, say('common.level', { n: l.level }), l.most === null ? '' : h('span', null, say('legion.leadsOf', { n: own.length, most: l.most })))),
       h('p', { class: 'hint' }, own.length ? say('people.leads', { who: both(own.map(s => `${s.bodies} ${s.name}`), say) }) : say('legion.giveThem')), ...(p?.traits ?? []).map(t => h('p', { class: 'trait' }, h('b', null, t.name), ` ${t.text}`)),
-      h('div', { class: 'deeds' }, link(say('people.sheet'), l.id === HERO ? 'hero' : `hero/${l.id}`, true), link(say('hero.people'), 'people'), ...(l.id === HERO ? [] : [act(say('people.toCamp'), 'mark.leave', () => ({ do: 'legion.station', give: { who: l.id, marches: false } }))]))];
+      h('div', { class: 'deeds' }, link(say(l.id === HERO ? 'bond.hero' : 'bond.talk'), `person/${l.id}`, true), link(say('people.sheet'), l.id === HERO ? 'hero' : `hero/${l.id}`), ...(l.id === HERO ? [] : [act(say('people.toCamp'), 'mark.leave', () => ({ do: 'legion.station', give: { who: l.id, marches: false } }))]))];
   };
   /** An empty place for a commander: who could take it. */
-  const postSheet = (): HTMLElement[] => [stepUp(view, people, say, who => void give({ do: 'legion.station', give: { who, marches: true } }, () => { chosen = { on: 'leader', id: who }; }))];
+  const postSheet = (): HTMLElement[] => [stepUp(view, people, bond, say, who => void give({ do: 'legion.station', give: { who, marches: true } }, () => { chosen = { on: 'leader', id: who }; }))];
   const tentSheet = (l: LegionView['others'][number]): HTMLElement[] => {
     const name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: l.name });
     const write = () => { const text = name.value.trim(); if (text && text !== l.name) void give({ do: 'legion.name', give: { legion: l.id, name: text } }); else name.value = l.name; };

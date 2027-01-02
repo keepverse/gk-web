@@ -7,7 +7,7 @@ export type ContentId = string;
 export interface Hex { readonly q: number; readonly r: number }
 
 /** Every page is a place the player can be at. A system adds its own to `Views` and `Commands` from a file beside this one. */
-export type Place = keyof Views;
+export type Place = keyof Views | keyof Composed;
 
 // ---------------------------------------------------------------- shared pieces
 
@@ -42,6 +42,8 @@ export interface ItemView {
   gifts: readonly GiftView[];
   /** Id of the named item it is, for a fabled one. */
   fabled: ContentId | null;
+  /** The name of the dead who wore it. */
+  once: string | null;
 }
 
 export interface AttributeView { id: ContentId; name: string; score: number; gives: string }
@@ -255,7 +257,7 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 
 // ---------------------------------------------------------------- the other pages
 
-export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
+export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string; /** Why nothing can happen in it for now: the one the player was is dead. Null while it goes on. */ over: string | null }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
 export interface BornSkill { id: ContentId; name: string; slot: 'Main' | 'Quick'; text: string }
 
@@ -345,6 +347,9 @@ export interface Views {
   [page: `tree/${string}`]: TreeView;
 }
 
+/** Places put together from several pages, with no page of their own. A system adds its own beside its pages. */
+export interface Composed { }
+
 /** Everything a player can do: what goes in, what a preview shows, what comes back. */
 export interface Commands {
   'save.open': { give: { save: string }; preview: null; result: Arrival };
@@ -384,6 +389,7 @@ export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './altar.ts';
 export type * from './band.ts';
+export type * from './bond.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './quests.ts';

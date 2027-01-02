@@ -27,6 +27,13 @@ test('a refused command changes nothing', async () => {
   expect(await client.read('battle')).toEqual(before);
 });
 
+test('the field can be seen as it would be after a move, and seeing it moves nobody', async () => {
+  const client = fixtureClient(), now = await client.read('battle'), { actor, move } = now.choices!, to = move.at(-1)!;
+  const then = await client.preview('battle.act', { do: 'move', to }, 'battle');
+  expect(then.actors.find(a => a.id === actor)!.at).toEqual(to);
+  expect(await client.read('battle')).toEqual(now);
+});
+
 test('a pack is put down before the fight or for a turn, and an enemy who takes it is over the rim with it when it said, unless it falls', async () => {
   const client = fixtureClient(), before = await client.read('battle'), troop = before.actors.find(a => a.id === 'troop')!, goods = troop.facts.filter(f => f.kind?.startsWith('good.'));
   expect(troop.carries && !troop.down && goods.length > 0).toBe(true);

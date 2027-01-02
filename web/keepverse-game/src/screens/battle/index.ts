@@ -1,8 +1,9 @@
 import { afterFight, bandCss, packOn, sent } from '#band';
 import { blot, groundOf, puff, star } from '#art';
-import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
+import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Captive, type Reach, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
-import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
+import { hexKey, Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
+import { leaveFight, placeAfter } from '#people';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -12,7 +13,7 @@ import type { AudioLayer, HudLayer, PileLayer, WorldLayer } from './layers.ts';
 import { Hud, KEYS } from './layers/hud.ts';
 import { Piles } from './layers/piles.ts';
 import { World } from './layers/world.ts';
-import { marksOf } from './reading.ts';
+import { marksOf, reachOf } from './reading.ts';
 import { Wishes } from './wishes.ts';
 
 const PACE = 'keepverse.pace', SKIP = 40;
@@ -56,7 +57,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
     back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && performance.now() > heard && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
-    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => afterFight(client, a.place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
+    leave: () => { if (left) return; left = true; audio.play('page'); leaveFight(client).then(place => afterFight(client, place)).then(place => placeAfter(client, place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
@@ -72,6 +73,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   }));
 
   // ---- the player's choice
+  let captives: readonly Captive[] = [], perIll = 0;
   let busy = true, heard = 0, opened = false, chosen: ContentId | null = null, asked = 0;
   /** An order that is only looked at, because the pointer rests on its button. */
   let peek: BattleCommand | null = null;
@@ -116,10 +118,10 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   const refresh = () => {
     const c = busy ? null : view.choices, { cursor } = hand, over = cursor ? here().find(a => sameHex(a.at, cursor)) : undefined, skill = c?.skills.find(s => s.id === chosen) ?? null;
     const command = cursor && c ? meaning(cursor) : c ? peek : null, blow = command?.do === 'skill';
-    const draw = (p: BattlePreview | null) => {
+    const draw = (p: BattlePreview | null, reach: readonly Reach[] | null = null, then: readonly Captive[] = []) => {
       const touched = blow ? (p?.outcomes ?? []).map(o => o.actor).filter(id => id !== c?.actor) : [], aimed = touched.length ? touched : over && over.id !== c?.actor ? [over.id] : [];
-      ground.mark(c ? marksOf(view, skill, cursor, command, p) : noMarks);
-      tooltip.preview(blow ? p : null);
+      ground.mark(c ? marksOf(view, skill, cursor, command, p, reach) : noMarks);
+      tooltip.preview(blow ? p : null, then, perIll);
       figures.warm(aimed);
       overlay.point(c?.actor ?? (own ? view.choices?.actor ?? null : null), blow ? aimed : []);
       overlay.intents(c ? (p ?? view).intents : [], skill ? null : over?.id ?? null);
@@ -134,31 +136,63 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     explain(!busy && cursor && !blow ? cursor : null);
     const turn = ++asked;
     draw(null);
-    if (command) void ask(command).then(a => { if (turn !== asked || busy) return; draw(a.preview); if (command.do === 'move' && a.preview) price(command.to, a.preview); });
+    const still = () => turn === asked && !busy;
+    if (command) void ask(command).then(async ({ preview }) => {
+      if (!still()) return;
+      draw(preview);
+      if (!preview) return;
+      if (command.do === 'skill') { const then = await takenBy(command, preview); if (still() && then.length) draw(preview, null, then); }
+      if (command.do !== 'move') return;
+      const price = priceOf(preview);
+      if (price) explain(command.to, price.why, price.also);
+      // A pointer that only passes asks for nothing more.
+      await new Promise(done => setTimeout(done, 130));
+      if (!still()) return;
+      const reach = await reachFrom(command.to);
+      if (still() && reach) { draw(preview, reach); explain(command.to, price?.why, price?.also, reach); }
+    });
     // An enemy, or a hex while a skill is in hand: the answer comes at once. An empty hex too far to walk to waits for a resting pointer.
     else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why, pileWords(view, hand.cursor, say)); });
   };
 
+  /** What a blow does to the chance of taking those it touches: whoever falls of it falls as they are bound now, everybody else is as the rules foresee them. */
+  const takenBy = async (command: BattleCommand, p: BattlePreview): Promise<readonly Captive[]> => {
+    const touched = captives.filter(c => p.outcomes.some(o => o.actor === c.actor)), falls = (c: Captive) => p.outcomes.some(o => o.actor === c.actor && o.falls);
+    if (!touched.length) return [];
+    const then = touched.every(falls) ? [] : await client.preview('battle.act', command, 'captures').then(v => v.here, () => []);
+    return touched.map(c => (falls(c) ? c : then.find(t => t.actor === c.actor) ?? c));
+  };
+  const readCaptives = () => client.read('captures').then(v => { perIll = v.perStatus; return v.here; }, () => []);
+
+  /** Whom the one whose turn it is could strike from a hex: the rules show the field as it would be then. Null where they will not say. */
+  const reachFrom = (to: Hex): Promise<readonly Reach[] | null> => {
+    const key = hexKey(to), me = view.choices?.actor ?? '';
+    let answer = reaches.get(key);
+    if (!answer) reaches.set(key, (answer = client.preview('battle.act', { do: 'move', to }, 'battle').then(then => reachOf(then, me), () => null)));
+    return answer;
+  };
+  const reaches = new Map<string, Promise<readonly Reach[] | null>>();
+
   /** What the way to a hex does to whoever walks it is said there before the press, and not after. */
-  const price = (at: Hex, p: BattlePreview) => {
+  const priceOf = (p: BattlePreview): { why: string; also: readonly Word[] } | null => {
     const me = view.choices?.actor, o = p.outcomes.find(x => x.actor === me), lost = o ? o.hp.before - o.hp.after : 0, bodies = o ? o.bodies.before - o.bodies.after : 0;
     const marks = p.events.flatMap(e => (e.type === 'Status' && e.actor === me && !e.gone ? [e] : [])), hits = p.events.flatMap(e => ((e.type === 'Hit' || e.type === 'Tick') && e.actor === me ? [e.source] : [])), where = marks.map(e => view.words[e.source]?.name).find(Boolean);
-    if (lost <= 0 && !where) return;
+    if (lost <= 0 && !where) return null;
     const why = lost > 0 ? (bodies > 0 ? say('battle.wayCostsBodies', { n: lost, bodies }) : say('battle.wayCosts', { n: lost })) : say('battle.wayThrough', { what: where! });
-    explain(at, why, [...new Set([...hits, ...marks.map(e => e.status.id)])].map(id => view.words[id]).filter(w => w !== undefined));
+    return { why, also: [...new Set([...hits, ...marks.map(e => e.status.id)])].map(id => view.words[id]).filter(w => w !== undefined) };
   };
 
   /** What the statuses of an actor, or the ground, mean: told after the pointer has rested there. */
   let resting = 0;
-  const explain = (at: Hex | null, why: string | null = null, also: readonly Word[] = []) => {
+  const explain = (at: Hex | null, why: string | null = null, also: readonly Word[] = [], reach: readonly Reach[] | null = null) => {
     clearTimeout(resting);
     tooltip.explain(null, []);
     if (!at) return;
     const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground, spot = () => stage.project(place(at, 0.1).setZ(place(at).z + 1.05));
     // What is about to land here, and what it would do as everybody stands now.
     const doom = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => ({ ...view.words[m.skill]!, text: m.harms.length ? say('battle.doom', { who: m.harms.map(x => `${view.actors.find(a => a.id === x.actor)?.name ?? ''} \u2212${x.amount}`).join(', ') }) : say('battle.doomNobody') }));
-    const words = [...doom, ...pileWords(view, at, say), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
-    if (why) { tooltip.explain(spot(), also, why); return; }
+    const taken = captives.find(c => c.actor === over?.id), words = [...doom, ...pileWords(view, at, say), ...(taken ? [{ name: say('battle.captive'), text: `${say(taken.bound ? 'battle.captiveBound' : 'battle.captiveOpen', { n: taken.chance })}${perIll ? ` ${say('battle.perIll', { n: perIll })}.` : ''}` }] : []), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
+    if (why || reach) { tooltip.explain(spot(), why ? also : words, why, reach); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
   };
@@ -183,7 +217,8 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
       audio.play('denied');
       view = await client.read('battle').catch(() => view);
     }
-    seen.clear();
+    seen.clear(); reaches.clear();
+    captives = await readCaptives();
     busy = false; own = false; skipping = false; setPace();
     settle();
     complain(why);
@@ -212,6 +247,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
 
   /** The board is at rest: show it, and either ask for the next choice or close the fight. */
   const settle = () => {
+    overlay.captives(captives);
     hud.show(view);
     ground.doom(view.marks);
     if (view.result) { busy = true; hud.choose(null, null, false, []); overlay.hint(null, null); hud.end(view.result); return; }
@@ -293,6 +329,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     setPace();
     // Said once, when the fight begins; not when the player comes back to it.
     if (arrived.before) { overlay.announce(arrived.opening.name, arrived.opening.text); await director.play({ events: arrived.before.events, view: arrived }); view = arrived; }
+    captives = await readCaptives();
     busy = false; skipping = false;
     setPace();
     settle();

@@ -32,9 +32,10 @@ a change to a screen's beginning or end, to `stage` or to the shell. What a scre
 | `src/stage` | three.js: cut-outs, puppets, book, camera, effects | kit, port |
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
-| `src/people` | who obeys and why, the difference between two legions, how many, and the tabs of the legion's two pages: shared by the screens that deal with stacks | port, kit, art |
+| `src/people` | who obeys and why, the difference between two legions, how many, and the tabs of the legion's two pages: shared by the screens that deal with stacks; who somebody is, what ails them and what they did | port, kit, art |
+| `src/places` | pieces of the world that several screens show: the fire, the gate of the dead with its linen | port, kit, stage, art |
 | `src/band` | goods with their numbers, how full the backs are, what a peddler wants and would take, what a contract would bring, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
-| `src/screens/*` | one screen each | port, kit, stage, art, board, people, band. **Never another screen** |
+| `src/screens/*` | one screen each | port, kit, stage, art, board, people, places, band. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
 
@@ -46,7 +47,7 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **A screen:** copy a small one in `src/screens`, export `mount = defineScreen(css, run)`. Read with `client.read`, leave
   with `emit({ type: 'go', place })`, register cleaning with `onLeave` or `signal`, and say last whether it is the `cover`, a page
   of the `camp` or a `land`. The folder's name is its place: shell and builds find it. Only the type check wants a line, in
-  `tsconfig.json`. Its page and commands join `Views` and `Commands` from a file of their own in `src/port`. A place such as `hero/person-3` opens `hero` with `of` set to what follows the slash.
+  `tsconfig.json`. Its page and commands join `Views` and `Commands` from a file of their own in `src/port`. One that is put together from several pages joins `Composed` instead. A place such as `hero/person-3` opens `hero` with `of` set to what follows the slash.
 - **A figure:** one file in `src/art/figures` and one entry in `figures.ts`; a kind without one throws. Group the drawing with `part(name, pin, z)`: each
   part becomes a card with thickness, turning at its pin. Draw it looking right, feet at y = 495 of 520.
 - **A rim, blur or shadow on a picture:** `rimmed`, `blurred` or `shaded` from `art/draw.ts`. A CSS filter around anything that

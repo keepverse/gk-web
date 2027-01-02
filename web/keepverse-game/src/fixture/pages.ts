@@ -1,5 +1,6 @@
-import type { AltarView, BurdenView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HaulsView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PersonView, QuestsView, SetView, TitleView } from '#port';
+import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HaulsView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
 import souls from './altar.json';
+import ties from './bond.json';
 import carried from './burden.json';
 import won from './hauls.json';
 import creatures from './compendium.json';
@@ -20,12 +21,13 @@ export const burden = carried as unknown as BurdenView;
 export const market = cart as unknown as MarketView;
 export const hauls = won as unknown as HaulsView;
 export const altar = souls as unknown as AltarView;
+export const bond = ties as unknown as { wounds: WoundsView; pacts: PactsView; patron: PatronView; renown: readonly RenownView[]; captures: CapturesView };
 export const chronicle = told as unknown as ChronicleView;
 export const quests = asked as unknown as QuestsView;
 export const people = named as unknown as readonly PersonView[];
 
 const own = pages.title.saves[0]!;
-export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge' }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford' }], canStartNew: true, lost: 1 };
+export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge', over: null }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford', over: null }], canStartNew: true, lost: 1 };
 
 /** The sheet of anybody else, made from one that was recorded. */
 export function someone(p: PersonView): HeroView { const s = other as unknown as HeroView; return { ...s, hero: { ...s.hero, name: p.name, species: p.kind, level: p.level, points: p.points, nodes: p.nodes, place: hero.hero.place } }; }
@@ -33,7 +35,7 @@ export function someone(p: PersonView): HeroView { const s = other as unknown as
 /** Health, armour, move and speed of one body of each people, with nothing on. */
 const bodies: Record<string, readonly [health: number, armour: number, move: number, speed: number]> = {
   'species.korrin': [55, 0, 3, 8], 'species.ashling': [55, 0, 3, 8], 'species.fenner': [55, 0, 4, 8], 'species.spearman': [32, 2, 3, 9], 'species.bowman': [24, 0, 3, 12], 'species.gryphon': [30, 1, 5, 14],
-  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.ash-hart': [26, 0, 6, 17], 'species.mighty-dragon': [550, 10, 5, 10],
+  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.ash-hart': [26, 0, 6, 17], 'species.mighty-dragon': [550, 10, 5, 10], 'species.quarry-wyrm': [760, 5, 3, 5],
 };
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, stack, weapon, attributes: a }: HeroDraft): NumberView[] {

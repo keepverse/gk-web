@@ -21,7 +21,7 @@
     "fabled": null
    }
   },
-  "save": "rich34",
+  "save": "rich28",
   "place": "camp"
  },
  "creatures": [
@@ -47,7 +47,9 @@
      "text": "Hit one target with what you hold, or with what you were born with.",
      "open": true,
      "needs": "",
-     "missing": []
+     "missing": [],
+     "carried": false,
+     "places": false
     },
     {
      "id": "skill.shed-brambles",
@@ -57,7 +59,9 @@
      "text": "Turn a hex beside you into Brush.",
      "open": true,
      "needs": "",
-     "missing": []
+     "missing": [],
+     "carried": false,
+     "places": false
     },
     {
      "id": "skill.boars-run",
@@ -71,7 +75,9 @@
      "text": "Lowers its head at someone two hexes off or more. Instead of its next move it runs down the whole line: whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks.",
      "open": true,
      "needs": "",
-     "missing": []
+     "missing": [],
+     "carried": false,
+     "places": false
     }
    ],
    "facts": [
@@ -101,16 +107,17 @@
      "id": "good.boar-tusk",
      "name": "Boar Tusk",
      "text": "Whole. It splits when its owner is run down or thrown to death against something.",
-     "have": 3,
+     "have": 0,
      "uses": [
-      "Tusk Ram"
+      "Tusk Ram",
+      "Wyrm Maul"
      ]
     },
     {
      "id": "good.split-tusk",
      "name": "Split Tusk",
      "text": "Only from one that was run down, or thrown to death against something.",
-     "have": 5,
+     "have": 0,
      "uses": [
       "Split Ram"
      ]
@@ -121,7 +128,8 @@
      "text": "The hedge has grown into it. Nothing is left of it when its owner burns.",
      "have": 4,
      "uses": [
-      "Bramble Coat"
+      "Bramble Coat",
+      "Quarry Mail"
      ]
     },
     {
@@ -155,14 +163,15 @@
         "needs": []
        }
       ],
-      "fabled": null
+      "fabled": null,
+      "once": null
      },
      "needs": [
       {
        "good": "good.boar-tusk",
        "name": "Boar Tusk",
        "needs": 6,
-       "have": 3
+       "have": 0
       }
      ],
      "ready": false,
@@ -171,8 +180,8 @@
      "changes": [
       {
        "name": "Health",
-       "before": "230",
-       "after": "195",
+       "before": "161",
+       "after": "136",
        "better": false,
        "of": null
       },
@@ -192,15 +201,15 @@
       },
       {
        "name": "Troops: Strike damage",
-       "before": "1590.3",
-       "after": "1325.2",
+       "before": "1827.9",
+       "after": "1523.2",
        "better": false,
        "of": "species.spearman"
       },
       {
        "name": "Boar's Run damage",
        "before": "none",
-       "after": "46.9",
+       "after": "42.2",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -228,7 +237,7 @@
       {
        "name": "Boar's Run: damage for each hex a wall or body cuts short",
        "before": "none",
-       "after": "10.4",
+       "after": "9.3",
        "better": true,
        "of": "skill.boars-run"
       },
@@ -283,7 +292,8 @@
         "needs": []
        }
       ],
-      "fabled": null
+      "fabled": null,
+      "once": null
      },
      "needs": [
       {
@@ -312,6 +322,13 @@
        "of": null
       },
       {
+       "name": "Seal status strength",
+       "before": "110",
+       "after": "220",
+       "better": true,
+       "of": "skill.seal"
+      },
+      {
        "name": "Hookline status strength",
        "before": "110",
        "after": "220",
@@ -326,9 +343,276 @@
        "of": null
       }
      ]
+    },
+    {
+     "id": "recipe.wyrm-maul",
+     "makes": {
+      "id": "made-recipe.wyrm-maul",
+      "base": "base.wyrm-maul",
+      "name": "Wyrm Maul",
+      "slot": "Weapon",
+      "rarity": "wrought",
+      "level": 8,
+      "gifts": [
+       {
+        "from": "base.wyrm-maul",
+        "source": "Wyrm Maul",
+        "text": "+49.2 weapon power",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       },
+       {
+        "from": "base.wyrm-maul",
+        "source": "Wyrm Maul",
+        "text": "+1 Strike range",
+        "op": "flat",
+        "tags": [
+         "Strike"
+        ],
+        "needs": []
+       },
+       {
+        "from": "base.wyrm-maul",
+        "source": "Wyrm Maul",
+        "text": "You learn the Fault Line: when you act again, the ground breaks down a whole line, under friend and foe. On the land, whoever holds it breaks stone.",
+        "op": "tag",
+        "tags": [
+         "Strike"
+        ],
+        "needs": []
+       }
+      ],
+      "fabled": null,
+      "once": null
+     },
+     "needs": [
+      {
+       "good": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "needs": 3,
+       "have": 0
+      },
+      {
+       "good": "good.wyrm-tooth",
+       "name": "Wyrm Tooth",
+       "needs": 1,
+       "have": 0
+      }
+     ],
+     "ready": false,
+     "owned": null,
+     "from": null,
+     "changes": [
+      {
+       "name": "Strike damage",
+       "before": "24.3",
+       "after": "57.6",
+       "better": true,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Strike range",
+       "before": "4",
+       "after": "1",
+       "better": false,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Strike counts as",
+       "before": "Iron Ranged",
+       "after": "Iron Melee",
+       "better": null,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Shoulder Charge damage",
+       "before": "12.2",
+       "after": "31.7",
+       "better": true,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+       "before": "9.3",
+       "after": "24.2",
+       "better": true,
+       "of": "skill.shoulder-charge"
+      },
+      {
+       "name": "Hookline damage",
+       "before": "9.7",
+       "after": "25.2",
+       "better": true,
+       "of": "skill.hookline"
+      },
+      {
+       "name": "Pincer bonus",
+       "before": "0",
+       "after": "25",
+       "better": true,
+       "of": null
+      },
+      {
+       "name": "Fault Line damage",
+       "before": "none",
+       "after": "70.8",
+       "better": true,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line range",
+       "before": "none",
+       "after": "4",
+       "better": true,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line width",
+       "before": "none",
+       "after": "1",
+       "better": true,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line push",
+       "before": "none",
+       "after": "1",
+       "better": true,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line cooldown",
+       "before": "none",
+       "after": "2",
+       "better": false,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line: damage for each hex a wall or body cuts short",
+       "before": "none",
+       "after": "18.6",
+       "better": true,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Fault Line counts as",
+       "before": "none",
+       "after": "Area Iron",
+       "better": null,
+       "of": "skill.fault-line"
+      },
+      {
+       "name": "Strike push",
+       "before": "none",
+       "after": "1",
+       "better": true,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Strike: damage for each hex a wall or body cuts short",
+       "before": "none",
+       "after": "24.2",
+       "better": true,
+       "of": "skill.strike"
+      },
+      {
+       "name": "Fault Line",
+       "before": "none",
+       "after": "open",
+       "better": true,
+       "of": "skill.fault-line"
+      }
+     ]
+    },
+    {
+     "id": "recipe.quarry-mail",
+     "makes": {
+      "id": "made-recipe.quarry-mail",
+      "base": "base.quarry-mail",
+      "name": "Quarry Mail",
+      "slot": "Armour",
+      "rarity": "wrought",
+      "level": 8,
+      "gifts": [
+       {
+        "from": "base.quarry-mail",
+        "source": "Quarry Mail",
+        "text": "+8.2 armour",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       },
+       {
+        "from": "base.quarry-mail",
+        "source": "Quarry Mail",
+        "text": "-6 hexes when pushed",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       },
+       {
+        "from": "base.quarry-mail",
+        "source": "Quarry Mail",
+        "text": "-4 speed",
+        "op": "flat",
+        "tags": [],
+        "needs": []
+       }
+      ],
+      "fabled": null,
+      "once": null
+     },
+     "needs": [
+      {
+       "good": "good.boar-hide",
+       "name": "Bramble Hide",
+       "needs": 3,
+       "have": 4
+      },
+      {
+       "good": "good.wyrm-plate",
+       "name": "Wyrm Plate",
+       "needs": 1,
+       "have": 0
+      }
+     ],
+     "ready": false,
+     "owned": null,
+     "from": null,
+     "changes": [
+      {
+       "name": "Armour",
+       "before": "2",
+       "after": "8.2",
+       "better": true,
+       "of": null
+      },
+      {
+       "name": "Move",
+       "before": "5",
+       "after": "4",
+       "better": false,
+       "of": null
+      },
+      {
+       "name": "Speed",
+       "before": "11",
+       "after": "7",
+       "better": false,
+       "of": null
+      },
+      {
+       "name": "Quarry Mail",
+       "before": "none",
+       "after": "-6 hexes when pushed",
+       "better": null,
+       "of": null
+      }
+     ]
     }
    ]
   }
  ],
- "unknown": 2
+ "unknown": 3
 }

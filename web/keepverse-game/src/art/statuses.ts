@@ -1,6 +1,7 @@
 import { flat, line, picture, shape } from './draw.ts';
 import { groundOf } from './grounds.ts';
 import { crest } from './effects.ts';
+import { bound } from './cord.ts';
 
 type Dice = () => number;
 
@@ -9,7 +10,7 @@ export interface StatusArt {
   /** Colour laid over the figure, and how much of it for each stack. */
   dye?: readonly [string, number];
   /** Small cards at its feet, in front of it or over its head; one for each stack up to `most`. */
-  card?: { draw: (dice: Dice) => string; place: 'feet' | 'front' | 'head'; size: number; glow: number; most: number; spin?: boolean };
+  card?: { draw: (dice: Dice) => string; place: 'feet' | 'front' | 'head' | /** Around its middle, as wide as it is. */ 'around'; size: number; glow: number; most: number; spin?: boolean };
   sparks?: string;
 }
 
@@ -28,6 +29,7 @@ const lowered = () => picture(170, 190, line('M30 182L96 22', '#1b1830', 15) + l
 const statuses: Record<string, StatusArt> = {
   'status.leaderless': { card: { draw: lowered, place: 'front', size: 0.42, glow: 0.1, most: 1 }, dye: ['#5d5676', 0.34] },
   'status.set-spears': { card: { draw: points, place: 'front', size: 0.62, glow: 0.1, most: 1 } },
+  'status.sealed': { card: { draw: bound, place: 'around', size: 1, glow: 0.3, most: 1 } },
   'status.pinned': { card: { draw: arrow, place: 'feet', size: 0.5, glow: 0.1, most: 1 } },
   'status.covered': { card: { draw: buckler, place: 'front', size: 0.42, glow: 0.2, most: 1 } },
   'status.burning': { card: { draw: d => groundOf('ground.ember').props[1]!.draw(d), place: 'feet', size: 0.52, glow: 0.8, most: 3 }, sparks: '#ffb04a' },

@@ -1,69 +1,69 @@
 {
  "peddler": {
-  "name": "Sela Longroad",
+  "name": "Tobin Crate",
   "fights": 0,
   "craves": [
    {
-    "id": "good.ash-pelt",
-    "name": "Ash Pelt"
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
    },
    {
-    "id": "good.bled-hide",
-    "name": "Bled Hide"
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
    },
    {
-    "id": "good.herbs",
-    "name": "Herbs"
+    "id": "good.timber",
+    "name": "Timber"
    }
   ],
   "enough": [
+   {
+    "id": "good.gryphon-talon",
+    "name": "Talon"
+   },
    {
     "id": "good.amber",
     "name": "Amber"
    },
    {
-    "id": "good.ash-antler",
-    "name": "Ash Antler"
-   },
-   {
-    "id": "good.salt",
-    "name": "Salt"
+    "id": "good.tools",
+    "name": "Tools"
    }
   ],
   "step": 8
  },
  "after": {
-  "name": "Dorrin Half-ear",
+  "name": "Maren Saltfoot",
   "fights": 3,
   "craves": [
    {
-    "id": "good.boar-tusk",
-    "name": "Boar Tusk"
+    "id": "good.gryphon-talon",
+    "name": "Talon"
    },
-   {
-    "id": "good.ash-antler",
-    "name": "Ash Antler"
-   },
-   {
-    "id": "good.salt",
-    "name": "Salt"
-   }
-  ],
-  "enough": [
    {
     "id": "good.boar-hide",
     "name": "Bramble Hide"
    },
    {
-    "id": "good.moon-cap",
-    "name": "Moon Cap"
-   },
-   {
-    "id": "good.amber",
-    "name": "Amber"
+    "id": "good.ore",
+    "name": "Ore"
    }
   ],
-  "step": 4
+  "enough": [
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
+   },
+   {
+    "id": "good.wyrm-tooth",
+    "name": "Wyrm Tooth"
+   },
+   {
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
+   }
+  ],
+  "step": 6
  },
  "here": true,
  "gear": [
@@ -71,7 +71,7 @@
    "item": {
     "id": "p1-1",
     "base": "base.long-bow",
-    "name": "Leeching Long-bow",
+    "name": "Smouldering Long-bow",
     "slot": "Weapon",
     "rarity": "wrought",
     "level": 8,
@@ -105,12 +105,28 @@
       "needs": []
      },
      {
-      "from": "affix.leeching",
-      "source": "Leeching",
-      "text": "Every hit heals you for part of its damage.",
-      "op": "trigger",
+      "from": "affix.smouldering",
+      "source": "Smouldering",
+      "text": "40% increased status strength",
+      "op": "increased",
       "tags": [],
       "needs": []
+     },
+     {
+      "from": "affix.heavy-handed",
+      "source": "Heavy-handed",
+      "text": "+1 Melee push",
+      "op": "flat",
+      "tags": [
+       "Melee"
+      ],
+      "needs": [
+       {
+        "score": "might",
+        "minimum": 4,
+        "met": true
+       }
+      ]
      },
      {
       "from": "affix.keen",
@@ -119,40 +135,39 @@
       "op": "increased",
       "tags": [],
       "needs": []
-     },
-     {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "40% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
      }
     ],
-    "fabled": null
+    "fabled": null,
+    "once": null
    },
    "ways": [
     [
      {
-      "id": "good.herbs",
-      "name": "Herbs",
-      "n": 26,
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 27,
       "all": false
      }
     ],
     [
      {
-      "id": "good.ore",
-      "name": "Ore",
-      "n": 16,
+      "id": "good.hides",
+      "name": "Hides",
+      "n": 40,
       "all": false
      }
     ],
     [
      {
-      "id": "good.timber",
-      "name": "Timber",
+      "id": "good.cloth",
+      "name": "Cloth",
       "n": 20,
+      "all": true
+     },
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 5,
       "all": false
      }
     ]
@@ -160,29 +175,43 @@
    "changes": [
     {
      "name": "Strike damage",
-     "before": "27",
-     "after": "68.6",
+     "before": "24.3",
+     "after": "61.7",
      "better": true,
      "of": "skill.strike"
     },
     {
+     "name": "Seal status strength",
+     "before": "110",
+     "after": "154",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
      "name": "Shoulder Charge damage",
-     "before": "13.6",
-     "after": "34.5",
+     "before": "12.2",
+     "after": "31.1",
+     "better": true,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Shoulder Charge push",
+     "before": "3",
+     "after": "4",
      "better": true,
      "of": "skill.shoulder-charge"
     },
     {
      "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
-     "before": "10.4",
-     "after": "26.4",
+     "before": "9.3",
+     "after": "23.7",
      "better": true,
      "of": "skill.shoulder-charge"
     },
     {
      "name": "Hookline damage",
-     "before": "10.8",
-     "after": "27.4",
+     "before": "9.7",
+     "after": "24.7",
      "better": true,
      "of": "skill.hookline"
     },
@@ -192,45 +221,30 @@
      "after": "154",
      "better": true,
      "of": "skill.hookline"
-    },
-    {
-     "name": "Leeching",
-     "before": "none",
-     "after": "Every hit heals you for part of its damage.",
-     "better": null,
-     "of": null
     }
    ]
   },
   {
    "item": {
     "id": "p1-2",
-    "base": "base.pack-coat",
-    "name": "Plated Pack Coat",
+    "base": "base.plate",
+    "name": "Plated Plate",
     "slot": "Armour",
     "rarity": "plain",
     "level": 8,
     "gifts": [
      {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+2.1 armour",
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "+8.2 armour",
       "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+20 load",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+8 slots",
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "-4 speed",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -250,30 +264,31 @@
       ]
      }
     ],
-    "fabled": null
+    "fabled": null,
+    "once": null
    },
    "ways": [
     [
      {
-      "id": "good.herbs",
-      "name": "Herbs",
+      "id": "good.salt",
+      "name": "Salt",
       "n": 12,
       "all": false
      }
     ],
     [
      {
-      "id": "good.ore",
-      "name": "Ore",
-      "n": 8,
+      "id": "good.hides",
+      "name": "Hides",
+      "n": 17,
       "all": false
      }
     ],
     [
      {
-      "id": "good.timber",
-      "name": "Timber",
-      "n": 9,
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 12,
       "all": false
      }
     ]
@@ -282,7 +297,7 @@
     {
      "name": "Armour",
      "before": "2",
-     "after": "2.7",
+     "after": "10.7",
      "better": true,
      "of": null
     },
@@ -294,17 +309,10 @@
      "of": null
     },
     {
-     "name": "Load",
+     "name": "Speed",
      "before": "11",
-     "after": "31",
-     "better": true,
-     "of": null
-    },
-    {
-     "name": "Slots",
-     "before": "4",
-     "after": "12",
-     "better": true,
+     "after": "7",
+     "better": false,
      "of": null
     }
    ]
@@ -312,26 +320,21 @@
   {
    "item": {
     "id": "p1-3",
-    "base": "base.drum",
-    "name": "Stout Drum",
+    "base": "base.lens",
+    "name": "Keen Lens",
     "slot": "Charm",
     "rarity": "wrought",
     "level": 8,
     "gifts": [
      {
-      "from": "base.drum",
-      "source": "Drum",
-      "text": "20% increased troop bodies",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.stout",
-      "source": "Stout",
-      "text": "24% increased health",
-      "op": "increased",
-      "tags": [],
+      "from": "base.lens",
+      "source": "Lens",
+      "text": "-1 Element Main cooldown",
+      "op": "flat",
+      "tags": [
+       "Element",
+       "Main"
+      ],
       "needs": []
      },
      {
@@ -339,346 +342,6 @@
       "source": "Keen",
       "text": "24% increased damage",
       "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "40% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     }
-    ],
-    "fabled": null
-   },
-   "ways": [
-    [
-     {
-      "id": "good.herbs",
-      "name": "Herbs",
-      "n": 26,
-      "all": false
-     }
-    ],
-    [
-     {
-      "id": "good.ore",
-      "name": "Ore",
-      "n": 16,
-      "all": false
-     }
-    ],
-    [
-     {
-      "id": "good.timber",
-      "name": "Timber",
-      "n": 20,
-      "all": false
-     }
-    ]
-   ],
-   "changes": [
-    {
-     "name": "Health",
-     "before": "230",
-     "after": "242",
-     "better": true,
-     "of": null
-    },
-    {
-     "name": "Strike damage",
-     "before": "27",
-     "after": "33.5",
-     "better": true,
-     "of": "skill.strike"
-    },
-    {
-     "name": "Shoulder Charge damage",
-     "before": "13.6",
-     "after": "16.8",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
-     "before": "10.4",
-     "after": "12.9",
-     "better": true,
-     "of": "skill.shoulder-charge"
-    },
-    {
-     "name": "Hookline damage",
-     "before": "10.8",
-     "after": "13.4",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
-    }
-   ]
-  }
- ],
- "people": [
-  {
-   "kind": "species.fenner",
-   "name": "Fenner",
-   "text": "Marsh-born. They move further, wade Water freely, and gain Ward when they end on Water or Ice.",
-   "bodies": 2,
-   "ways": [
-    [
-     {
-      "id": "good.herbs",
-      "name": "Herbs",
-      "n": 18,
-      "all": false
-     }
-    ],
-    [
-     {
-      "id": "good.ore",
-      "name": "Ore",
-      "n": 12,
-      "all": false
-     }
-    ],
-    [
-     {
-      "id": "good.timber",
-      "name": "Timber",
-      "n": 14,
-      "all": false
-     }
-    ]
-   ]
-  }
- ],
- "yours": [
-  {
-   "id": "good.amber",
-   "name": "Amber",
-   "have": 9,
-   "why": [
-    "enough"
-   ],
-   "share": 8,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.boar-hide",
-   "name": "Bramble Hide",
-   "have": 4,
-   "why": [],
-   "share": 25,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.boar-tusk",
-   "name": "Boar Tusk",
-   "have": 3,
-   "why": [],
-   "share": 38,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.cloth",
-   "name": "Cloth",
-   "have": 20,
-   "why": [],
-   "share": 29,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.herbs",
-   "name": "Herbs",
-   "have": 92,
-   "why": [
-    "craved"
-   ],
-   "share": 30,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.hides",
-   "name": "Hides",
-   "have": 45,
-   "why": [],
-   "share": 21,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.oil",
-   "name": "Oil",
-   "have": 10,
-   "why": [],
-   "share": 38,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.ore",
-   "name": "Ore",
-   "have": 74,
-   "why": [],
-   "share": 47,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.salt",
-   "name": "Salt",
-   "have": 2,
-   "why": [
-    "enough"
-   ],
-   "share": 14,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.split-tusk",
-   "name": "Split Tusk",
-   "have": 5,
-   "why": [],
-   "share": 38,
-   "given": 0,
-   "until": 8
-  },
-  {
-   "id": "good.timber",
-   "name": "Timber",
-   "have": 40,
-   "why": [],
-   "share": 38,
-   "given": 0,
-   "until": 8
-  }
- ],
- "spare": [
-  {
-   "item": {
-    "id": "i1-even",
-    "base": "base.long-bow",
-    "name": "Smouldering Long-bow",
-    "slot": "Weapon",
-    "rarity": "wrought",
-    "level": 1,
-    "gifts": [
-     {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "+19 weapon power",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "+4 Strike range",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "base.long-bow",
-      "source": "Long-bow",
-      "text": "Strikes from 4 hexes away.",
-      "op": "tag",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "20% increased status strength",
-      "op": "increased",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "affix.farcast",
-      "source": "Farcast",
-      "text": "+1 Ranged range",
-      "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
-      "needs": [
-       {
-        "score": "finesse",
-        "minimum": 4,
-        "met": true
-       }
-      ]
-     },
-     {
-      "from": "affix.forking",
-      "source": "Forking",
-      "text": "+1 Ranged chain",
-      "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
-      "needs": [
-       {
-        "score": "wits",
-        "minimum": 4,
-        "met": false
-       }
-      ]
-     }
-    ],
-    "fabled": null
-   },
-   "share": 35
-  },
-  {
-   "item": {
-    "id": "i2-even",
-    "base": "base.pack-coat",
-    "name": "Brisk Pack Coat",
-    "slot": "Armour",
-    "rarity": "wrought",
-    "level": 2,
-    "gifts": [
-     {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+1.2 armour",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+20 load",
-      "op": "flat",
-      "tags": [],
-      "needs": []
-     },
-     {
-      "from": "base.pack-coat",
-      "source": "Pack Coat",
-      "text": "+8 slots",
-      "op": "flat",
       "tags": [],
       "needs": []
      },
@@ -699,56 +362,249 @@
       ]
      },
      {
-      "from": "affix.leeching",
-      "source": "Leeching",
-      "text": "Every hit heals you for part of its damage.",
-      "op": "trigger",
-      "tags": [],
-      "needs": []
-     },
-     {
       "from": "affix.stout",
       "source": "Stout",
-      "text": "12% increased health",
+      "text": "24% increased health",
       "op": "increased",
       "tags": [],
       "needs": []
      }
     ],
-    "fabled": null
+    "fabled": null,
+    "once": null
    },
-   "share": 46
+   "ways": [
+    [
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 27,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.hides",
+      "name": "Hides",
+      "n": 40,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 20,
+      "all": true
+     },
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 5,
+      "all": false
+     }
+    ]
+   ],
+   "changes": [
+    {
+     "name": "Health",
+     "before": "161",
+     "after": "169",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Strike damage",
+     "before": "24.3",
+     "after": "30.1",
+     "better": true,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Trade Places cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.trade-places"
+    },
+    {
+     "name": "Seal cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
+     "name": "Shoulder Charge damage",
+     "before": "12.2",
+     "after": "15.2",
+     "better": true,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+     "before": "9.3",
+     "after": "11.6",
+     "better": true,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Hookline damage",
+     "before": "9.7",
+     "after": "12",
+     "better": true,
+     "of": "skill.hookline"
+    },
+    {
+     "name": "Hookline cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.hookline"
+    },
+    {
+     "name": "Rally cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.rally"
+    },
+    {
+     "name": "Troops: Bodies",
+     "before": "48",
+     "after": "40",
+     "better": false,
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Health",
+     "before": "8784",
+     "after": "7320",
+     "better": false,
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Strike damage",
+     "before": "1827.9",
+     "after": "1523.2",
+     "better": false,
+     "of": "species.spearman"
+    }
+   ]
+  }
+ ],
+ "people": [
+  {
+   "kind": "species.bowman",
+   "name": "Bowmen",
+   "text": "Shoot across the field.",
+   "bodies": 4,
+   "ways": [
+    [
+     {
+      "id": "good.salt",
+      "name": "Salt",
+      "n": 9,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.hides",
+      "name": "Hides",
+      "n": 13,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 9,
+      "all": false
+     }
+    ]
+   ]
+  }
+ ],
+ "yours": [
+  {
+   "id": "good.boar-hide",
+   "name": "Bramble Hide",
+   "have": 4,
+   "why": [],
+   "share": 53,
+   "given": 0,
+   "until": 8
   },
+  {
+   "id": "good.cloth",
+   "name": "Cloth",
+   "have": 20,
+   "why": [],
+   "share": 62,
+   "given": 0,
+   "until": 8
+  },
+  {
+   "id": "good.herbs",
+   "name": "Herbs",
+   "have": 16,
+   "why": [],
+   "share": 35,
+   "given": 0,
+   "until": 8
+  },
+  {
+   "id": "good.hides",
+   "name": "Hides",
+   "have": 46,
+   "why": [],
+   "share": 44,
+   "given": 0,
+   "until": 8
+  },
+  {
+   "id": "good.salt",
+   "name": "Salt",
+   "have": 145,
+   "why": [],
+   "share": 62,
+   "given": 0,
+   "until": 8
+  }
+ ],
+ "spare": [
   {
    "item": {
     "id": "i4-safe",
-    "base": "base.coat",
-    "name": "Stout Coat",
+    "base": "base.pack-coat",
+    "name": "Plated Pack Coat",
     "slot": "Armour",
-    "rarity": "wrought",
+    "rarity": "plain",
     "level": 7,
     "gifts": [
      {
-      "from": "base.coat",
-      "source": "Coat",
-      "text": "+3.8 armour",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+1.9 armour",
       "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "base.coat",
-      "source": "Coat",
-      "text": "+1 move",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+20 load",
       "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "affix.stout",
-      "source": "Stout",
-      "text": "24% increased health",
-      "op": "increased",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+8 slots",
+      "op": "flat",
       "tags": [],
       "needs": []
      },
@@ -765,17 +621,10 @@
         "met": true
        }
       ]
-     },
-     {
-      "from": "affix.leeching",
-      "source": "Leeching",
-      "text": "Every hit heals you for part of its damage.",
-      "op": "trigger",
-      "tags": [],
-      "needs": []
      }
     ],
-    "fabled": null
+    "fabled": null,
+    "once": null
    },
    "share": 100
   }
