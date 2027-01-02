@@ -44,11 +44,8 @@ export function packedPicture(size: PackSize, goods: readonly string[]): string 
 }
 
 const flag = (ink: string) => line('M40 262L26 40', c.ink, 13) + line('M40 262L26 40', '#a46b3a', 6) + shape('M28 44C52 30 66 52 96 40L84 62L98 84C70 92 54 72 31 86Z', ink, 5);
-/** A pack that lies on the ground, 340 x 306, with the pennon of whoever put it there. The less is left of it, the flatter it lies. */
-export function pilePicture(goods: readonly string[], left: number, ink: string): string {
-  const good = (i: number, x: number, y: number, k: number, turn: number) => (goods.length ? lay(goods[i % goods.length]!, x, y, k, turn) : ''), set = (body: string) => `<g transform="translate(34 56) scale(.98)">${body}</g>`;
-  if (left > 75) return picture(340, 306, good(1, 132, 62, 0.5, -14), good(2, 232, 64, 0.5, 12), flag(ink), set(sack(8)), good(0, 84, 234, 0.5, -10), good(0, 276, 238, 0.5, 12));
-  const slit = shape('M128 96L150 122L138 150L166 176L146 204L120 184L128 158L106 134Z', '#3a2530', 6) + line('M128 96L106 134L128 158L120 184L146 204', '#f0d9a8', 4);
-  if (left > 30) return picture(340, 306, good(1, 226, 74, 0.44, 22), flag(ink), `<g transform="rotate(7 170 270)">${set(sack(20) + slit)}</g>`, good(0, 74, 246, 0.46, -24), flat('M258 250l26 -12 8 14 -22 12ZM290 226l14 -4 2 12 -12 4Z', '#cfa062'));
-  return picture(340, 306, flag(ink), shape('M52 236C60 196 98 184 128 196C150 172 206 178 226 200C262 196 292 220 300 246C296 272 250 276 216 268C180 280 120 280 90 268C64 270 48 258 52 236Z', '#b98a50', 7) + flat('M214 190C262 196 292 220 296 246C292 270 250 272 216 266C244 250 246 214 214 190Z', '#8a5f30') + line('M96 214L132 236L120 256M166 196L178 224L160 246M226 214L214 240', c.ink, 5), good(0, 196, 236, 0.36, 16), flat('M30 268l22 -8 6 12 -20 8ZM306 262l18 -10 8 12 -18 10Z', '#cfa062'));
+/** A pack that lies on the ground, 340 x 306, with the pennon of whoever put it there. */
+export function pilePicture(goods: readonly string[], ink: string): string {
+  const good = (i: number, x: number, y: number, k: number, turn: number) => (goods.length ? lay(goods[i % goods.length]!, x, y, k, turn) : '');
+  return picture(340, 306, good(1, 132, 62, 0.5, -14), good(2, 232, 64, 0.5, 12), flag(ink), `<g transform="translate(34 56) scale(.98)">${sack(8)}</g>`, good(0, 84, 234, 0.5, -10), good(0, 276, 238, 0.5, 12));
 }
