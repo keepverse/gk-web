@@ -1,0 +1,1755 @@
+{
+ "peddler": {
+  "name": "Widow Pash",
+  "fights": 3,
+  "craves": [
+   {
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
+   },
+   {
+    "id": "good.amber",
+    "name": "Amber"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "enough": [
+   {
+    "id": "good.salt",
+    "name": "Salt"
+   },
+   {
+    "id": "good.moon-cap",
+    "name": "Moon Cap"
+   },
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
+   }
+  ],
+  "step": 7
+ },
+ "band": {
+  "share": 53,
+  "level": {
+   "id": "burden.laden",
+   "name": "Laden",
+   "upTo": 80,
+   "takes": [
+    "-4 speed",
+    "10% less damage"
+   ]
+  }
+ },
+ "levels": [
+  {
+   "id": "burden.light",
+   "name": "Light",
+   "upTo": 50,
+   "takes": []
+  },
+  {
+   "id": "burden.laden",
+   "name": "Laden",
+   "upTo": 80,
+   "takes": [
+    "-4 speed",
+    "10% less damage"
+   ]
+  },
+  {
+   "id": "burden.heavy",
+   "name": "Heavy",
+   "upTo": 100,
+   "takes": [
+    "-8 speed",
+    "30% less damage",
+    "no run-up",
+    "cannot fly"
+   ]
+  }
+ ],
+ "contracts": [
+  {
+   "contract": "c4-safe",
+   "goods": [
+    {
+     "id": "good.cloth",
+     "name": "Cloth",
+     "n": 49,
+     "why": [
+      "tiring"
+     ]
+    }
+   ],
+   "share": 20,
+   "line": [
+    {
+     "id": "hero",
+     "kind": "species.fenner",
+     "name": "Maren Vale",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 46,
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "next": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "load": {
+      "used": 5,
+      "has": 11
+     },
+     "slots": {
+      "used": 1.25,
+      "has": 4
+     },
+     "pack": [
+      {
+       "id": "good.hides",
+       "name": "Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 1,
+       "byHand": 1,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-2",
+     "kind": "species.swordsman",
+     "name": "Dunstan",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 75,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 11,
+      "has": 15
+     },
+     "slots": {
+      "used": 2.25,
+      "has": 3
+     },
+     "pack": [
+      {
+       "id": "g1",
+       "name": "Smouldering Ember-staff",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 1,
+       "byHand": 1,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 2,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-4",
+     "kind": "species.ashling",
+     "name": "Rafe",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 45,
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "next": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "load": {
+      "used": 4,
+      "has": 9
+     },
+     "slots": {
+      "used": 2,
+      "has": 5
+     },
+     "pack": [
+      {
+       "id": "good.herbs",
+       "name": "Herbs",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-1",
+     "kind": "species.spearman",
+     "name": "Spearmen",
+     "named": false,
+     "bodies": 40,
+     "lent": 8,
+     "share": 52,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 246,
+      "has": 480
+     },
+     "slots": {
+      "used": 38.42,
+      "has": 192
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.bled-hide",
+       "name": "Bled Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.boar-hide",
+       "name": "Bramble Hide",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 87,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 3,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 8,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.split-tusk",
+       "name": "Split Tusk",
+       "n": 5,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-2",
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "named": false,
+     "bodies": 24,
+     "lent": 0,
+     "share": 50,
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "next": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "load": {
+      "used": 108,
+      "has": 216
+     },
+     "slots": {
+      "used": 54,
+      "has": 144
+     },
+     "pack": [
+      {
+       "id": "good.herbs",
+       "name": "Herbs",
+       "n": 12,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 48,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-3",
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "named": false,
+     "bodies": 22,
+     "lent": 4,
+     "share": 63,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 243,
+      "has": 390
+     },
+     "slots": {
+      "used": 30,
+      "has": 78
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 9,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 16,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 37,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 7,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "i2-bold",
+       "name": "Leeching Ember-staff",
+       "n": 2,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "spare",
+       "name": "Keen Long-bow",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      }
+     ]
+    },
+    {
+     "id": "stack-4",
+     "kind": "species.lancer",
+     "name": "Lancers",
+     "named": false,
+     "bodies": 16,
+     "lent": 0,
+     "share": 86,
+     "level": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "no run-up"
+      ]
+     },
+     "next": null,
+     "load": {
+      "used": 164,
+      "has": 192
+     },
+     "slots": {
+      "used": 41,
+      "has": 64
+     },
+     "pack": [
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 41,
+       "byHand": 41,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-5",
+     "kind": "species.gryphon",
+     "name": "Gryphons",
+     "named": false,
+     "bodies": 9,
+     "lent": 2,
+     "share": 55,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "cannot fly"
+      ]
+     },
+     "load": {
+      "used": 60,
+      "has": 110
+     },
+     "slots": {
+      "used": 6,
+      "has": 22
+     },
+     "pack": [
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 12,
+       "byHand": 12,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-6",
+     "kind": "species.reed-witch",
+     "name": "Reed Witches",
+     "named": false,
+     "bodies": 7,
+     "lent": 0,
+     "share": 49,
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "next": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "load": {
+      "used": 24,
+      "has": 49
+     },
+     "slots": {
+      "used": 3.75,
+      "has": 28
+     },
+     "pack": [
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 15,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    }
+   ],
+   "band": {
+    "share": 59,
+    "level": {
+     "id": "burden.laden",
+     "name": "Laden",
+     "upTo": 80,
+     "takes": [
+      "-4 speed",
+      "10% less damage"
+     ]
+    }
+   },
+   "left": []
+  },
+  {
+   "contract": "c4-even",
+   "goods": [
+    {
+     "id": "good.hides",
+     "name": "Hides",
+     "n": 58,
+     "why": [
+      "tiring"
+     ]
+    },
+    {
+     "id": "good.ore",
+     "name": "Ore",
+     "n": 48,
+     "why": [
+      "tiring"
+     ]
+    }
+   ],
+   "share": 50,
+   "line": [
+    {
+     "id": "hero",
+     "kind": "species.fenner",
+     "name": "Maren Vale",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 64,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 7,
+      "has": 11
+     },
+     "slots": {
+      "used": 2.25,
+      "has": 4
+     },
+     "pack": [
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 1,
+       "byHand": 1,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-2",
+     "kind": "species.swordsman",
+     "name": "Dunstan",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 75,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 9,
+      "has": 15
+     },
+     "slots": {
+      "used": 2.25,
+      "has": 3
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 1,
+       "byHand": 1,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 2,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-4",
+     "kind": "species.ashling",
+     "name": "Rafe",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 67,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 6,
+      "has": 9
+     },
+     "slots": {
+      "used": 1.75,
+      "has": 5
+     },
+     "pack": [
+      {
+       "id": "good.herbs",
+       "name": "Herb",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-1",
+     "kind": "species.spearman",
+     "name": "Spearmen",
+     "named": false,
+     "bodies": 40,
+     "lent": 8,
+     "share": 80,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 384,
+      "has": 480
+     },
+     "slots": {
+      "used": 46.33,
+      "has": 192
+     },
+     "pack": [
+      {
+       "id": "good.bled-hide",
+       "name": "Bled Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 21,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 51,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 26,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 36,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-2",
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "named": false,
+     "bodies": 24,
+     "lent": 0,
+     "share": 80,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 172,
+      "has": 216
+     },
+     "slots": {
+      "used": 65,
+      "has": 144
+     },
+     "pack": [
+      {
+       "id": "good.boar-hide",
+       "name": "Bramble Hide",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 15,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.herbs",
+       "name": "Herbs",
+       "n": 15,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 32,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 8,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.split-tusk",
+       "name": "Split Tusk",
+       "n": 5,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-3",
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "named": false,
+     "bodies": 22,
+     "lent": 4,
+     "share": 73,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 283,
+      "has": 390
+     },
+     "slots": {
+      "used": 51,
+      "has": 78
+     },
+     "pack": [
+      {
+       "id": "g1",
+       "name": "Smouldering Ember-staff",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 10,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 17,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 38,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 7,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "i2-bold",
+       "name": "Leeching Ember-staff",
+       "n": 2,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "spare",
+       "name": "Keen Long-bow",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      }
+     ]
+    },
+    {
+     "id": "stack-4",
+     "kind": "species.lancer",
+     "name": "Lancers",
+     "named": false,
+     "bodies": 16,
+     "lent": 0,
+     "share": 86,
+     "level": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "no run-up"
+      ]
+     },
+     "next": null,
+     "load": {
+      "used": 164,
+      "has": 192
+     },
+     "slots": {
+      "used": 41,
+      "has": 64
+     },
+     "pack": [
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 41,
+       "byHand": 41,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-5",
+     "kind": "species.gryphon",
+     "name": "Gryphons",
+     "named": false,
+     "bodies": 9,
+     "lent": 2,
+     "share": 55,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "cannot fly"
+      ]
+     },
+     "load": {
+      "used": 60,
+      "has": 110
+     },
+     "slots": {
+      "used": 6,
+      "has": 22
+     },
+     "pack": [
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 12,
+       "byHand": 12,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-6",
+     "kind": "species.reed-witch",
+     "name": "Reed Witches",
+     "named": false,
+     "bodies": 7,
+     "lent": 0,
+     "share": 78,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 38,
+      "has": 49
+     },
+     "slots": {
+      "used": 10.75,
+      "has": 28
+     },
+     "pack": [
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 7,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 15,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    }
+   ],
+   "band": {
+    "share": 77,
+    "level": {
+     "id": "burden.laden",
+     "name": "Laden",
+     "upTo": 80,
+     "takes": [
+      "-4 speed",
+      "10% less damage"
+     ]
+    }
+   },
+   "left": []
+  },
+  {
+   "contract": "c4-bold",
+   "goods": [
+    {
+     "id": "good.amber",
+     "name": "Amber",
+     "n": 355,
+     "why": [
+      "craved",
+      "tiring"
+     ]
+    }
+   ],
+   "share": 100,
+   "line": [
+    {
+     "id": "hero",
+     "kind": "species.fenner",
+     "name": "Maren Vale",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 73,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 8,
+      "has": 11
+     },
+     "slots": {
+      "used": 1.5,
+      "has": 4
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 5,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 1,
+       "byHand": 1,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-2",
+     "kind": "species.swordsman",
+     "name": "Dunstan",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 75,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 11,
+      "has": 15
+     },
+     "slots": {
+      "used": 2.25,
+      "has": 3
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 5,
+       "byHand": 1,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 2,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "person-4",
+     "kind": "species.ashling",
+     "name": "Rafe",
+     "named": true,
+     "bodies": 1,
+     "lent": 0,
+     "share": 78,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 7,
+      "has": 9
+     },
+     "slots": {
+      "used": 2.75,
+      "has": 5
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 3,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.herbs",
+       "name": "Herbs",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-1",
+     "kind": "species.spearman",
+     "name": "Spearmen",
+     "named": false,
+     "bodies": 40,
+     "lent": 8,
+     "share": 80,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 384,
+      "has": 480
+     },
+     "slots": {
+      "used": 73.42,
+      "has": 192
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 145,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.bled-hide",
+       "name": "Bled Hide",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.boar-hide",
+       "name": "Bramble Hide",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.cloth",
+       "name": "Cloth",
+       "n": 38,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 49,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 4,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 8,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.split-tusk",
+       "name": "Split Tusk",
+       "n": 5,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-2",
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "named": false,
+     "bodies": 24,
+     "lent": 0,
+     "share": 71,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 152,
+      "has": 216
+     },
+     "slots": {
+      "used": 42.5,
+      "has": 144
+     },
+     "pack": [
+      {
+       "id": "g1",
+       "name": "Smouldering Ember-staff",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 90,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.herbs",
+       "name": "Herbs",
+       "n": 12,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.hides",
+       "name": "Hides",
+       "n": 3,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 7,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "i2-bold",
+       "name": "Leeching Ember-staff",
+       "n": 2,
+       "byHand": 0,
+       "gear": true
+      },
+      {
+       "id": "spare",
+       "name": "Keen Long-bow",
+       "n": 1,
+       "byHand": 0,
+       "gear": true
+      }
+     ]
+    },
+    {
+     "id": "stack-3",
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "named": false,
+     "bodies": 22,
+     "lent": 4,
+     "share": 80,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage"
+      ]
+     },
+     "load": {
+      "used": 312,
+      "has": 390
+     },
+     "slots": {
+      "used": 47.25,
+      "has": 78
+     },
+     "pack": [
+      {
+       "id": "good.amber",
+       "name": "Amber",
+       "n": 118,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.boar-tusk",
+       "name": "Boar Tusk",
+       "n": 1,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 16,
+       "byHand": 0,
+       "gear": false
+      },
+      {
+       "id": "good.salt",
+       "name": "Salt",
+       "n": 37,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-4",
+     "kind": "species.lancer",
+     "name": "Lancers",
+     "named": false,
+     "bodies": 16,
+     "lent": 0,
+     "share": 86,
+     "level": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "no run-up"
+      ]
+     },
+     "next": null,
+     "load": {
+      "used": 164,
+      "has": 192
+     },
+     "slots": {
+      "used": 41,
+      "has": 64
+     },
+     "pack": [
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 41,
+       "byHand": 41,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-5",
+     "kind": "species.gryphon",
+     "name": "Gryphons",
+     "named": false,
+     "bodies": 9,
+     "lent": 2,
+     "share": 55,
+     "level": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "next": {
+      "id": "burden.heavy",
+      "name": "Heavy",
+      "upTo": 100,
+      "takes": [
+       "-8 speed",
+       "30% less damage",
+       "cannot fly"
+      ]
+     },
+     "load": {
+      "used": 60,
+      "has": 110
+     },
+     "slots": {
+      "used": 6,
+      "has": 22
+     },
+     "pack": [
+      {
+       "id": "good.ore",
+       "name": "Ore",
+       "n": 12,
+       "byHand": 12,
+       "gear": false
+      }
+     ]
+    },
+    {
+     "id": "stack-6",
+     "kind": "species.reed-witch",
+     "name": "Reed Witches",
+     "named": false,
+     "bodies": 7,
+     "lent": 0,
+     "share": 49,
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "next": {
+      "id": "burden.laden",
+      "name": "Laden",
+      "upTo": 80,
+      "takes": [
+       "-4 speed",
+       "10% less damage"
+      ]
+     },
+     "load": {
+      "used": 24,
+      "has": 49
+     },
+     "slots": {
+      "used": 3.75,
+      "has": 28
+     },
+     "pack": [
+      {
+       "id": "good.oil",
+       "name": "Oil",
+       "n": 15,
+       "byHand": 0,
+       "gear": false
+      }
+     ]
+    }
+   ],
+   "band": {
+    "share": 77,
+    "level": {
+     "id": "burden.laden",
+     "name": "Laden",
+     "upTo": 80,
+     "takes": [
+      "-4 speed",
+      "10% less damage"
+     ]
+    }
+   },
+   "left": []
+  }
+ ]
+}

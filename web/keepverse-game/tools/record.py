@@ -4,7 +4,7 @@
     record.py URL SAVE            SAVE must stand before its rewards: a won contract whose find is not chosen yet,
                                   at level 3 or more, so that captains are on the board, and with people called at the altar;
                                   something lies on the ground, and the third fight since the last peddler is over, so
-                                  that one is here.
+                                  that one is here; and somebody who is bound has lost heart, so that a rite would help them.
 
 It reads every page, takes the first find, and reads what follows. The result is src/fixture/recorded.json, and beside it
 the pages that are read by a part of the fixture of their own."""
@@ -34,7 +34,7 @@ if call("read", page="wounds")["new"]:
     call("send", command="wound.farewell")
 call("send", command="drop.take", give={"item": pages["drop"]["items"][0]["item"]["id"]})
 pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
-parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people", "burden", "market")}
+parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people", "burden", "market", "hauls")}
 parts["bond"] = {page: call("read", page=page) for page in ("wounds", "pacts", "renown", "patron", "captures")}
 parts["fusion"] = call("read", page="fusion")
 parts["someone"] = call("read", page=f"hero/{next(p['id'] for p in parts['people'] if p['rarity'] and p['marches'])}")

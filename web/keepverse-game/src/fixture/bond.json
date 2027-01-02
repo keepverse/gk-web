@@ -15,7 +15,8 @@
     "left": 9,
     "deadly": true,
     "price": 450,
-    "falls": null
+    "falls": null,
+    "doomed": false
    },
    {
     "who": "person-2",
@@ -31,7 +32,8 @@
     "left": 9,
     "deadly": false,
     "price": 150,
-    "falls": "Near death"
+    "falls": "Near death",
+    "doomed": false
    },
    {
     "who": "person-3",
@@ -47,7 +49,8 @@
     "left": 9,
     "deadly": false,
     "price": 300,
-    "falls": "Near death"
+    "falls": "Near death",
+    "doomed": false
    }
   ],
   "graves": [

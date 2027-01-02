@@ -16,7 +16,6 @@
     "name": "Wyrm Plate"
    }
   ],
-  "craved": 180,
   "enough": [
    {
     "id": "good.split-tusk",
@@ -31,8 +30,40 @@
     "name": "Star Iron"
    }
   ],
-  "had": 50,
   "step": 6
+ },
+ "after": {
+  "name": "Widow Pash",
+  "fights": 3,
+  "craves": [
+   {
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
+   },
+   {
+    "id": "good.amber",
+    "name": "Amber"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "enough": [
+   {
+    "id": "good.salt",
+    "name": "Salt"
+   },
+   {
+    "id": "good.moon-cap",
+    "name": "Moon Cap"
+   },
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
+   }
+  ],
+  "step": 7
  },
  "here": true,
  "gear": [
@@ -127,7 +158,32 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
      "name": "Strike damage",
@@ -255,7 +311,32 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
      "name": "Armour",
@@ -340,7 +421,32 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
      "name": "Seal status strength",
@@ -358,7 +464,32 @@
    "name": "Swordsmen",
    "text": "Friends beside them take 20% less from hits. Hard to push.",
    "bodies": 2,
-   "asks": 56.3
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 8,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 6,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 11,
+      "all": false
+     }
+    ]
+   ]
   }
  ],
  "yours": [
@@ -366,9 +497,8 @@
    "id": "good.amber",
    "name": "Amber",
    "have": 11,
-   "want": 100,
-   "why": "plain",
-   "next": 4,
+   "why": [],
+   "share": 15,
    "given": 0,
    "until": 6
   },
@@ -376,9 +506,8 @@
    "id": "good.bled-hide",
    "name": "Bled Hide",
    "have": 1,
-   "want": 100,
-   "why": "plain",
-   "next": 6,
+   "why": [],
+   "share": 23,
    "given": 0,
    "until": 6
   },
@@ -386,9 +515,10 @@
    "id": "good.boar-hide",
    "name": "Bramble Hide",
    "have": 4,
-   "want": 50,
-   "why": "enough",
-   "next": 3,
+   "why": [
+    "enough"
+   ],
+   "share": 11,
    "given": 0,
    "until": 6
   },
@@ -396,9 +526,8 @@
    "id": "good.boar-tusk",
    "name": "Boar Tusk",
    "have": 3,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [],
+   "share": 34,
    "given": 0,
    "until": 6
   },
@@ -406,9 +535,10 @@
    "id": "good.cloth",
    "name": "Cloth",
    "have": 38,
-   "want": 180,
-   "why": "craved",
-   "next": 12.6,
+   "why": [
+    "craved"
+   ],
+   "share": 48,
    "given": 0,
    "until": 6
   },
@@ -416,9 +546,8 @@
    "id": "good.herbs",
    "name": "Herbs",
    "have": 16,
-   "want": 100,
-   "why": "plain",
-   "next": 4,
+   "why": [],
+   "share": 15,
    "given": 0,
    "until": 6
   },
@@ -426,9 +555,8 @@
    "id": "good.hides",
    "name": "Hides",
    "have": 52,
-   "want": 100,
-   "why": "plain",
-   "next": 5,
+   "why": [],
+   "share": 19,
    "given": 0,
    "until": 6
   },
@@ -436,9 +564,10 @@
    "id": "good.oil",
    "name": "Oil",
    "have": 19,
-   "want": 180,
-   "why": "craved",
-   "next": 16.2,
+   "why": [
+    "craved"
+   ],
+   "share": 62,
    "given": 0,
    "until": 6
   },
@@ -446,9 +575,8 @@
    "id": "good.ore",
    "name": "Ore",
    "have": 28,
-   "want": 100,
-   "why": "plain",
-   "next": 11,
+   "why": [],
+   "share": 42,
    "given": 0,
    "until": 6
   },
@@ -456,9 +584,8 @@
    "id": "good.salt",
    "name": "Salt",
    "have": 46,
-   "want": 100,
-   "why": "plain",
-   "next": 7,
+   "why": [],
+   "share": 26,
    "given": 0,
    "until": 6
   },
@@ -466,9 +593,10 @@
    "id": "good.split-tusk",
    "name": "Split Tusk",
    "have": 5,
-   "want": 50,
-   "why": "enough",
-   "next": 4.5,
+   "why": [
+    "enough"
+   ],
+   "share": 17,
    "given": 0,
    "until": 6
   },
@@ -476,9 +604,8 @@
    "id": "good.timber",
    "name": "Timber",
    "have": 48,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [],
+   "share": 34,
    "given": 0,
    "until": 6
   }
@@ -549,7 +676,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 6.6
+   "share": 43
   },
   {
    "item": {
@@ -632,7 +759,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 16
+   "share": 100
   },
   {
    "item": {
@@ -691,7 +818,7 @@
     "fabled": null,
     "once": "Vigdis Brightwater"
    },
-   "worth": 13
+   "share": 80
   },
   {
    "item": {
@@ -774,7 +901,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 16
+   "share": 100
   }
  ]
 }

@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "70000000000000001798887163096366",
+    "id": "70000000000000001798889199834831",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "70000000000000001798887163096366",
+     "save": "70000000000000001798889199834831",
      "place": "camp"
     },
     "note": "You won. 288 experience.",
@@ -1022,7 +1022,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798887163096366",
+   "save": "70000000000000001798889199834831",
    "place": "camp"
   },
   "attributes": [
@@ -2643,7 +2643,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798887163096366",
+   "save": "70000000000000001798889199834831",
    "place": "camp"
   },
   "troops": [
@@ -2767,7 +2767,7 @@
       },
       {
        "name": "Cloth",
-       "value": "1",
+       "value": "2",
        "kind": "good.cloth"
       }
      ]
@@ -2831,7 +2831,7 @@
       },
       {
        "name": "Cloth",
-       "value": "1",
+       "value": "2",
        "kind": "good.cloth"
       }
      ]
@@ -2845,7 +2845,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "4",
+       "value": "5",
        "kind": "good.cloth"
       }
      ]
@@ -2859,7 +2859,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "3",
+       "value": "4",
        "kind": "good.cloth"
       }
      ]
@@ -2887,7 +2887,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "7",
+       "value": "11",
        "kind": "good.cloth"
       }
      ]
@@ -2901,7 +2901,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "12",
+       "value": "18",
        "kind": "good.cloth"
       }
      ]
@@ -3126,7 +3126,7 @@
       },
       {
        "name": "Hides",
-       "value": "1",
+       "value": "2",
        "kind": "good.hides"
       }
      ]
@@ -3189,7 +3189,7 @@
        "kind": "nodes"
       },
       {
-       "name": "Hides",
+       "name": "Hide",
        "value": "1",
        "kind": "good.hides"
       }
@@ -3204,7 +3204,7 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "7",
+       "value": "8",
        "kind": "good.hides"
       },
       {
@@ -3223,12 +3223,12 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "7",
+       "value": "12",
        "kind": "good.hides"
       },
       {
        "name": "Ore",
-       "value": "6",
+       "value": "12",
        "kind": "good.ore"
       }
      ]
@@ -3242,7 +3242,7 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "7",
+       "value": "8",
        "kind": "good.hides"
       },
       {
@@ -3261,12 +3261,12 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "6",
+       "value": "8",
        "kind": "good.hides"
       },
       {
        "name": "Ore",
-       "value": "5",
+       "value": "6",
        "kind": "good.ore"
       }
      ]
@@ -3280,12 +3280,12 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "6",
+       "value": "11",
        "kind": "good.hides"
       },
       {
        "name": "Ore",
-       "value": "6",
+       "value": "10",
        "kind": "good.ore"
       }
      ]
@@ -3299,12 +3299,12 @@
      "facts": [
       {
        "name": "Hides",
-       "value": "6",
+       "value": "8",
        "kind": "good.hides"
       },
       {
        "name": "Ore",
-       "value": "5",
+       "value": "8",
        "kind": "good.ore"
       }
      ]
@@ -3599,7 +3599,7 @@
       },
       {
        "name": "Amber",
-       "value": "3",
+       "value": "4",
        "kind": "good.amber"
       }
      ]
@@ -3613,7 +3613,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "29",
+       "value": "60",
        "kind": "good.amber"
       }
      ]
@@ -3627,7 +3627,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "29",
+       "value": "60",
        "kind": "good.amber"
       }
      ]
@@ -3641,7 +3641,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "28",
+       "value": "59",
        "kind": "good.amber"
       }
      ]
@@ -3655,7 +3655,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "28",
+       "value": "50",
        "kind": "good.amber"
       }
      ]
@@ -3669,7 +3669,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "28",
+       "value": "59",
        "kind": "good.amber"
       }
      ]
@@ -3683,7 +3683,7 @@
      "facts": [
       {
        "name": "Amber",
-       "value": "28",
+       "value": "59",
        "kind": "good.amber"
       }
      ]
