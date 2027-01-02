@@ -1,6 +1,6 @@
-import { blot, forkPicture, goodPicture, iconOf, inksOf, needle, outfitBadge, puff, soul, star } from '#art';
-import { defineScreen, ease, grouped, h, svg } from '#kit';
-import { livedBy, peopleCss } from '#people';
+import { blot, forkPicture, iconOf, inksOf, needle, outfitBadge, puff, star } from '#art';
+import { defineScreen, ease, h, svg } from '#kit';
+import { asked, livedBy, peopleCss } from '#people';
 import { Chain, LINKS, LOW, lowEye } from '#places';
 import { PATH, type Commands, type FitView, type OutfitPlaceView, type OutfitsView, type Place } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -64,7 +64,6 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
 
   // ---- what they are given
-  const needed = (fit: FitView): HTMLElement | null => (fit.needs.length || fit.souls ? h('span', { class: 'goods' }, ...fit.needs.map(n => h('span', { class: `good${n.have < n.needs ? ' short' : ''}`, title: say('company.good', { name: n.name, have: n.have, needs: n.needs }) }, h('img', { src: url(goodPicture(n.good)), alt: n.name }), h('b', null, n.needs))), fit.souls ? h('span', { class: 'good souls', title: say('company.souls', { n: grouped(fit.souls) }) }, svg(soul()), h('b', null, grouped(fit.souls))) : null) : null);
   const give = async <C extends Deed>(what: C, args: Commands[C]['give'], cue: 'rustle' | 'lift') => {
     if (busy) return;
     busy = true;
@@ -83,7 +82,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
         kind === 'other' ? h('small', null, say('company.turn')) : h('small', null, fit.text),
         kind === 'other' ? null : h('span', { class: 'gifts' }, ...fit.gifts.map(g => h('i', null, g.text))),
         fit.why ? h('em', null, fit.why) : on ? h('em', { class: 'has' }, full ? say('company.all') : say('company.has', { n: fit.bodies, of: fit.of })) : fit.inStore ? h('em', null, say('company.store', { n: fit.inStore })) : null,
-        full || fit.why ? null : needed(fit)));
+        full || fit.why ? null : asked(fit.needs, say, fit.souls)));
     return b;
   };
   const drawDrawer = () => {
@@ -103,7 +102,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       return h('section', { class: `place${fit ? fit.works ? ' works' : ' partly' : ' bare'}${open === p.id ? ' open' : ''}` },
         h('button', { type: 'button', class: 'peg', 'data-place': p.id, 'aria-expanded': String(open === p.id), onclick: () => show(p.id) }, h('i', { class: 'knob' }), fit ? h('img', { src: outfitBadge(fit.id), alt: '' }) : ghost ? h('img', { class: 'ghost', src: outfitBadge(ghost), alt: '' }) : h('span', { class: 'ghost' }),
           h('span', null, h('small', null, p.name), h('b', null, fit ? fit.name : say(p.id === PATH ? 'company.unchosen' : 'company.nothing')), fit && !fit.works ? h('em', null, say('company.has', { n: fit.bodies, of: fit.of })) : null)),
-        fit && !fit.works ? h('button', { type: 'button', class: 'rest-of', onclick: () => void give('outfit.give', { stack: id, id: fit.id }, 'rustle') }, h('b', null, say('company.rest', { n: fit.of - fit.bodies })), needed(fit)) : null);
+        fit && !fit.works ? h('button', { type: 'button', class: 'rest-of', onclick: () => void give('outfit.give', { stack: id, id: fit.id }, 'rustle') }, h('b', null, say('company.rest', { n: fit.of - fit.bodies })), asked(fit.needs, say, fit.souls)) : null);
     }), lacking.length ? h('button', { type: 'button', class: 'fill', onclick: () => void give('outfit.fill', { stack: id }, 'rustle') }, say('company.fill')) : null].filter(n => n !== null));
   };
 

@@ -24,6 +24,7 @@
     { "path": "src/screens/person" },
     { "path": "src/screens/press" },
     { "path": "src/screens/quests" },
+    { "path": "src/screens/standard" },
     { "path": "src/screens/stepped" },
     { "path": "src/screens/title" },
     { "path": "src/screens/tree" },
