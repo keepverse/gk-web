@@ -37,6 +37,9 @@ pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
 parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people", "burden", "market")}
 parts["bond"] = {page: call("read", page=page) for page in ("wounds", "pacts", "renown", "patron", "captures")}
 parts["fusion"] = call("read", page="fusion")
+parts["company"] = {page: call("read", page=page) for page in ("companies", "outfits")}
+# Beside it the fixture keeps one that flies and one the enemy has; put those back by hand.
+parts["standard"] = {"page": call("read", page="standard")}
 parts["someone"] = call("read", page=f"hero/{next(p['id'] for p in parts['people'] if p['rarity'] and p['marches'])}")
 target = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture" / "recorded.json"
 target.write_text(json.dumps(pages, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

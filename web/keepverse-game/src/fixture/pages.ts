@@ -1,9 +1,11 @@
-import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, FusionView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
+import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompaniesView, CompendiumView, ContractView, CreationView, DropView, FusionView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, OutfitsView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, StandardView, TitleView, WoundsView } from '#port';
 import souls from './altar.json';
 import ties from './bond.json';
 import pressed from './fusion.json';
 import carried from './burden.json';
 import creatures from './compendium.json';
+import stacks from './company.json';
+import flags from './standard.json';
 import band from './legion.json';
 import cart from './market.json';
 import named from './people.json';
@@ -24,6 +26,9 @@ export const bond = ties as unknown as { wounds: WoundsView; pacts: PactsView; p
 export const chronicle = told as unknown as ChronicleView;
 export const quests = asked as unknown as QuestsView;
 export const people = named as unknown as readonly PersonView[];
+export const company = stacks as unknown as { companies: CompaniesView; outfits: OutfitsView };
+/** The page with no standard yet; beside it one that flies, and one the enemy has. */
+export const standard = flags as unknown as { page: StandardView; raised: StandardView; taken: StandardView };
 
 const own = pages.title.saves[0]!;
 export const title: TitleView = { saves: [own, { id: 'save-2', hero: { ...own.hero, name: 'Oskar Brandt-Halloway', species: 'species.fenner', worn: { Weapon: { base: 'base.long-bow', fabled: null }, Armour: null, Charm: { base: 'base.lens', fabled: null } }, save: 'save-2', level: 7, xp: 310 }, note: 'Lost to Brannoch on the burning bridge', over: null }, { id: 'save-3', hero: { ...own.hero, name: 'Ysolde', species: 'species.ashling', worn: { Weapon: { base: 'base.ember-staff', fabled: null }, Armour: { base: 'base.coat', fabled: null }, Charm: null }, save: 'save-3', level: 4, xp: 20 }, note: 'The Toll at Crow Ford', over: null }], canStartNew: true, lost: 1 };

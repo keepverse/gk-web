@@ -1,0 +1,1220 @@
+{
+ "page": {
+  "name": null,
+  "bearer": null,
+  "flies": false,
+  "taken": null,
+  "patterns": [
+   {
+    "id": "pattern.wall",
+    "name": "The Wall",
+    "text": "Broad and heavy. Whoever fights under it stands, and is slow to go anywhere.",
+    "colour": "#3c5a73",
+    "gifts": [
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-1 hexes when pushed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 12
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 2,
+      "have": 27
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.hunt",
+    "name": "The Hunt",
+    "text": "Long and light. They are there first, and bleed for it.",
+    "colour": "#5d7a3a",
+    "gifts": [
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+4% damage per hex travelled",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "8% less health",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 2,
+      "have": 8
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 12
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.caravan",
+    "name": "The Caravan",
+    "text": "Patched from sacks. They carry more, and strike less.",
+    "colour": "#a8763e",
+    "gifts": [
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased load",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased slots",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "8% less damage",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 12
+     },
+     {
+      "good": "good.hides",
+      "name": "Hides",
+      "needs": 2,
+      "have": 12
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.host",
+    "name": "The Host",
+    "text": "Seen from every corner of the field. Whoever wavers looks up, and the small ones look away.",
+    "colour": "#8c2f39",
+    "gifts": [
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "+12% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "-5% protection for friends beside it",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 3,
+      "have": 12
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 14
+     }
+    ],
+    "on": false
+   }
+  ],
+  "ribbons": [
+   {
+    "id": "ribbon.white",
+    "name": "White Ribbon",
+    "text": "For every field on which nobody was lost.",
+    "colour": "#f1ead8",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.white",
+      "source": "White Ribbon",
+      "text": "2% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     },
+     {
+      "good": "good.herbs",
+      "name": "Herbs",
+      "needs": 1,
+      "have": 8
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.red",
+    "name": "Red Ribbon",
+    "text": "For every captain brought down.",
+    "colour": "#c0392b",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.red",
+      "source": "Red Ribbon",
+      "text": "2% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 1,
+      "have": 8
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.black",
+    "name": "Black Ribbon",
+    "text": "For the days on which few came back, and it was won.",
+    "colour": "#2b2b33",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.black",
+      "source": "Black Ribbon",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 14
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.gold",
+    "name": "Gold Ribbon",
+    "text": "For every enemy who should have been too much.",
+    "colour": "#d9a441",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 3,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.gold",
+      "source": "Gold Ribbon",
+      "text": "5% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     },
+     {
+      "good": "good.oil",
+      "name": "Oil",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.blue",
+    "name": "Blue Ribbon",
+    "text": "For going on when the one who led them had fallen.",
+    "colour": "#2f6f9f",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.blue",
+      "source": "Blue Ribbon",
+      "text": "+4% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     },
+     {
+      "good": "good.salt",
+      "name": "Salt",
+      "needs": 1,
+      "have": 10
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.green",
+    "name": "Green Ribbon",
+    "text": "For every fight that was won.",
+    "colour": "#4f8a4c",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 4,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.green",
+      "source": "Green Ribbon",
+      "text": "+1 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 12
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 1,
+      "have": 27
+     }
+    ],
+    "ready": false
+   }
+  ]
+ },
+ "raised": {
+  "name": "Old Grey",
+  "bearer": "person-1",
+  "flies": true,
+  "taken": null,
+  "patterns": [
+   {
+    "id": "pattern.wall",
+    "name": "The Wall",
+    "text": "Broad and heavy. Whoever fights under it stands, and is slow to go anywhere.",
+    "colour": "#3c5a73",
+    "gifts": [
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-1 hexes when pushed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 10
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 2,
+      "have": 0
+     }
+    ],
+    "on": true
+   },
+   {
+    "id": "pattern.hunt",
+    "name": "The Hunt",
+    "text": "Long and light. They are there first, and bleed for it.",
+    "colour": "#5d7a3a",
+    "gifts": [
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+4% damage per hex travelled",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "8% less health",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 2,
+      "have": 30
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 10
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.caravan",
+    "name": "The Caravan",
+    "text": "Patched from sacks. They carry more, and strike less.",
+    "colour": "#a8763e",
+    "gifts": [
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased load",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased slots",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "8% less damage",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 10
+     },
+     {
+      "good": "good.hides",
+      "name": "Hides",
+      "needs": 2,
+      "have": 0
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.host",
+    "name": "The Host",
+    "text": "Seen from every corner of the field. Whoever wavers looks up, and the small ones look away.",
+    "colour": "#8c2f39",
+    "gifts": [
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "+12% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "-5% protection for friends beside it",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 3,
+      "have": 10
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 1
+     }
+    ],
+    "on": false
+   }
+  ],
+  "ribbons": [
+   {
+    "id": "ribbon.white",
+    "name": "White Ribbon",
+    "text": "For every field on which nobody was lost.",
+    "colour": "#f1ead8",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.white",
+      "source": "White Ribbon",
+      "text": "2% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     },
+     {
+      "good": "good.herbs",
+      "name": "Herbs",
+      "needs": 1,
+      "have": 3
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.red",
+    "name": "Red Ribbon",
+    "text": "For every captain brought down.",
+    "colour": "#c0392b",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.red",
+      "source": "Red Ribbon",
+      "text": "2% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 1,
+      "have": 30
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.black",
+    "name": "Black Ribbon",
+    "text": "For the days on which few came back, and it was won.",
+    "colour": "#2b2b33",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.black",
+      "source": "Black Ribbon",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 1
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.gold",
+    "name": "Gold Ribbon",
+    "text": "For every enemy who should have been too much.",
+    "colour": "#d9a441",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 3,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.gold",
+      "source": "Gold Ribbon",
+      "text": "5% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     },
+     {
+      "good": "good.oil",
+      "name": "Oil",
+      "needs": 1,
+      "have": 2
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.blue",
+    "name": "Blue Ribbon",
+    "text": "For going on when the one who led them had fallen.",
+    "colour": "#2f6f9f",
+    "rank": 0,
+    "ranks": 5,
+    "done": 1,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.blue",
+      "source": "Blue Ribbon",
+      "text": "+4% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     },
+     {
+      "good": "good.salt",
+      "name": "Salt",
+      "needs": 1,
+      "have": 4
+     }
+    ],
+    "ready": true
+   },
+   {
+    "id": "ribbon.green",
+    "name": "Green Ribbon",
+    "text": "For every fight that was won.",
+    "colour": "#4f8a4c",
+    "rank": 0,
+    "ranks": 5,
+    "done": 1,
+    "for": 4,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.green",
+      "source": "Green Ribbon",
+      "text": "+1 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 10
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   }
+  ]
+ },
+ "taken": {
+  "name": "Old Grey",
+  "bearer": "person-1",
+  "flies": false,
+  "taken": "Oda Kettle",
+  "patterns": [
+   {
+    "id": "pattern.wall",
+    "name": "The Wall",
+    "text": "Broad and heavy. Whoever fights under it stands, and is slow to go anywhere.",
+    "colour": "#3c5a73",
+    "gifts": [
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-1 hexes when pushed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.wall",
+      "source": "The Wall",
+      "text": "-3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 0
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 2,
+      "have": 0
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.hunt",
+    "name": "The Hunt",
+    "text": "Long and light. They are there first, and bleed for it.",
+    "colour": "#5d7a3a",
+    "gifts": [
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+3 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "+4% damage per hex travelled",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.hunt",
+      "source": "The Hunt",
+      "text": "8% less health",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 2,
+      "have": 0
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 0
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.caravan",
+    "name": "The Caravan",
+    "text": "Patched from sacks. They carry more, and strike less.",
+    "colour": "#a8763e",
+    "gifts": [
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased load",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "25% increased slots",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.caravan",
+      "source": "The Caravan",
+      "text": "8% less damage",
+      "op": "more",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 2,
+      "have": 0
+     },
+     {
+      "good": "good.hides",
+      "name": "Hides",
+      "needs": 2,
+      "have": 0
+     }
+    ],
+    "on": false
+   },
+   {
+    "id": "pattern.host",
+    "name": "The Host",
+    "text": "Seen from every corner of the field. Whoever wavers looks up, and the small ones look away.",
+    "colour": "#8c2f39",
+    "gifts": [
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "+12% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "pattern.host",
+      "source": "The Host",
+      "text": "-5% protection for friends beside it",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 3,
+      "have": 0
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "on": false
+   }
+  ],
+  "ribbons": [
+   {
+    "id": "ribbon.white",
+    "name": "White Ribbon",
+    "text": "For every field on which nobody was lost.",
+    "colour": "#f1ead8",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.white",
+      "source": "White Ribbon",
+      "text": "2% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.herbs",
+      "name": "Herbs",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.red",
+    "name": "Red Ribbon",
+    "text": "For every captain brought down.",
+    "colour": "#c0392b",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 2,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.red",
+      "source": "Red Ribbon",
+      "text": "2% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.amber",
+      "name": "Amber",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.black",
+    "name": "Black Ribbon",
+    "text": "For the days on which few came back, and it was won.",
+    "colour": "#2b2b33",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.black",
+      "source": "Black Ribbon",
+      "text": "+1 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.ore",
+      "name": "Ore",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.gold",
+    "name": "Gold Ribbon",
+    "text": "For every enemy who should have been too much.",
+    "colour": "#d9a441",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 3,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.gold",
+      "source": "Gold Ribbon",
+      "text": "5% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.oil",
+      "name": "Oil",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.blue",
+    "name": "Blue Ribbon",
+    "text": "For going on when the one who led them had fallen.",
+    "colour": "#2f6f9f",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 1,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.blue",
+      "source": "Blue Ribbon",
+      "text": "+4% control",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.salt",
+      "name": "Salt",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   },
+   {
+    "id": "ribbon.green",
+    "name": "Green Ribbon",
+    "text": "For every fight that was won.",
+    "colour": "#4f8a4c",
+    "rank": 0,
+    "ranks": 5,
+    "done": 0,
+    "for": 4,
+    "gifts": [],
+    "next": [
+     {
+      "from": "ribbon.green",
+      "source": "Green Ribbon",
+      "text": "+1 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "needs": [
+     {
+      "good": "good.cloth",
+      "name": "Cloth",
+      "needs": 1,
+      "have": 0
+     },
+     {
+      "good": "good.timber",
+      "name": "Timber",
+      "needs": 1,
+      "have": 0
+     }
+    ],
+    "ready": false
+   }
+  ]
+ }
+}
