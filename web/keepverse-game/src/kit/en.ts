@@ -524,7 +524,7 @@ export const en = {
   'contracts.worn': '{name} has it. You win it.',
   'contracts.instead': 'You wear: {item}',
   'contracts.bare': 'You wear nothing there',
-  'contracts.xp': 'experience',
+  'contracts.xp': 'experience, shared by all of you',
   'contracts.souls': 'souls, if all fall',
   'contracts.carry': 'On their backs',
   'haul.pays': 'What it would bring with {name}, who {when}, beside the other contracts',
@@ -916,7 +916,7 @@ export const en = {
   'drop.points': '{n} points to spend',
   'drop.node': '{n} node to open',
   'drop.nodes': '{n} nodes to open',
-  'drop.xp': '{n} experience',
+  'drop.xp': '{n} experience for you',
   'drop.souls': '{n} souls',
 
   'hero.skills': 'Skills',
