@@ -4,5 +4,6 @@ export const peopleCss = css;
 export * from './difference.ts';
 export * from './farewell.ts';
 export * from './stepper.ts';
+export * from './tabs.ts';
 export * from './terms.ts';
 export * from './welcome.ts';

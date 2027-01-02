@@ -30,6 +30,7 @@ export class ToyBand {
     b.share = Math.max(0, Math.round(b.share + n * this.#room(v, what, b)));
     b.load = { ...b.load, used: Math.max(0, round(b.load.used + n * (ware?.weight ?? 1), 10)) }; b.slots = { ...b.slots, used: Math.max(0, round(b.slots.used + n / (ware?.perSlot ?? 1), 10)) };
     b.pack = had ? b.pack.map(p => (p === had ? { ...p, n: p.n + n } : p)).filter(p => p.n > 0) : [...b.pack, { id: what, name: ware?.name ?? what, n, byHand: 0, gear: !!ware?.item }];
+    if (!b.pack.length) b.share = 0;
     this.#level(b);
   }
 

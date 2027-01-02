@@ -12,6 +12,12 @@ const cues = {
   denied: (k, t) => k.tone(t, { length: 0.14, from: 150, to: 110, gain: 0.16, wave: 'triangle' }),
   step: (k, t) => { k.noise(t, { length: 0.06, from: 900, to: 420, gain: 0.22 }); k.noise(t + 0.02, { length: 0.05, from: 3800, gain: 0.05 }); },
   rustle: (k, t) => k.noise(t, { length: 0.26, from: 2400, to: 5200, gain: 0.13, attack: 0.06, flutter: 31 }),
+  /** A load comes down on a back: wood, leather, and the ground under it. */
+  load: (k, t, s) => { k.tone(t, { length: 0.3, from: 118, to: 44, gain: 0.62 * s }); k.noise(t, { length: 0.12, from: 620, to: 210, gain: 0.34 * s }); k.noise(t + 0.07, { length: 0.2, from: 1500, to: 800, q: 3, gain: 0.1 * s, flutter: 21 }); },
+  lift: (k, t) => { k.noise(t, { length: 0.16, from: 900, to: 2600, gain: 0.15, attack: 0.05, flutter: 27 }); k.tone(t, { length: 0.12, from: 190, to: 260, gain: 0.06, wave: 'triangle' }); },
+  /** A weight on a brass pan, and the chain it hangs on. */
+  pan: (k, t, s) => { k.tone(t, { length: 0.5, from: 1480, gain: 0.05 * s }); k.tone(t, { length: 0.7, from: 2230, gain: 0.028 * s }); k.tone(t, { length: 0.14, from: 210, to: 150, gain: 0.16 * s, wave: 'triangle' }); for (let i = 0; i < 4; i++) k.noise(t + 0.05 + i * 0.05, { length: 0.03, from: 4200 + i * 500, q: 4, gain: 0.05 }); },
+  deal: (k, t) => { k.noise(t, { length: 0.1, from: 1400, to: 700, gain: 0.3 }); k.noise(t + 0.16, { length: 0.1, from: 1500, to: 700, gain: 0.26 }); [523, 659, 784].forEach((f, i) => k.tone(t + 0.24 + i * 0.07, { length: 0.8, from: f, gain: 0.09, attack: 0.01, wave: 'triangle' })); },
   unfold: (k, t) => { k.noise(t, { length: 0.42, from: 900, to: 4600, gain: 0.2, attack: 0.1, flutter: 24 }); k.noise(t + 0.34, { length: 0.06, from: 620, gain: 0.3 }); },
   swing: (k, t, s) => k.noise(t, { length: 0.24, from: 500, to: 2600, q: 1.6, gain: 0.3 * s, attack: 0.12 }),
   hit: (k, t, s) => {

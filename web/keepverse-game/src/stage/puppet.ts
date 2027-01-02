@@ -52,6 +52,7 @@ export class Puppet {
   #rising = 1;
   #busy = 0;
   #gone = false;
+  #load: Group | null = null;
 
   constructor(cutout: Cutout, style: PuppetStyle, clock: Clock) {
     this.#clock = clock; this.#style = style; this.#cutout = cutout; this.#facing = style.facing;
@@ -89,6 +90,14 @@ export class Puppet {
       const m = this.#matrices.value[i]!;
       (low ? m.copy(own) : m.multiplyMatrices(upper, own)).multiply(back.makeTranslation(-p.pin[0], -p.pin[1], 0));
     });
+    if (this.#load) { this.#load.matrix.copy(upper).multiply(back.makeTranslation(-this.#hip[0], -this.#hip[1], 0)); this.#load.matrixWorldNeedsUpdate = true; }
+  }
+
+  /** Where something it bears is hung up, in the measure of its cards: the origin is the bottom centre of the drawing, and it
+   *  leans and breathes with the upper body. */
+  get hook(): Group {
+    if (!this.#load) { this.#load = new Group(); this.#load.matrixAutoUpdate = false; this.#mesh.add(this.#load); this.#bend(0, 0, 0); }
+    return this.#load;
   }
 
   get height(): number { return this.#cutout.height * this.#style.size + this.#style.hover - (this.#style.sink ?? 0); }
