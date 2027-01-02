@@ -1,3 +1,4 @@
+import { afterFight, bandCss, gathered, things } from '#band';
 import { attributeArtOf, blot, dressedParts, iconOf, portraitOf, puff, soul, star } from '#art';
 import { changeLine, defineScreen, elementOf, groupChanges, grouped, h, needPips, rim, sheet, svg, waiting, type ChangeGroup } from '#kit';
 import type { HeroView, SkillView } from '#port';
@@ -10,11 +11,11 @@ const lock = '<svg viewBox="0 0 32 36"><path d="M7 15C4 -3 28 -3 25 15L30 16L29 
 const order = { plain: 0, wrought: 1, fabled: 2 } as const;
 
 /** The reward: the fight pays, the parcels open from the plainest to the rarest, and the player takes one. */
-export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [view, hero, bond, legion, altar, troop] = await Promise.all([client.read('drop'), client.read('hero'), readBond(client), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null)]);
+  const [view, hero, bond, legion, altar, troop, burden] = await Promise.all([client.read('drop'), client.read('hero'), readBond(client), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('camp').then(c => c.troops[0] ?? null, () => null), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
   // Whoever died comes before everything that was won.
   if (toMourn(bond.wounds).length) { emit({ type: 'go', place: 'parting' }); return; }
@@ -51,8 +52,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const rank = h('b', null, ''), badge = h('div', { class: 'rank' }, h('i', null), h('i', null), rank), bar = h('b', null), souls = altar?.last.reduce((n, t) => n + t.souls, 0) ?? 0, gained = h('span', null, say('drop.xp', { n: view.xp }));
   const spend = h('p', null, [hero.hero.points ? say(hero.hero.points === 1 ? 'drop.point' : 'drop.points', { n: hero.hero.points }) : '', hero.hero.nodes ? say(hero.hero.nodes === 1 ? 'drop.node' : 'drop.nodes', { n: hero.hero.nodes }) : ''].filter(Boolean).join(', '));
   const growth = h('div', { class: 'growth', role: 'status' }, badge, h('div', { class: 'xp' }, bar, gained), souls ? h('p', { class: 'souls on' }, svg(soul()), say('drop.souls', { n: grouped(souls) })) : null, spend);
-  const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')), view.cost ? h('p', { class: 'cost' }, view.cost) : null);
-  root.append(h('div', { class: 'veil' }), title, growth, finds);
+  const title = h('header', { class: 'title' }, h('i', { style: `clip-path:${rim(8)}` }), h('i', { style: `clip-path:${rim(9)}` }), h('h1', null, say('drop.title')), view.cost ? h('p', { class: 'cost' }, view.cost) : null), taken = gathered(burden?.last?.taken ?? []), haul = taken.length ? h('p', { class: 'haul' }, h('span', null, say('drop.taken')), things(taken)) : '';
+  root.append(h('div', { class: 'veil' }), title, haul, growth, finds);
 
   // ---- the stage
   const stage = new Stage(scene, settings, { z: -1.2, y: 0.5, near: 0.64 });
@@ -103,7 +104,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       if (!wear) void world.hero.wear(dressedParts(hero.hero.species, hero.worn));
       await world.hero.pose({ lean: -6, arm: -26, head: -4, cape: 12 }, 240);
       await stage.clock.wait(340);
-      emit({ type: 'go', place: arrival.place });
+      emit({ type: 'go', place: await afterFight(client, arrival.place) });
     } catch (error) {
       done = false;
       sound.play('denied');

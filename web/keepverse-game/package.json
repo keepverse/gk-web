@@ -31,6 +31,7 @@
     "#board": "./src/board/index.ts",
     "#people": "./src/people/index.ts",
     "#places": "./src/places/index.ts",
+    "#band": "./src/band/index.ts",
     "#fixture": "./src/fixture/index.ts",
     "#remote": "./src/remote/index.ts",
     "#screens/*": "./src/screens/*/index.ts"

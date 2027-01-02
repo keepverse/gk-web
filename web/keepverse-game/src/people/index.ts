@@ -7,5 +7,6 @@ export * from './farewell.ts';
 export * from './memory.ts';
 export * from './person.ts';
 export * from './stepper.ts';
+export * from './tabs.ts';
 export * from './terms.ts';
 export * from './welcome.ts';

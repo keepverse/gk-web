@@ -1,3 +1,4 @@
+import { afterFight, bandCss, packOn, sent } from '#band';
 import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Captive, type Reach, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
@@ -6,9 +7,11 @@ import { meetAnew, placeAfter } from '#people';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
+import { burdened, packsDown, pileWords } from './gate.ts';
 import { Guide } from './guide.ts';
-import type { AudioLayer, HudLayer, WorldLayer } from './layers.ts';
+import type { AudioLayer, HudLayer, PileLayer, WorldLayer } from './layers.ts';
 import { Hud, KEYS } from './layers/hud.ts';
+import { Piles } from './layers/piles.ts';
 import { World } from './layers/world.ts';
 import { marksOf, reachOf } from './reading.ts';
 import { Wishes } from './wishes.ts';
@@ -18,11 +21,11 @@ const PACE = 'keepverse.pace', SKIP = 40;
 type Answer = { preview: BattlePreview; why: null } | { preview: null; why: string | null };
 const nothing: Answer = { preview: null, why: null };
 
-export const mount = defineScreen(boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(bandCss + boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('battle.field') });
   root.append(scene, cover);
-  const arrived = await client.read('battle');
+  let arrived = await client.read('battle');
   if (signal.aborted) return;
   // Enemies may have acted before the first choice: the page opens on what was, and plays what happened since.
   let view: BattleView = arrived.before?.from ?? arrived;
@@ -39,6 +42,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const world: WorldLayer = on('world') ? stage.add(new World(stage, view)) : absent<WorldLayer>();
   const ground: GroundLayer = on('ground') ? stage.add(new Field(stage, theme, sparks)) : absent<GroundLayer>();
   const figures: FigureLayer = on('figures') ? stage.add(new Cast(stage, spots, sparks, theme)) : absent<FigureLayer>();
+  const piles: PileLayer = on('piles') ? stage.add(new Piles(root, stage, spots, theme)) : absent<PileLayer>();
   const overlay: OverlayLayer = on('overlay') ? stage.add(new Overlay(root, stage, spots)) : absent<OverlayLayer>();
   const tooltip: TooltipLayer = on('tooltip') ? stage.add(new Tooltip(root, stage, spots, say)) : absent<TooltipLayer>();
   const audio: AudioLayer = on('audio') ? { play: (cue: Cue, strength?: number) => { if (!skipping) sound.play(cue, strength); } } : absent<AudioLayer>();
@@ -52,8 +56,8 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
-    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => { meetAnew(); return placeAfter(client, a.place); }).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
+    back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && performance.now() > heard && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
+    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => afterFight(client, a.place)).then(place => { meetAnew(); return placeAfter(client, place); }).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
@@ -63,18 +67,25 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const framing = stage.add(new Framing(stage, spots, () => {
     const rem = ruler.getBoundingClientRect().height, wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight);
     overlay.under(rem * 5.1);
-    return { window: { left: 0.03, right: 0.97, top: (rem * 5.6) / high, bottom: 1 - (rem * 7.1) / high }, taken: [{ left: 0, right: (rem * 23.5) / wide, top: 1 - (rem * 15) / high, bottom: 1 }, { left: 1 - (rem * 11.6) / wide, right: 1, top: 1 - (rem * 15.4) / high, bottom: 1 }] };
+    const gate = root.querySelector<HTMLElement>('.gate:not(.over)');
+    if (gate) return { window: { left: 0.03, right: 0.97, top: (rem * 5.6) / high, bottom: gate.offsetTop / high }, taken: [] };
+    return { window: { left: 0.03, right: 0.97, top: (rem * 5.6) / high, bottom: 1 - (rem * 7.1) / high }, taken: [{ left: 0, right: (rem * 23.5) / wide, top: 1 - (rem * 15) / high, bottom: 1 }, { left: 1 - (rem * 11.6) / wide, right: 1, top: 1 - (rem * 16.6) / high, bottom: 1 }] };
   }));
 
   // ---- the player's choice
   let captives: readonly Captive[] = [];
-  let busy = true, opened = false, chosen: ContentId | null = null, asked = 0;
+  let busy = true, heard = 0, opened = false, chosen: ContentId | null = null, asked = 0;
+  /** An order that is only looked at, because the pointer rests on its button. */
+  let peek: BattleCommand | null = null;
   const guide = new Guide(), wishes = new Wishes(), seen = new Map<string, Promise<Answer>>();
 
   await Promise.all([vfx.load(), (world as Partial<World>).load?.(), ground.lay(view.tiles), figures.enter(here())]);
   if (signal.aborted) return;
   overlay.enter(here());
-  const director = new Director({ stage, ground, figures, vfx, hud, overlay, audio, spots, theme, name, say, words: view.words }, view);
+  /** Who bears what, and what lies there. */
+  const laden = (v: BattleView) => { piles.show(v.piles); for (const a of v.actors.filter(standing)) figures.bear(a.id, packOn(a)); };
+  laden(view);
+  const director = new Director({ stage, ground, figures, vfx, piles, hud, overlay, audio, spots, theme, name, say, words: view.words }, view);
 
   /** What a press on a hex would mean now: a chosen skill, a plain strike on a reachable enemy, or a move. */
   const meaning = (at: Hex): BattleCommand | null => {
@@ -106,7 +117,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   let own = false;
   const refresh = () => {
     const c = busy ? null : view.choices, { cursor } = hand, over = cursor ? here().find(a => sameHex(a.at, cursor)) : undefined, skill = c?.skills.find(s => s.id === chosen) ?? null;
-    const command = cursor && c ? meaning(cursor) : null, blow = command?.do === 'skill';
+    const command = cursor && c ? meaning(cursor) : c ? peek : null, blow = command?.do === 'skill';
     const draw = (p: BattlePreview | null, reach: readonly Reach[] | null = null, then: readonly Captive[] = []) => {
       const touched = blow ? (p?.outcomes ?? []).map(o => o.actor).filter(id => id !== c?.actor) : [], aimed = touched.length ? touched : over && over.id !== c?.actor ? [over.id] : [];
       ground.mark(c ? marksOf(view, skill, cursor, command, p, reach) : noMarks);
@@ -114,6 +125,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
       figures.warm(aimed);
       overlay.point(c?.actor ?? (own ? view.choices?.actor ?? null : null), blow ? aimed : []);
       overlay.intents(c ? (p ?? view).intents : [], skill ? null : over?.id ?? null);
+      piles.threaten(c ? (p ?? view).intents : []);
       const advice = c ? guide.advise(view, blow ? p : null) : null;
       overlay.hint(advice ? say(advice.text) : null, advice?.beside ?? null);
     };
@@ -179,7 +191,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground, spot = () => stage.project(place(at, 0.1).setZ(place(at).z + 1.05));
     // What is about to land here, and what it would do as everybody stands now.
     const doom = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => ({ ...view.words[m.skill]!, text: m.harms.length ? say('battle.doom', { who: m.harms.map(x => `${view.actors.find(a => a.id === x.actor)?.name ?? ''} \u2212${x.amount}`).join(', ') }) : say('battle.doomNobody') }));
-    const taken = captives.find(c => c.actor === over?.id), words = [...doom, ...(taken ? [{ name: say('battle.captive'), text: say(taken.bound ? 'battle.captiveBound' : 'battle.captiveOpen', { n: taken.chance }) }] : []), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
+    const taken = captives.find(c => c.actor === over?.id), words = [...doom, ...pileWords(view, at, say), ...(taken ? [{ name: say('battle.captive'), text: say(taken.bound ? 'battle.captiveBound' : 'battle.captiveOpen', { n: taken.chance }) }] : []), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
     if (why || reach) { tooltip.explain(spot(), why ? also : words, why, reach); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
@@ -190,7 +202,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (busy || !view.choices) return;
     own = command.do === 'move' || command.do === 'skill' || command.do === 'back';
     wishes.watch(own ? view.choices.actor : null);
-    busy = true; hand.cursor = null; chosen = null; warned = null;
+    busy = true; hand.cursor = null; chosen = null; warned = null; peek = null;
     audio.play('select');
     guide.did();
     refresh(); setPace();
@@ -209,9 +221,10 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     captives = await readCaptives();
     busy = false; own = false; skipping = false; setPace();
     settle();
-    const at = view.actors.find(a => a.id === view.choices?.actor)?.at;
-    if (why && at) explain(at, why);
+    complain(why);
   };
+  /** Says over whoever chooses next why the last order was not followed. Until `heard` a button that comes back under the pointer does not talk over it. */
+  const complain = (why: string | null) => { const at = view.actors.find(a => a.id === view.choices?.actor)?.at; if (why && at) { explain(at, why); heard = performance.now() + 2500; } };
 
   /** Does what was pressed, now or, while something is being shown, right after it. */
   const wish = (mark: string, run: () => void): void => {
@@ -251,8 +264,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (warned !== key && preview?.outcomes.some(o => o.actor === view.choices?.actor && o.falls)) { warned = key; audio.play('denied'); explain(command.to, say('battle.deadly')); return; }
     await act(command);
   };
-  /** Pressed while a skill is still being shown, it may not be allowed any more when its time comes. */
+  /** Pressed while a skill is still being shown, they may not be allowed any more when its time comes. */
   const hold = () => wish('hold', () => { if (view.choices?.canHold) void act({ do: 'hold' }); });
+  const putDown = () => wish('down', () => { if (view.choices?.canPutDown) void act({ do: 'down' }); });
   const takeBack = () => { if (!busy && view.choices?.canTakeBack) void act({ do: 'back' }); };
 
   const press = (at: Hex) => {
@@ -281,6 +295,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
     if (e.key === 'z' || e.key === 'Backspace') { takeBack(); e.preventDefault(); return; }
+    if (e.key === 'p' && (busy || c?.canPutDown)) { putDown(); e.preventDefault(); return; }
     if (e.key === 'h' && (busy || c?.canHold)) { hold(); e.preventDefault(); return; }
     if (busy) return;
     if (hand.key(e.key, e.target === scene)) { /* The board took it. */ }
@@ -306,6 +321,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     await ground.open();
     await figures.open();
     overlay.open();
+    let no: string | null = null;
+    // What weighs on somebody can be put down before the fight, and only then without losing a turn.
+    if (arrived.before && burdened(arrived).length) no = await gate();
     opened = true;
     scene.focus({ preventScroll: true });
     setPace();
@@ -315,6 +333,23 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     busy = false; skipping = false;
     setPace();
     settle();
+    complain(no);
+  }
+
+  /** Resolves with why the packs stay where they are, when that was refused. The fight begins all the same. */
+  async function gate(): Promise<string | null> {
+    const ask = (who: readonly string[]) => client.preview('battle.down', { who }).catch(() => null);
+    const show = (v: BattleView) => { laden(v); hud.show({ ...v, order: v.order }); overlay.intents(v.intents); piles.threaten(v.intents); };
+    root.classList.add('at-gate'); show(view);
+    const frame = () => framing.all(view.tiles.map(t => t.at)), who = await packsDown(root, arrived, { say, signal, sound, ask, show, laid: frame }), had = arrived.actors.filter(a => a.down).map(a => a.id);
+    if (signal.aborted) return null;
+    root.classList.remove('at-gate'); frame();
+    let why: string | null = null;
+    if (who.length !== had.length || who.some(id => !had.includes(id))) ({ now: arrived, why } = await sent(client.send('battle.down', { who }).then(s => s.view), () => client.read('battle'), arrived));
+    if (why) audio.play('denied');
+    view = arrived.before?.from ?? arrived;
+    laden(view); hud.show(view); director.begin(view); overlay.intents([]);
+    return why;
   }
 }, 'land');
 export default mount;

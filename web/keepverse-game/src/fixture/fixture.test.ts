@@ -33,3 +33,24 @@ test('the field can be seen as it would be after a move, and seeing it moves nob
   expect(then.actors.find(a => a.id === actor)!.at).toEqual(to);
   expect(await client.read('battle')).toEqual(now);
 });
+
+test('a pack is put down before the fight or for a turn, and nothing of it is lost but what an enemy spoils', async () => {
+  const client = fixtureClient(), before = await client.read('battle'), troop = before.actors.find(a => a.id === 'troop')!, goods = troop.facts.filter(f => f.kind?.startsWith('good.'));
+  expect(troop.carries && !troop.down && goods.length > 0).toBe(true);
+  const seen = await client.preview('battle.down', { who: ['troop'] });
+  expect(seen.piles).toEqual([{ at: troop.at, owner: 'troop', side: 'warband', left: 100, holds: goods }]);
+  expect((await client.read('battle')).piles).toEqual([]);
+  expect((await client.send('battle.down', { who: ['troop'] })).view.piles).toEqual(seen.piles);
+  // It may still be changed until the first order is given.
+  expect((await client.send('battle.down', { who: [] })).view.piles).toEqual([]);
+  expect((await client.read('battle')).choices!.canPutDown).toBe(true);
+  const { view, events } = await client.send('battle.act', { do: 'down' });
+  expect(events[0]).toMatchObject({ type: 'PutDown', actor: 'hero' });
+  expect(view.actors.find(a => a.id === 'hero')).toMatchObject({ carries: false, down: true });
+  await expect(client.send('battle.down', { who: ['troop'] })).rejects.toThrow('The fight is on');
+  let now = view; const all: BattleEvent[] = [...events];
+  for (let n = 0; n < 8 && !now.result; n++) { const step = await client.send('battle.act', { do: 'end' }); all.push(...step.events); now = step.view; }
+  for (const e of all) if (e.type === 'Spoiled') expect(e.left).toBeLessThan(100);
+  expect(all.some(e => e.type === 'Spoiled')).toBe(true);
+  for (const p of now.piles) expect(all.some(e => (e.type === 'PutDown' || e.type === 'LeftBehind') && e.actor === p.owner)).toBe(true);
+});

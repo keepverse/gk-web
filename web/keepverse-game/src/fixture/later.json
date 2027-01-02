@@ -45,7 +45,12 @@
      "gives": [],
      "sees": 8
     }
-   ]
+   ],
+   "mood": null,
+   "asks": null,
+   "home": null,
+   "fortune": null,
+   "held": false
   }
  ]
 }

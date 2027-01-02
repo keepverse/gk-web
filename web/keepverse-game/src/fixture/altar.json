@@ -89,7 +89,8 @@
    "leans": 3,
    "toward": [
     "species.ashling",
-    "species.mighty-dragon"
+    "species.mighty-dragon",
+    "species.ash-hart"
    ]
   }
  ],
@@ -154,12 +155,17 @@
     {
      "kind": "species.reed-witch",
      "name": "Reed Witch",
-     "text": "Frost Strikes that flood Open ground. The next one freezes it."
+     "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight."
     },
     {
      "kind": "species.cleric",
      "name": "Cleric",
      "text": "Red Thread every other turn."
+    },
+    {
+     "kind": "species.ash-hart",
+     "name": "Ash Hart",
+     "text": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone."
     }
    ]
   },
@@ -172,7 +178,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearman",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%."
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot."
     },
     {
      "kind": "species.bowman",
@@ -317,7 +323,7 @@
  ],
  "board": {
   "c4-safe": 2090,
-  "c4-even": 3000,
-  "c4-bold": 3700
+  "c4-even": 2980,
+  "c4-bold": 3640
  }
 }

@@ -1,14 +1,15 @@
 import { crest, elementArtOf, figureOf, groundOf, iconOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
+import { packOn } from '#band';
 import { bodyOf, standing, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot } from '#board';
 import { chance, ease, elementOf, isCue, motion, type Theme, type Say } from '#kit';
-import type { ActorView, BattleStep, BattleView, Hex, MarkView, StatusView } from '#port';
+import type { ActorView, BattleStep, BattleView, Hex, MarkView, PileView, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
-import type { AudioLayer, HudLayer } from './layers.ts';
+import type { AudioLayer, HudLayer, PileLayer } from './layers.ts';
 import { lengthOfAll, score, type Cue, type Walk } from './score.ts';
 
 export interface Stagehands {
-  stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme;
+  stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; piles: PileLayer; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme;
   /** Name of a source or boost, or null when nobody knows it. */
   name: (id: string) => string | null;
   say: Say;
@@ -47,6 +48,8 @@ export class Director {
   #marks: readonly Omit<MarkView, 'harms'>[] = [];
 
   #learn(view: BattleView): void { this.#view = view; this.#marks = view.marks; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
+  /** The fight begins anew, from this. */
+  begin(view: BattleView): void { this.#next = view; this.#learn(view); }
   get #hurried(): boolean { return this.#c.stage.clock.rate > 4; }
 
   async play(step: BattleStep): Promise<void> {
@@ -70,12 +73,15 @@ export class Director {
     await Promise.all(this.#settling.splice(0));
     clock.hurry = 1;
     this.#learn(step.view);
+    this.#c.piles.show(step.view.piles);
+    for (const a of this.#shown.values()) this.#c.figures.bear(a.id, packOn(a));
     for (const a of this.#shown.values()) { const p = place(a.at), s = this.#c.spots.get(a.id); if (s) Object.assign(s, { x: p.x, y: FLOOR, z: p.z }); this.#label(a.id); }
     this.#c.figures.warm([]);
     if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
   }
 
-  async #one(e: Cue, i: number): Promise<void> { await (this.#plays[e.type] as (e: Cue, i: number) => Promise<unknown> | void).call(this, e, i); }
+  /** What a newer server tells and this page cannot show yet goes by unseen. */
+  async #one(e: Cue, i: number): Promise<void> { await (this.#plays[e.type] as ((e: Cue, i: number) => Promise<unknown> | void) | undefined)?.call(this, e, i); }
 
   #spot(id: string): Vector3 { const s = this.#c.spots.get(id); return s ? new Vector3(s.x, s.y, s.z) : new Vector3(); }
   #chest(id: string): Vector3 { return this.#spot(id).add(new Vector3(0, (this.#c.spots.get(id)?.tall ?? 2) * 0.5, 0.35)); }
@@ -398,6 +404,30 @@ export class Director {
 
     ActorFell: async e => { this.#tellOf(e.actor); this.#shown.delete(e.actor); this.#c.overlay.leave(e.actor); await this.#c.stage.clock.wait(300); this.#settling.push(this.#c.stage.clock.wait(700).then(() => this.#c.spots.delete(e.actor))); },
 
+    PutDown: async e => {
+      const c = this.#c;
+      // Before the fight it may have been seen to lie there already.
+      if (c.piles.has(e.actor)) return;
+      c.stage.look({ x: this.#spot(e.actor).x * 0.6, z: this.#spot(e.actor).z * 0.6, near: 0.66 });
+      await c.figures.pose(e.actor, 'guard', 170); c.audio.play('lift');
+      await this.#unload(e.actor, e.at, 1);
+      this.#settling.push(c.figures.pose(e.actor, 'rest', 380));
+      await c.stage.clock.wait(160);
+    },
+
+    LeftBehind: e => this.#unload(e.actor, e.at, 0.6),
+
+    Spoiled: async e => {
+      const c = this.#c, at = c.piles.where(e.owner);
+      c.stage.look({ x: at.x * 0.6, z: at.z * 0.6, near: 0.62 });
+      await c.figures.pose(e.actor, 'strike', 150);
+      c.audio.play('tear'); c.vfx.scraps(at, ['#cfa062', '#a5683a', '#7a4826', c.theme.paperLight], 34, 1.05); c.vfx.dust(at.clone().setY(FLOOR), 5, 1);
+      if (!this.#hurried) c.stage.kick(0.5, 0.4, 0.7);
+      await c.piles.spoil(e.owner, e.left);
+      this.#settling.push(c.figures.pose(e.actor, 'rest', 300));
+      await c.stage.clock.wait(260);
+    },
+
     Ended: async e => {
       const c = this.#c, { clock } = c.stage;
       await Promise.all(this.#settling.splice(0));
@@ -414,11 +444,23 @@ export class Director {
         void clock.tween(560, k => { s.y = FLOOR + Math.abs(Math.sin(k * Math.PI * 2)) * 0.5 * (1 - k * 0.5); }, ease.linear).then(() => c.figures.pose(a.id, 'rest', 300));
         if (e.result === 'won') c.vfx.scraps(this.#chest(a.id).setY(3.4), [c.theme.gold, c.theme.goldLight, c.theme.paperLight, c.theme.warband], 60, 1.1);
       }
+      // Whatever still lies there is the winner's.
+      if (e.result === 'won') for (const p of this.#next.piles) c.vfx.sparks(c.piles.where(p.owner), c.theme.goldLight, 16, 1.1);
       // Lost: the ink runs out over the page, from the middle to the rim.
       if (e.result === 'lost') for (let i = 0; i < 26; i++) void clock.wait(200 + i * 55).then(() => c.vfx.ink(new Vector3(middle.x + Math.cos(i * 2.4) * i * 0.3, 0, middle.z + Math.sin(i * 2.4) * i * 0.26), c.theme.ink, 2 + this.#dice() * 2.6));
       await clock.wait(e.result === 'won' ? 800 : 1500);
     },
   };
+
+  /** What somebody bears comes off the back and down on the page. */
+  async #unload(actor: string, at: Hex, strong: number): Promise<void> {
+    const c = this.#c, a = this.#shown.get(actor) ?? this.#next.actors.find(x => x.id === actor);
+    if (!a) return;
+    const pile: PileView = { at, owner: actor, side: a.side, left: 100, holds: a.facts }, from = this.#chest(actor);
+    c.figures.bear(actor, null); a.carries = false;
+    await c.piles.fall(pile, from);
+    c.audio.play('load', strong); c.vfx.dust(c.piles.where(actor).setY(FLOOR), 6, 0.7 + strong * 0.4);
+  }
 
   #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); }
 
@@ -495,6 +537,7 @@ export class Director {
     c.stage.look({ x: this.#spot(a.id).x * 0.5, z: this.#spot(a.id).z * 0.5, near: 0.7 });
     c.audio.play('unfold');
     await c.figures.enter([fresh]);
+    c.figures.bear(fresh.id, packOn(fresh));
     c.overlay.enter([fresh]);
     c.vfx.dust(this.#spot(a.id), 9, 1.4);
     await c.figures.open();

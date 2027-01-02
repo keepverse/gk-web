@@ -4,7 +4,7 @@
    "id": "stack-1",
    "kind": "species.spearman",
    "name": "Spearmen",
-   "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+   "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
    "level": 6,
    "xp": 78,
    "xpToNext": 475,
@@ -50,7 +50,7 @@
     },
     {
      "name": "Strike",
-     "value": "1077.6 at range 1",
+     "value": "2102.6 at range 1",
      "kind": null
     }
    ]
@@ -105,7 +105,7 @@
     },
     {
      "name": "Strike",
-     "value": "289.1 at range 4",
+     "value": "555.1 at range 4",
      "kind": null
     }
    ]
@@ -160,7 +160,7 @@
     },
     {
      "name": "Strike",
-     "value": "604.5 at range 1",
+     "value": "1156.4 at range 1",
      "kind": null
     }
    ]
@@ -210,12 +210,12 @@
     },
     {
      "name": "Speed",
-     "value": "11",
+     "value": "3",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "164.3 at range 1",
+     "value": "216.5 at range 1",
      "kind": null
     }
    ]
@@ -272,12 +272,12 @@
     },
     {
      "name": "Speed",
-     "value": "14",
+     "value": "10",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "16.8 at range 1",
+     "value": "27.2 at range 1",
      "kind": null
     }
    ]
@@ -286,7 +286,7 @@
    "id": "stack-6",
    "kind": "species.reed-witch",
    "name": "Reed Witches",
-   "text": "Frost Strikes that flood Open ground. The next one freezes it.",
+   "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
    "level": 1,
    "xp": 0,
    "xpToNext": 100,
@@ -332,7 +332,7 @@
     },
     {
      "name": "Strike",
-     "value": "36.9 at range 3",
+     "value": "64.6 at range 3",
      "kind": null
     }
    ]
@@ -1226,7 +1226,7 @@
      "id": "stack-7",
      "kind": "species.spearman",
      "name": "Spearmen",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
      "level": 6,
      "xp": 78,
      "xpToNext": 475,

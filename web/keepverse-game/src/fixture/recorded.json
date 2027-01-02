@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "30000000000000000001798873989678",
+    "id": "70000000000000001798876740033824",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "30000000000000000001798873989678",
+     "save": "70000000000000001798876740033824",
      "place": "camp"
     },
     "note": "You won. 288 experience."
@@ -114,7 +114,7 @@
    {
     "id": "species.spearman",
     "name": "Spearman",
-    "gift": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+    "gift": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
     "blow": {
      "power": 12,
      "range": 1,
@@ -245,7 +245,7 @@
    {
     "id": "species.reed-witch",
     "name": "Reed Witch",
-    "gift": "Frost Strikes that flood Open ground. The next one freezes it.",
+    "gift": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
     "blow": {
      "power": 9,
      "range": 3,
@@ -353,6 +353,24 @@
       "text": "Lowers its head at someone two hexes off or more. Instead of its next move it runs down the whole line: whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks."
      }
     ]
+   },
+   {
+    "id": "species.ash-hart",
+    "name": "Ash Hart",
+    "gift": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone.",
+    "blow": {
+     "power": 10,
+     "range": 1,
+     "tags": [
+      "Fire"
+     ]
+    },
+    "bodies": {
+     "species.swordsman": 3,
+     "species.bowman": 4,
+     "species.spearman": 4
+    },
+    "skills": []
    }
   ],
   "stacks": [
@@ -385,7 +403,7 @@
    {
     "kind": "species.spearman",
     "name": "Spearmen",
-    "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+    "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
     "skills": [
      {
       "id": "skill.set-spears",
@@ -442,7 +460,7 @@
      {
       "from": "base.hook-axe",
       "source": "Hook-axe",
-      "text": "+15 weapon power",
+      "text": "+24 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -492,7 +510,7 @@
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+12 weapon power",
+      "text": "+19 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -532,7 +550,7 @@
      {
       "from": "base.ember-staff",
       "source": "Ember-staff",
-      "text": "+12 weapon power",
+      "text": "+19 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -641,7 +659,7 @@
       {
        "from": "base.ember-staff",
        "source": "Ember-staff",
-       "text": "+24.6 weapon power",
+       "text": "+39 weapon power",
        "op": "flat",
        "tags": [],
        "needs": []
@@ -713,8 +731,8 @@
     "changes": [
      {
       "name": "Strike damage",
-      "before": "38.4",
-      "after": "35.5",
+      "before": "60.9",
+      "after": "56.2",
       "better": false,
       "of": "skill.strike"
      },
@@ -741,8 +759,8 @@
      },
      {
       "name": "Hookline damage",
-      "before": "15.4",
-      "after": "13.4",
+      "before": "24.4",
+      "after": "21.2",
       "better": false,
       "of": "skill.hookline"
      },
@@ -829,8 +847,8 @@
     "changes": [
      {
       "name": "Health",
-      "before": "220",
-      "after": "185",
+      "before": "352",
+      "after": "295",
       "better": false,
       "of": null
      },
@@ -857,15 +875,15 @@
      },
      {
       "name": "Stone Oath Ward",
-      "before": "44",
-      "after": "37",
+      "before": "70.4",
+      "after": "59",
       "better": false,
       "of": "skill.stone-oath"
      },
      {
       "name": "Red Thread healing",
-      "before": "66",
-      "after": "55.5",
+      "before": "105.6",
+      "after": "88.5",
       "better": false,
       "of": "skill.red-thread"
      }
@@ -899,7 +917,7 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000001798873989678",
+   "save": "70000000000000001798876740033824",
    "place": "camp"
   },
   "attributes": [
@@ -938,12 +956,12 @@
    {
     "id": "hero/health",
     "name": "Health",
-    "value": "220",
+    "value": "352",
     "gifts": [
      {
       "from": "species.fenner",
       "source": "Fenner",
-      "text": "+112.8 health",
+      "text": "+180.4 health",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1064,14 +1082,46 @@
     "of": null
    },
    {
+    "id": "hero/load",
+    "name": "Load",
+    "value": "11",
+    "gifts": [
+     {
+      "from": "species.fenner",
+      "source": "Fenner",
+      "text": "+11 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": null
+   },
+   {
+    "id": "hero/slots",
+    "name": "Slots",
+    "value": "4",
+    "gifts": [
+     {
+      "from": "species.fenner",
+      "source": "Fenner",
+      "text": "+4 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": null
+   },
+   {
     "id": "hero/skill.strike/damage",
     "name": "Strike damage",
-    "value": "38.4",
+    "value": "60.9",
     "gifts": [
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+22.8 weapon power",
+      "text": "+36.1 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1100,12 +1150,12 @@
    {
     "id": "hero/skill.hookline/damage",
     "name": "Hookline damage",
-    "value": "15.4",
+    "value": "24.4",
     "gifts": [
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+22.8 weapon power",
+      "text": "+36.1 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1158,12 +1208,12 @@
    {
     "id": "troop/health",
     "name": "Troops: Health",
-    "value": "7152",
+    "value": "11616",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+56 health",
+      "text": "+91 health",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1268,9 +1318,41 @@
     "of": "species.spearman"
    },
    {
+    "id": "troop/load",
+    "name": "Troops: Load",
+    "value": "10",
+    "gifts": [
+     {
+      "from": "species.spearman",
+      "source": "Spearmen",
+      "text": "+10 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": "species.spearman"
+   },
+   {
+    "id": "troop/slots",
+    "name": "Troops: Slots",
+    "value": "4",
+    "gifts": [
+     {
+      "from": "species.spearman",
+      "source": "Spearmen",
+      "text": "+4 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": "species.spearman"
+   },
+   {
     "id": "troop/skill.strike/damage",
     "name": "Troops: Strike damage",
-    "value": "1287.8",
+    "value": "2523.1",
     "gifts": [
      {
       "from": "species.spearman",
@@ -1323,7 +1405,7 @@
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "48 bodies hit as hard as 24.5",
+      "text": "48 bodies hit together",
       "op": "more",
       "tags": [],
       "needs": []
@@ -1568,7 +1650,7 @@
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+22.8 weapon power",
+      "text": "+36.1 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1754,7 +1836,7 @@
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+22.8 weapon power",
+      "text": "+36.1 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1818,7 +1900,7 @@
      {
       "from": "base.ember-staff",
       "source": "Ember-staff",
-      "text": "+24.6 weapon power",
+      "text": "+39 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1898,7 +1980,7 @@
      {
       "from": "base.ember-staff",
       "source": "Ember-staff",
-      "text": "+21 weapon power",
+      "text": "+33.3 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1969,7 +2051,7 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000001798873989678",
+   "save": "70000000000000001798876740033824",
    "place": "camp"
   },
   "troops": [
@@ -2032,7 +2114,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "126",
+       "value": "201",
        "kind": null
       },
       {
@@ -2052,7 +2134,7 @@
       },
       {
        "name": "Strike",
-       "value": "64.3 at range 1",
+       "value": "102.9 at range 1",
        "kind": null
       },
       {
@@ -2089,6 +2171,11 @@
        "name": "Nodes",
        "value": "Kindling Mind, Wide Weather, Flashpoint, Heavy Hands, Follow Through, Tempered, Breakwater",
        "kind": "nodes"
+      },
+      {
+       "name": "Cloth",
+       "value": "1",
+       "kind": "good.cloth"
       }
      ]
     },
@@ -2101,7 +2188,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "109",
+       "value": "175",
        "kind": null
       },
       {
@@ -2148,6 +2235,11 @@
        "name": "Nodes",
        "value": "Heavy Hands, Follow Through, Ram the Wall, Kindling Mind, Wide Weather, Flashpoint, Tempered",
        "kind": "nodes"
+      },
+      {
+       "name": "Cloth",
+       "value": "1",
+       "kind": "good.cloth"
       }
      ]
     },
@@ -2157,7 +2249,13 @@
      "bodies": 7,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "8",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.gryphon",
@@ -2165,7 +2263,13 @@
      "bodies": 7,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "5",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.cleric",
@@ -2173,7 +2277,13 @@
      "bodies": 7,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "12",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.spearman",
@@ -2181,7 +2291,13 @@
      "bodies": 6,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "8",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.ashling",
@@ -2189,7 +2305,13 @@
      "bodies": 6,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "8",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.mighty-dragon",
@@ -2197,7 +2319,13 @@
      "bodies": 1,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "18",
+       "kind": "good.cloth"
+      }
+     ]
     }
    ],
    "grounds": [
@@ -2217,7 +2345,7 @@
      {
       "from": "base.hook-axe",
       "source": "Hook-axe",
-      "text": "+28.5 weapon power",
+      "text": "+45.6 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -2290,8 +2418,8 @@
    "changes": [
     {
      "name": "Strike damage",
-     "before": "38.4",
-     "after": "30.2",
+     "before": "60.9",
+     "after": "48.3",
      "better": false,
      "of": "skill.strike"
     },
@@ -2311,8 +2439,8 @@
     },
     {
      "name": "Hookline damage",
-     "before": "15.4",
-     "after": "15.5",
+     "before": "24.4",
+     "after": "24.8",
      "better": true,
      "of": "skill.hookline"
     },
@@ -2333,7 +2461,7 @@
     {
      "name": "Strike: damage for each hex a wall or body cuts short",
      "before": "none",
-     "after": "12.7",
+     "after": "20.3",
      "better": true,
      "of": "skill.strike"
     }
@@ -2359,7 +2487,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "103",
+       "value": "166",
        "kind": null
       },
       {
@@ -2379,7 +2507,7 @@
       },
       {
        "name": "Strike",
-       "value": "69.6 at range 3",
+       "value": "110.5 at range 3",
        "kind": null
       },
       {
@@ -2424,8 +2552,13 @@
       },
       {
        "name": "Nodes",
-       "value": "True Aim, Soft Step, Open Season, Thick Blood, Answer Back, Bone to Blade, Heavy Hands, Drilled",
+       "value": "True Aim, Soft Step, Open Season, Thick Blood, Answer Back, Bone to Blade, Ore Back, Heavy Hands",
        "kind": "nodes"
+      },
+      {
+       "name": "Hides",
+       "value": "1",
+       "kind": "good.hides"
       }
      ]
     },
@@ -2438,7 +2571,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "71",
+       "value": "114",
        "kind": null
       },
       {
@@ -2485,6 +2618,11 @@
        "name": "Nodes",
        "value": "True Aim, Soft Step, Open Season, Heavy Hands, Follow Through, Ram the Wall, Thick Blood, Drilled",
        "kind": "nodes"
+      },
+      {
+       "name": "Hides",
+       "value": "1",
+       "kind": "good.hides"
       }
      ]
     },
@@ -2494,7 +2632,18 @@
      "bodies": 16,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "9",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "8",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.swordsman",
@@ -2502,23 +2651,56 @@
      "bodies": 16,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "8",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "8",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.ashling",
      "name": "Ashling",
-     "bodies": 16,
+     "bodies": 15,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "8",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "8",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 15,
+     "bodies": 16,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "8",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "8",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.korrin",
@@ -2526,7 +2708,18 @@
      "bodies": 15,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "8",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "8",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.lancer",
@@ -2534,7 +2727,18 @@
      "bodies": 15,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "8",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "7",
+       "kind": "good.ore"
+      }
+     ]
     }
    ],
    "grounds": [
@@ -2560,7 +2764,7 @@
      {
       "from": "base.ember-staff",
       "source": "Ember-staff",
-      "text": "+24.6 weapon power",
+      "text": "+39 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -2639,8 +2843,8 @@
    "changes": [
     {
      "name": "Strike damage",
-     "before": "38.4",
-     "after": "44",
+     "before": "60.9",
+     "after": "69.6",
      "better": true,
      "of": "skill.strike"
     },
@@ -2667,8 +2871,8 @@
     },
     {
      "name": "Hookline damage",
-     "before": "15.4",
-     "after": "16.6",
+     "before": "24.4",
+     "after": "26.3",
      "better": true,
      "of": "skill.hookline"
     },
@@ -2722,7 +2926,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "99",
+       "value": "161",
        "kind": null
       },
       {
@@ -2774,6 +2978,11 @@
        "name": "Nodes",
        "value": "Drilled, Quick March, One Will, True Aim, Crossed Lines, Soft Step",
        "kind": "nodes"
+      },
+      {
+       "name": "Amber",
+       "value": "4",
+       "kind": "good.amber"
       }
      ]
     },
@@ -2786,7 +2995,7 @@
      "facts": [
       {
        "name": "Health",
-       "value": "171",
+       "value": "273",
        "kind": null
       },
       {
@@ -2833,16 +3042,27 @@
        "name": "Nodes",
        "value": "Drilled, Quick March, One Will, True Aim, Crossed Lines, Soft Step",
        "kind": "nodes"
+      },
+      {
+       "name": "Amber",
+       "value": "3",
+       "kind": "good.amber"
       }
      ]
     },
     {
      "kind": "species.bowman",
      "name": "Bowmen",
-     "bodies": 24,
+     "bodies": 23,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     },
     {
      "kind": "species.ashling",
@@ -2850,7 +3070,13 @@
      "bodies": 22,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     },
     {
      "kind": "species.swordsman",
@@ -2858,7 +3084,13 @@
      "bodies": 22,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     },
     {
      "kind": "species.korrin",
@@ -2866,7 +3098,13 @@
      "bodies": 22,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     },
     {
      "kind": "species.gryphon",
@@ -2874,15 +3112,27 @@
      "bodies": 22,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     },
     {
      "kind": "species.lancer",
      "name": "Lancers",
-     "bodies": 22,
+     "bodies": 20,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "38",
+       "kind": "good.amber"
+      }
+     ]
     }
    ],
    "grounds": [
@@ -2940,36 +3190,36 @@
    "changes": [
     {
      "name": "Health",
-     "before": "220",
-     "after": "185",
+     "before": "352",
+     "after": "295",
      "better": false,
      "of": null
     },
     {
      "name": "Stone Oath Ward",
-     "before": "44",
-     "after": "37",
+     "before": "70.4",
+     "after": "59",
      "better": false,
      "of": "skill.stone-oath"
     },
     {
      "name": "Red Thread healing",
-     "before": "66",
-     "after": "55.5",
+     "before": "105.6",
+     "after": "88.5",
      "better": false,
      "of": "skill.red-thread"
     },
     {
      "name": "Troops: Health",
-     "before": "7152",
-     "after": "6144",
+     "before": "11616",
+     "after": "9936",
      "better": false,
      "of": "species.spearman"
     },
     {
      "name": "Troops: Strike damage",
-     "before": "1287.8",
-     "after": "1103.8",
+     "before": "2523.1",
+     "after": "2162.6",
      "better": false,
      "of": "species.spearman"
     }

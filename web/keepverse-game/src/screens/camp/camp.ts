@@ -1,15 +1,15 @@
-import { board, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
-import type { AltarView, CampView, CompendiumView, ContractView, GraveView, HeroView, ItemView, TreeView, PersonView } from '#port';
+import type { AltarView, BurdenView, CampView, CompendiumView, ContractView, GraveView, HeroView, ItemView, TreeView, PersonView } from '#port';
 import { Hearth } from '#places';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; graves: readonly GraveView[] }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; graves: readonly GraveView[]; burden: BurdenView | null }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest' | 'market';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -71,7 +71,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves, pages.burden?.peddler.fights === 0), this.#cart(pages.burden)]);
     this.things.set('rest', { at: FIRE.clone(), wide: 1.5, tall: 1.5, warm: on => { this.#fire.eager = on; }, hop: () => this.#vfx.sparks(FIRE.clone().setY(0.6), this.#theme.goldLight, 9, 0.5) });
   }
 
@@ -254,14 +254,14 @@ export class Camp extends Tome {
     this.#thing('altar', at, 2.1, 1.32 * 1.3 + 620 / 215 * size, { hinge: hill.hinge, materials: [...hill.materials, ...back.materials, ...front.materials] });
   }
 
-  /** At the edge of the firelight, a stone for each of those who died last, and a light before them. */
-  async #graves(graves: readonly GraveView[]): Promise<void> {
+  /** At the edge of the firelight, a stone for each of those who died last, and a light before them. A cart takes their place, and they stand closer together on the other side. */
+  async #graves(graves: readonly GraveView[], cart: boolean): Promise<void> {
     if (!graves.length) return;
-    const last = graves.slice(-3), at = new Vector3(-5.25, 0, 4.75), size = 0.5, d = chance(19);
-    const stones = await Promise.all(last.map((g, i) => this.#stand(headstone(d, g.kind), at.x + (i - (last.length - 1) / 2) * 0.78, at.z - (i % 2) * 0.35, size, 380 + i * 70, 0.16)));
-    await this.#stand(graveLight(), at.x + last.length * 0.39 + 0.1, at.z + 0.2, 0.62, 620, 0.1, 0.9);
+    const last = graves.slice(cart ? -2 : -3), at = cart ? new Vector3(1.42, 0, 4.85) : new Vector3(-5.25, 0, 4.75), size = cart ? 0.4 : 0.5, step = size * 1.56, d = chance(19);
+    const stones = await Promise.all(last.map((g, i) => this.#stand(headstone(d, g.kind), at.x + (i - (last.length - 1) / 2) * step, at.z - (i % 2) * 0.35, size, 380 + i * 70, 0.16)));
+    await this.#stand(graveLight(), at.x + last.length * step / 2 + 0.1, at.z + 0.2, size * 1.24, 620, 0.1, 0.9);
     const light = new PointLight('#ffc46e', 3.2, 3.4, 1.5); light.position.set(at.x + last.length * 0.3, 0.7, at.z + 1); this.root.add(light);
-    this.#thing('graves', at, 0.78 * last.length + 0.5, 400 / 215 * size, { hinge: stones[0]!.hinge, materials: stones.flatMap(s => s.materials) });
+    this.#thing('graves', at, step * last.length + 0.5, 400 / 215 * size, { hinge: stones[0]!.hinge, materials: stones.flatMap(s => s.materials) });
   }
 
   /** The way out to the wild creatures: their book on a stump, and prints that pass it. */
@@ -272,6 +272,16 @@ export class Camp extends Tome {
     prints.position.x = at.x - 1.95; prints.position.z += at.z + 0.3; this.root.add(prints);
     this.#thing('compendium', at, 1.75 * size, tall, { hinge, materials });
     this.#cast(at.x, at.z, 1.4, 1.2);
+  }
+
+  /** Somebody has come to barter: the cart at the near edge of the light, and its owner at the fire. */
+  async #cart(view: BurdenView | null): Promise<void> {
+    if (!view || view.peddler.fights > 0) return;
+    const at = new Vector3(-5.75, 0, 4.5), size = 0.84, { name, craves, enough } = view.peddler, { hinge, materials, tall } = await this.#stand(peddlerCart(name, [...craves, ...enough].map(g => goodPicture(g.id))), at.x, at.z, size, 380, 0.2), cutout = await cut(peddlerPicture(name), { thick: 10 });
+    const owner = new Puppet(cutout, { size: 0.76, hover: 0, sway: { head: 2.4, arm: 3, arm2: 1.6, lean: 1.2 }, seed: 11, facing: 1 }, this.#stage.clock), lamp = new PointLight('#ffb45e', 7, 6, 1.6);
+    owner.root.position.set(at.x + 1.72, FLOOR, at.z + 0.6); owner.stand(0); lamp.position.set(at.x + 0.9, 1.9, at.z + 1.4); this.root.add(owner.root, lamp); this.#folk.push(owner);
+    this.#thing('market', at, 2.9 * size, tall, { hinge, materials });
+    this.#cast(at.x, at.z, 2.2, 1.6); this.#cast(at.x + 1.72, at.z + 0.6, 0.9, 1.5);
   }
 
   override open(): Promise<unknown> {

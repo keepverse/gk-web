@@ -1,9 +1,9 @@
-import { campArt, faded, goalArt, pencilled, plainInks, tallOf, thingArt, type FigureArt } from '#art';
+import { campArt, denArt, faded, goalArt, omenArt, pencilled, plainInks, tallOf, thingArt, type FigureArt } from '#art';
 import { Cast, inTheFlesh, type Figured, type Guise, type Spot } from '#board';
 import { ease, type Theme } from '#kit';
 import { place, type Layer, type Stage, type Vfx } from '#stage';
 import { sameHex, type Hex, type LandPiece, type LandLegion, type MapView } from '#port';
-import { knownOf } from './chart.ts';
+import { groundId, homeId, knownOf } from './chart.ts';
 
 export const CAMP = 'camp';
 const goalOf = (legion: string) => `goal ${legion}`;
@@ -80,16 +80,22 @@ export class Company implements Layer {
 
   #members(map: MapView): Member[] {
     const camp: Member = { who: someone(CAMP, CAMP, 'warband', 'elite'), guise: this.#thing(campArt, '#f6e3b0', null), at: map.camp, seat: [0.3, -0.42], size: 1.3, look: CAMP };
-    return [camp, ...map.pieces.map(p => this.#piece(p)), ...map.legions.flatMap(l => this.#legion(l, map))];
+    const homes = new Map(map.pieces.flatMap(p => (p.home ? [[homeId(p.home), p.home] as const] : [])));
+    return [
+      camp, ...map.pieces.map(p => this.#piece(p)), ...map.legions.flatMap(l => this.#legion(l, map)),
+      ...map.omens.map((o): Member => ({ who: someone(groundId(o.at), 'omen', 'enemy', 'troop'), guise: this.#thing(omenArt(o.lays), '#cbb8ff', '#4b2f86'), at: o.at, seat: [0.08, -0.16], size: 1.15, look: `omen ${o.lays}` })),
+      // Whoever is at home stands before it.
+      ...[...homes].map(([id, at]): Member => ({ who: someone(id, 'home', 'enemy', 'troop'), guise: this.#thing(denArt, '#e9dcc0', null), at, seat: [-0.3, -0.4], size: 0.62, look: 'home' })),
+    ];
   }
   #thing(art: FigureArt, edge: string, plate: string | null): Guise { return { art, picture: art.draw(plainInks), edge, deep: edge, plate, sunk: 0 }; }
 
   #piece(p: LandPiece): Member {
-    const known = knownOf(p), wild = p.kind === 'wild', who = someone(p.id, p.what, 'enemy', 'troop', wild ? p.bodies : 1), full = p.uses.length > 0, gold = p.uses.some(u => u.gives.length), art = thingArt(p.what, full);
-    const now = wild ? inTheFlesh(who, this.#theme) : this.#thing(art, gold ? '#ffd35c' : '#e9dcc0', gold ? this.#theme.gold : null);
+    const known = knownOf(p), wild = p.kind === 'wild', who = someone(p.id, p.what, 'enemy', 'troop', wild ? p.bodies : 1), gold = p.uses.some(u => u.gives.length);
+    const now = wild ? inTheFlesh(who, this.#theme) : this.#thing(thingArt(p.what, p.state), gold ? '#ffd35c' : '#e9dcc0', gold ? this.#theme.gold : null);
     // The same drawing, as it is remembered or as it was told.
     const guise = known === 'told' ? { ...now, picture: pencilled(now.picture), edge: '#a7a2ae', deep: '#c9c4cc', plate: '#a7a2ae' } : known !== 'now' ? { ...now, picture: faded(now.picture, wild ? 0.16 : 0.4), edge: '#a8825f', deep: '#b8976f', plate: '#a07a55' } : now;
-    return { who, guise, at: p.at, seat: wild ? [0, 0.08] : [0.26, -0.34], size: wild ? 1 : tallOf(p.what), look: [p.what, known, Math.min(3, p.bodies), full].join(' ') };
+    return { who, guise, at: p.at, seat: wild ? [0, 0.08] : [0.26, -0.34], size: wild ? 1 : tallOf(p.what), look: [p.what, known, Math.min(3, p.bodies), p.state].join(' ') };
   }
 
   #legion(l: LandLegion, map: MapView): Member[] {

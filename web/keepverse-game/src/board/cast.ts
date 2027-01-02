@@ -1,7 +1,7 @@
-import { figureOf, statusArtOf, type FigureArt, type PoseName } from '#art';
+import { figureOf, packPlace, packStrap, statusArtOf, type FigureArt, type PoseName } from '#art';
 import { chance, ease, type Clock, type Theme } from '#kit';
 import type { StatusView } from '#port';
-import { assemble, cut, extent, hexShape, Puppet, sketch, type Cutout, type Stage, type Vfx } from '#stage';
+import { assemble, cut, extent, hexShape, Puppet, SCALE, sketch, STEP, type Cutout, type Stage, type Vfx } from '#stage';
 import { CanvasTexture, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type IUniform, type Material } from 'three';
 import { bodyOf, pictureOfBody } from './body.ts';
 import type { Figured, FigureLayer, Guise, Spot } from './layers.ts';
@@ -28,7 +28,7 @@ const files: readonly (readonly [number, number])[] = [[-0.09, 0.3], [0.06, 0.13
 export const inTheFlesh = (a: Figured, theme: Theme): Guise => ({ art: figureOf(bodyOf(a)), picture: pictureOfBody(a), edge: EDGE[a.side], deep: DEEP[a.side], plate: theme[a.side] });
 
 interface Sign { group: Group; spin: boolean; bob: number }
-interface Troupe { view: Figured; guise: Guise; plate: Color | null; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number; /** How much its wings let through. */ clear: IUniform<number>[]; /** It is at something: then they are whole. */ acts: boolean }
+interface Troupe { view: Figured; guise: Guise; plate: Color | null; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number; /** How much its wings let through. */ clear: IUniform<number>[]; /** It is at something: then they are whole. */ acts: boolean; /** What it bears, and the card that shows it. */ pack: string | null; load: Group | null }
 
 /** Every actor as paper figures, one per body. They stand where the director puts their spot. */
 export class Cast implements FigureLayer {
@@ -63,7 +63,7 @@ export class Cast implements FigureLayer {
     await Promise.all(actors.map(async view => {
       const guise = guised(view), { art, edge, plate } = guise, cutout = await cut(guise.picture, { thick: 10, margin: 7, band: { ink: edge, wide: 11 } }), holder = new Group();
       if (this.#gone) return;
-      const troupe: Troupe = { view, guise, plate: plate === null ? null : new Color(plate), art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, clear: [], acts: false, ...this.#measure(view, guise, cutout) };
+      const troupe: Troupe = { view, guise, plate: plate === null ? null : new Color(plate), art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, clear: [], acts: false, pack: null, load: null, ...this.#measure(view, guise, cutout) };
       const spot = this.#spots.get(view.id);
       if (spot) spot.tall = (art.stands ?? extent(cutout)).top * troupe.size - troupe.sink + art.hover * 0.3;
       for (let i = 0; i < Math.min(files.length, view.bodies.now); i++) this.#body(troupe, i);
@@ -147,6 +147,21 @@ export class Cast implements FigureLayer {
   }
   #drop(g: Group): void { g.removeFromParent(); g.traverse(o => { if (o instanceof Mesh) (o.material as Material).dispose(); }); }
 
+  /** It hangs on the first of a stack: those behind are only counted. */
+  bear(actor: string, pack: string | null): void {
+    const t = this.#troupes.get(actor), first = t?.bodies[0];
+    if (!t || !first || t.pack === pack) return;
+    if (t.load) { this.#drop(t.load); t.load = null; }
+    t.pack = pack;
+    if (pack) void cut(pack, { thick: 8, margin: 7, detail: 0.9, band: { ink: t.guise.edge, wide: 11 } }).then(c => {
+      if (t.pack !== pack || t.load || this.#gone || t.bodies[0] !== first) return;
+      const { group } = assemble(c), holder = new Group(), [x, y, size, z] = packPlace(t.view.kind);
+      group.position.set((150 - packStrap[0]) * SCALE, (packStrap[1] - 560) * SCALE, 0);
+      holder.position.set(x * SCALE - t.cutout.width / 2, t.cutout.height - y * SCALE, z * STEP); holder.scale.setScalar(size); holder.add(group);
+      first.hook.add(holder); t.load = holder;
+    });
+  }
+
   async pose(actor: string, pose: string, ms: number): Promise<void> {
     const t = this.#troupes.get(actor);
     if (!t) return;
@@ -162,6 +177,7 @@ export class Cast implements FigureLayer {
   async fall(actor: string, left: number, how: 'tear' | 'burn', away: number): Promise<void> {
     const t = this.#troupes.get(actor);
     if (!t) return;
+    if (!left) this.bear(actor, null);
     const gone = t.bodies.splice(left);
     // One of those who are only counted: it is seen for the moment in which it falls.
     if (left && !gone.length) { const b = this.#body(t, 1); t.bodies.pop(); gone.push(b); }
@@ -175,6 +191,7 @@ export class Cast implements FigureLayer {
     if (!t) return;
     this.#sparks?.smoulder(`on ${actor}`, null);
     await this.#clock.tween(360, k => { for (const b of t.bodies) b.stand(1 - k); for (const s of t.signs) s.group.scale.setScalar(Math.max(0.01, (s.group.userData.size as number) * (1 - k))); }, ease.in);
+    this.bear(actor, null);
     this.#troupes.delete(actor);
     for (const s of t.signs) this.#drop(s.group);
     t.holder.removeFromParent();
@@ -203,7 +220,7 @@ export class Cast implements FigureLayer {
 
   dispose(): void {
     this.#gone = true;
-    for (const t of this.#troupes.values()) { for (const b of t.bodies) b.dispose(); for (const s of t.signs) this.#drop(s.group); }
+    for (const t of this.#troupes.values()) { if (t.load) this.#drop(t.load); for (const b of t.bodies) b.dispose(); for (const s of t.signs) this.#drop(s.group); }
     this.#under.dispose(); this.#sides.dispose();
   }
 }

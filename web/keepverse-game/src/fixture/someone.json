@@ -15,7 +15,7 @@
    },
    "Charm": null
   },
-  "save": "30000000000000000001798873989678",
+  "save": "70000000000000001798876740033824",
   "place": "camp"
  },
  "attributes": [
@@ -54,12 +54,12 @@
   {
    "id": "hero/health",
    "name": "Health",
-   "value": "96",
+   "value": "152",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
-     "text": "+59.5 health",
+     "text": "+94.5 health",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -180,9 +180,41 @@
    "of": null
   },
   {
+   "id": "hero/load",
+   "name": "Load",
+   "value": "15",
+   "gifts": [
+    {
+     "from": "species.swordsman",
+     "source": "Swordsmen",
+     "text": "+15 load",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": null
+  },
+  {
+   "id": "hero/slots",
+   "name": "Slots",
+   "value": "3",
+   "gifts": [
+    {
+     "from": "species.swordsman",
+     "source": "Swordsmen",
+     "text": "+3 slots",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": null
+  },
+  {
    "id": "hero/skill.strike/damage",
    "name": "Strike damage",
-   "value": "38.5",
+   "value": "42.6",
    "gifts": [
     {
      "from": "species.swordsman",
@@ -276,12 +308,12 @@
   {
    "id": "troop/health",
    "name": "Troops: Health",
-   "value": "1296",
+   "value": "2040",
    "gifts": [
     {
      "from": "species.bowman",
      "source": "Bowmen",
-     "text": "+49.2 health",
+     "text": "+77.9 health",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -354,9 +386,41 @@
    "of": "species.bowman"
   },
   {
+   "id": "troop/load",
+   "name": "Troops: Load",
+   "value": "9",
+   "gifts": [
+    {
+     "from": "species.bowman",
+     "source": "Bowmen",
+     "text": "+9 load",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": "species.bowman"
+  },
+  {
+   "id": "troop/slots",
+   "name": "Troops: Slots",
+   "value": "6",
+   "gifts": [
+    {
+     "from": "species.bowman",
+     "source": "Bowmen",
+     "text": "+6 slots",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": "species.bowman"
+  },
+  {
    "id": "troop/skill.strike/damage",
    "name": "Troops: Strike damage",
-   "value": "289.1",
+   "value": "555.1",
    "gifts": [
     {
      "from": "species.bowman",
@@ -385,7 +449,7 @@
     {
      "from": "species.bowman",
      "source": "Bowmen",
-     "text": "24 bodies hit as hard as 12.5",
+     "text": "24 bodies hit together",
      "op": "more",
      "tags": [],
      "needs": []
@@ -662,7 +726,7 @@
     {
      "from": "base.long-bow",
      "source": "Long-bow",
-     "text": "+22.8 weapon power",
+     "text": "+36.1 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -726,7 +790,7 @@
     {
      "from": "base.ember-staff",
      "source": "Ember-staff",
-     "text": "+24.6 weapon power",
+     "text": "+39 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -806,7 +870,7 @@
     {
      "from": "base.ember-staff",
      "source": "Ember-staff",
-     "text": "+21 weapon power",
+     "text": "+33.3 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -862,7 +926,7 @@
     {
      "from": "base.ember-staff",
      "source": "Ember-staff",
-     "text": "+24.6 weapon power",
+     "text": "+39 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []

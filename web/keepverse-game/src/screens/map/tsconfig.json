@@ -25,6 +25,9 @@
       "path": "../../../src/art"
     },
     {
+      "path": "../../../src/people"
+    },
+    {
       "path": "../../../src/fixture"
     }
   ]

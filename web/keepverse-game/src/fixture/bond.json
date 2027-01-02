@@ -154,7 +154,7 @@
         {
          "from": "base.ember-staff",
          "source": "Ember-staff",
-         "text": "+21 weapon power",
+         "text": "+33.3 weapon power",
          "op": "flat",
          "tags": [],
          "needs": []

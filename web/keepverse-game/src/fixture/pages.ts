@@ -1,9 +1,13 @@
-import type { AltarView, CampView, CapturesView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, PactsView, PatronView, PersonView, RenownView, TitleView, WoundsView } from '#port';
+import type { AltarView, BurdenView, CampView, CapturesView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, MarketView, NumberView, PactsView, PatronView, PersonView, QuestsView, RenownView, SetView, TitleView, WoundsView } from '#port';
 import souls from './altar.json';
 import ties from './bond.json';
+import carried from './burden.json';
 import creatures from './compendium.json';
 import band from './legion.json';
+import cart from './market.json';
 import named from './people.json';
+import told from './chronicle.json';
+import asked from './quests.json';
 import recorded from './recorded.json';
 import other from './someone.json';
 
@@ -12,8 +16,12 @@ const pages = recorded as unknown as { title: TitleView; creation: CreationView;
 export const { creation, camp, contracts, drop, hero } = pages;
 export const compendium = creatures as unknown as CompendiumView;
 export const legion = band as unknown as LegionView;
+export const burden = carried as unknown as BurdenView;
+export const market = cart as unknown as MarketView;
 export const altar = souls as unknown as AltarView;
 export const bond = ties as unknown as { wounds: WoundsView; pacts: PactsView; patron: PatronView; renown: readonly RenownView[]; captures: CapturesView };
+export const chronicle = told as unknown as ChronicleView;
+export const quests = asked as unknown as QuestsView;
 export const people = named as unknown as readonly PersonView[];
 
 const own = pages.title.saves[0]!;
@@ -25,7 +33,7 @@ export function someone(p: PersonView): HeroView { const s = other as unknown as
 /** Health, armour, move and speed of one body of each people, with nothing on. */
 const bodies: Record<string, readonly [health: number, armour: number, move: number, speed: number]> = {
   'species.korrin': [55, 0, 3, 8], 'species.ashling': [55, 0, 3, 8], 'species.fenner': [55, 0, 4, 8], 'species.spearman': [32, 2, 3, 9], 'species.bowman': [24, 0, 3, 12], 'species.gryphon': [30, 1, 5, 14],
-  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.mighty-dragon': [550, 10, 5, 10],
+  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.ash-hart': [26, 0, 6, 17], 'species.mighty-dragon': [550, 10, 5, 10],
 };
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, stack, weapon, attributes: a }: HeroDraft): NumberView[] {
@@ -47,3 +55,15 @@ export function made(recipe: string): CompendiumView {
     recipes: c.recipes.map(r => ({ ...r, owned: r.id === recipe ? compendium.hero.level : r.owned, ready: false, needs: r.needs.map(n => ({ ...n, have: Math.max(0, n.have - spent(n.good)) })) })),
   })) };
 }
+
+/** The lands there are, as they are once the second is open. */
+export function landsOf(map: MapView): LandsView {
+  const { hero, day, name, text } = map;
+  return { hero, day, lands: [{ id: 'land.birch-hollow', name, text, closed: null, seen: 4, parts: 6, ago: 0, kinds: ['species.bramble-boar', 'species.gryphon'] }, { id: 'land.sinking-mere', name: 'The Sinking Mere', text: 'More water than ground, and the ground moves.', closed: null, seen: 0, parts: 6, ago: null, kinds: [] }] };
+}
+
+/** One set that is worn and can grow, and one that is half made. */
+export const sets: readonly SetView[] = [
+  { id: 'set.boar', name: "The Boar's Own", kind: 'species.bramble-boar', pieces: [{ base: 'base.tusk-ram', name: 'Tusk Ram', worn: true, have: true }, { base: 'base.bramble-coat', name: 'Bramble Coat', worn: true, have: true }], whole: true, does: 'Whoever you run down is thrown 1 hex further.', next: 'Whoever you run down is thrown 2 hexes further.', needs: [{ good: 'good.boar-tusk', name: 'Boar Tusk', needs: 3, have: 8 }, { good: 'good.boar-hide', name: 'Bramble Hide', needs: 3, have: 4 }], ready: true },
+  { id: 'set.gryphon', name: "The Gryphon's Own", kind: 'species.gryphon', pieces: [{ base: 'base.pinion-mantle', name: 'Pinion Mantle', worn: false, have: false }, { base: 'base.star-grip', name: 'Star Grip', worn: false, have: true }], whole: false, does: 'You move 1 hex further.', next: 'You move 2 hexes further.', needs: [], ready: false },
+];

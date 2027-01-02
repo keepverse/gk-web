@@ -1,0 +1,121 @@
+{
+ "hero": {
+  "name": "Sup",
+  "species": "species.korrin",
+  "level": 1,
+  "xp": 0,
+  "xpToNext": 100,
+  "points": 0,
+  "nodes": 0,
+  "worn": {
+   "Weapon": {
+    "base": "base.hook-axe",
+    "fabled": null
+   },
+   "Armour": {
+    "base": "base.coat",
+    "fabled": null
+   },
+   "Charm": null
+  },
+  "save": "rich2",
+  "place": "map"
+ },
+ "day": 16,
+ "quests": [
+  {
+   "id": "quest.too-many/0",
+   "name": "Too Many of Them",
+   "text": "They come closer to the tents every night. Somebody has to see to it that there are fewer.",
+   "asks": "fell",
+   "of": "Bramble Boars",
+   "place": "Mother's Chair",
+   "at": {
+    "q": 14,
+    "r": 2
+   },
+   "have": 0,
+   "need": 2,
+   "left": 0,
+   "state": "over",
+   "pay": {
+    "kind": "good.gryphon-pinion",
+    "name": "Pinion",
+    "text": "As long as an arm, and it still wants to be up. Nothing is left of it when its owner burns.",
+    "count": 3,
+    "joins": false
+   }
+  },
+  {
+   "id": "quest.too-many/2",
+   "name": "Too Many of Them",
+   "text": "They come closer to the tents every night. Somebody has to see to it that there are fewer.",
+   "asks": "fell",
+   "of": "Bramble Boars",
+   "place": "Crow Acre",
+   "at": {
+    "q": 6,
+    "r": 7
+   },
+   "have": 0,
+   "need": 5,
+   "left": 12,
+   "state": "offered",
+   "pay": {
+    "kind": "good.gryphon-pinion",
+    "name": "Pinion",
+    "text": "As long as an arm, and it still wants to be up. Nothing is left of it when its owner burns.",
+    "count": 3,
+    "joins": false
+   }
+  },
+  {
+   "id": "quest.what-they-carry/2",
+   "name": "What They Carry",
+   "text": "Winter comes, and no trader does. Whoever brings this has made friends who can hold a spear.",
+   "asks": "bring",
+   "of": "Boar Tusk",
+   "place": "Crow Acre",
+   "at": {
+    "q": 6,
+    "r": 7
+   },
+   "have": 0,
+   "need": 4,
+   "left": 14,
+   "state": "offered",
+   "pay": {
+    "kind": "species.spearman",
+    "name": "Spearmen",
+    "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+    "count": 4,
+    "joins": true
+   }
+  },
+  {
+   "id": "quest.before-it-comes/omen-13",
+   "name": "Before It Comes",
+   "text": "Everybody knows what is coming, and where it will begin. Change that place before it does.",
+   "asks": "ward",
+   "of": "Wildfire",
+   "place": "Widow's Ford",
+   "at": {
+    "q": 12,
+    "r": 16
+   },
+   "have": 0,
+   "need": 1,
+   "left": 4,
+   "state": "offered",
+   "pay": {
+    "kind": "good.star-iron",
+    "name": "Star Iron",
+    "text": "It hums when something comes near. Found where a star fell, or in whoever lay on one.",
+    "count": 1,
+    "joins": false
+   }
+  }
+ ],
+ "nothing": null,
+ "here": true
+}

@@ -4,7 +4,7 @@ import type { Hex } from '#port';
 import { place, type Layer, type Stage } from '#stage';
 import { beside, shared, type Box } from './boxes.ts';
 
-export interface Words { title: string; /** Facts in one row: a sign and what it says. */ facts: readonly (readonly [LandSign, string])[]; age: string | null; /** Whether what comes after the way can be done. */ then: { text: string; can: boolean } | null; why: string | null; press: string | null }
+export interface Words { title: string; /** Facts in one row: a sign and what it says. */ facts: readonly (readonly [LandSign, string])[]; age: string | null; /** What lies there or happens on the way: a row for each. */ signs: readonly (readonly [LandSign, string])[]; /** Whether what comes after the way can be done. */ then: { text: string; can: boolean } | null; why: string | null; press: string | null }
 /** What a slip must not cover: what it tells of, and what else one wants to see. */
 export interface View { about(): readonly Box[]; others(): readonly Box[] }
 
@@ -31,6 +31,7 @@ export class Slip implements Layer {
     this.#root.replaceChildren(h('i', { style: `clip-path:${rim(words.title.length + 2, 'torn')}` }), h('div', null,
       h('b', null, words.title), words.age ? h('span', { class: 'slip-age' }, words.age) : null,
       words.why ? h('strong', null, svg(iconOf('mark.no')), words.why) : h('span', { class: 'slip-facts' }, ...words.facts.map(([sign, text]) => h('span', null, svg(landSign(sign)), text))),
+      ...words.signs.map(([sign, text]) => h('span', { class: 'slip-sign' }, svg(landSign(sign)), text)),
       words.then ? h('span', { class: `slip-then${words.then.can ? '' : ' cannot'}` }, words.then.text) : null,
       words.press ? h('small', null, words.press) : null));
     this.#size = { w: this.#root.offsetWidth, h: this.#root.offsetHeight };
