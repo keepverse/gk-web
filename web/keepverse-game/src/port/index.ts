@@ -288,6 +288,8 @@ export interface CampView {
   troops: readonly { kind: ContentId; name: string; bodies: number }[];
   /** What the camp wants to say today, one line each. */
   notes: readonly string[];
+  /** What to hear before setting out: a promise that would run out. */
+  warnings: readonly string[];
   /** How the last contract ended, until the next one is taken. */
   news: { won: boolean; xp: number; levelled: boolean } | null;
 }
@@ -308,6 +310,8 @@ export interface ContractView {
   words: Readonly<Record<ContentId, Word>>;
   /** What wearing the promised item would change now. */
   changes: readonly ChangeView[];
+  /** How long it takes. */
+  days: number;
 }
 
 export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean; /** What it cost that the hero fell, as a sentence; null when the hero stood. */ cost: string | null }

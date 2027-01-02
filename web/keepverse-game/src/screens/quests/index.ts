@@ -42,13 +42,15 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
         q.state === 'offered' ? null : h('div', { class: 'far', role: 'img', 'aria-label': say('quests.progress', { have: q.have, n: q.need }), style: `--n:${q.need <= NOTCHES ? q.need : 1}` }, h('i', { style: `width:${part * 100}%` }), h('b', null, say('quests.progress', { have: q.have, n: q.need }))),
         q.state === 'offered' || q.state === 'open' ? h('p', { class: 'left' }, say(q.state === 'offered' ? 'quests.time' : q.left > 1 ? 'quests.left' : q.left ? 'quests.leftOne' : 'quests.leftNone', { n: q.left })) : null,
         h('div', { class: 'pay' }, h('img', { src: pay.joins ? portraitOf(pay.kind, 'warband') : url(goodPicture(pay.kind)), alt: '' }), h('p', null, h('b', null, say(pay.joins ? 'quests.joins' : 'quests.pay', { n: pay.count, name: pay.name })), h('small', null, pay.text))),
+        // What it costs is said before the word is broken.
+        q.state === 'over' ? h('p', { class: 'costs' }, say('quests.costs', { n: view.shuns })) : null,
         press ?? (q.state === 'open' ? null : h('p', { class: 'away' }, say('quests.away')))));
   };
   const draw = () => board.replaceChildren(...(view.quests.length ? view.quests.map(note) : [h('p', { class: 'nobody' }, view.nothing ?? '')]), ...(view.quests.length && view.nothing ? [h('p', { class: 'nobody' }, view.nothing)] : []));
 
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('quests.title') },
     h('div', { class: 'desk', 'aria-hidden': 'true' }, h('img', { src: url(planks(chance(78))), alt: '' }), h('i', null)),
-    h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('quests.title'))), h('div', { class: 'board', style: `--tile:url("${url(groundOf('ground.open').tile(chance(3)))}")` }, board), said);
+    h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('quests.title')), h('p', { class: 'takes' }, say('quests.takes', { n: view.takes }))), h('div', { class: 'board', style: `--tile:url("${url(groundOf('ground.open').tile(chance(3)))}")` }, board), said);
   draw();
   root.append(room);
   root.addEventListener('keydown', e => {

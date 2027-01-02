@@ -49,7 +49,7 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, souls: nu
   const root = h('article', { class: `notice ${c.offer}`, style: `--i:${i}`, 'aria-labelledby': `name${i}` },
     h('i', { class: 'under', style: `clip-path:${rim(i + 130, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(i + 40, 'torn')}` }),
     h('div', { class: 'on' },
-      h('header', null, h('div', { class: 'offer' }, h('b', null, say(words[c.offer])), h('span', null, say('common.level', { n: c.level }))), h('h2', { id: `name${i}` }, c.title)),
+      h('header', null, h('div', { class: 'offer' }, h('b', null, say(words[c.offer])), h('span', null, say('common.level', { n: c.level })), h('span', null, say('contracts.days', { n: c.days }))), h('h2', { id: `name${i}` }, c.title)),
       h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null, haul ? haulOf(haul, hauls!, say) : null),
       h('div', { class: 'rest' }, h('div', { class: 'tell', id: `notice${i}` },
         h('ul', { class: 'foes' }, ...[...c.foes].sort((a, b) => Number(b.elite) - Number(a.elite)).map(f => h('li', { class: f.elite ? 'elite' : null }, f.bodies > 1 ? h('b', null, `${f.bodies}`) : null, f.name, f.late ? h('small', null, say('contracts.late', { n: f.late })) : null))),

@@ -9,6 +9,10 @@ export interface QuestsView {
   nothing: string | null;
   /** Somebody of ours is at the tents, where a word can be given and kept. */
   here: boolean;
+  /** Days a contract takes. */
+  takes: number;
+  /** So many days nobody asks for anything when a word is broken. */
+  shuns: number;
 }
 
 export interface QuestView {
