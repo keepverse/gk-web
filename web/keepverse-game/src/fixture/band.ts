@@ -22,7 +22,7 @@ export class ToyBand {
   /** How much fuller one more of it makes a back. */
   #room(v: BurdenView, what: string, b: BackView): number { const each = [...v.goods, ...v.gear].find(w => w.id === what)?.best.find(h => h.back === b.id)?.each ?? 1; return 100 / (Math.max(0.1, each) * b.bodies); }
   #level(b: Open<BackView>): void {
-    const at = this.#levels.findIndex(l => b.share <= l.upTo), runs = b.kind === 'species.lancer' || b.kind === 'species.bramble-boar', of = (i: number) => { const l = this.#levels[i]; return l ? { ...l, takes: l.takes.filter(t => runs || !t.startsWith('no ')) } : null; };
+    const at = this.#levels.findIndex(l => b.share <= l.upTo), runs = b.kind === 'species.lancer' || b.kind === 'species.bramble-boar', flies = b.kind === 'species.gryphon' || b.kind === 'species.seraph', of = (i: number) => { const l = this.#levels[i]; return l ? { ...l, takes: l.takes.filter(t => (runs || !t.startsWith('no ')) && (flies || !t.startsWith('cannot'))) } : null; };
     b.level = of(at < 0 ? this.#levels.length - 1 : at)!; b.next = of(at < 0 ? this.#levels.length : at + 1);
   }
   #load(v: BurdenView, b: Open<BackView>, what: string, n: number): void {
