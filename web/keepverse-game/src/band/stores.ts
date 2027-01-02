@@ -45,11 +45,11 @@ export function storesStrip(now: StoresView, say: Say, { then = null, was = null
     const changed = !!then && then[sign] !== now[sign], value = h('b', null, written(sign, (was ?? now)[sign], say));
     if (was && !changed && was[sign] !== now[sign]) counting.push({ sign, value });
     const moved = changed ? changeLine({ name: '', label: '', before: written(sign, now[sign], say), after: written(sign, then![sign], say), better: then![sign] > now[sign], of: null }) : null;
-    return h('span', { class: `sign ${sign} ${level(sign, told[sign])}${was && now[sign] > was[sign] ? ' swell' : ''}`, 'aria-hidden': 'true' }, h('img', { src: picture(sign), alt: '', draggable: 'false' }), moved ?? value);
+    return h('span', { class: `st st-${sign} st-${level(sign, told[sign])}${was && now[sign] > was[sign] ? ' swell' : ''}`, 'aria-hidden': 'true' }, h('img', { src: picture(sign), alt: '', draggable: 'false' }), moved ?? value);
   });
   const label = [...signs.map(x => (then && then[x] !== now[x] ? say('stores.becomes', { now: named(now, x, say), then: written(x, then[x], say) }) : named(now, x, say))), ...words].join('. ');
   const strip = h('div', { class: `stores${then ? ' with-then' : ''}`, tabindex: '0', role: 'group', 'aria-label': label, 'aria-describedby': id },
-    ...parts, ...(words.length ? [h('em', { class: 'alarm', 'aria-hidden': 'true' }, words.join('. '))] : []), h('span', { class: 'stores-slip', role: 'tooltip', id }, ...slip(now, then, say).map(line => h('span', null, line))));
+    ...parts, ...(words.length ? [h('em', { class: 'st-alarm', 'aria-hidden': 'true' }, words.join('. '))] : []), h('span', { class: 'stores-slip', role: 'tooltip', id }, ...slip(now, then, say).map(line => h('span', null, line))));
   if (counting.length) countDown(strip, was!, now, counting, say);
   return strip;
 }
@@ -81,6 +81,6 @@ export const ailing = (pools: readonly PoolView[]): { text: string; means: strin
 /** What one body has left of what it spends, as thin bars, each with the name of what is low and what that takes. */
 export const poolBars = (pools: readonly PoolView[], say: Say): HTMLElement => h('ul', { class: 'pools' }, ...pools.map(p => {
   const low = ailing([p])[0], full = p.most > 0 ? (100 * p.left) / p.most : 100;
-  return h('li', { class: low ? 'low' : null, title: low?.means ?? null },
+  return h('li', { class: low ? 'short' : null, title: low?.means ?? null },
     h('span', null, p.name), h('i', { role: 'img', 'aria-label': say('stores.left', { name: p.name, n: Math.round(full) }) }, h('i', { style: `width:${full.toFixed(1)}%` })), low ? h('b', null, low.text) : null);
 }));

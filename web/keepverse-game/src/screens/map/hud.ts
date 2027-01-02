@@ -1,13 +1,14 @@
+import { storesStrip } from '#band';
 import { goodPicture, iconOf, landSign, portraitOf, type LandSign } from '#art';
 import { h, rim, sheet, svg, type Say } from '#kit';
-import type { GoodView, LandLegion, MapView } from '#port';
+import type { GoodView, LandLegion, MapView, StoresView } from '#port';
 import { idle } from './chart.ts';
 import { url } from './subject.ts';
 
 /** Where somebody is on the way to, in words; what the way round costs, when that is why they stopped; whether they can go on today. */
 export interface Way { to: string | null; round: number | null; now: boolean }
 
-export interface HudActions { find(legion: string): void; creep(legion: string, on: boolean): void; halt(legion: string): void; end(): void; camp(): void; rise(by: number): void; whole(): void; skip(): void; open(page: 'hero' | 'tree' | 'compendium' | 'quests'): void; /** The same order again. */ again(legion: string): void }
+export interface HudActions { find(legion: string): void; creep(legion: string, on: boolean): void; halt(legion: string): void; end(): void; camp(): void; rise(by: number): void; whole(): void; skip(): void; open(page: 'hero' | 'tree' | 'compendium' | 'quests'): void; /** The same order again. */ again(legion: string): void; /** What the night would make of the stores. */ tonightTakes(): Promise<StoresView | null> }
 
 const key = (name: string) => h('kbd', { 'aria-hidden': 'true' }, name);
 const tool = (sign: LandSign, label: string, press: () => void) => h('button', { type: 'button', 'aria-label': label, title: label, onclick: press }, svg(landSign(sign)));
@@ -30,6 +31,12 @@ export class Hud {
   readonly #news = h('ul', { class: 'news', role: 'status' });
   readonly #whole: HTMLButtonElement;
   #drawn = '';
+  /** Food, water and freshness, under the day. */
+  readonly #stores = h('div', { class: 'stores-at' });
+  /** What the night takes of them, shown while its button is pointed at. */
+  readonly #night = h('div', { class: 'night-takes', id: 'night-takes', role: 'tooltip' });
+  #now: StoresView | null = null;
+  #asked = 0;
 
   constructor(holder: HTMLElement, map: MapView, say: Say, actions: HudActions) {
     this.#say = say; this.#do = actions;
@@ -38,16 +45,38 @@ export class Hud {
     this.#camp = sheet({ tag: 'button', seed: 15, corner: 7, className: 'act quiet to-camp' }, svg(landSign('camp')), h('span', null), key('C')) as HTMLButtonElement;
     this.#camp.addEventListener('click', () => actions.camp());
     this.#end = sheet({ tag: 'button', seed: 12, corner: 9, className: 'act end' }, svg(landSign('night')), h('span', null, say('map.end'), this.#tonight), key('E')) as HTMLButtonElement;
-    this.#end.addEventListener('click', () => actions.end());
+    this.#end.addEventListener('click', () => { this.#hush(); actions.end(); });
+    this.#end.setAttribute('aria-describedby', 'night-takes');
+    const foretell = () => {
+      const turn = ++this.#asked;
+      if (this.#end.getAttribute('aria-disabled') === 'true') return;
+      void actions.tonightTakes().then(then => {
+        if (turn !== this.#asked || !then || !this.#now) return;
+        this.#night.replaceChildren(h('b', null, say('map.tonight')), storesStrip(this.#now, say, { then }));
+        this.#night.classList.add('on');
+      });
+    };
+    this.#end.addEventListener('pointerenter', foretell);
+    this.#end.addEventListener('focus', () => { if (this.#end.matches(':focus-visible')) foretell(); });
+    this.#end.addEventListener('pointerleave', () => this.#hush());
+    this.#end.addEventListener('blur', () => this.#hush());
     this.#whole = tool('page', say('map.whole'), () => actions.whole());
     const skip = sheet({ tag: 'button', seed: 22, corner: 8, className: 'act quiet skip' }, svg(iconOf('mark.skip')), h('span', null, say('map.skip')));
     skip.addEventListener('click', () => actions.skip());
-    this.column = h('div', { class: 'column' }, h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h2', { title: map.text }, map.name), this.#day, this.#sky)), this.#legions);
+    this.column = h('div', { class: 'column' }, h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h2', { title: map.text }, map.name), this.#day, this.#sky, this.#stores)), this.#legions);
     this.#page = h('div', { class: 'hud' }, this.column,
       h('div', { class: 'corner' }, h('div', { class: 'top' }, this.#bag, h('div', { class: 'heights', role: 'group' }, tool('rise', say('map.lower'), () => actions.rise(-0.2)), tool('sink', say('map.higher'), () => actions.rise(0.2)), this.#whole)), this.#news),
-      h('div', { class: 'choices' }, this.#camp, this.#end), h('div', { class: 'watch' }, skip));
+      h('div', { class: 'choices' }, this.#night, this.#camp, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
   }
+
+  /** The stores as they are; `was` is how they were before a night that is over, and they count down from it. */
+  stores(now: StoresView, was: StoresView | null): void {
+    if (this.#now && !was && JSON.stringify(now) === JSON.stringify(this.#now)) return;
+    this.#now = now; this.#hush();
+    this.#stores.replaceChildren(storesStrip(now, this.#say, { was }));
+  }
+  #hush(): void { this.#asked++; this.#night.classList.remove('on'); }
 
   /** `ways`: for who is on the way or has stopped on it, where to and how it goes on. */
   show(map: MapView, ways: ReadonlyMap<string, Way>): void {
@@ -94,9 +123,9 @@ export class Hud {
     this.#news.replaceChildren(...[...lines].sort((a, b) => Number(!!b.first) - Number(!!a.first)).slice(0, 4).map((l, i) => h('li', { style: `--i:${i}` }, h('i', { style: `clip-path:${rim(l.text.length + i, 'torn')}` }), l.show ? h('button', { type: 'button', onclick: l.show }, l.text) : h('span', null, l.text))));
   }
   height(whole: boolean): void { this.#whole.setAttribute('aria-pressed', String(whole)); }
-  playing(on: boolean): void { this.#page.classList.toggle('watching', on); for (const b of [this.#end, this.#camp]) b.setAttribute('aria-disabled', String(on)); }
+  playing(on: boolean): void { if (on) this.#hush(); this.#page.classList.toggle('watching', on); for (const b of [this.#end, this.#camp]) b.setAttribute('aria-disabled', String(on)); }
   /** What lies over the page. */
-  edges(): Element[] { return [...this.#page.querySelectorAll('.plaque, .legion, .bag:not([hidden]), .heights, .news > li, .choices > *')]; }
+  edges(): Element[] { return [...this.#page.querySelectorAll('.plaque, .legion, .bag:not([hidden]), .heights, .news > li, .choices > button')]; }
   /** What is free at the right side, between the notes and the choices of the day, in CSS pixels. */
   get right(): { top: number; low: number } { const at = (part: string) => this.#page.querySelector(part)!.getBoundingClientRect(), y = this.#page.getBoundingClientRect().top; return { top: at('.corner').bottom - y, low: at('.choices').top - y }; }
   /** Where things fly that go into the bag. */

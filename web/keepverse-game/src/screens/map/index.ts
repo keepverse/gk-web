@@ -1,4 +1,5 @@
 import { between, blot, hoursOfLand, isRemembered, landIds, landOf, puff, star } from '#art';
+import { bandCss, wake } from '#band';
 import { boardCss, Field, noMarks, PITCH, Pointing } from '#board';
 import { defineScreen, ease, h, type Say } from '#kit';
 import { hexKey, sameHex, type Arrival, type Hex, type LandPiece, type LandLegion, type MapReport, type MapView, type Told, type WayPreview } from '#port';
@@ -40,7 +41,7 @@ function arrival({ news, hero, day, heard: rumours }: MapView, say: Say): Line[]
 }
 
 /** The land the player walks over, drawn on a page folded out of the book. */
-export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(boardCss + peopleCss + bandCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('map.field') });
   root.append(scene, cover);
@@ -49,6 +50,9 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
   if (signal.aborted) return;
   if (before) { emit({ type: 'go', place: before }); return; }
   let map = await client.read('map');
+  /** Food, water and freshness, as the band's own page tells them; `dawned` is the day they were read on. */
+  const readStores = () => client.read('burden').then(b => b.stores, () => null);
+  let stores = await readStores(), dawned = map.day;
   if (signal.aborted) return;
 
   const stage = new Stage(scene, settings, { ...place(map.legions[0]?.at ?? map.camp), near: 0.8, pitch: PITCH });
@@ -68,6 +72,7 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
   const hud = new Hud(root, map, say, {
     find: id => find(id), creep: (legion, creeps) => void order(() => client.send('land.creep', { legion, creeps })), halt: legion => void order(() => client.send('land.halt', { legion })),
     end: () => void endDay(), camp: () => toCamp(), rise: by => rise(by), whole: () => { eye.whole(); rise(0); }, skip: () => skip(), open: page => open(page), again: id => again(id),
+    tonightTakes: () => client.preview('land.end', null, 'burden').then(b => b?.stores ?? null, () => null),
   });
   const card = new Card(root, hud.column, say, signal, { close: () => pin(null), press: deed => act(deed), aim: deed => foretell(deed) }), telling = new Telling({ root, stage, field, sheet, prints, company, labels, eye, hud, vfx, sound, say }, map);
 
@@ -373,13 +378,18 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
     if (!at || !beside(at) || !(pieceOf(chosen) || deedsOn(map, at).length)) chosen = null;
     steep = null;
     const now = map;
+    void readStores().then(next => {
+      if (map !== now || signal.aborted || !next) return;
+      const was = map.day > dawned ? stores : null;
+      stores = next; dawned = map.day; hud.stores(next, was); clear();
+    });
     void ways().then(w => { if (map !== now || signal.aborted) return; hud.show(map, w); clear(); });
     refresh();
   };
 
   // ---- the page opens
   const tiles = seenTiles(map);
-  lit(shade); hud.show(map, new Map()); labels.show(map); sheet.show(map); prints.show(walksOf(map.tracks));
+  lit(shade); hud.show(map, new Map()); if (stores) hud.stores(stores, wake(map.hero.save)); labels.show(map); sheet.show(map); prints.show(walksOf(map.tracks));
   await Promise.all([vfx.load(), field.lay(tiles)]);
   if (signal.aborted) return;
   telling.lie(map);

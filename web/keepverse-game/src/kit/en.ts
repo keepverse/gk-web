@@ -710,6 +710,7 @@ export const en = {
   'map.undone': '{name} has {n} effort left',
   'map.undoneMany': '{n} legions have effort left',
   'map.end': 'End the day',
+  'map.tonight': 'Tonight',
   'map.enterCamp': 'Into camp',
   'map.showCamp': 'Show the camp',
   'map.goUp': 'Go up to them',

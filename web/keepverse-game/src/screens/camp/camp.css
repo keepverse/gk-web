@@ -41,7 +41,7 @@
 .leaving .ways, .leaving .words, .leaving .plate { opacity: 0; transition: opacity .2s; pointer-events: none; }
 .leaving .way { pointer-events: none; }
 .plate .stores { margin-top: .45em; }
-.plate:has(.alarm) ~ .toll { top: calc(var(--rem) * 11.4); }
+.plate:has(.st-alarm) ~ .toll { top: calc(var(--rem) * 11.4); }
 .toll { position: absolute !important; z-index: var(--z-hud); left: 1.6cqw; top: calc(var(--rem) * 10); max-width: calc(var(--rem) * 15.5); } .leaving .toll { opacity: 0; }
 .rest .way-name { bottom: calc(var(--rem) * -2.3); } .asleep .scene { filter: brightness(.12) saturate(.5); transition: filter 1s; }
 /* a night at the fire */
