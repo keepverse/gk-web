@@ -257,6 +257,9 @@ export class Stage {
   }
 
   draw(): void {
+    // Whoever still asks a stage that was thrown away gets nothing. Drawing would tie the pictures that all stages share
+    // to its renderer again, and they would hold its WebGL context for as long as the page lives.
+    if (this.#gone) return;
     const r = this.#renderer, p = this.#pass, t = this.#targets;
     r.info.reset();
     r.setRenderTarget(t.main);
