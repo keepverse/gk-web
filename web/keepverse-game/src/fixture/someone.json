@@ -26,26 +26,26 @@
    "gives": "6% more Melee damage for each point"
   },
   {
-   "id": "finesse",
-   "name": "Finesse",
+   "id": "agility",
+   "name": "Agility",
    "score": 1,
    "gives": "6% more Ranged damage, +1 speed for each point"
   },
   {
-   "id": "wits",
-   "name": "Wits",
+   "id": "ferocity",
+   "name": "Ferocity",
    "score": 1,
    "gives": "6% more Element damage, 10% more status strength for each point"
   },
   {
-   "id": "vigour",
-   "name": "Vigour",
+   "id": "vigor",
+   "name": "Vigor",
    "score": 10,
    "gives": "8% more health for each point"
   },
   {
-   "id": "command",
-   "name": "Command",
+   "id": "retribution",
+   "name": "Retribution",
    "score": 1,
    "gives": "9% more troop damage, 9% more troop health for each point"
   }
@@ -81,8 +81,8 @@
      "needs": []
     },
     {
-     "from": "vigour",
-     "source": "Vigour",
+     "from": "vigor",
+     "source": "Vigor",
      "text": "80% more health",
      "op": "more",
      "tags": [],
@@ -169,8 +169,8 @@
      "needs": []
     },
     {
-     "from": "finesse",
-     "source": "Finesse",
+     "from": "agility",
+     "source": "Agility",
      "text": "+1 speed",
      "op": "flat",
      "tags": [],
@@ -319,8 +319,8 @@
      "needs": []
     },
     {
-     "from": "command",
-     "source": "Command",
+     "from": "retribution",
+     "source": "Retribution",
      "text": "9% more health",
      "op": "more",
      "tags": [],
@@ -431,8 +431,8 @@
      "needs": []
     },
     {
-     "from": "command",
-     "source": "Command",
+     "from": "retribution",
+     "source": "Retribution",
      "text": "9% more damage",
      "op": "more",
      "tags": [],
@@ -506,7 +506,7 @@
    ],
    "text": "A burning arc: hits the target hex and its neighbours around you, and pushes everyone in it 2 away.",
    "open": false,
-   "needs": "Might 3, Wits 3",
+   "needs": "Might 3, Ferocity 3",
    "missing": [
     {
      "score": "might",
@@ -514,7 +514,7 @@
      "met": true
     },
     {
-     "score": "wits",
+     "score": "ferocity",
      "minimum": 3,
      "met": false
     }
@@ -531,10 +531,10 @@
    ],
    "text": "Hit every enemy in a straight line and give each 2 Chilled.",
    "open": false,
-   "needs": "Wits 4",
+   "needs": "Ferocity 4",
    "missing": [
     {
-     "score": "wits",
+     "score": "ferocity",
      "minimum": 4,
      "met": false
     }
@@ -550,15 +550,15 @@
    ],
    "text": "Lightning that jumps to 2 more enemies, each within 2 hexes of the last.",
    "open": false,
-   "needs": "Finesse 3, Wits 3",
+   "needs": "Agility 3, Ferocity 3",
    "missing": [
     {
-     "score": "finesse",
+     "score": "agility",
      "minimum": 3,
      "met": false
     },
     {
-     "score": "wits",
+     "score": "ferocity",
      "minimum": 3,
      "met": false
     }
@@ -594,10 +594,10 @@
    ],
    "text": "The target bleeds, then is pulled 2 towards you.",
    "open": false,
-   "needs": "Finesse 3",
+   "needs": "Agility 3",
    "missing": [
     {
-     "score": "finesse",
+     "score": "agility",
      "minimum": 3,
      "met": false
     }
@@ -612,10 +612,10 @@
    ],
    "text": "Leap to a free hex. Nobody gets a parting blow.",
    "open": false,
-   "needs": "Wits 5",
+   "needs": "Ferocity 5",
    "missing": [
     {
-     "score": "wits",
+     "score": "ferocity",
      "minimum": 5,
      "met": false
     }
@@ -630,10 +630,10 @@
    ],
    "text": "You or a friend gains Ward worth 20% of your health.",
    "open": true,
-   "needs": "Vigour 3",
+   "needs": "Vigor 3",
    "missing": [
     {
-     "score": "vigour",
+     "score": "vigor",
      "minimum": 3,
      "met": true
     }
@@ -651,7 +651,7 @@
    "needs": "Command 3",
    "missing": [
     {
-     "score": "command",
+     "score": "retribution",
      "minimum": 3,
      "met": false
     }
@@ -666,10 +666,10 @@
    ],
    "text": "Heal you or a friend for 30% of your health and clear bad statuses.",
    "open": true,
-   "needs": "Vigour 4",
+   "needs": "Vigor 4",
    "missing": [
     {
-     "score": "vigour",
+     "score": "vigor",
      "minimum": 4,
      "met": true
     }
@@ -763,7 +763,7 @@
      ],
      "needs": [
       {
-       "score": "finesse",
+       "score": "agility",
        "minimum": 4,
        "met": false
       }
@@ -843,7 +843,7 @@
      ],
      "needs": [
       {
-       "score": "finesse",
+       "score": "agility",
        "minimum": 4,
        "met": false
       }
@@ -979,7 +979,7 @@
      ],
      "needs": [
       {
-       "score": "finesse",
+       "score": "agility",
        "minimum": 4,
        "met": false
       }
@@ -1001,7 +1001,7 @@
    ],
    "needs": [
     {
-     "score": "vigour",
+     "score": "vigor",
      "minimum": 13,
      "met": false
     }
@@ -1017,7 +1017,7 @@
    ],
    "needs": [
     {
-     "score": "vigour",
+     "score": "vigor",
      "minimum": 20,
      "met": false
     }

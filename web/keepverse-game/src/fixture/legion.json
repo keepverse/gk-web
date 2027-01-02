@@ -18,8 +18,8 @@
      "amount": 12
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "amount": 8
     }
    ],
@@ -68,13 +68,13 @@
    "tier": 1,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "amount": 14
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "amount": 6
     }
    ],
@@ -128,8 +128,8 @@
      "amount": 12.0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "amount": 18.0
     }
    ],
@@ -183,8 +183,8 @@
      "amount": 28
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "amount": 12
     }
    ],
@@ -233,8 +233,8 @@
    "tier": 3,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "amount": 12.0
     },
     {
@@ -295,13 +295,13 @@
    "tier": 3,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "amount": 9.0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "amount": 21.0
     }
    ],
@@ -365,26 +365,26 @@
      "used": 90.0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 600,
      "used": 12.0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 400,
      "used": 108.0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 1000,
      "used": 0
     }
@@ -409,26 +409,26 @@
      "used": 448
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 1000,
      "used": 192
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -452,26 +452,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 63.0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 800,
      "used": 147.0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -493,26 +493,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 900,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -534,26 +534,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 1000,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 500,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -575,26 +575,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 500,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -616,26 +616,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 400,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -657,26 +657,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -698,26 +698,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -739,26 +739,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -780,26 +780,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 400,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -821,26 +821,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 500,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 200,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -862,26 +862,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 300,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 400,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -903,26 +903,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -944,26 +944,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -985,26 +985,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 500,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 200,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1026,26 +1026,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 500,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 200,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1067,26 +1067,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 400,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1108,26 +1108,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1149,26 +1149,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 300,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1190,26 +1190,26 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "agility",
+     "name": "Agility",
      "has": 500,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 200,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "retribution",
+     "name": "Retribution",
      "has": 100,
      "used": 0
     }
@@ -1240,8 +1240,8 @@
        "amount": 12
       },
       {
-       "id": "vigour",
-       "name": "Vigour",
+       "id": "vigor",
+       "name": "Vigor",
        "amount": 8
       }
      ],

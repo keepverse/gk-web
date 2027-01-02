@@ -1742,7 +1742,7 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "agility",
         "minimum": 4,
         "met": true
        }
@@ -1881,7 +1881,7 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "agility",
         "minimum": 4,
         "met": true
        }
