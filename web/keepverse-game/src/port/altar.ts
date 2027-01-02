@@ -1,0 +1,68 @@
+import type { ContentId, Word } from './index.ts';
+
+/** Souls of one kind, and how many fell for them. */
+export interface TakenView { kind: ContentId; name: string; bodies: number; souls: number }
+
+/** One way to call. A rite may lean to one element, and turns to the next after so many contracts. */
+export interface RiteView { id: ContentId; name: string; text: string; one: number; ten: number; element: string | null; turns: number | null }
+
+export interface RungView {
+  id: string;
+  /** Percent of a call in a long row, with the sure ones counted in. */
+  each: number;
+  /** So many calls from now somebody this rare or rarer has come for sure; null where nothing is promised. */
+  sureIn: number | null;
+  kinds: readonly { kind: ContentId; name: string; text: string }[];
+}
+
+/** Bodies of a kind, for souls. */
+export interface BodyOffer { kind: ContentId; name: string; tier: number; price: number; have: number }
+
+/** Someone of the player's people who has a name. */
+export interface PersonView {
+  id: string;
+  kind: ContentId;
+  name: string;
+  level: number;
+  /** With the hero now; the others rest in camp. */
+  marches: boolean;
+  /** Null for the hero, whom nobody called. */
+  rarity: string | null;
+  shining: boolean;
+  /** Held fast: nothing that takes people takes them. */
+  locked: boolean;
+  from: string | null;
+  traits: readonly Word[];
+  /** Left to spend. */
+  points: number;
+  nodes: number;
+}
+
+export interface AltarView {
+  souls: number;
+  /** Whose souls the last fight gave. */
+  last: readonly TakenView[];
+  rites: readonly RiteView[];
+  /** The rarest first. */
+  rungs: readonly RungView[];
+  /** Kinds whose souls were taken: their bodies can be called. */
+  bodies: readonly BodyOffer[];
+  /** What it costs to make somebody of one body of a stack. */
+  promotions: readonly BodyOffer[];
+}
+
+/** Who came, in the order they came. */
+export interface CalledView { came: readonly PersonView[]; altar: AltarView }
+
+declare module './index.ts' {
+  interface Views { altar: AltarView; people: readonly PersonView[] }
+  interface Commands {
+    'altar.call': { give: { rite: ContentId; count: 1 | 10 }; preview: null; result: CalledView };
+    'altar.bodies': { give: { species: ContentId; bodies: number }; preview: AltarView; result: AltarView };
+    /** One body leaves its stack and gets a name. */
+    'altar.promote': { give: { stack: string }; preview: null; result: PersonView };
+    'person.name': { give: { who: string; name: string }; preview: null; result: readonly PersonView[] };
+    /** Holds somebody fast, or lets go. */
+    'person.lock': { give: { who: string }; preview: null; result: readonly PersonView[] };
+  }
+}

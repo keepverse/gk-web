@@ -315,6 +315,9 @@ export interface Views {
   drop: DropView;
   hero: HeroView;
   tree: TreeView;
+  /** The same pages about anybody else of the player's people, by id. */
+  [page: `hero/${string}`]: HeroView;
+  [page: `tree/${string}`]: TreeView;
 }
 
 /** Everything a player can do: what goes in, what a preview shows, what comes back. */
@@ -325,13 +328,14 @@ export interface Commands {
   'battle.act': { give: BattleCommand; preview: BattlePreview; result: BattleStep };
   'battle.leave': { give: null; preview: null; result: Arrival };
   'drop.take': { give: { item: string }; preview: readonly ChangeView[]; result: Arrival };
-  'gear.wear': { give: { item: string }; preview: readonly ChangeView[]; result: HeroView };
-  'gear.remove': { give: { slot: ItemSlot }; preview: readonly ChangeView[]; result: HeroView };
+  /** `who` is anybody of the player's people; without it the hero is meant. So it is with points and nodes. */
+  'gear.wear': { give: { item: string; who?: string }; preview: readonly ChangeView[]; result: HeroView };
+  'gear.remove': { give: { slot: ItemSlot; who?: string }; preview: readonly ChangeView[]; result: HeroView };
   /** Takes every attribute point back, free, at camp. */
-  'attribute.reset': { give: null; preview: null; result: HeroView };
-  'attribute.raise': { give: { attribute: ContentId }; preview: readonly ChangeView[]; result: HeroView };
-  'tree.open': { give: { node: ContentId }; preview: readonly ChangeView[]; result: TreeView };
-  'tree.reset': { give: null; preview: null; result: TreeView };
+  'attribute.reset': { give: { who?: string } | null; preview: null; result: HeroView };
+  'attribute.raise': { give: { attribute: ContentId; who?: string }; preview: readonly ChangeView[]; result: HeroView };
+  'tree.open': { give: { node: ContentId; who?: string }; preview: readonly ChangeView[]; result: TreeView };
+  'tree.reset': { give: { who?: string } | null; preview: null; result: TreeView };
 }
 
 /** Where the player stands after a command. The shell goes there; a screen only reports it. */
@@ -351,6 +355,7 @@ export class Refused extends Error {}
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
+export type * from './altar.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './legion.ts';
