@@ -39,10 +39,10 @@ export interface GraveView {
   /** The same, thing by thing, and where it is now: with the legion, on a field that others hold, or on a captain. */
   left: readonly LeftView[];
 }
-/** `by` is who wears it now: one of the player's own, or that captain, who waits in the contract `offer`. */
-export interface LeftView { item: ItemView; where: 'home' | 'field' | 'captain'; by: string | null; offer: string | null }
+/** `by` is who wears it now: one of the player's own, or that captain, who waits in the contract `offer`. `gone`: given away since, or left behind. */
+export interface LeftView { item: ItemView; where: 'home' | 'field' | 'captain' | 'gone'; by: string | null; offer: string | null }
 
-export interface WoundsView { hurt: readonly WoundView[]; graves: readonly GraveView[]; /** Ids of the dead nobody has parted from yet. */ new: readonly string[]; /** Set when the hero is dead: the tale is over, and only its pages open. */ over: string | null; /** What a fall leaves on somebody who is well. */ falls: string; /** Whoever ends a fight under so many percent of their health is hurt without a fall, */ below: number; /** and this is what that leaves. */ low: string }
+export interface WoundsView { hurt: readonly WoundView[]; graves: readonly GraveView[]; /** Ids of the dead nobody has parted from yet. */ new: readonly string[]; /** Set when the one the player is has died: the tale waits, and only its pages open. */ over: string | null; /** What a fall leaves on somebody who is well. */ falls: string; /** Whoever ends a fight under so many percent of their health is hurt without a fall, */ below: number; /** and this is what that leaves. */ low: string }
 
 /** What somebody feels for whom they serve. */
 export interface PactView {
@@ -62,7 +62,7 @@ export interface PactView {
   temper: Word;
   /** They will not march. */
   refuses: boolean;
-  /** Souls for a ritual in their honour, and what it brings. */
+  /** Souls for a ritual in their honour, and what it brings: nothing once it has mended what defeats took. */
   price: number;
   brings: number;
 }
@@ -75,7 +75,7 @@ export interface MemoryView { kind: 'captain' | 'greatest' | 'last' | 'fell'; na
 export interface RenownView { who: string; name: string; fights: number; won: number; felled: number; fell: number; memories: readonly MemoryView[] }
 
 /** Who stands behind the hero from camp, and what each of those who rest would lend. */
-export interface PatronView { who: string | null; /** Souls for naming somebody now. */ price: number; lends: readonly { who: string; name: string; element: Word; power: number; guard: number }[] }
+export interface PatronView { who: string | null; /** Souls for naming somebody now. */ price: number; lends: readonly { who: string; name: string; /** The element as its id. */ tag: string; element: Word; power: number; guard: number }[] }
 
 /** Enemies with a name who could be taken alive. */
 export interface CapturesView {
@@ -90,7 +90,7 @@ export interface CapturesView {
 
 declare module './index.ts' {
   /** Somebody at the fire, by id; without one it is the hero. */
-  interface Composed { person: true; [place: `person/${string}`]: true; /** The farewell to whoever has just died. */ parting: true; /** Where the dead with a name lie. */ graves: true; /** Whoever fell under the seal stands before the hero. */ captive: true; /** The last page of a tale that is over. */ ending: true }
+  interface Composed { person: true; [place: `person/${string}`]: true; /** The farewell to whoever has just died. */ parting: true; /** Where the dead with a name lie. */ graves: true; /** Whoever fell under the seal stands before the hero. */ captive: true; /** Where a tale waits after the one the player was has died. */ waiting: true }
   interface Views { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[]; patron: PatronView; captures: CapturesView }
   interface Commands {
     /** One step better at once. */

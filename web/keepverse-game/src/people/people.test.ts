@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { GraveView, LegionView, StackView } from '#port';
-import { deedsOf, meet, mourn, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
+import type { GraveView, LegionView, StackView, WoundsView } from '#port';
+import { deedsOf, meet, mourn, relicsHome, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
 import { shiftLines, shifts } from './difference.ts';
 import { often, uneasy, warning } from './terms.ts';
 
@@ -57,4 +57,12 @@ test('lets a captive stand before the hero once', () => {
   expect(toMeet(last(one, other))).toEqual([one, other]);
   meet([one]);
   expect(toMeet(last(one, other))).toEqual([other]);
+});
+
+test('what a dead one wore is told when it comes home, and only then', () => {
+  const grave = (where: 'home' | 'field' | 'captain') => ({ name: 'Vigdis', left: [{ item: { id: 'drum', name: 'Drum' }, where, by: null, offer: null }] }), at = (where: 'home' | 'field' | 'captain') => ({ graves: [grave(where)] }) as unknown as WoundsView;
+  expect(relicsHome(at('field'), at('home')).map(r => [r.who, r.item.name])).toEqual([['Vigdis', 'Drum']]);
+  for (const [before, after] of [['home', 'home'], ['field', 'captain'], ['field', 'field']] as const) expect(relicsHome(at(before), at(after))).toEqual([]);
+  // Whoever dies in the very fight that is won did not lose it to anybody.
+  expect(relicsHome({ graves: [] } as unknown as WoundsView, at('home'))).toEqual([]);
 });

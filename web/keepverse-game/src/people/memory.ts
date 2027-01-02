@@ -11,7 +11,7 @@ export const praiseOf = (g: GraveView, bond: Bond, say: Say, most = 3, own = fal
 
 const where = (l: LeftView, contracts: readonly ContractView[], say: Say): string => {
   const title = contracts.find(c => c.id === l.offer)?.title;
-  return l.where === 'field' ? say('parting.field') : l.where === 'captain' ? [say('parting.captain', { by: l.by ?? '' }), title ? say('parting.offer', { title }) : ''].filter(Boolean).join(' ') : l.by ? say('parting.homeBy', { by: l.by }) : say('parting.home');
+  return l.where === 'gone' ? say('parting.gone') : l.where === 'field' ? say('parting.field') : l.where === 'captain' ? [say('parting.captain', { by: l.by ?? '' }), title ? say('parting.offer', { title }) : ''].filter(Boolean).join(' ') : l.by ? say('parting.homeBy', { by: l.by }) : say('parting.home');
 };
 /** What they wore, thing by thing, and where it is now. Null for one who wore nothing. */
 export const thingsOf = (g: GraveView, contracts: readonly ContractView[], say: Say): HTMLElement | null => (g.left.length ? h('div', { class: 'relics' }, h('h2', null, say('parting.wore')), ...g.left.map((l, i) => h('p', { class: `relic-${l.where}`, style: `--i:${i}` }, h('img', { src: itemImage(l.item, l.item.rarity), alt: '' }), h('span', null, h('b', null, l.item.name), ` ${where(l, contracts, say)}.`)))) : null);

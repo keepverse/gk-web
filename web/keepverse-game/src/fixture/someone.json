@@ -15,7 +15,7 @@
    },
    "Charm": null
   },
-  "save": "70000000000000001798878165833831",
+  "save": "70000000000000001798880839536926",
   "place": "camp"
  },
  "attributes": [
@@ -490,16 +490,10 @@
    "name": "Seal",
    "slot": "Quick",
    "tags": [],
-   "text": "Bind somebody with a name. If they fall while the seal holds, they may serve you.",
-   "open": false,
-   "needs": "Wits 2",
-   "missing": [
-    {
-     "score": "wits",
-     "minimum": 2,
-     "met": false
-    }
-   ]
+   "text": "Bind somebody with a name. If they fall while the seal holds and you win, they may serve you. Whoever gets away makes the next one likelier.",
+   "open": true,
+   "needs": "",
+   "missing": []
   },
   {
    "id": "skill.cinder-sweep",

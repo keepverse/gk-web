@@ -8,7 +8,7 @@ import css from './title.css?inline';
 /** Where figures stand on the star of the cover. */
 const alone = [[0, 0.2, 2.35]] as const, together = [[-3.1, 0.5, 1.72], [0.15, -0.9, 1.78], [3.2, 0.7, 1.72]] as const;
 
-/** Whoever stands on the cover. Of a tale that is over it is a stone. */
+/** Whoever stands on the cover. Where the one the player was is dead it is a stone. */
 type Stands = Known & { stone?: boolean };
 const known = (hero: HeroBrief, over = false): Stands => ({ ...(over ? { stone: true } : {}), ...briefly(hero) });
 const briefly = (hero: HeroBrief): Known => ({ kind: hero.species, weapon: hero.worn.Weapon?.base ?? null, worn: hero.worn });
@@ -85,7 +85,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   };
 
   const tales = view.saves.map((save, i) => {
-    const { hero } = save, home = homeOf(hero.species), over = !!save.over, note = over ? say('title.over') : save.note || say('title.unwritten');
+    const { hero } = save, home = homeOf(hero.species), over = !!save.over, note = save.over || save.note || say('title.unwritten');
     const b = h('button', { type: 'button', class: `tale${over ? ' over' : ''}`, 'aria-label': `${say('title.continue', { name: hero.name })}. ${say('common.level', { n: hero.level })}. ${note}`, style: `--wait:${260 + Math.min(i, 5) * 90}ms;--tilt:${(i % 2 ? 0.7 : -0.6)}deg;--home:${home.ink};--home-pale:${home.pale};--home-deep:${home.deep}` },
       h('i', { class: 'tale-back', style: `clip-path:${rim(i + 40, 'torn')}` }), h('i', { style: `clip-path:${rim(i + 7)}` }),
       h('span', { class: 'tale-window' }), h('span', { class: 'tale-bust' }, h('img', { src: portraitOf(hero.species, 'warband'), alt: '' })),

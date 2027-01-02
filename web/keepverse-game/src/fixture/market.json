@@ -151,6 +151,13 @@
      "of": "skill.strike"
     },
     {
+     "name": "Seal status strength",
+     "before": "110",
+     "after": "154",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
      "name": "Hookline damage",
      "before": "24.4",
      "after": "26.8",
@@ -293,6 +300,13 @@
      "of": "skill.trade-places"
     },
     {
+     "name": "Seal cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
      "name": "Hookline cooldown",
      "before": "2",
      "after": "1",
@@ -390,6 +404,20 @@
      "after": "1",
      "better": true,
      "of": "skill.trade-places"
+    },
+    {
+     "name": "Seal cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
+     "name": "Seal status strength",
+     "before": "110",
+     "after": "154",
+     "better": true,
+     "of": "skill.seal"
     },
     {
      "name": "Hookline cooldown",

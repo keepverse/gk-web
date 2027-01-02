@@ -3,7 +3,7 @@
   "compilerOptions": {
     "rootDir": "../../../src",
     "outDir": "../../../dist/types",
-    "tsBuildInfoFile": "../../../dist/types/screens-ending.tsbuildinfo"
+    "tsBuildInfoFile": "../../../dist/types/screens-waiting.tsbuildinfo"
   },
   "include": [
     "."

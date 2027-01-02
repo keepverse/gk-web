@@ -18,7 +18,7 @@ export class Tooltip implements TooltipLayer {
 
   constructor(holder: HTMLElement, stage: Stage, spots: ReadonlyMap<string, Spot>, say: Say) { this.#stage = stage; this.#spots = spots; this.#say = say; holder.append(this.#page, this.#word); }
 
-  preview(preview: BattlePreview | null, captives: readonly Captive[] = []): void {
+  preview(preview: BattlePreview | null, captives: readonly Captive[] = [], perIll = 0): void {
     const many = (preview?.outcomes.length ?? 0) > 2;
     this.#slips = (preview?.outcomes ?? []).map((o, i) => {
       const lost = o.hp.before - o.hp.after, bodies = o.bodies.before - o.bodies.after, taken = captives.find(c => c.actor === o.actor && c.bound);
@@ -30,7 +30,8 @@ export class Tooltip implements TooltipLayer {
           o.falls ? h('span', { class: 'slip-note fall' }, svg(iconOf('mark.falls')), this.#say('battle.falls')) : bodies > 0 ? h('span', { class: 'slip-note fall' }, svg(iconOf('mark.falls')), String(bodies)) : null,
           ...o.statuses.map(s => h('span', { class: 'badge', style: `--ink-here:${inkOf(s.id)}` }, svg(iconOf(s.id)), s.stacks > 1 ? h('em', null, s.stacks) : null)),
           ...o.notes.map(n => h('span', { class: 'slip-note' }, n)),
-          taken ? h('span', { class: 'slip-seal' }, svg(iconOf('mark.sealed')), this.#say(o.falls ? 'battle.taken' : 'battle.ifFalls', { n: taken.chance })) : null));
+          taken ? h('span', { class: 'slip-seal' }, svg(iconOf('mark.sealed')), this.#say(o.falls ? 'battle.taken' : 'battle.ifFalls', { n: taken.chance })) : null,
+          taken && !o.falls && perIll ? h('span', { class: 'slip-note ills' }, this.#say('battle.perIll', { n: perIll })) : null));
       return { root, actor: o.actor, w: 0, h: 0 };
     });
     this.#page.replaceChildren(...this.#slips.map(s => s.root));

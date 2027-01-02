@@ -1,6 +1,6 @@
 import { bandage, type Hang } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
+import type { CapturesView, GameClient, GraveView, ItemView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
 
 /** Everything that ties people to the hero, as one: what ails them, how they feel and what they did. Empty where nobody keeps it. */
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
@@ -53,16 +53,30 @@ export const mourn = (graves: readonly GraveView[]): void => mourned.add(graves.
 type Captured = CapturesView['last'][number];
 /** Those who fell under the seal in the last fight and have not stood before the hero yet. */
 export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
-/** A fight is over: whoever fell under the seal now has not been met, though one of the same name may have been. */
-export const meetAnew = (): void => met.forget();
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
-/** The page for whoever has died and has not been parted from, or the last page for a hero; null when nobody waits for either. */
+/** What one of the dead wore and the last fight brought home, because the captain who wore it was beaten. */
+export interface Relic { who: string; item: ItemView }
+const HOME = 'keepverse.home';
+export const cameHome = (): readonly Relic[] => { try { return JSON.parse(sessionStorage.getItem(HOME) ?? '[]') as Relic[]; } catch { return []; } };
+export const relicsHome = (before: WoundsView | null, after: WoundsView | null): Relic[] => {
+  const away = new Set(before?.graves.flatMap(g => g.left.filter(l => l.where !== 'home').map(l => l.item.id)));
+  return after?.graves.flatMap(g => g.left.filter(l => l.where === 'home' && away.has(l.item.id)).map(l => ({ who: g.name, item: l.item }))) ?? [];
+};
+/** Leaves the field, and keeps what only shows between before and after: whose things came home. */
+export const leaveFight = async (client: GameClient): Promise<Place> => {
+  const wounds = () => client.read('wounds').catch(() => null), before = await wounds(), { place } = await client.send('battle.leave', null), home = relicsHome(before, await wounds());
+  // Whoever fell under the seal now has not been met, though one of the same name may have been.
+  met.forget();
+  try { sessionStorage.setItem(HOME, JSON.stringify(home)); } catch { /* Then it is not told. */ }
+  return place;
+};
+/** The page for whoever has died and has not been parted from, or the one where a tale waits; null when neither is called for. */
 export const lastRites = async (client: GameClient): Promise<Place | null> => {
   const wounds = await client.read('wounds').catch(() => null), dead = wounds ? toMourn(wounds) : [];
   if (!wounds?.over) return dead.length ? 'parting' : null;
-  // The hero has the last page of the book for a farewell. Whoever died with them comes first.
+  // The one the player was has a page of their own. Whoever died with them comes first.
   const hero = await client.read('people').then(all => all[0]?.id, () => undefined);
-  return dead.some(g => g.id !== hero) ? 'parting' : 'ending';
+  return dead.some(g => g.id !== hero) ? 'parting' : 'waiting';
 };
 /** Where the book opens after something has happened: whoever died comes before everything else, and then whoever was taken. */
 export const placeAfter = async (client: GameClient, place?: Place): Promise<Place> => {

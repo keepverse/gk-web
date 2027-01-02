@@ -14,7 +14,8 @@
     "until": 18,
     "left": 9,
     "deadly": true,
-    "price": 450
+    "price": 450,
+    "falls": null
    },
    {
     "who": "person-2",
@@ -23,13 +24,14 @@
     "tiers": 3,
     "word": {
      "name": "Hurt",
-     "text": "A day's rest mends it."
+     "text": "Three nights in camp mend it."
     },
     "health": 15,
     "until": 3,
     "left": 9,
     "deadly": false,
-    "price": 150
+    "price": 150,
+    "falls": "Near death"
    },
    {
     "who": "person-3",
@@ -44,7 +46,8 @@
     "until": 9,
     "left": 9,
     "deadly": false,
-    "price": 300
+    "price": 300,
+    "falls": "Near death"
    }
   ],
   "graves": [
@@ -92,7 +95,7 @@
        "fabled": null,
        "once": null
       },
-      "where": "home",
+      "where": "gone",
       "by": null,
       "offer": null
      }
@@ -258,7 +261,7 @@
        "once": null
       },
       "where": "captain",
-      "by": "Perrin Ashdown",
+      "by": "Ulf Half-Cloak",
       "offer": "c4-bold"
      }
     ],
@@ -279,7 +282,10 @@
    }
   ],
   "new": [],
-  "over": null
+  "over": null,
+  "falls": "Gravely hurt",
+  "below": 35,
+  "low": "Hurt"
  },
  "pacts": {
   "places": {
@@ -341,7 +347,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-2",
@@ -376,7 +382,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-3",
@@ -394,7 +400,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 88
    },
    {
     "who": "person-4",
@@ -429,7 +435,7 @@
     },
     "refuses": false,
     "price": 200,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-5",
@@ -447,7 +453,7 @@
     },
     "refuses": false,
     "price": 100,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-6",
@@ -483,7 +489,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-8",
@@ -501,7 +507,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-9",
@@ -519,7 +525,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 90
+    "brings": 0
    },
    {
     "who": "person-10",
@@ -537,7 +543,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-11",
@@ -555,7 +561,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 90
+    "brings": 0
    },
    {
     "who": "person-12",
@@ -573,7 +579,7 @@
     },
     "refuses": false,
     "price": 100,
-    "brings": 80
+    "brings": 0
    },
    {
     "who": "person-13",
@@ -591,7 +597,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 80
+    "brings": 0
    },
    {
     "who": "person-14",
@@ -609,7 +615,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-15",
@@ -627,7 +633,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-16",
@@ -645,7 +651,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-17",
@@ -663,7 +669,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 120
+    "brings": 0
    },
    {
     "who": "person-18",
@@ -681,7 +687,7 @@
     },
     "refuses": false,
     "price": 400,
-    "brings": 90
+    "brings": 0
    },
    {
     "who": "person-19",
@@ -699,7 +705,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 100
+    "brings": 0
    },
    {
     "who": "person-20",
@@ -717,7 +723,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 80
+    "brings": 0
    }
   ],
   "dead": [
@@ -754,7 +760,7 @@
     },
     "refuses": false,
     "price": 100,
-    "brings": 90
+    "brings": 0
    },
    {
     "who": "person-32",
@@ -789,7 +795,7 @@
     },
     "refuses": false,
     "price": 50,
-    "brings": 80
+    "brings": 0
    },
    {
     "who": "person-33",
@@ -824,7 +830,7 @@
     },
     "refuses": false,
     "price": 100,
-    "brings": 90
+    "brings": 0
    }
   ]
  },
@@ -1187,6 +1193,7 @@
    {
     "who": "person-1",
     "name": "Nessa",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1197,6 +1204,7 @@
    {
     "who": "person-3",
     "name": "Cass",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1207,6 +1215,7 @@
    {
     "who": "person-5",
     "name": "Vigdis",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1217,6 +1226,7 @@
    {
     "who": "person-6",
     "name": "Torvald the Unlucky",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1227,6 +1237,7 @@
    {
     "who": "person-7",
     "name": "Dagny",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1237,6 +1248,7 @@
    {
     "who": "person-8",
     "name": "Sunniva",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1247,6 +1259,7 @@
    {
     "who": "person-9",
     "name": "Quenna the Tall",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1257,6 +1270,7 @@
    {
     "who": "person-10",
     "name": "Nils",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1267,6 +1281,7 @@
    {
     "who": "person-11",
     "name": "Merrick",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1277,6 +1292,7 @@
    {
     "who": "person-12",
     "name": "Kester the Late",
+    "tag": "Frost",
     "element": {
      "name": "Frost",
      "text": "Chills the target. Freezes Water, puts out Ember."
@@ -1287,6 +1303,7 @@
    {
     "who": "person-13",
     "name": "Signe",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1297,6 +1314,7 @@
    {
     "who": "person-14",
     "name": "Tamsin of the Ford",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1307,6 +1325,7 @@
    {
     "who": "person-15",
     "name": "Tamsin the Quiet",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1317,6 +1336,7 @@
    {
     "who": "person-16",
     "name": "Vesper",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1327,6 +1347,7 @@
    {
     "who": "person-17",
     "name": "Piers Nightjar",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1337,6 +1358,7 @@
    {
     "who": "person-18",
     "name": "Rowan",
+    "tag": "Fire",
     "element": {
      "name": "Fire",
      "text": "Sets the target Burning. Burns Brush and Bramble, melts Ice."
@@ -1347,6 +1369,7 @@
    {
     "who": "person-19",
     "name": "Nils the Steady",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1357,6 +1380,7 @@
    {
     "who": "person-20",
     "name": "Emrys",
+    "tag": "Iron",
     "element": {
      "name": "Iron",
      "text": "Plain steel."
@@ -1381,6 +1405,8 @@
     "chance": 20,
     "who": null
    }
-  ]
+  ],
+  "likelier": 0,
+  "perStatus": 10
  }
 }

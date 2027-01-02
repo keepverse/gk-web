@@ -77,7 +77,7 @@ export interface LegionView {
   splitOff: number;
   /** What the last fight did to them, until the next one. `down` are those with a name who fell, also who died of it;
    *  `yielded` are beaten enemies who would come along. */
-  after: { fell: readonly CountView[]; down: readonly { id: string; name: string }[]; left: readonly CountView[]; yielded: CountView | null } | null;
+  after: { fell: readonly CountView[]; down: readonly { id: string; name: string; /** It was one fall too many. */ dead: boolean }[]; left: readonly CountView[]; yielded: CountView | null } | null;
 }
 
 /** Every command on a legion shows and returns the whole of it, as it would be and as it is. */

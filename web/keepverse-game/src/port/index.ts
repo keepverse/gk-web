@@ -252,7 +252,7 @@ export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
 
 // ---------------------------------------------------------------- the other pages
 
-export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string; /** Why nothing can happen in it any more; null while it goes on. An older server says nothing. */ over?: string | null }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
+export interface TitleView { saves: readonly { id: string; hero: HeroBrief; note: string; /** Why nothing can happen in it for now: the one the player was is dead. Null while it goes on. */ over: string | null }[]; canStartNew: boolean; /** Saves that are there but that this version cannot read. */ lost: number }
 
 export interface BornSkill { id: ContentId; name: string; slot: 'Main' | 'Quick'; text: string }
 

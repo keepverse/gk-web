@@ -3,7 +3,7 @@ import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Captive, type Reach, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
 import { hexKey, Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
-import { meetAnew, placeAfter } from '#people';
+import { leaveFight, placeAfter } from '#people';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -57,7 +57,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
     back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), down: () => putDown(), weigh: on => { const next: BattleCommand | null = on && view.choices?.canPutDown ? { do: 'down' } : null; if (!busy && performance.now() > heard && next?.do !== peek?.do) { peek = next; refresh(); } }, why: what => ask({ do: what }).then(a => a.why), faster, skip,
-    leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => afterFight(client, a.place)).then(place => { meetAnew(); return placeAfter(client, place); }).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
+    leave: () => { if (left) return; left = true; audio.play('page'); leaveFight(client).then(place => afterFight(client, place)).then(place => placeAfter(client, place)).then(place => emit({ type: 'go', place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
   const name = (id: string): string | null => view.words[id]?.name ?? null;
@@ -73,7 +73,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   }));
 
   // ---- the player's choice
-  let captives: readonly Captive[] = [];
+  let captives: readonly Captive[] = [], perIll = 0;
   let busy = true, heard = 0, opened = false, chosen: ContentId | null = null, asked = 0;
   /** An order that is only looked at, because the pointer rests on its button. */
   let peek: BattleCommand | null = null;
@@ -121,7 +121,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     const draw = (p: BattlePreview | null, reach: readonly Reach[] | null = null, then: readonly Captive[] = []) => {
       const touched = blow ? (p?.outcomes ?? []).map(o => o.actor).filter(id => id !== c?.actor) : [], aimed = touched.length ? touched : over && over.id !== c?.actor ? [over.id] : [];
       ground.mark(c ? marksOf(view, skill, cursor, command, p, reach) : noMarks);
-      tooltip.preview(blow ? p : null, then);
+      tooltip.preview(blow ? p : null, then, perIll);
       figures.warm(aimed);
       overlay.point(c?.actor ?? (own ? view.choices?.actor ?? null : null), blow ? aimed : []);
       overlay.intents(c ? (p ?? view).intents : [], skill ? null : over?.id ?? null);
@@ -162,7 +162,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     const then = touched.every(falls) ? [] : await client.preview('battle.act', command, 'captures').then(v => v.here, () => []);
     return touched.map(c => (falls(c) ? c : then.find(t => t.actor === c.actor) ?? c));
   };
-  const readCaptives = () => client.read('captures').then(v => v.here, () => []);
+  const readCaptives = () => client.read('captures').then(v => { perIll = v.perStatus; return v.here; }, () => []);
 
   /** Whom the one whose turn it is could strike from a hex: the rules show the field as it would be then. Null where they will not say. */
   const reachFrom = (to: Hex): Promise<readonly Reach[] | null> => {
@@ -191,7 +191,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground, spot = () => stage.project(place(at, 0.1).setZ(place(at).z + 1.05));
     // What is about to land here, and what it would do as everybody stands now.
     const doom = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => ({ ...view.words[m.skill]!, text: m.harms.length ? say('battle.doom', { who: m.harms.map(x => `${view.actors.find(a => a.id === x.actor)?.name ?? ''} \u2212${x.amount}`).join(', ') }) : say('battle.doomNobody') }));
-    const taken = captives.find(c => c.actor === over?.id), words = [...doom, ...pileWords(view, at, say), ...(taken ? [{ name: say('battle.captive'), text: say(taken.bound ? 'battle.captiveBound' : 'battle.captiveOpen', { n: taken.chance }) }] : []), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
+    const taken = captives.find(c => c.actor === over?.id), words = [...doom, ...pileWords(view, at, say), ...(taken ? [{ name: say('battle.captive'), text: `${say(taken.bound ? 'battle.captiveBound' : 'battle.captiveOpen', { n: taken.chance })}${perIll ? ` ${say('battle.perIll', { n: perIll })}.` : ''}` }] : []), ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
     if (why || reach) { tooltip.explain(spot(), why ? also : words, why, reach); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);

@@ -32,6 +32,6 @@
 @keyframes slide { from { transform: translateX(70%) rotate(7deg); opacity: 0; } }
 @container (max-width: 1240px) { .tales { right: 2.6cqw; width: 33cqw; } .tale { grid-template-columns: calc(var(--rem) * 5.9) 1fr calc(var(--rem) * 3.4); } }
 .lost { color: var(--paper-shade); font-size: var(--type-small); opacity: .85; text-shadow: 0 1px 3px #000; }
-/* a tale that is over: grey, with a black ribbon across its corner */
+/* a tale that waits, for the one the player was is dead: grey, with a black ribbon across its corner */
 .over > i:not(.tale-back, .mourning) { background: var(--grain), linear-gradient(168deg, #cfc6bd, #b9aea6 60%, #9c9190); } .over > .tale-back { background: var(--grain), #1b1830; } .over .tale-window { filter: grayscale(1) brightness(.7); } .over .tale-bust img { filter: grayscale(1) contrast(1.05); } .over .seal { background: none; } .over .seal::before { background: radial-gradient(circle at 36% 28%, #6a6580, #2b2744 46%, #131024); }
 .tale > .mourning { inset: auto; right: calc(var(--rem) * -.55); top: calc(var(--rem) * -.55); width: calc(var(--rem) * 5); height: calc(var(--rem) * 5); background: linear-gradient(45deg, transparent 58%, #0e0b1c 58%, #2c2744 62%, #1b1830 74%, #0e0b1c 76%, transparent 76%); pointer-events: none; }

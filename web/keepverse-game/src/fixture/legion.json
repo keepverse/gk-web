@@ -1284,15 +1284,18 @@
   "down": [
    {
     "id": "person-1",
-    "name": "Nessa"
+    "name": "Nessa",
+    "dead": false
    },
    {
     "id": "person-3",
-    "name": "Cass"
+    "name": "Cass",
+    "dead": false
    },
    {
     "id": "person-33",
-    "name": "Vigdis Brightwater"
+    "name": "Vigdis Brightwater",
+    "dead": true
    }
   ],
   "left": [

@@ -93,7 +93,7 @@ export interface OverlayLayer extends Layer {
 }
 /** Somebody who could be taken alive; `bound`: the seal is on them. */
 export type Captive = CapturesView['here'][number];
-export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null, captives?: readonly Captive[]): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null, reach?: readonly Reach[] | null): void }
+export interface TooltipLayer extends Layer { preview(preview: BattlePreview | null, captives?: readonly Captive[], perIll?: number): void; explain(at: { x: number; y: number } | null, words: readonly Word[], why?: string | null, reach?: readonly Reach[] | null): void }
 /** Somebody who could be reached, and with what. */
 export interface Reach { who: ActorView; by: readonly SkillChoice[] }
 

@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "70000000000000001798878165833831",
+    "id": "70000000000000001798880839536926",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,10 +25,11 @@
        "fabled": null
       }
      },
-     "save": "70000000000000001798878165833831",
+     "save": "70000000000000001798880839536926",
      "place": "camp"
     },
-    "note": "You won. 288 experience."
+    "note": "You won. 288 experience.",
+    "over": null
    }
   ],
   "canStartNew": true,
@@ -641,7 +642,7 @@
    {
     "id": "preset.kiln",
     "name": "Kiln",
-    "text": "Burn groups and let the fire finish them. No Quick skill until level 2.",
+    "text": "Burn groups and let the fire finish them. No Quick skill but the Seal until level 2.",
     "draft": {
      "name": "",
      "species": "species.ashling",
@@ -780,6 +781,13 @@
       "after": "Element Fire Ranged",
       "better": null,
       "of": "skill.strike"
+     },
+     {
+      "name": "Seal status strength",
+      "before": "110",
+      "after": "181.5",
+      "better": true,
+      "of": "skill.seal"
      },
      {
       "name": "Hookline damage",
@@ -941,7 +949,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798878165833831",
+   "save": "70000000000000001798880839536926",
    "place": "camp"
   },
   "attributes": [
@@ -1470,16 +1478,10 @@
     "name": "Seal",
     "slot": "Quick",
     "tags": [],
-    "text": "Bind somebody with a name. If they fall while the seal holds, they may serve you.",
-    "open": false,
-    "needs": "Wits 2",
-    "missing": [
-     {
-      "score": "wits",
-      "minimum": 2,
-      "met": false
-     }
-    ]
+    "text": "Bind somebody with a name. If they fall while the seal holds and you win, they may serve you. Whoever gets away makes the next one likelier.",
+    "open": true,
+    "needs": "",
+    "missing": []
    },
    {
     "id": "skill.cinder-sweep",
@@ -2075,7 +2077,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000001798878165833831",
+   "save": "70000000000000001798880839536926",
    "place": "camp"
   },
   "troops": [
@@ -2131,14 +2133,14 @@
    "foes": [
     {
      "kind": "species.seraph",
-     "name": "Hask the Younger",
+     "name": "The Lame Duke",
      "bodies": 1,
      "elite": true,
      "late": null,
      "facts": [
       {
        "name": "Health",
-       "value": "201",
+       "value": "270",
        "kind": null
       },
       {
@@ -2158,7 +2160,7 @@
       },
       {
        "name": "Strike",
-       "value": "102.9 at range 1",
+       "value": "64.3 at range 1",
        "kind": null
       },
       {
@@ -2168,22 +2170,22 @@
       },
       {
        "name": "Trait",
-       "value": "Soul Eater: Heals 15% of its health when it fells a body.",
+       "value": "Guardian: Friends beside it take 15% less from hits.",
        "kind": "trait"
       },
       {
        "name": "Points",
-       "value": "Wits 11, Might 6, Vigour 5",
+       "value": "Vigour 11, Might 6, Wits 5",
        "kind": "scores"
       },
       {
        "name": "Wears",
-       "value": "Hook-axe: Shoves with every Strike.",
+       "value": "Yokes: One for each of your troops. All of them carry half as much again.",
        "kind": "carries"
       },
       {
        "name": "Wears",
-       "value": "Heavy-handed: Melee skills push 1 further.",
+       "value": "Keen: More damage.",
        "kind": "carries"
       },
       {
@@ -2193,7 +2195,7 @@
       },
       {
        "name": "Nodes",
-       "value": "Kindling Mind, Wide Weather, Flashpoint, Heavy Hands, Follow Through, Tempered, Breakwater",
+       "value": "Thick Blood, Answer Back, Bone to Blade, Ore Back, Heavy Hands, Follow Through, Breakwater",
        "kind": "nodes"
       },
       {
@@ -2205,7 +2207,7 @@
     },
     {
      "kind": "species.lancer",
-     "name": "Osk of the Ferry",
+     "name": "Brannoch",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2222,17 +2224,17 @@
       },
       {
        "name": "Move",
-       "value": "5",
+       "value": "4",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "16",
+       "value": "12",
        "kind": null
       },
       {
        "name": "Strike",
-       "value": "60.5 at range 1",
+       "value": "52.2 at range 1",
        "kind": null
       },
       {
@@ -2242,22 +2244,22 @@
       },
       {
        "name": "Trait",
-       "value": "Swift: Acts sooner and moves 1 further.",
+       "value": "Steadfast: Hard to push, and never frozen.",
        "kind": "trait"
       },
       {
        "name": "Points",
-       "value": "Might 10, Wits 7, Vigour 5",
+       "value": "Might 16, Vigour 5",
        "kind": "scores"
       },
       {
        "name": "Skills",
-       "value": "Seal, Cinder Sweep, Rime Lance, Slipstep, Stone Oath, Red Thread",
+       "value": "Seal, Stone Oath, Red Thread",
        "kind": "skills"
       },
       {
        "name": "Nodes",
-       "value": "Heavy Hands, Follow Through, Ram the Wall, Kindling Mind, Wide Weather, Flashpoint, Tempered",
+       "value": "Heavy Hands, Follow Through, Ram the Wall, Breakwater, Thick Blood, Answer Back, Ore Back",
        "kind": "nodes"
       },
       {
@@ -2276,7 +2278,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "8",
+       "value": "12",
        "kind": "good.cloth"
       }
      ]
@@ -2290,7 +2292,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "5",
+       "value": "8",
        "kind": "good.cloth"
       }
      ]
@@ -2304,7 +2306,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "12",
+       "value": "16",
        "kind": "good.cloth"
       }
      ]
@@ -2318,7 +2320,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "8",
+       "value": "12",
        "kind": "good.cloth"
       }
      ]
@@ -2332,7 +2334,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "8",
+       "value": "12",
        "kind": "good.cloth"
       }
      ]
@@ -2346,7 +2348,7 @@
      "facts": [
       {
        "name": "Cloth",
-       "value": "18",
+       "value": "16",
        "kind": "good.cloth"
       }
      ]
@@ -2360,65 +2362,35 @@
    "twists": [],
    "promised": {
     "id": "i4-safe",
-    "base": "base.hook-axe",
-    "name": "Heavy-handed Hook-axe",
-    "slot": "Weapon",
+    "base": "base.yokes",
+    "name": "Keen Yokes",
+    "slot": "Charm",
     "rarity": "plain",
     "level": 7,
     "gifts": [
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+45.6 weapon power",
-      "op": "flat",
+      "from": "base.yokes",
+      "source": "Yokes",
+      "text": "50% increased troop load",
+      "op": "increased",
       "tags": [],
       "needs": []
      },
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+1 Strike range",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
+      "from": "base.yokes",
+      "source": "Yokes",
+      "text": "50% increased troop slots",
+      "op": "increased",
+      "tags": [],
       "needs": []
      },
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "Shoves with every Strike.",
-      "op": "tag",
-      "tags": [
-       "Strike"
-      ],
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "24% increased damage",
+      "op": "increased",
+      "tags": [],
       "needs": []
-     },
-     {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+1 Strike push",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
-      "needs": []
-     },
-     {
-      "from": "affix.heavy-handed",
-      "source": "Heavy-handed",
-      "text": "+1 Melee push",
-      "op": "flat",
-      "tags": [
-       "Melee"
-      ],
-      "needs": [
-       {
-        "score": "might",
-        "minimum": 4,
-        "met": false
-       }
-      ]
      }
     ],
     "fabled": null,
@@ -2441,53 +2413,74 @@
    },
    "changes": [
     {
+     "name": "Health",
+     "before": "352",
+     "after": "295",
+     "better": false,
+     "of": null
+    },
+    {
      "name": "Strike damage",
      "before": "60.9",
-     "after": "48.3",
-     "better": false,
-     "of": "skill.strike"
-    },
-    {
-     "name": "Strike range",
-     "before": "5",
-     "after": "1",
-     "better": false,
-     "of": "skill.strike"
-    },
-    {
-     "name": "Strike counts as",
-     "before": "Iron Ranged",
-     "after": "Iron Melee",
-     "better": null,
+     "after": "72.7",
+     "better": true,
      "of": "skill.strike"
     },
     {
      "name": "Hookline damage",
      "before": "24.4",
-     "after": "24.8",
+     "after": "29.1",
      "better": true,
      "of": "skill.hookline"
     },
     {
-     "name": "Hookline range",
-     "before": "4",
-     "after": "3",
+     "name": "Stone Oath Ward",
+     "before": "70.4",
+     "after": "59",
      "better": false,
-     "of": "skill.hookline"
+     "of": "skill.stone-oath"
     },
     {
-     "name": "Strike push",
-     "before": "none",
-     "after": "1",
-     "better": true,
-     "of": "skill.strike"
+     "name": "Red Thread healing",
+     "before": "105.6",
+     "after": "88.5",
+     "better": false,
+     "of": "skill.red-thread"
     },
     {
-     "name": "Strike: damage for each hex a wall or body cuts short",
-     "before": "none",
-     "after": "20.3",
+     "name": "Troops: Bodies",
+     "before": "48",
+     "after": "40",
+     "better": false,
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Health",
+     "before": "11616",
+     "after": "8280",
+     "better": false,
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Load",
+     "before": "10",
+     "after": "15",
      "better": true,
-     "of": "skill.strike"
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Slots",
+     "before": "4",
+     "after": "6",
+     "better": true,
+     "of": "species.spearman"
+    },
+    {
+     "name": "Troops: Strike damage",
+     "before": "2523.1",
+     "after": "1802.2",
+     "better": false,
+     "of": "species.spearman"
     }
    ],
    "opening": {
@@ -2504,14 +2497,14 @@
    "foes": [
     {
      "kind": "species.cleric",
-     "name": "Hob the Lesser",
+     "name": "Oda Kettle",
      "bodies": 1,
      "elite": true,
      "late": null,
      "facts": [
       {
        "name": "Health",
-       "value": "166",
+       "value": "211",
        "kind": null
       },
       {
@@ -2521,17 +2514,17 @@
       },
       {
        "name": "Move",
-       "value": "5",
+       "value": "4",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "25",
+       "value": "15",
        "kind": null
       },
       {
        "name": "Strike",
-       "value": "110.5 at range 3",
+       "value": "104.2 at range 3",
        "kind": null
       },
       {
@@ -2541,12 +2534,12 @@
       },
       {
        "name": "Trait",
-       "value": "Swift: Acts sooner and moves 1 further.",
+       "value": "Steadfast: Hard to push, and never frozen.",
        "kind": "trait"
       },
       {
        "name": "Points",
-       "value": "Finesse 13, Vigour 10",
+       "value": "Vigour 16, Finesse 7",
        "kind": "scores"
       },
       {
@@ -2571,12 +2564,12 @@
       },
       {
        "name": "Skills",
-       "value": "Hookline, Stone Oath",
+       "value": "Seal, Hookline, Stone Oath",
        "kind": "skills"
       },
       {
        "name": "Nodes",
-       "value": "True Aim, Soft Step, Open Season, Thick Blood, Answer Back, Bone to Blade, Ore Back, Heavy Hands",
+       "value": "Thick Blood, Answer Back, Bone to Blade, Ore Back, True Aim, Soft Step, Open Season, Heavy Hands",
        "kind": "nodes"
       },
       {
@@ -2588,7 +2581,7 @@
     },
     {
      "kind": "species.gryphon",
-     "name": "Captain Brine",
+     "name": "The Tall Widow",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2605,12 +2598,12 @@
       },
       {
        "name": "Move",
-       "value": "6",
+       "value": "5",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "27",
+       "value": "21",
        "kind": null
       },
       {
@@ -2630,17 +2623,17 @@
       },
       {
        "name": "Points",
-       "value": "Finesse 13, Might 10",
+       "value": "Might 10, Finesse 7, Command 7",
        "kind": "scores"
       },
       {
        "name": "Skills",
-       "value": "Shoulder Charge, Hookline",
+       "value": "Seal, Shoulder Charge, Hookline, Rally",
        "kind": "skills"
       },
       {
        "name": "Nodes",
-       "value": "True Aim, Soft Step, Open Season, Heavy Hands, Follow Through, Ram the Wall, Thick Blood, Drilled",
+       "value": "Heavy Hands, Follow Through, Ram the Wall, Drilled, Quick March, One Will, Crossed Lines, True Aim",
        "kind": "nodes"
       },
       {
@@ -2887,6 +2880,13 @@
      "of": "skill.strike"
     },
     {
+     "name": "Seal status strength",
+     "before": "110",
+     "after": "181.5",
+     "better": true,
+     "of": "skill.seal"
+    },
+    {
      "name": "Hookline damage",
      "before": "24.4",
      "after": "26.3",
@@ -2936,7 +2936,7 @@
    "foes": [
     {
      "kind": "species.spearman",
-     "name": "Perrin Ashdown",
+     "name": "Ulf Half-Cloak",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2973,7 +2973,7 @@
       },
       {
        "name": "Trait",
-       "value": "Guardian: Friends beside it take 15% less from hits.",
+       "value": "Regenerator: Heals 5% of its health at the start of each turn.",
        "kind": "trait"
       },
       {
@@ -2988,7 +2988,7 @@
       },
       {
        "name": "Skills",
-       "value": "Hookline, Stone Oath, Rally, Red Thread",
+       "value": "Seal, Hookline, Stone Oath, Rally, Red Thread",
        "kind": "skills"
       },
       {
@@ -3005,7 +3005,7 @@
     },
     {
      "kind": "species.fenner",
-     "name": "Agda Stormcrow",
+     "name": "Hask the Younger",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -3042,7 +3042,7 @@
       },
       {
        "name": "Trait",
-       "value": "Steadfast: Hard to push, and never frozen.",
+       "value": "Regenerator: Heals 5% of its health at the start of each turn.",
        "kind": "trait"
       },
       {
@@ -3052,7 +3052,7 @@
       },
       {
        "name": "Skills",
-       "value": "Hookline, Stone Oath, Rally, Red Thread",
+       "value": "Seal, Hookline, Stone Oath, Rally, Red Thread",
        "kind": "skills"
       },
       {
