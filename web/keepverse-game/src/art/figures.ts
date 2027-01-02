@@ -9,6 +9,7 @@ import { barding, caparison, gryphon } from './figures/gryphon.ts';
 import { lancer } from './figures/lancer.ts';
 import { korrin } from './figures/korrin.ts';
 import { bard, mightyDragon, surcoat } from './figures/mighty-dragon.ts';
+import { quarryWyrm } from './figures/quarry-wyrm.ts';
 import { reedWitch } from './figures/reed-witch.ts';
 import { cuirass, seraph } from './figures/seraph.ts';
 import { spearman } from './figures/spearman.ts';
@@ -83,6 +84,8 @@ const tusked: People['fights'] = {
 };
 /** The antlers go back, and then down and through; the fire in its tracks leaps after it. */
 const antlered: FigureArt['poses'] = { ready: { lean: 9, head: 16, cape: -9, tail: 14, reach: -0.3 }, aim: { lean: 5, head: 8, cape: -6, tail: 8, reach: -0.1 }, loose: { lean: -4, head: -10, cape: 9, tail: -12, reach: 0.14 }, strike: { lean: -8, head: -38, cape: 16, tail: -20, reach: 0.5 }, cast: { lean: -4, head: -14, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 9, cape: -4 } };
+/** The whole neck goes back, and then over and down like something falling off a hill. */
+const quarried: FigureArt['poses'] = { ready: { lean: 13, head: 14, jaw: 2, tail: -6, reach: -0.18 }, aim: { lean: 8, head: 8, jaw: 4, tail: -4, reach: -0.08 }, loose: { lean: -8, head: -6, jaw: -16, tail: 6, reach: 0.12 }, strike: { lean: -17, head: -12, jaw: -28, tail: 12, reach: 0.42 }, cast: { lean: -14, head: 10, jaw: -8, tail: 10, reach: 0.06 }, guard: { lean: 5, head: 10, jaw: 10 } };
 /** It hardly moves from its place: the neck goes out, and the wings say how much is behind it. */
 const draconic: People['fights'] = {
   axe: { ready: { lean: 7, head: 12, jaw: 12, arm: 26, wing: -18, wing2: 18, tail: -6, reach: -0.12 }, strike: { lean: -11, head: -14, jaw: -21, arm: -52, wing: 28, wing2: -24, tail: 12, reach: 0.34 }, cast: { lean: -5, head: -6, jaw: -12, arm: -34, wing: -12, wing2: 12, reach: 0.06 }, guard: { lean: 4, head: 8, jaw: 8, wing: 20, wing2: -18 } },
@@ -116,6 +119,8 @@ const peoples: Record<string, People> = {
     } } },
   'species.ash-hart': { draw: ashHart, size: 1, face: [282, 24, 236], sway: { cape: 3.4, tail: 12, head: 1.8, lean: 0.6 }, fights: { axe: antlered, bow: antlered, staff: antlered },
     wears: { pack: [126, 302, 0.9, -1.8], pot: [150, 330, 0.76, 1.25], lens: [236, 330, 0.9, 1.3], drum: [196, 322, 0.8, 1.3], banner: [110, 256, 0.9, -1.9], pauldron: null, coat: caparison, plate: barding }, own: { size: 0.98, poses: antlered } },
+  'species.quarry-wyrm': { draw: quarryWyrm, size: 1, face: [318, 14, 244], grand: 1.3, whole: [-20, -110, 630], sway: { head: 1.6, jaw: 2.4, tail: 1.4, lean: 0.5 }, fights: { axe: quarried, bow: quarried, staff: quarried },
+    wears: { pack: [176, 250, 0.9, -0.9], pot: [300, 226, 0.8, 1.3], lens: [330, 300, 0.95, 1.3], drum: [226, 330, 0.9, 1.3], banner: [210, 200, 1, -0.9], pauldron: null, coat: surcoat, plate: bard }, own: { size: 1, poses: quarried } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },
   } } },

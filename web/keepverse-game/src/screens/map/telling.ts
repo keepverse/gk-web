@@ -20,7 +20,7 @@ const STEP = 210, RING = 120;
 const EMBER = 'ground.ember', ASH = 'ground.ash';
 export interface Line { text: string; show: (() => void) | null; /** It is told before everything else. */ first?: boolean }
 /** What changes the plans of the day. */
-const weighty = ['willing', 'foretold', 'came', 'averted', 'found'];
+const weighty = ['willing', 'foretold', 'came', 'averted', 'found', 'shook'];
 
 /** Shows what an order led to, in the order in which it happened, and leaves the page as the port tells it. What is worth
  *  saying in words is handed back. */
@@ -277,6 +277,9 @@ export class Telling {
       case 'willing': return say('map.toldWilling', { what });
       case 'fled': return say('map.toldFled', { what });
       case 'held': return say('map.toldHeld', { what });
+      case 'shook': { const where = partOf(map, t.at); return say(where ? 'map.toldShookAt' : 'map.toldShook', { what, where: where ?? '' }); }
+      case 'broke': return what && say('map.toldBroke', { what });
+      case 'eaten': return say('map.toldEaten', { n: t.numbers.bodies ?? 0, what: who?.name ?? '' });
       case 'foretold': return say('map.toldForetold', { what: name, when: say(t.numbers.days === 1 ? 'map.omenOne' : 'map.omenDays', { n: t.numbers.days ?? 0 }) });
       case 'came': return name && say('map.toldCame', { what: name });
       case 'averted': return say('map.toldAverted', { what: name });
