@@ -104,12 +104,34 @@ const oak = () => picture(460, 640, `<ellipse cx="170" cy="618" rx="120" ry="18"
   cuts([146, 430, 142, 560], [186, 420, 188, 580], 4, 6, ink, 4), shape('M150 470C160 452 182 456 186 474C188 498 176 512 162 510C150 506 144 490 150 470Z', '#2b1d22', 6));
 const oakDown = () => picture(460, 320, `<ellipse cx="230" cy="276" rx="214" ry="30" fill="#6d4630"/>`, shape('M18 214L52 196L44 232L64 262L30 270C12 256 8 232 18 214Z', '#432b2a', 7), shape('M44 200C120 176 200 190 268 176L286 226C210 246 130 262 56 262C40 244 36 222 44 200Z', '#6d4630', 9), flat('M52 236C130 236 210 222 278 204L286 226C210 246 130 262 56 262Z', '#432b2a'), cuts([78, 206, 120, 200], [84, 250, 130, 244], 4, 5, ink),
   shape('M176 190C172 160 152 142 128 130L160 136L166 112L180 142C194 156 202 172 204 188Z', '#6d4630', 7), shape('M252 196C240 150 282 116 320 130C336 92 400 92 412 132C452 138 464 190 436 214C442 254 396 276 366 258C338 286 284 274 280 242C262 234 252 216 252 196Z', '#5f8a3c', 9), flat('M412 132C452 138 464 190 436 214C442 254 396 276 366 258C338 286 300 278 288 262C360 256 410 210 412 132Z', '#3d6231'), cuts([278, 190, 270, 226], [400, 158, 390, 226], 8, 6, '#a9c46c', 7));
+/** Four rows somebody has planted; `full` until they are cut. */
+const herbs = (full: boolean) => picture(460, 300, `<ellipse cx="230" cy="220" rx="214" ry="66" fill="#6d4630"/><ellipse cx="230" cy="214" rx="194" ry="54" fill="#8a5f3c"/>`, line('M60 206C150 186 310 186 400 206M44 236C150 214 310 214 416 236', '#5b3b2a', 7),
+  ...[[96, 200], [168, 188], [240, 186], [312, 190], [376, 204], [76, 240], [150, 232], [230, 230], [310, 234], [390, 246]].map(([x, y], i) => (full
+    ? shape(`M${x} ${y}C${x! - 40} ${y! - 18} ${x! - 38} ${y! - 52} ${x! - 20} ${y! - 66}C${x! - 14} ${y! - 46} ${x! - 6} ${y! - 34} ${x} ${y! - 26}C${x! + 2} ${y! - 52} ${x! + 12} ${y! - 76} ${x! + 30} ${y! - 78}C${x! + 42} ${y! - 46} ${x! + 30} ${y! - 14} ${x} ${y}Z`, i % 2 ? '#4f9a63' : '#7cb05c', 6) + (i % 3 ? '' : dot(x! - 20, y! - 68, 11, ink) + dot(x! - 20, y! - 68, 7, '#c79bd9'))
+    : line(`M${x! - 10} ${y}L${x! - 14} ${y! - 16}M${x} ${y}L${x} ${y! - 20}M${x! + 10} ${y}L${x! + 15} ${y! - 15}`, '#4f7a4a', 6))), shape('M20 176L32 172L36 262L22 264Z', '#a8713f', 5), shape('M424 172L436 176L438 264L424 262Z', '#a8713f', 5));
+/** A rock with a red line in it; `full` while the line is there. */
+const ore = (full: boolean) => picture(460, 420, `<ellipse cx="230" cy="392" rx="206" ry="22" fill="#6d4630"/>`, shape('M28 392L52 246L116 196L150 92L230 40L304 84L338 176L404 238L434 392Z', '#8d8b98', 9), flat('M230 40L304 84L338 176L404 238L434 392L268 392C312 300 306 150 230 40Z', '#5b5967'), cuts([78, 260, 66, 372], [150, 130, 132, 220], 5, 6, '#c9c6cf', 4),
+  full ? line('M118 300L176 262L204 286L262 212L300 236L344 196', ink, 40) + line('M118 300L176 262L204 286L262 212L300 236L344 196', '#c8452e', 25) + line('M124 292L176 256L206 278L262 206L302 228', '#ff9a5c', 7) + [[150, 274], [236, 244], [318, 214]].map(([x, y]) => shape(`M${x} ${y! - 20}L${x! + 7} ${y! - 6}L${x! + 20} ${y}L${x! + 7} ${y! + 6}L${x} ${y! + 20}L${x! - 7} ${y! + 6}L${x! - 20} ${y}L${x! - 7} ${y! - 6}Z`, '#ffe08a', 4)).join('')
+    : shape('M112 312L150 244L214 232L262 190L330 196L352 262L312 322L206 346L140 342Z', '#2b2733', 8) + cuts([150, 262, 168, 320], [300, 216, 312, 290], 6, 5, '#5b5967'), shape('M40 392L64 350L108 346L130 392Z', full ? '#8d8b98' : '#6e6c7a', 7), shape('M330 392L352 358L396 364L412 392Z', '#6e6c7a', 7));
+/** White plates where the water has been; `full` until they are scraped off. */
+const salt = (full: boolean) => picture(460, 280, `<ellipse cx="230" cy="206" rx="214" ry="62" fill="#b99c62"/><ellipse cx="230" cy="202" rx="196" ry="50" fill="${full ? '#dfe6ee' : '#cdb684'}"/>`, ...(full
+  ? [shape('M70 196L112 150L176 160L190 206L128 226Z', '#ffffff', 7), flat('M112 150L176 160L190 206L128 226Z', '#cfdbe8'), shape('M196 176L236 120L306 132L318 188L252 206Z', '#ffffff', 7), flat('M236 120L306 132L318 188L252 206Z', '#cfdbe8'), shape('M310 206L342 164L396 176L398 216L350 232Z', '#ffffff', 7), flat('M342 164L396 176L398 216L350 232Z', '#cfdbe8'), line('M150 236L176 246L214 238M262 238L300 246', '#8fa3ba', 5)]
+  : [cuts([80, 186, 150, 214], [300, 176, 380, 206], 9, 5, '#8f7443', 8), line('M312 210L372 96', ink, 17), line('M312 210L372 96', '#a5713f', 9), shape('M350 92L372 70L410 92L396 118Z', '#c3ccd2', 6)]));
+/** A wagon on three wheels; `full` while its cover is still tied down. */
+const wagon = (full: boolean) => { const wheel = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a5713f" stroke="${ink}" stroke-width="8"/><circle cx="${x}" cy="${y}" r="${r - 15}" fill="#6d4630"/>${line(`M${x - r + 8} ${y}L${x + r - 8} ${y}M${x} ${y - r + 8}L${x} ${y + r - 8}`, '#d9b98c', 7)}${dot(x, y, 10, ink)}`; return picture(480, 400, `<ellipse cx="240" cy="372" rx="210" ry="20" fill="#6d4630"/>`, wheel(360, 268, 40), shape('M58 234L410 190L424 262L76 312Z', '#a8713f', 9), line('M66 262L418 216M72 288L421 240', '#5b3b2a', 6),
+  full ? shape('M76 236C84 130 150 88 236 82C330 74 392 110 404 192Z', '#e9dcc0', 9) + flat('M236 82C330 74 392 110 404 192L270 210C288 160 276 112 236 82Z', '#b9a27a') + line('M150 110C168 148 170 190 164 226M246 84C268 126 272 170 268 212M330 94C350 126 354 160 350 200', '#8f2440', 8)
+    : line('M84 234C90 140 150 96 180 100M196 220C196 140 226 96 262 92M318 204C322 140 342 112 370 120', '#8f7443', 9) + shape('M96 236L150 226L156 262L102 270Z', '#6d4630', 6),
+  wheel(138, 312, 54), shape('M404 262L452 352L436 360L392 274Z', '#a8713f', 7), shape('M300 372C300 340 356 336 366 366Z', '#a5713f', 7)); };
 /** Every thing in every state it can be in, as the land names it. */
 const things: Record<string, Record<string, () => string>> = {
   'thing.rubbing-stone': { 'Tusks lie around it': () => rubbingStone(true), Bare: () => rubbingStone(false) },
   'thing.lookout': { 'It can be climbed': lookout },
   'thing.dam': { 'It holds': () => dam(true), Broken: () => dam(false) },
   'thing.pitch-pool': { Still: () => pitchPool(true), 'Burnt out': () => pitchPool(false) },
+  'thing.herb-bed': { 'In leaf': () => herbs(true), Cut: () => herbs(false) },
+  'thing.ore-vein': { 'It glitters': () => ore(true), Spent: () => ore(false) },
+  'thing.salt-crust': { White: () => salt(true), 'Scraped off': () => salt(false) },
+  'thing.lost-wagon': { 'Still loaded': () => wagon(true), Empty: () => wagon(false) },
   'thing.old-oak': { 'It leans': oak, Felled: oakDown },
   'thing.moon-cap': { 'Full grown': moonCap, Eaten: moonEaten, Cut: moonCut },
   'thing.fallen-star': { 'Still warm': fallenStar, Cold: coldStar, 'A hole in the ground': starHole },

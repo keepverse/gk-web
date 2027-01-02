@@ -57,7 +57,7 @@ export async function offers(s: Subject, piece: LandPiece | null, t: Table): Pro
     const at = hexOfGround(s.id)!, ground = groundAt(map, at)!;
     const deeds = await Promise.all(deedsOn(map, at).map(async (d, i): Promise<Deed> => {
       const a = d.can ? await t.foresee(d.id, at) : null, becomes = a?.value?.makes ?? d.makes[ground]!, threatened = a?.value?.threatened ?? [];
-      return { ...plain, name: d.name, key: String(i + 1), cost: String(a?.value?.effort ?? d.effort), becomes: { was: ground, now: becomes, name: map.words[becomes]?.name ?? '' }, means: a && !a.why ? [d.text, ...more(threatened)] : [], why: a ? a.why : needs(d, say), call: true, after: { changes: [{ at, ground: becomes }], threatened }, run: () => t.act(d.id, at) };
+      return { ...plain, gives: a?.value?.gives ?? [], name: d.name, key: String(i + 1), cost: String(a?.value?.effort ?? d.effort), becomes: { was: ground, now: becomes, name: map.words[becomes]?.name ?? '' }, means: a && !a.why ? [d.text, ...more(threatened)] : [], why: a ? a.why : needs(d, say), call: true, after: { changes: [{ at, ground: becomes }], threatened }, run: () => t.act(d.id, at) };
     }));
     // What this legion can do comes first; the keys go with the order in which they stand.
     const sorted = [...deeds.filter(d => !d.why), ...deeds.filter(d => d.why)].map((d, i) => ({ ...d, key: String(i + 1) }));

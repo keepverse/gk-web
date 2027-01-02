@@ -98,7 +98,7 @@ export interface LandPiece {
 /** Something a legion does to the ground beside it. `can`: this legion can; if not, `from` names skills that would let it. `makes`: what becomes of each ground it does anything to, by id. `effort` is the price for this legion today. */
 export interface DeedView { id: ContentId; name: string; text: string; effort: number; can: boolean; makes: Readonly<Record<ContentId, ContentId>>; from: readonly string[] }
 /** `threatened`: what may burn tonight, then. */
-export interface DeedPreview { effort: number; makes: ContentId; threatened: readonly Hex[] }
+export interface DeedPreview { effort: number; makes: ContentId; threatened: readonly Hex[]; /** What can be carried away from it; `have` is how many. */ gives: readonly GoodView[] }
 
 /** `changes`: what becomes of the ground around it. `unseen`: how many hexes it would show that nobody has ever seen, 0 when climbing again shows nothing new. */
 export interface UsePreview { effort: number; changes: readonly { at: Hex; ground: ContentId }[]; threatened: readonly Hex[]; unseen: number }
