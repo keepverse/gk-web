@@ -1,7 +1,7 @@
 import { blot, groundOf, puff, star } from '#art';
 import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointing, standing, Tooltip, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot, type TooltipLayer } from '#board';
 import { defineScreen, h, type Cue } from '#kit';
-import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex } from '#port';
+import { Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -72,7 +72,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   await Promise.all([vfx.load(), (world as Partial<World>).load?.(), ground.lay(view.tiles), figures.enter(here())]);
   if (signal.aborted) return;
   overlay.enter(here());
-  const director = new Director({ stage, ground, figures, vfx, hud, overlay, audio, spots, theme, name }, view);
+  const director = new Director({ stage, ground, figures, vfx, hud, overlay, audio, spots, theme, name, say, words: view.words }, view);
 
   /** What a press on a hex would mean now: a chosen skill, a plain strike on a reachable enemy, or a move. */
   const meaning = (at: Hex): BattleCommand | null => {
@@ -122,14 +122,23 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     explain(!busy && cursor && !blow ? cursor : null);
     const turn = ++asked;
     draw(null);
-    if (command) void ask(command).then(a => { if (turn === asked && !busy) draw(a.preview); });
+    if (command) void ask(command).then(a => { if (turn !== asked || busy) return; draw(a.preview); if (command.do === 'move' && a.preview) price(command.to, a.preview); });
     // An enemy, or a hex while a skill is in hand: the answer comes at once. An empty hex too far to walk to waits for a resting pointer.
     else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why); });
   };
 
+  /** What the way to a hex does to whoever walks it is said there before the press, and not after. */
+  const price = (at: Hex, p: BattlePreview) => {
+    const me = view.choices?.actor, o = p.outcomes.find(x => x.actor === me), lost = o ? o.hp.before - o.hp.after : 0, bodies = o ? o.bodies.before - o.bodies.after : 0;
+    const marks = p.events.flatMap(e => (e.type === 'Status' && e.actor === me && !e.gone ? [e] : [])), hits = p.events.flatMap(e => ((e.type === 'Hit' || e.type === 'Tick') && e.actor === me ? [e.source] : [])), where = marks.map(e => view.words[e.source]?.name).find(Boolean);
+    if (lost <= 0 && !where) return;
+    const why = lost > 0 ? (bodies > 0 ? say('battle.wayCostsBodies', { n: lost, bodies }) : say('battle.wayCosts', { n: lost })) : say('battle.wayThrough', { what: where! });
+    explain(at, why, [...new Set([...hits, ...marks.map(e => e.status.id)])].map(id => view.words[id]).filter(w => w !== undefined));
+  };
+
   /** What the statuses of an actor, or the ground, mean: told after the pointer has rested there. */
   let resting = 0;
-  const explain = (at: Hex | null, why: string | null = null) => {
+  const explain = (at: Hex | null, why: string | null = null, also: readonly Word[] = []) => {
     clearTimeout(resting);
     tooltip.explain(null, []);
     if (!at) return;
@@ -137,7 +146,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     // What is about to land here, and what it would do as everybody stands now.
     const doom = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => ({ ...view.words[m.skill]!, text: m.harms.length ? say('battle.doom', { who: m.harms.map(x => `${view.actors.find(a => a.id === x.actor)?.name ?? ''} \u2212${x.amount}`).join(', ') }) : say('battle.doomNobody') }));
     const words = [...doom, ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
-    if (why) { tooltip.explain(spot(), [], why); return; }
+    if (why) { tooltip.explain(spot(), also, why); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);
   };
