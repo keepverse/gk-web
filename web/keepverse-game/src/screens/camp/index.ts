@@ -58,7 +58,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   };
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
-  const others = people.length > 1, spend = people.reduce((n, p) => n + (p.rarity === null ? 0 : p.points + p.nodes), 0);
+  const others = people.length > 1, spend = people.slice(1).reduce((n, p) => n + p.points + p.nodes, 0);
   const exits = [
     exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),

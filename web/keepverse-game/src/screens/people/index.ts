@@ -1,4 +1,4 @@
-import { armed, homeOf, iconOf, pictureOf, portraitOf, rungArtOf, rungSeal } from '#art';
+import { armed, homeOf, iconOf, portraitOf, rungArtOf, rungSeal, wholePicture } from '#art';
 import { defineScreen, h, rim, svg, type Cue } from '#kit';
 import { both, leadingBars, peopleCss, personHead, restsFor, stepUp, traitsOf } from '#people';
 import type { LeaderView, LegionView, PersonView, Place } from '#port';
@@ -14,8 +14,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const [first, band, altar] = await Promise.all([client.read('people'), client.read('legion'), client.read('altar').catch(() => null)]);
   if (signal.aborted) return;
   let people: readonly PersonView[] = first, legion: LegionView = band, busy = false, chosen: string | 'place' = people.some(p => p.id === last) ? last! : people[0]?.id ?? 'place';
-  const kinds = new Map(altar?.rungs.flatMap(r => r.kinds).map(k => [k.kind, k.name]) ?? []), ranks = altar?.rungs.map(r => r.id) ?? [];
-  const leaderOf = (id: string): LeaderView | undefined => legion.leaders.find(l => l.id === id), isHero = (p: PersonView) => p.rarity === null, sheetOf = (p: PersonView): Place => (isHero(p) ? 'hero' : `hero/${p.id}`), treeOf = (p: PersonView): Place => (isHero(p) ? 'tree' : `tree/${p.id}`);
+  const kinds = new Map(altar?.rungs.flatMap(r => r.kinds).map(k => [k.kind, k.name]) ?? []), ranks = altar?.rungs.map(r => r.id) ?? [], rungName = (p: PersonView) => altar?.rungs.find(r => r.id === p.rarity)?.name ?? '';
+  const leaderOf = (id: string): LeaderView | undefined => legion.leaders.find(l => l.id === id), isHero = (p: PersonView) => leaderOf(p.id)?.most === null, sheetOf = (p: PersonView): Place => (isHero(p) ? 'hero' : `hero/${p.id}`), treeOf = (p: PersonView): Place => (isHero(p) ? 'tree' : `tree/${p.id}`);
 
   const main = h('main', { class: `muster${settings.textScale > 1.12 ? ' large' : ''}` }), beside = h('div', { class: 'beside', role: 'group', 'aria-label': say('people.beside') }), camp = h('div', { class: 'camp', role: 'group', 'aria-label': say('people.camp') }), sorts = h('div', { class: 'sorts', role: 'group' }), side = h('div', { class: 'side-on', 'aria-live': 'polite' }), note = h('p', { class: 'note', role: 'alert' });
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
@@ -39,16 +39,16 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
 
   /** What stands on a card besides the name: points left, a rest, a hold. */
   const signs = (p: PersonView) => { const rests = leaderOf(p.id)?.rests ?? 0, spend = p.points + p.nodes; return [spend ? h('span', { class: 'sign spend', title: say('people.spend', { n: spend }) }, spend) : null, rests ? h('span', { class: 'sign hurt', title: restsFor(leaderOf(p.id), say) ?? '' }, svg(iconOf('mark.hold')), say('people.restsShort', { n: rests })) : null, p.locked ? h('span', { class: 'sign fast', title: say('people.held') }, svg(iconOf('mark.fast'))) : null]; };
-  const spoken = (p: PersonView) => [p.name, kinds.get(p.kind), say('common.level', { n: p.level }), p.rarity, p.shining ? say('people.shining') : null, restsFor(leaderOf(p.id), say), p.points + p.nodes ? say('people.spend', { n: p.points + p.nodes }) : null].filter(Boolean).join('. ');
+  const spoken = (p: PersonView) => [p.name, kinds.get(p.kind), say('common.level', { n: p.level }), rungName(p), p.shining ? say('people.shining') : null, restsFor(leaderOf(p.id), say), p.points + p.nodes ? say('people.spend', { n: p.points + p.nodes }) : null].filter(Boolean).join('. ');
   const card = (p: PersonView, large: boolean) => h('button', { type: 'button', class: `folk${large ? ' large-card' : ''}${p.shining ? ' shines' : ''}${chosen === p.id ? ' chosen' : ''}${leaderOf(p.id)?.rests ? ' rests' : ''}`, 'data-who': p.id, 'aria-pressed': String(chosen === p.id), 'aria-label': spoken(p), style: `--of:${homeOf(p.kind).pale};--deep:${homeOf(p.kind).deep};--rung:${p.rarity ? rungArtOf(p.rarity).ink : 'var(--gold)'}`, onclick: () => (chosen === p.id ? leave(sheetOf(p)) : choose(p.id)) },
-    h('span', { class: 'figure' }, h('img', { src: large ? pictureOf(armed(p.kind), 'warband') : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, h('span', { class: 'signs' }, ...signs(p)));
+    h('span', { class: 'figure' }, h('img', { src: large ? wholePicture(p.kind, p.worn) : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, h('span', { class: 'signs' }, ...signs(p)));
   const choose = (id: string) => { chosen = id; if (id !== 'place') last = id; sound.play('select'); draw(); main.querySelector<HTMLElement>(`[data-who="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
 
   const drawSide = (): (Node | null)[] => {
     const p = people.find(x => x.id === chosen), l = p && leaderOf(p.id);
     if (!p || !l) return [stepUp(legion, people, say, who => station(who, true))];
     const leads = legion.stacks.filter(s => l.leads.includes(s.id)), act_ = (text: string, main_: boolean, icon: string | null, run: () => void, count = 0) => h('button', { type: 'button', class: `deed${main_ ? ' main' : ''}`, onclick: run }, icon ? svg(iconOf(icon)) : null, h('span', null, text), count ? h('em', null, count) : null);
-    return [personHead(p, kinds.get(p.kind) ?? '', { say, signal, rename: name => act(() => client.send('person.name', { who: p.id, name }), 'rustle') }),
+    return [personHead(p, { kind: kinds.get(p.kind) ?? '', rung: rungName(p) }, { say, signal, rename: name => act(() => client.send('person.name', { who: p.id, name }), 'rustle') }),
       h('p', { class: `stands${l.rests ? ' hurt' : ''}` }, restsFor(l, say) ?? say(isHero(p) ? 'people.hero' : p.marches ? 'people.marches' : 'people.resting'), p.marches ? h('span', null, leads.length ? say('people.leads', { who: both(leads.map(s => `${s.bodies} ${s.name}`), say) }) : say('people.leadsNone', { n: l.most ?? legion.places })) : null),
       h('div', { class: 'deeds' }, act_(say('people.sheet'), true, null, () => leave(sheetOf(p)), p.points), act_(say('people.tree'), false, null, () => leave(treeOf(p)), p.nodes), ...(isHero(p) ? [] : [l.rests ? null : act_(say(p.marches ? 'people.toCamp' : 'people.march'), false, p.marches ? 'mark.leave' : 'mark.move', () => station(p.id, !p.marches)), act_(say(p.locked ? 'people.letGo' : 'people.hold'), false, 'mark.fast', () => void act(() => client.send('person.lock', { who: p.id }), 'ward').catch(() => undefined))]).filter(n => n !== null)),
       p.locked ? h('p', { class: 'held' }, say('people.held')) : null, traitsOf(p), h('section', { class: 'power-of' }, h('h3', null, say('people.power')), leadingBars(l))];

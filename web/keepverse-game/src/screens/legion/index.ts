@@ -231,7 +231,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const at = view.stacks.indexOf(s), here = at >= 0, n = many.value, asks = s.asks.map(a => h('span', { class: 'ask', style: `--here:${attributeArtOf(a.id).ink}` }, h('i', { class: 'seal' }, svg(attributeArtOf(a.id).icon)), h('b', null, a.amount), a.name)), out = s.lacks;
     const hold = h('button', { type: 'button', class: `deed main${hand ? ' held' : ''}`, onclick: () => (hand ? letGo() : take(s.id, many.value, false)) }, svg(iconOf('mark.rein')), h('span', null, say(hand ? 'legion.letGo' : 'legion.hand')));
     return [
-      h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), ` ${s.name}`), h('p', { class: 'asks' }, ...asks)),
+      h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), ` ${s.name}`), h('p', { class: 'knows', title: say('people.learning', { now: s.xp, next: s.xpToNext }) }, h('b', null, say('common.level', { n: s.level })), h('i', { style: `--full:${s.xpToNext ? Math.min(1, s.xp / s.xpToNext) : 1}` })), h('p', { class: 'asks' }, ...asks)),
       ...(s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy'), h('span', null, say('legion.obeys', { n: percent(s.control) }))),
         h('p', null, ...(s.short ? [here ? say(out.length > 1 ? 'legion.outs' : 'legion.out', { what: both(out.map(a => a.name), say) }) : say('legion.noLeader', { max: view.free.max }), s.tier >= view.freeBelow ? ` ${say('legion.always')}` : '', uneasy(s) ? ` ${say('legion.uneasyToo')}` : ''] : [say('legion.uneasyWhy')])), h('ul', { class: 'follows' }, ...follows(s, say)))] : []),
       many.root,
@@ -264,7 +264,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const write = () => { const text = name.value.trim(); if (text && text !== l.name) void give({ do: 'legion.name', give: { legion: l.id, name: text } }); else name.value = l.name; };
     name.addEventListener('change', write, { signal }); name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
     return [h('label', { class: 'name' }, h('span', null, say('legion.name')), name), h('div', { class: 'rows' }, ...l.stacks.map(s => {
-      const b = h('button', { type: 'button', class: 'resting', 'data-stack': s.id, style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('b', null, `${s.bodies} ${s.name}`), s.short ? h('em', null, unled(s)) : null, svg(iconOf('mark.right')));
+      const b = h('button', { type: 'button', class: 'resting', 'data-stack': s.id, style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('b', null, `${s.bodies} ${s.name}`), h('em', null, say('common.level', { n: s.level }), s.short ? `. ${unled(s)}` : ''), svg(iconOf('mark.right')));
       b.addEventListener('click', () => pressStack(s.id), { signal });
       return b;
     }))];
@@ -374,7 +374,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const watch = new ResizeObserver(frame); watch.observe(root); onLeave(() => watch.disconnect());
 
   draw();
-  await Promise.all([parade.load(camp.hero, view), vfx.load()]);
+  await Promise.all([parade.load(camp.hero, view, people), vfx.load()]);
   if (signal.aborted) return;
   drawPosts(); frame();
   stage.start();

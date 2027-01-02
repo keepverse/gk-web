@@ -2,14 +2,14 @@ import { armed, attributeArtOf, homeOf, iconOf, portraitOf, rungArtOf, rungSeal 
 import { h, svg, type Say } from '#kit';
 import type { LeaderView, LegionView, PersonView } from '#port';
 
-/** Who somebody is: face, rung, a name that can be changed at once, and their kind. `rename` gives the name to the rules. */
-export function personHead(p: PersonView, kindName: string, { say, signal, rename }: { say: Say; signal: AbortSignal; rename: (name: string) => Promise<void> }): HTMLElement {
+/** Who somebody is: face, rung, a name that can be changed at once, and their kind, in the words of the rules. `rename` gives the name to the rules. */
+export function personHead(p: PersonView, called: { kind: string; rung: string }, { say, signal, rename }: { say: Say; signal: AbortSignal; rename: (name: string) => Promise<void> }): HTMLElement {
   const art = rungArtOf(p.rarity ?? ''), name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('people.name') });
   name.addEventListener('change', () => { const text = name.value.trim(); if (!text || text === p.name) { name.value = p.name; return; } void rename(text).catch(() => { name.value = p.name; }); }, { signal });
   name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
   return h('header', { class: `person${p.shining ? ' shines' : ''}`, style: `--rung:${art.ink};--of:${homeOf(p.kind).pale}` }, h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '' }), h('div', null,
-    p.rarity ? h('p', { class: 'person-rung' }, svg(rungSeal(p.rarity)), h('b', null, p.rarity), p.shining ? h('em', null, say('people.shining')) : null) : null,
-    h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'person-kind' }, [kindName, say('common.level', { n: p.level })].filter(Boolean).join(', '))));
+    p.rarity ? h('p', { class: 'person-rung' }, svg(rungSeal(p.rarity)), h('b', null, called.rung), p.shining ? h('em', null, say('people.shining')) : null) : null,
+    h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'person-kind' }, [called.kind, say('common.level', { n: p.level })].filter(Boolean).join(', '))));
 }
 export const traitsOf = (p: PersonView): HTMLElement | null => (p.traits.length ? h('ul', { class: 'traits' }, ...p.traits.map(t => h('li', null, h('b', null, t.name), t.text))) : null);
 
