@@ -1,4 +1,4 @@
-import { boulder, cloud, dot, dressed, figureOf, gateway, groundOf, heldBy, inksOf, logs, marchRoad, packedPicture, packPlace, packSizeOf, pennon, picture, pine, ridge, tent, walls } from '#art';
+import { boulder, cloud, dot, dressed, figureOf, flat, gateway, groundOf, heldBy, inksOf, logs, marchRoad, packedPicture, packPlace, packSizeOf, pennon, picture, pine, ridge, tent, walls } from '#art';
 import { chance, ease } from '#kit';
 import type { BackView, HeroBrief, PlaceKnown, RoadKnown, RoamersView } from '#port';
 import { assemble, cut, extent, fit, layFlat, Puppet, SCALE, STEP, Tome, type Stage } from '#stage';
@@ -8,7 +8,9 @@ const FLOOR = -0.1, WALK = 0.75;
 /** The road runs from the camp on the left to the place aimed at on the right. */
 const LEFT = -5.4, RIGHT = 5.4;
 /** So many walk in sight, and so far apart; so tall the tallest of them. */
-const MOST = 8, STEPS = 0.68, TALL = 1.35;
+const MOST = 9, STEPS = 0.66, TALL = 1.65;
+/** The head of the band stands so far past the point it has reached, clear of the tents. */
+const AHEAD = 0.9;
 
 /** What the scene shows: one road, which way it is walked, where the band is on it and who stands on it. Days are counted from the left end. */
 export interface Plan { road: RoadKnown; from: PlaceKnown; to: PlaceKnown; gone: number; them: { who: RoamersView['who']; at: number } | null }
@@ -44,12 +46,21 @@ export class Road extends Tome {
       { picture: ridge(d, '#8fb4c4', '#c6dbd8', 240, 1), x: -5, z: -9.4, size: 2.9 }, { picture: ridge(d, '#8fb4c4', '#c6dbd8', 220, 1), x: 6, z: -9.35, size: 2.8 },
       { picture: ridge(d, '#5b9a72', '#9cc48c', 150, 0), x: -4, z: -8.2, size: 2.8 }, { picture: ridge(d, '#5b9a72', '#9cc48c', 140, 0), x: 7, z: -8.15, size: 2.7 },
     ]);
+    // The painted sky behind it all. It darkens with the light.
+    const heaven = picture(1000, 400, '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb8d8"/><stop offset="0.8" stop-color="#f4ecd0"/></linearGradient></defs>', flat('M0 400L0 40Q500 -20 1000 40L1000 400Z', 'url(#s)'));
+    const { group: behind } = assemble(await cut(heaven, { thick: 2, margin: 0, detail: 0.9 }), { glow: 0.1, shadow: false });
+    behind.position.set(0, -0.4, -10.4); behind.scale.setScalar(6);
+    this.root.add(behind);
     const sun = picture(220, 220, dot(110, 110, 96, '#ffd25a'), dot(110, 110, 66, '#ffedac')), moon = picture(220, 220, dot(110, 110, 80, '#e9eeff'), dot(140, 90, 20, '#bcc6ee'), dot(84, 134, 14, '#bcc6ee'));
-    for (const [drawing, x, y] of [[sun, 3.6, 4.4], [moon, -3.6, -4.4]] as const) { const { group } = assemble(await this.#cut(drawing), { glow: 0.75, shadow: false }); group.position.set(x, y - 0.5, 0); this.#wheel.add(group); }
+    for (const [drawing, x, y] of [[sun, 3.4, 3.4], [moon, -3.4, -3.4]] as const) { const { group } = assemble(await this.#cut(drawing), { glow: 0.75, shadow: false }); group.position.set(x, y - 0.5, 0); this.#wheel.add(group); }
     this.#wheel.position.set(0, 0, -9);
     this.root.add(this.#wheel);
     // The one the player is walks at the head.
-    const walking = [...line].sort((a, b) => Number(b.id === 'hero') - Number(a.id === 'hero')).slice(0, MOST);
+    // Everyone who has a place in the line, and then more of the stacks that are more.
+    const ranked = [...line].sort((a, b) => Number(b.id === 'hero') - Number(a.id === 'hero')), walking: BackView[] = [];
+    for (let round = 1; walking.length < MOST && ranked.some(b => b.bodies >= round); round++) for (const b of ranked) if (b.bodies >= round && walking.length < MOST) walking.push(b);
+    // Those of one stack walk together.
+    walking.sort((a, b) => ranked.indexOf(a) - ranked.indexOf(b));
     for (const [i, b] of walking.entries()) {
       const mine = b.id === 'hero' ? hero : null, art = figureOf(mine ? heldBy({ kind: mine.species, weapon: null, worn: mine.worn }) : b.kind);
       const puppet = this.#puppet(await this.#cut(mine ? dressed(mine.species, mine.worn) : art.draw(inksOf('warband'))), art, 1, i * 2.7 + 1);
@@ -66,7 +77,7 @@ export class Road extends Tome {
   }
 
   #puppet(cutout: Awaited<ReturnType<typeof cut>>, art: ReturnType<typeof figureOf>, facing: 1 | -1, seed: number): { puppet: Puppet; cutout: typeof cutout; stand(k: number): void } {
-    const e = art.stands ?? extent(cutout), size = Math.min(art.size * 0.62, (TALL * art.grand - art.hover * 0.6) / e.top, 1.5 / (e.right - e.left));
+    const e = art.stands ?? extent(cutout), size = Math.min(art.size * 0.74, (TALL * art.grand - art.hover * 0.6) / e.top, 1.8 / (e.right - e.left));
     const puppet = new Puppet(cutout, { size, middle: (e.left + e.right) / 2, hover: art.hover * 0.6, sway: art.sway, seed, facing, lean: 0.12 }, this.#stage.clock);
     return { puppet, cutout, stand: k => puppet.stand(k) };
   }
@@ -112,9 +123,9 @@ export class Road extends Tome {
     // The road's own ground grows behind it, and low along its near side.
     for (let i = 0; i < 20 && ground.length; i++) { const p = ground[i % ground.length]!; wild.push(put(p.draw(d), LEFT + 1 + (i / 19) * (RIGHT - LEFT - 2) + (d() - 0.5), -2 - d() * 2.4, 0.5 + p.size * 0.6)); }
     for (let i = 0; i < 5; i++) { const p = (water[0] ?? ground[i % ground.length]); if (p) wild.push(put(p.draw(d), LEFT + 0.6 + i * 2.6 + d(), 2.1 + d() * 0.4, 0.34 + d() * 0.12)); }
-    for (let i = 1; i < road.days; i++) wild.push(put(boulder(d), along(i, road), -0.75, 0.55));
+    for (let i = 1; i < road.days; i++) wild.push(put(boulder(d), along(i, road), 1.6, 0.4));
     // A land is reached through its gate or left from its tents; a stronghold has walls.
-    if (from.land) wild.push(put(tent(), LEFT - 2.2, -1.9, 1.05), put(logs(), LEFT - 0.6, -1, 0.7), put(pine(d, '#234f5c', '#4f8688'), LEFT - 3.9, -2.9, 1.5));
+    if (from.land) wild.push(put(tent(), LEFT - 2.6, -1.9, 1.05), put(logs(), LEFT - 1, -1, 0.7), put(pine(d, '#234f5c', '#4f8688'), LEFT - 4.3, -2.9, 1.5));
     else wild.push(put(walls(), LEFT - 2.1, -1.9, 1.15));
     if (to.land) wild.push(put(gateway(), RIGHT + 1.5, -1.4, 0.85), put(pine(d, '#234f5c', '#4f8688'), RIGHT + 3.5, -2.6, 1.5), put(pine(d, '#1b3f4e', '#3f7a7c'), RIGHT + 0.1, -3.2, 1.2));
     else wild.push(put(walls(), RIGHT + 1.8, -1.6, 1.2), put(pennon(2), RIGHT + 0.4, -0.7, 1.1));
@@ -136,7 +147,7 @@ export class Road extends Tome {
   }
 
   /** Where a day of the road is in the picture: its stone. */
-  stone(days: number): Vector3 { return new Vector3(this.#plan ? along(days, this.#plan.road) : 0, FLOOR + 0.35, -0.75); }
+  stone(days: number): Vector3 { return new Vector3(this.#plan ? along(days, this.#plan.road) : 0, FLOOR, 2); }
   /** Where the names of the two ends stand, and of those in the way. */
   get ends(): { from: Vector3; to: Vector3; them: Vector3 | null } {
     const plan = this.#plan;
@@ -176,7 +187,7 @@ export class Road extends Tome {
     if (plan) {
       const head = along(this.#x, plan.road), moving = Math.abs(head - along(plan.gone, plan.road)) > 0.001 && !this.#stage.clock.calm;
       for (const [i, w] of this.#walkers.entries()) {
-        w.puppet.root.position.set(head - w.back, FLOOR + (moving ? Math.abs(Math.sin(now * 9 + i * 1.7)) * 0.07 : 0), WALK + w.lane);
+        w.puppet.root.position.set(head + AHEAD - w.back, FLOOR + (moving ? Math.abs(Math.sin(now * 9 + i * 1.7)) * 0.07 : 0), WALK + w.lane);
         w.puppet.update(now);
       }
     }

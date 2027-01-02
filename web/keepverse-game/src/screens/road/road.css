@@ -25,13 +25,13 @@
 .walking .dock, .walking .head nav { opacity: 0; translate: 0 20px; } .walking .dock > *, .walking .head > * { pointer-events: none; }
 .signs { display: flex; gap: calc(var(--rem) * 1.2); justify-content: safe center; align-items: flex-start; max-width: 100%; min-height: 0; overflow: auto; padding: 6px; }
 .sign, .met { background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper)); box-shadow: 0 0 0 2px var(--ink), 4px 6px 0 var(--paper-dark); padding: .7em 1.1em .8em; display: grid; gap: .28em; line-height: 1.2; }
-.sign { width: calc(var(--rem) * 22); flex: none; } .sign.on { background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--gold-light)); }
+.sign { width: calc(var(--rem) * 26); flex: none; } .sign.on { background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--gold-light)); }
 .sign h2, .met h2 { font-size: calc(var(--rem) * 1.45); } .what { font-weight: 800; } .water { color: var(--warband-deep); font-weight: 700; } .water.dry, .bad { color: var(--enemy-deep); font-weight: 800; }
-.roam b { color: var(--enemy-deep); } .ahead { font-weight: 700; } .sign .go { justify-self: start; margin-top: .3em; } .sign .go[aria-disabled=true], .way[aria-disabled=true] { filter: saturate(.25) brightness(.85); }
+.roam b { color: var(--enemy-deep); } .roam .things { display: flex; flex-wrap: wrap; gap: .8em; justify-content: inherit; } .ahead { font-weight: 700; } .sign .go { justify-self: start; margin-top: .3em; } .sign .go[aria-disabled=true], .way[aria-disabled=true] { filter: saturate(.25) brightness(.85); }
 .closed { max-width: calc(var(--rem) * 44); padding: .25em .9em .35em; background: rgba(27,24,48,.8); color: var(--paper-light); text-align: center; font-weight: 700; }
 .met { max-width: calc(var(--rem) * 48); min-height: 0; overflow: auto; text-align: center; justify-items: center; }
 .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--rem) * .9); }
 .way .sheet-on { display: grid; gap: .15em; } .way small { font: 700 var(--type-small)/1.15 var(--type-text); max-width: calc(var(--rem) * 13); }
 .slip { min-height: 1.3em; padding: 0 .8em; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000, 0 0 5px #000; text-align: center; }
-.large .sign { width: calc(var(--rem) * 20); } .large .dock { max-height: 54cqh; }
+.large .sign { width: calc(var(--rem) * 22); } .large .dock { max-height: 54cqh; }
 .calm .dock { transition: none; }

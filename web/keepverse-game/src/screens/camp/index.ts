@@ -87,8 +87,10 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const others = people.length > 1, spend = people.slice(1).reduce((n, p) => n + p.points + p.nodes, 0);
   const exits = [
     exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), ...(open === 0 || walled ? [] : [exit('land', choice ? 'lands' : 'map', say('camp.land'), fresh ? say('camp.begin') : null)]), ...(walled ? [] : [exit('contracts', 'contracts', say('camp.contracts'), null)]),
-    exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), roads ? exit('road', 'road', say('camp.road'), null) : exit('title', 'title', say('camp.title'), null),
+    exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), ...(roads ? [] : [exit('title', 'title', say('camp.title'), null)]),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
+    // The signpost stands beside the legion, and a press on it is its own.
+    ...(roads ? [exit('road', 'road', say('camp.road'), null)] : []),
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
     exit('rest', null, say('camp.rest'), bond.wounds.hurt.length ? say(bond.wounds.hurt.length === 1 ? 'camp.hurtOne' : 'camp.hurt', { n: bond.wounds.hurt.length }) : null),

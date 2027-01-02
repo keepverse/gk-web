@@ -129,7 +129,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     const here: HTMLElement[] = [];
     if (way.met) {
       const slip = of('road.slip')!;
-      here.push(h('div', { class: 'met' }, h('h2', null, say('road.met')), ...roamers(way.met), slip.no ? h('p', { class: 'ahead bad' }, slip.no) : ''),
+      here.push(h('div', { class: 'met' }, h('h2', null, say('road.met')), h('p', { class: 'roam' }, h('b', null, say('road.here', { who: who(way.met), level: way.met.level })), way.met.carry.length ? things(way.met.carry.slice(0, 4)) : ''), slip.no ? h('p', { class: 'ahead bad' }, slip.no) : ''),
         h('div', { class: 'acts' }, act('road.slip', say('road.slip'), say('road.slipTakes'), slip.no, null), act('road.fight', say('road.fight'), say('road.fightTakes'), null, null, true)));
       return here;
     }

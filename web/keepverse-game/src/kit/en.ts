@@ -1043,6 +1043,7 @@ export const en = {
   'road.backTakes': '{days} back to {place}',
   'road.behind': 'Behind you: {who}',
   'road.met': 'Somebody stands in your way',
+  'road.here': '{who} of level {level}, with what is on their backs.',
   'road.slip': 'Slip past',
   'road.slipTakes': 'a day, without a fight',
   'road.fight': 'Fight',
