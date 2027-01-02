@@ -125,8 +125,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   // ---- the page
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.title') }), tents = h('div', { class: 'tents', role: 'group', 'aria-label': say('legion.resting') });
   const leading = h('section', { class: 'leading' }), side = h('section', { class: 'about', 'aria-live': 'polite' }), told = h('div', { class: 'told-if', role: 'status' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' }), where = h('p', { class: 'where', role: 'status' });
-  const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
-  const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: 'camp' }); };
+  const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
+  const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: camp.hero.place }); };
   main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title'))), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
   root.append(main);
 

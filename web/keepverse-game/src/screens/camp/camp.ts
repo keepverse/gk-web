@@ -1,4 +1,4 @@
-import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, fern, fieldBook, figureOf, gateway, groundOf, heldBy, inksOf, itemPicture, keep, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView } from '#port';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
@@ -8,7 +8,7 @@ export interface CampPages { camp: CampView; contracts: readonly ContractView[];
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -69,7 +69,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), band(troops), hero.points), this.#way(), this.#fieldBook(pages.compendium)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium)]);
   }
 
   async #ground(): Promise<void> {
@@ -236,6 +236,15 @@ export class Camp extends Tome {
     const at = new Vector3(6.75, 0, 1.1), { hinge, materials, tall } = await this.#stand(signpost(), at.x, at.z, 0.98, 420, -0.22);
     this.#thing('title', at, 1.6, tall, { hinge, materials });
     this.#cast(at.x, at.z, 0.6, 1.6);
+  }
+
+  /** The way out onto the land. Daylight falls through it on the grass. */
+  async #gate(): Promise<void> {
+    const at = new Vector3(-3.3, 0, -2.75), size = 1.42, { hinge, materials, tall } = await this.#stand(gateway(), at.x, at.z, size, 280, 0.05), day = new PointLight('#ffe2a0', 5, 6.5, 1.5);
+    materials[0]!.paper.glow.value = 0.2;
+    day.position.set(at.x + 0.1, 1.7, at.z + 1.3); this.root.add(day);
+    this.#thing('land', at, 2.7 * size, tall * 0.96, { hinge, materials });
+    this.#cast(at.x - 1.3, at.z, 0.6, 2.4); this.#cast(at.x + 1.3, at.z, 0.6, 2.4);
   }
 
   /** The way out to the wild creatures: their book on a stump, and prints that pass it. */

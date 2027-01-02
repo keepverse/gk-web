@@ -1,4 +1,4 @@
-import { cuts, flat, line } from './draw.ts';
+import { cuts, dot, flat, line } from './draw.ts';
 
 /** Pictures for skills, statuses and grounds: 64 x 64, drawn in `currentColor` with paper-coloured cuts. */
 const P = 'var(--cut, #fdf5e3)';
@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   'skill.spill': icon(flat('M22 2L46 12L42 18C48 30 40 42 28 38C16 34 14 20 22 10L18 8Z', I), line('M24 20C26 26 30 30 36 30', P, 3), flat('M14 36C18 44 20 46 20 50C20 56 8 56 8 50C8 46 10 44 14 36Z', I), flat('M2 58C14 50 26 62 38 56C48 50 56 54 62 58L62 64L2 64Z', I)),
   'skill.wash': icon(flat('M32 0C38 12 46 18 46 28C46 38 40 42 32 42C24 42 18 38 18 28C18 18 26 12 32 0Z', I), line('M26 26C26 32 28 35 33 35', P, 3), bar('M4 16L12 22M60 16L52 22M6 36L14 34M58 36L50 34', 4), flat('M2 52C12 46 22 56 32 51C42 46 52 56 62 50L62 62L2 62Z', I)),
   'skill.heave': icon(flat('M8 62L8 40C8 30 16 28 20 34L24 20C26 14 34 16 32 24L30 36C40 34 46 40 44 48C42 58 34 62 26 62Z', I), flat('M38 2L54 4L60 18L50 28L36 22L32 10Z', I), cuts([44, 8, 42, 20], [54, 10, 50, 22], 2, 2, P), bar('M58 36L62 44M46 34L48 38', 4)),
+  'skill.shed-brambles': icon(line('M4 56C14 30 30 58 40 30S58 10 60 6', I, 8), flat('M18 42L8 30L26 36ZM34 44L46 54L42 36ZM40 28L28 16L46 20ZM54 16L64 24L62 8Z', I), dot(24, 22, 6, I), dot(54, 42, 7, I), flat('M2 58C14 50 26 62 38 56C48 50 56 54 62 58L62 64L2 64Z', I)),
   'skill.light': icon(flat('M34 2C44 14 50 22 44 34C40 42 26 44 20 36C14 28 20 22 22 14C26 18 28 22 28 26C34 20 36 12 34 2Z', I), flat('M32 38C26 36 26 30 32 26C36 30 38 36 32 38Z', P), flat('M4 54L22 46L32 52L44 46L60 54L44 63L20 63Z', I), line('M14 55L24 58M36 58L50 54', P, 2.6)),
   'skill.trade-places': icon(flat('M14 2C20 2 24 8 22 14L26 30L4 30L8 14C6 8 8 2 14 2Z', I), flat('M50 34C56 34 60 40 58 46L62 62L40 62L44 46C42 40 44 34 50 34Z', I), bar('M32 10C46 8 52 14 52 22', 5), flat('M44 18L62 18L53 30Z', I), bar('M32 54C18 56 12 50 12 42', 5), flat('M2 46L20 46L11 34Z', I)),
   'skill.name-the-judged': icon(flat('M32 64A24 12 0 1 1 32.1 64ZM32 58A16 7 0 1 0 31.9 58Z', I), flat('M28 0L36 0L37 34L44 34L32 50L20 34L27 34Z', I), line('M32 6L32 32', P, 2.6), bar('M12 10L18 20M52 10L46 20', 4)),

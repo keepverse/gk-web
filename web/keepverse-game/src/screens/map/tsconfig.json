@@ -1,0 +1,31 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../../src",
+    "outDir": "../../../dist/types",
+    "tsBuildInfoFile": "../../../dist/types/screens-map.tsbuildinfo"
+  },
+  "include": [
+    "."
+  ],
+  "references": [
+    {
+      "path": "../../../src/port"
+    },
+    {
+      "path": "../../../src/kit"
+    },
+    {
+      "path": "../../../src/stage"
+    },
+    {
+      "path": "../../../src/board"
+    },
+    {
+      "path": "../../../src/art"
+    },
+    {
+      "path": "../../../src/fixture"
+    }
+  ]
+}

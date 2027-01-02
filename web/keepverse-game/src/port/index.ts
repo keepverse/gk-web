@@ -54,7 +54,7 @@ export interface SkillView {
   text: string;
 }
 
-export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null }
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null; /** The page one is on when nothing else is open: the camp, or the land. */ place: 'camp' | 'map' }
 
 /** Just enough of a worn item to draw it. */
 export interface WornBrief { base: ContentId; fabled: ContentId | null }
@@ -345,4 +345,5 @@ export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './compendium.ts';
+export type * from './land.ts';
 export type * from './legion.ts';

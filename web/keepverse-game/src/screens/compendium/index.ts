@@ -13,9 +13,9 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   const d = chance(77), wait = (ms: number) => new Promise<void>(done => setTimeout(done, settings.reducedMotion ? 0 : ms));
   let at = 0, busy = false, herds: Herd[] = [], beast: Beast | null = null, shut: (() => void) | null = null;
 
-  const leave = (place: 'camp' | 'hero') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
-  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say('common.back')));
-  back.addEventListener('click', () => leave('camp'));
+  const leave = (place: 'camp' | 'map' | 'hero') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(view.hero.place === 'map' ? 'common.backLand' : 'common.back')));
+  back.addEventListener('click', () => leave(view.hero.place));
   const note = h('p', { class: 'note', role: 'alert' });
   const refuse = (error: unknown) => { sound.play('denied'); note.textContent = error instanceof Error ? error.message : String(error); note.classList.add('shown'); setTimeout(() => note.classList.remove('shown'), 3200); };
 
@@ -108,7 +108,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
   if (!settings.reducedMotion) { ease(); room.addEventListener('pointermove', e => { const b = room.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width) * 2 - 1; ty = ((e.clientY - b.top) / b.height) * 2 - 1; }, { signal }); }
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { if (shut) shut(); else leave('camp'); e.preventDefault(); return; }
+    if (e.key === 'Escape') { if (shut) shut(); else leave(view.hero.place); e.preventDefault(); return; }
     if (busy) return;
     const now = (root.getRootNode() as ShadowRoot).activeElement, step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, typed = Number(e.key), list = herds.map(x => x.go), on = list.indexOf(now as HTMLButtonElement);
     if (e.key === 'PageDown' || e.key === 'PageUp') turn(at + (e.key === 'PageDown' ? 1 : -1));
