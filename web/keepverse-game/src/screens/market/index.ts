@@ -1,5 +1,5 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
-import { bandCss, carrying, comes, following, inKind, looksOf, sent, share, told, wants } from '#band';
+import { bandCss, carrying, comes, following, inKind, looksOf, promised, sent, share, told, waited, wants } from '#band';
 import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
 import type { Barter, BurdenView, Commands, MarketView, Place, ThingView, Ways } from '#port';
 import css from './market.css?inline';
@@ -73,8 +73,8 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
       const on = deal.goods[y.id] ?? 0, left = y.have - on, at = now.get(y.id) ?? y, line = seen?.scale.give.find(l => l.id === y.id), hand = Math.min(at.until, left), whys = at.why.map(w => ({ craved: 'market.craved', enough: 'market.had', tiring: 'market.tiring' } as const)[w]), kind = y.why.find(w => w !== 'tiring') ?? 'plain';
       // A press puts down as many as have the same worth, so that the next press shows a new one.
       const add = () => change(() => put(deal.goods, y.id, on + hand, y.have));
-      return h('li', { class: `mine ${kind}${on ? ' on' : ''}${left ? '' : ' none'}` }, h('button', { type: 'button', class: 'give', 'data-give': y.id, disabled: !view.here, 'aria-label': [`${y.have} ${y.name}`, ...whys.map(w => say(w)), say('market.share', { n: at.share })].join(', '), onclick: add },
-        h('span', { class: 'pile' }, h('img', { src: looks(y.id), alt: '', draggable: 'false' }), h('b', null, left)), h('span', { class: 'of' }, h('b', null, y.name), ...whys.map(w => h('em', { class: w === 'market.tiring' ? 'tires' : null }, say(w))), view.after?.craves.some(g => g.id === y.id) ? h('em', { class: 'later' }, say('market.later', { name: view.after.name.split(' ')[0]! })) : null),
+      return h('li', { class: `mine ${kind}${on ? ' on' : ''}${left ? '' : ' none'}` }, h('button', { type: 'button', class: 'give', 'data-give': y.id, disabled: !view.here, 'aria-label': [`${y.have} ${y.name}`, ...whys.map(w => say(w)), say('market.share', { n: at.share }), ...(y.promise ? [waited(y.promise, say)] : [])].join(', '), title: y.promise ? waited(y.promise, say) : null, onclick: add },
+        h('span', { class: 'pile' }, h('img', { src: looks(y.id), alt: '', draggable: 'false' }), h('b', null, left)), h('span', { class: 'of' }, h('b', null, y.name), ...whys.map(w => h('em', { class: w === 'market.tiring' ? 'tires' : null }, say(w))), view.after?.craves.some(g => g.id === y.id) ? h('em', { class: 'later' }, say('market.later', { name: view.after.name.split(' ')[0]! })) : null, y.promise ? h('em', { class: 'promised' }, promised(y.promise, say)) : null),
         h('span', { class: 'next' }, left ? share(at.share, say('market.share', { n: at.share })) : null)),
         on ? h('p', { class: 'laid' }, some(on, () => change(() => put(deal.goods, y.id, on - 1, y.have)), left ? () => change(() => put(deal.goods, y.id, on + 1, y.have)) : null, y.name), line?.why.includes('tiring') ? h('em', null, say('market.tiring')) : null) : null);
     });
@@ -108,7 +108,9 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     const s = seen?.scale, e = s?.even, list = (t: readonly ThingView[]) => told(t, say), much = (g: BurdenView['ground']) => g.reduce((n, t) => n + t.n, 0), down = s && much(s.ground) > much(lies) ? s.ground : null;
     evenly.disabled = !e; agree.disabled = !s?.level || busy; agree.classList.toggle('ready', s?.stand === 'level' && !busy); evenly.classList.toggle('urged', s?.stand === 'over' && s.take.length > 0);
     const way = e ? say('market.both', { a: [e.add.length ? say('market.add', { what: list(e.add) }) : '', e.back.length ? say('market.takeBack', { what: list(e.back) }) : ''].filter(Boolean).join('. '), b: '' }).trim() : '';
-    words.replaceChildren(...(!view.here ? [] : !s ? [say('market.pick')] : [h('b', { class: s.stand === 'level' ? 'good' : 'bad' }, say(!s.take.length ? 'market.nothingFor' : s.level || s.even ? ({ far: 'market.far', nearly: 'market.nearly', level: 'market.agree', over: 'market.over' } as const)[s.stand] : 'market.cannot')), ' ', way, ...(down ? [h('em', null, ' ', say('market.lies', { what: list(down) }))] : [])]));
+    words.replaceChildren(...(!view.here ? [] : !s ? [say('market.pick')] : [h('b', { class: s.stand === 'level' ? 'good' : 'bad' }, say(!s.take.length ? 'market.nothingFor' : s.level || s.even ? ({ far: 'market.far', nearly: 'market.nearly', level: 'market.agree', over: 'market.over' } as const)[s.stand] : 'market.cannot')), ' ', way, ...(down ? [h('em', null, ' ', say('market.lies', { what: list(down) }))] : []),
+      // A word that would be broken is said before the handshake.
+      ...s.give.flatMap(l => (l.promise ? [h('em', { class: 'bad' }, ' ', say('market.word', { name: l.name, n: l.promise.n, left: l.promise.n - l.promise.short }))] : []))]));
   };
   const draw = () => { drawYours(); drawTheirs(); drawMiddle(); };
 

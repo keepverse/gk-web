@@ -47,3 +47,4 @@
 .calm .ghost img { animation: none; }
 /* Large text: what stands over the line grows less, so that nobody on the hill is hidden. */
 .large .above { --rem: calc(4px + 1.5cqh); } .large .last h2 { font-size: calc(var(--rem) * 1.5); } .large .last .things, .large .peddler { font-size: calc(var(--rem) * 1.15); } .large .last .act .sheet-on { padding-inline: .6em; }
+.shelf .ware.promised { box-shadow: inset 0 0 0 2px var(--warband); } .shelf .ware em { grid-column: 1 / -1; max-width: 9em; font: 800 calc(var(--rem) * .74)/1.05 var(--type-text); font-style: normal; color: var(--warband-deep); } .says .promised { font-weight: 800; color: var(--warband-deep); }

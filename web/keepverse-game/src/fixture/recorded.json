@@ -2689,7 +2689,8 @@
    "xp": 288,
    "levelled": false,
    "lessons": []
-  }
+  },
+  "warnings": []
  },
  "contracts": [
   {
@@ -3039,7 +3040,8 @@
     "id": "opening.dug-in",
     "name": "Dug In",
     "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
-   }
+   },
+   "days": 3
   },
   {
    "id": "c4-even",
@@ -3473,7 +3475,8 @@
     "id": "opening.head-on",
     "name": "Head On",
     "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
-   }
+   },
+   "days": 3
   },
   {
    "id": "c4-bold",
@@ -3754,7 +3757,8 @@
     "id": "opening.both-sides",
     "name": "From Both Sides",
     "text": "They stand on two sides of you and close in."
-   }
+   },
+   "days": 3
   }
  ]
 }

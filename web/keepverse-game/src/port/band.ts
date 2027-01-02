@@ -28,6 +28,9 @@ export interface BackView {
   pack: readonly CarriedView[];
 }
 
+/** Somebody in the camp waits for this good: `n` are promised, `short` of those are still needed, and they wait `days` more. */
+export interface PromiseView { n: number; short: number; days: number }
+
 /** Something that can be carried: a good, had or not, or a piece of spare gear. */
 export interface WareView {
   id: string;
@@ -42,6 +45,7 @@ export interface WareView {
   best: readonly { back: string; name: string; each: number }[];
   /** Null for a good. */
   item: ItemView | null;
+  promise?: PromiseView | null;
 }
 
 /** `item`: the piece itself, when it is gear, also when it is the band's no longer. */
@@ -87,7 +91,7 @@ export interface PayView { id: string; name: string; n: number; all: boolean }
 /** What they would take for something: a few ways, each in full, that can be paid out of what is carried; none when nothing can. */
 export type Ways = readonly (readonly PayView[])[];
 /** A good of the player's. `share` is how much they give for the next unit, in percent of the best thing that is carried. */
-export interface YoursView { id: ContentId; name: string; have: number; why: readonly Why[]; share: number; /** Units they took already. */ given: number; /** Units left before they give less. */ until: number }
+export interface YoursView { id: ContentId; name: string; have: number; why: readonly Why[]; share: number; /** Units they took already. */ given: number; /** Units left before they give less. */ until: number; promise?: PromiseView | null }
 export interface MarketView {
   peddler: PeddlerView;
   after: PeddlerView | null;
@@ -104,7 +108,8 @@ export interface MarketView {
 /** What lies on both pans. Items by their id, goods by id and number, bodies by species and number. */
 export interface Barter { give: { goods: Readonly<Record<ContentId, number>>; items: readonly string[] }; take: { items: readonly string[]; bodies: Readonly<Record<ContentId, number>> } }
 /** One line on the scale, or on the backs of the people of a contract. */
-export interface LineView extends ThingView { why: readonly Why[] }
+/** `promise`: it is promised to somebody; of what is given, only when fewer than that would be left. */
+export interface LineView extends ThingView { why: readonly Why[]; promise?: PromiseView | null }
 export interface ScaleView {
   give: readonly LineView[];
   take: readonly LineView[];

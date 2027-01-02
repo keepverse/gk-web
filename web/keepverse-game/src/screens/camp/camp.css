@@ -53,3 +53,5 @@
 /* one of a stack, who can be sat down with */
 .kv .of-stack { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; } .of-stack span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; padding: .2em .6em .3em; white-space: nowrap; font: 700 calc(var(--rem) * 1.1)/1 var(--type-display); color: var(--ink); background: var(--paper-light); box-shadow: 0 0 0 2px var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; } .of-stack:is(:hover, :focus-visible) span { opacity: 1; }
 .standard .way-name { bottom: 30%; }
+
+.owed { position: absolute; z-index: calc(var(--z-hud) + 2); left: 50%; top: calc(var(--rem) * .6); translate: -50% 0; max-width: min(46%, calc(var(--rem) * 34)); display: grid; gap: .3em; padding: .45em .9em; font-weight: 800; line-height: 1.15; color: #fff; background: var(--enemy-deep); box-shadow: 0 0 0 2px var(--ink); } .leaving .owed { opacity: 0; }
