@@ -51,7 +51,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const hud: HudLayer = on('hud') ? stage.add(new Hud(root, say, {
     choose: skill => wish(skill, () => pick(chosen === skill ? null : skill)),
-    back: () => takeBack(), hold: () => wish('hold', () => void act({ do: 'hold' })), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
+    back: () => takeBack(), hold: () => hold(), end: () => wish('end', () => void act({ do: 'end' })), flee: () => void act({ do: 'leave' }), whyStay: () => ask({ do: 'leave' }).then(a => a.why), faster, skip,
     leave: () => { if (left) return; left = true; audio.play('page'); client.send('battle.leave', null).then(a => emit({ type: 'go', place: a.place }), error => { left = false; emit({ type: 'failed', why: String(error) }); }); },
     mute: () => { if (sound.volume > 0) { loud = sound.volume; sound.volume = 0; } else sound.volume = loud || 0.8; return sound.volume === 0; },
   }, settings.volume === 0)) : absent<HudLayer>();
@@ -160,13 +160,22 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     audio.play('select');
     guide.did();
     refresh(); setPace();
+    let why = '';
     try {
       const step = await client.send('battle.act', command);
       await director.play(step);
       view = step.view;
-      seen.clear();
-    } finally { busy = false; own = false; skipping = false; setPace(); }
+    } catch (error) {
+      // Refused, or lost on the way: the field shows what is true now and says why, and the fight goes on.
+      why = error instanceof Error ? error.message : String(error);
+      audio.play('denied');
+      view = await client.read('battle').catch(() => view);
+    }
+    seen.clear();
+    busy = false; own = false; skipping = false; setPace();
     settle();
+    const at = view.actors.find(a => a.id === view.choices?.actor)?.at;
+    if (why && at) explain(at, why);
   };
 
   /** Does what was pressed, now or, while something is being shown, right after it. */
@@ -206,6 +215,8 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (warned !== key && preview?.outcomes.some(o => o.actor === view.choices?.actor && o.falls)) { warned = key; audio.play('denied'); explain(command.to, say('battle.deadly')); return; }
     await act(command);
   };
+  /** Pressed while a skill is still being shown, it may not be allowed any more when its time comes. */
+  const hold = () => wish('hold', () => { if (view.choices?.canHold) void act({ do: 'hold' }); });
   const takeBack = () => { if (!busy && view.choices?.canTakeBack) void act({ do: 'back' }); };
 
   const press = (at: Hex) => {
@@ -234,7 +245,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     if (skill) { hand.keyed(); wish(skill.id, () => pick(skill.id)); e.preventDefault(); return; }
     if (e.key === 'e') { wish('end', () => void act({ do: 'end' })); e.preventDefault(); return; }
     if (e.key === 'z' || e.key === 'Backspace') { takeBack(); e.preventDefault(); return; }
-    if (e.key === 'h' && (busy || c?.canHold)) { wish('hold', () => void act({ do: 'hold' })); e.preventDefault(); return; }
+    if (e.key === 'h' && (busy || c?.canHold)) { hold(); e.preventDefault(); return; }
     if (busy) return;
     if (hand.key(e.key, e.target === scene)) { /* The board took it. */ }
     else if (e.key === 'Escape') { chosen = null; hand.cursor = null; refresh(); }
