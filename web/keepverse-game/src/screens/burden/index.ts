@@ -192,10 +192,12 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   };
   /** What the last fight brought and took, until the next one begins. */
   const drawAbove = () => {
-    const l = view.last, p = view.peddler, line = (word: string | null, list: NonNullable<BurdenView['last']>['taken'], more = '') => (list.length ? [h('p', { class: more }, word ? h('span', null, word) : null, things(list, looks))] : []);
+    const l = view.last, p = view.peddler, out = camp.hero.place === 'map',
+      // One row for each, so that it never hides those who walk behind; what is left out is a number, and its names are in the tip.
+      line = (word: string | null, list: NonNullable<BurdenView['last']>['taken'], more = '') => { const all = [...list].sort((a, b) => b.n - a.n), rest = all.slice(5); return all.length ? [h('p', { class: more }, word ? h('span', null, word) : null, things(all.slice(0, rest.length ? 4 : 5), looks), rest.length ? h('em', { title: told(all.slice(4), say) }, `+${all.length - 4}`) : null)] : []; };
     last.hidden = !l || !(l.taken.length || l.parts.length || l.lost.length || l.gone.length);
     if (l && !last.hidden) last.replaceChildren(h('i', { class: 'under', style: `clip-path:${rim(261, 'torn')}` }), h('i', { style: `clip-path:${rim(262, 'torn')}` }), h('div', null, h('h2', null, say(l.taken.length || l.parts.length ? 'burden.last' : 'burden.lastNone')), ...line(null, l.taken), ...line(say('burden.parts'), l.parts), ...line(say('burden.lost'), l.lost, 'lost'), ...line(say('burden.left'), l.gone, 'lost'),
-      sheet({ tag: 'button', seed: 17, corner: 8, className: 'act on' }, say('common.contracts')))); last.querySelector('.act')?.addEventListener('click', () => leave('contracts'), { signal });
+      sheet({ tag: 'button', seed: 17, corner: 8, className: 'act on' }, say(out ? 'common.backLand' : 'common.contracts')))); last.querySelector('.act')?.addEventListener('click', () => leave(out ? 'map' : 'contracts'), { signal });
     peddler.replaceChildren(h('i', { class: 'under', style: `clip-path:${rim(263)}` }), h('i', { style: `clip-path:${rim(264)}` }), h('img', { class: 'face', src: peddlerFace(p.name), alt: '' }), h('span', { class: 'who' }, h('b', null, p.name), h('small', null, comes(p, say))), wants(p, say), ...(p.fights ? [] : [h('em', null, say('burden.market'))]));
     peddler.classList.toggle('here', p.fights === 0);
   };
