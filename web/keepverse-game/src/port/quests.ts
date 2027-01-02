@@ -7,6 +7,8 @@ export interface QuestsView {
   quests: readonly QuestView[];
   /** Why there is nothing: nobody has seen the land yet, a word was broken, or nobody asks this week. */
   nothing: string | null;
+  /** Somebody of ours is at the tents, where a word can be given and kept. */
+  here: boolean;
 }
 
 export interface QuestView {
@@ -22,7 +24,7 @@ export interface QuestView {
   at: Hex;
   have: number;
   need: number;
-  /** Days until they stop waiting. What was done in time counts also when it is told later. */
+  /** Days until they stop waiting, counted from when it is promised. What was done in time counts also when it is told later. */
   left: number;
   /** `offered`: nobody has promised it. `ready`: it can be paid. `over`: it cannot be done any more, and can only be crossed off, which breaks the word. */
   state: 'offered' | 'open' | 'ready' | 'over';

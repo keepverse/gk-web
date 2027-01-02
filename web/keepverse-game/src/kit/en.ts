@@ -326,6 +326,8 @@ export const en = {
   'quests.where': 'Last heard of around {place}',
   'quests.progress': '{have} of {n}',
   'quests.left': '{n} days left',
+  'quests.time': 'You would have {n} days',
+  'quests.away': 'They wait for you in the camp',
   'quests.leftOne': 'One day left',
   'quests.leftNone': 'The last day',
   'quests.pay': 'They give {n} {name}',
