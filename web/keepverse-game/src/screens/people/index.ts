@@ -1,6 +1,6 @@
 import { armed, bandage, cord, homeOf, iconOf, portraitOf, rungArtOf, rungSeal, soul, wholePicture } from '#art';
 import { defineScreen, grouped, h, rim, svg, type Cue } from '#kit';
-import { ailment, both, knotsOf, leadingBars, peopleCss, personHead, pactOf, readBond, stepUp, traitsOf, troubleOf, woundOf, type Bond } from '#people';
+import { ailment, type Bond, both, knotsOf, leadingBars, pactOf, peopleCss, personHead, readBond, stepUp, traitsOf, troubleOf, warnOfFalls, woundOf } from '#people';
 import type { LeaderView, LegionView, PersonView, Place } from '#port';
 import css from './people.css?inline';
 
@@ -21,7 +21,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const resting = h('h2', null, ''), toAltar = h('button', { type: 'button', class: 'to-altar', onclick: () => leave('altar') }, say('people.altar'), svg(iconOf('mark.right')));
   main.append(h('i', { class: 'page under', style: `clip-path:${rim(421, 'torn')}` }), h('i', { class: 'page', style: `clip-path:${rim(422, 'torn')}` }),
-    h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave('camp') }, svg(iconOf('mark.left'))), h('h1', null, say('people.title')), altar ? toAltar : null), beside, h('div', { class: 'camp-head' }, resting, sorts), camp,
+    h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say('common.back'), onclick: () => leave('camp') }, svg(iconOf('mark.left'))), h('h1', null, say('people.title')), warnOfFalls(bond.wounds, say) ? h('p', { class: 'warns' }, warnOfFalls(bond.wounds, say)) : null, altar ? toAltar : null), beside, h('div', { class: 'camp-head' }, resting, sorts), camp,
     h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(423, 'torn')}` }), h('i', { style: `clip-path:${rim(424)}` }), side), note);
   root.append(main);
 

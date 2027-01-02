@@ -12,9 +12,9 @@ export const lentBy = (patron: PatronView, who: string, say: Say): string => { c
 const face = (p: PersonView | undefined) => (p ? h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '' }) : null);
 
 /** Who stands behind the hero now, and what that is good for. */
-export const standing = (patron: PatronView, people: readonly PersonView[], say: Say, choose: () => void): HTMLElement => {
+export const standing = (patron: PatronView, people: readonly PersonView[], say: Say, choose: () => void, free: () => void): HTMLElement => {
   const now = people.find(p => p.id === patron.who);
-  return h('section', { class: 'behind' }, face(now), h('div', null, h('h3', null, now ? say('patron.who', { name: now.name }) : say('patron.nobody')), h('p', null, now ? `${lentBy(patron, now.id, say)}.` : patron.lends.length ? say('patron.what') : say('patron.none'))), patron.lends.length ? h('button', { type: 'button', class: 'do', onclick: choose }, h('span', null, h('b', null, say(now ? 'patron.change' : 'patron.choose')))) : null);
+  return h('section', { class: 'behind' }, face(now), h('div', null, h('h3', null, now ? say('patron.who', { name: now.name }) : say('patron.nobody')), h('p', null, now ? `${lentBy(patron, now.id, say)}. ${say('patron.stays')}` : patron.lends.length ? say('patron.what') : say('patron.none'))), patron.lends.length ? h('button', { type: 'button', class: 'do', onclick: choose }, h('span', null, h('b', null, say(now ? 'patron.change' : 'patron.choose')))) : null, now ? h('button', { type: 'button', class: 'do free', onclick: free }, h('span', null, h('b', null, say('patron.free')))) : null);
 };
 
 /** Everybody who rests, whoever lends most first, and last those who will not, with the reason the rules give. Looking at one throws their shadow on the cloth. */

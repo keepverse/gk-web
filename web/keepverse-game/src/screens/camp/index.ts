@@ -42,13 +42,13 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
   };
-  /** A night at the fire: it mends who is hurt, and other contracts come. The rules say what it brings. */
+  /** A night at the fire: it mends who is hurt, and somebody else takes a contract meanwhile. The rules say what it brings. */
   const rest = async (): Promise<void> => {
     if (leaving || root.querySelector('.night')) return;
     sound.play('rustle');
-    const after = await client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
+    const [after, board] = await Promise.all([client.preview('camp.rest', null, 'wounds').catch((e: unknown) => (e instanceof Error ? e.message : String(e))), client.preview('camp.rest', null, 'contracts').catch(() => contracts)]);
     if (signal.aborted) return;
-    if (!await askForNight(root, { after, now: bond.wounds, kinds: new Map(people.map(p => [p.id, p.kind])) }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
+    if (!await askForNight(root, { after, now: bond.wounds, missed: contracts.filter(c => !board.some(b => b.id === c.id)).map(c => c.title), kinds: new Map(people.map(p => [p.id, p.kind])) }, say, signal)) { exits.find(e => e.name === 'rest')!.button.focus({ preventScroll: true }); return; }
     if (leaving) return;
     leaving = true; root.classList.add('leaving', 'asleep'); sound.play('bloom');
     client.send('camp.rest', null).then(async to => { await stage.clock.wait(1100); emit({ type: 'go', place: await placeAfter(client, to.place) }); }, (error: unknown) => { leaving = false; root.classList.remove('leaving', 'asleep'); sound.play('denied'); speak(error instanceof Error ? error.message : String(error)); });

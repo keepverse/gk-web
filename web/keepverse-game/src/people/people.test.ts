@@ -38,13 +38,13 @@ test('what somebody did is told the newest first, and who will not march is told
   const deeds = deedsOf({ who: 'a', name: 'A', fights: 3, won: 2, felled: 4, fell: 1, memories: [{ kind: 'captain', name: 'Ivo', of: 'species.x', where: 'One', contract: 2 }, { kind: 'fell', name: null, of: null, where: 'Two', contract: 5 }] }, tell);
   expect(deeds.map(d => d.text)).toEqual(['bond.fought 3 bond.felled', 'bond.fellAlone', 'bond.captain Ivo']);
   expect(deedsOf(undefined, tell).map(d => d.text)).toEqual(['bond.noFights']);
-  const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1 }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
-  const bond: Bond = { wounds: { hurt: ['a', 'b', 'c'].map(wound), graves: [], new: [], over: null }, pacts: { places: { now: 2, max: 6 }, price: 1, won: 1, lost: 1, ranks: [], dead: [], people: [pact('a', true, false), pact('b', true, true), pact('c', false, false)] }, renown: [] };
+  const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1, falls: null }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
+  const bond: Bond = { wounds: { hurt: ['a', 'b', 'c'].map(wound), graves: [], new: [], over: null, falls: '', below: 0, low: '' }, pacts: { places: { now: 2, max: 6 }, price: 1, won: 1, lost: 1, ranks: [], dead: [], people: [pact('a', true, false), pact('b', true, true), pact('c', false, false)] }, renown: [] };
   expect(['a', 'b', 'c', 'd'].map(id => troubleOf(bond, id, tell))).toEqual([{ text: 'Near death', stays: false }, { text: 'bond.refuses', stays: true }, { text: 'bond.free', stays: true }, null]);
 });
 
 test('who died is mourned once, and somebody of another tale with the same id again', () => {
-  const grave = (id: string, where: string): GraveView => ({ id, kind: 'species.x', name: id, level: 1, contract: 1, where, by: null, traits: [], worn: null, left: [] }), wounds = (...graves: GraveView[]) => ({ hurt: [], graves, new: graves.map(g => g.id), over: null }), one = grave('p', 'Here');
+  const grave = (id: string, where: string): GraveView => ({ id, kind: 'species.x', name: id, level: 1, contract: 1, where, by: null, traits: [], worn: null, left: [] }), wounds = (...graves: GraveView[]) => ({ hurt: [], graves, new: graves.map(g => g.id), over: null, falls: '', below: 0, low: '' }), one = grave('p', 'Here');
   expect(toMourn(wounds(one)).map(g => g.id)).toEqual(['p']);
   mourn([one]);
   expect(toMourn(wounds(one))).toEqual([]);
@@ -53,7 +53,7 @@ test('who died is mourned once, and somebody of another tale with the same id ag
 });
 
 test('lets a captive stand before the hero once', () => {
-  const one = { name: 'Hask', kind: 'species.seraph', chance: 26, who: 'person-9' }, other = { ...one, who: null }, last = (...all: (typeof one | typeof other)[]) => ({ here: [], last: all });
+  const one = { name: 'Hask', kind: 'species.seraph', chance: 26, who: 'person-9' }, other = { ...one, who: null }, last = (...all: (typeof one | typeof other)[]) => ({ here: [], last: all, likelier: 0, perStatus: 0 });
   expect(toMeet(last(one, other))).toEqual([one, other]);
   meet([one]);
   expect(toMeet(last(one, other))).toEqual([other]);

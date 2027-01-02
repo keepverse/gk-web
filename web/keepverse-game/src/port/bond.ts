@@ -18,6 +18,8 @@ export interface WoundView {
   deadly: boolean;
   /** Souls for one step better at once. */
   price: number;
+  /** What one more fall makes of it; null when they die of it. */
+  falls: string | null;
 }
 
 /** Somebody who is dead, and what is remembered of them. */
@@ -40,7 +42,7 @@ export interface GraveView {
 /** `by` is who wears it now: one of the player's own, or that captain, who waits in the contract `offer`. */
 export interface LeftView { item: ItemView; where: 'home' | 'field' | 'captain'; by: string | null; offer: string | null }
 
-export interface WoundsView { hurt: readonly WoundView[]; graves: readonly GraveView[]; /** Ids of who died of the last thing that happened: a fight, a day on the way or a rest. */ new: readonly string[]; /** Set when the hero is dead: the tale is over, and only its pages open. */ over: string | null }
+export interface WoundsView { hurt: readonly WoundView[]; graves: readonly GraveView[]; /** Ids of the dead nobody has parted from yet. */ new: readonly string[]; /** Set when the hero is dead: the tale is over, and only its pages open. */ over: string | null; /** What a fall leaves on somebody who is well. */ falls: string; /** Whoever ends a fight under so many percent of their health is hurt without a fall, */ below: number; /** and this is what that leaves. */ low: string }
 
 /** What somebody feels for whom they serve. */
 export interface PactView {
@@ -79,6 +81,9 @@ export interface PatronView { who: string | null; /** Souls for naming somebody 
 export interface CapturesView {
   /** In a fight: the chance as things stand, and whether the seal is on them. */
   here: readonly { actor: string; name: string; chance: number; bound: boolean }[];
+  /** Percent more in every chance, for those who got away since the last was taken, and for each thing that ails them. */
+  likelier: number;
+  perStatus: number;
   /** After it: who serves now, by id, and who got away. */
   last: readonly { name: string; kind: ContentId; chance: number; who: string | null }[];
 }
@@ -92,12 +97,13 @@ declare module './index.ts' {
     'wound.tend': { give: { who: string }; preview: WoundsView; result: WoundsView };
     /** The dead have been parted from: nobody is new among them any more. Refused where the hero is one of them. */
     'wound.farewell': { give: null; preview: null; result: WoundsView };
-    /** The nights of a contract go by in camp: who is hurt heals, and the board is another one. */
+    /** The nights of a contract go by in camp: who is hurt heals, and somebody else takes the best contract of the board, unless it is the last. */
     'camp.rest': { give: null; preview: null; result: Arrives };
     'pact.bind': { give: { who: string }; preview: PactsView; result: PactsView };
     'pact.release': { give: { who: string }; preview: PactsView; result: PactsView };
     'pact.ritual': { give: { who: string }; preview: PactsView; result: PactsView };
     'pact.place': { give: null; preview: PactsView; result: PactsView };
     'patron.name': { give: { who: string }; preview: PatronView; result: PatronView };
+    'patron.free': { give: null; preview: PatronView; result: PatronView };
   }
 }

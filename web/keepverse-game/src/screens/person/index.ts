@@ -7,7 +7,7 @@ import css from './person.css?inline';
 import { Fireside, SEEN } from './fireside.ts';
 import { choosing, glowOf, lentBy, standing } from './patron.ts';
 
-type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legion.station' | 'person.lock' | 'patron.name';
+type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legion.station' | 'person.lock' | 'patron.name' | 'patron.free';
 
 /** Somebody at the fire: who they are, what ails them, what they did, and the cord between you, which is plaited as far as they trust you. */
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
@@ -80,6 +80,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   /** Who stands behind the hero is a shadow on the cloth of the tent; whoever is only looked at is a fainter one. */
   const shadow = (who: string | null, sure_ = true) => { const l = patron?.lends.find(x => x.who === who), p = people.find(x => x.id === who); void fire.behind(l && p ? { kind: p.kind, glow: glowOf(l) } : null, sure_); };
   const name_ = (who: string) => { choosesPatron = false; void send('patron.name', { who }, 'crown').then(done => { if (done) { shadow(who); vfx.sparks(fire.hand, '#ffe08a', 24, 1); } else { draw(); shadow(patron?.who ?? null); } }); };
+  const free = () => void send('patron.free', null, 'rustle').then(done => { if (done) shadow(null); });
   let wont: ReadonlyMap<string, string> = new Map();
   const choose = async (on: boolean) => {
     // Who would not is asked of the rules, each by name.
@@ -99,12 +100,13 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const release = act(say('bond.release'), sure ? say('bond.releaseSure') : null, svg(iconOf('mark.leave')), null, () => { if (!sure) { sure = true; sound.play('hover'); draw(); side.querySelector<HTMLElement>('.sure')?.focus({ preventScroll: true }); return; } sure = false; void send('pact.release', { who: id }, 'fall'); }); if (sure) release.classList.add('sure');
     name.disabled = over; side.style.setProperty('--rung', art.ink);
     side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
-      h('div', { class: 'told' }, ...(ails ? [ails] : []), ...(isHero && patron && !over ? [standing(patron, people, say, () => void choose(true))] : patron?.who === id ? [h('p', { class: 'gives' }, h('b', null, say('patron.who', { name: p.name })), ` ${lentBy(patron, id, say)}.`)] : []),
+      h('div', { class: 'told' }, ...(ails ? [ails] : []), ...(isHero && patron && !over ? [standing(patron, people, say, () => void choose(true), free)] : patron?.who === id ? [h('p', { class: 'gives' }, h('b', null, say('patron.who', { name: p.name })), ` ${lentBy(patron, id, say)}. ${say('patron.stays')}`)] : []),
         h('ul', { class: 'did' }, ...deeds.map((d, i) => h('li', { class: d.kind ? `did-${d.kind}` : null, style: `--i:${i}` }, d.kind === 'last' ? h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', style: `--of:${homeOf(p.kind).pale}` }) : d.of ? h('img', { class: 'foe', src: portraitOf(d.of, 'enemy'), alt: '' }) : d.kind ? svg(iconOf(d.kind === 'fell' ? 'mark.falls' : 'skill.strike'), 'sign') : null, h('span', null, d.text))), p.from ? h('li', { class: 'came' }, h('span', null, say('bond.from', { from: p.from }))) : null),
         ...(pact?.bound ? [h('p', { class: 'gives' }, pact.refuses ? h('b', null, say('bond.wontMarch')) : pact.gifts.length ? [h('b', null, `${say('bond.gives', { rank: pact.rank ?? '' })}: `), pact.gifts.map(g => g.text).join(', '), '. '] : pact.next ? say('bond.givesNothing', { next: pact.next }) : '', ' ', say('bond.grows'))] : [])),
       h('div', { class: 'deeds' }, ...(over ? [] : [pact?.bound && pact.loyalty < pact.most ? act(say('bond.ritual'), nextRank ? say('bond.ritualRank', { rank: nextRank }) : say('bond.ritualWhat'), null, pact.price, () => void send('pact.ritual', { who: id }, 'bloom'), foresee, true) : null,
         pact && !pact.bound ? act(say('bond.bind'), say('bond.places', { n: bond.pacts.places.now, max: bond.pacts.places.max }), svg(iconOf('mark.rein')), null, () => void send('pact.bind', { who: id }, 'thread'), undefined, true) : null]).filter(n => n !== null),
-        ...(!over && !isHero && pact?.bound && !pact.refuses && patron && patron.who !== id && patron.lends.some(l => l.who === id) ? [act(say('patron.be'), `${lentBy(patron, id, say)}.`, null, patron.price || null, () => name_(id))] : []),
+        ...(!over && !isHero && pact?.bound && !pact.refuses && patron && patron.who !== id && patron.lends.some(l => l.who === id) ? [act(say('patron.be'), `${lentBy(patron, id, say)}. ${say('patron.stays')}`, null, patron.price || null, () => name_(id))] : []),
+        ...(!over && !isHero && patron?.who === id ? [act(say('patron.free'), null, null, null, free)] : []),
         h('div', { class: 'ways' }, act(say('people.sheet'), null, null, null, () => leave(isHero ? 'hero' : `hero/${id}`)), act(say('people.tree'), null, null, null, () => leave(isHero ? 'tree' : `tree/${id}`)),
           ...(over || isHero || !pact?.bound || pact.refuses ? [] : [act(say(p.marches ? 'people.toCamp' : 'people.march'), null, null, null, () => void send('legion.station', { who: id, marches: !p.marches }, p.marches ? 'rustle' : 'turn'))]), ...(!over && pact?.bound && !p.marches ? [release] : []))));
   };

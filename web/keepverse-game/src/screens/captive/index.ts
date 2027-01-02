@@ -12,7 +12,7 @@ import { Dark, seenHere } from './dark.ts';
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' });
   root.append(scene, h('div', { class: 'cover' }));
-  const [captures, bond, people, altar] = await Promise.all([client.read('captures').catch((): CapturesView => ({ here: [], last: [] })), readBond(client), client.read('people').catch(() => []), client.read('altar').catch(() => null)]);
+  const [captures, bond, people, altar] = await Promise.all([client.read('captures').catch((): CapturesView => ({ here: [], last: [], likelier: 0, perStatus: 0 })), readBond(client), client.read('people').catch(() => []), client.read('altar').catch(() => null)]);
   if (signal.aborted) return;
   const on = () => void placeAfter(client).then(place => emit({ type: 'go', place })), fresh = toMeet(captures), all = fresh.length ? fresh : captures.last;
   if (!all.length) { root.append(h('p', { class: 'nobody' }, say('captive.nobody'))); on(); return; }
@@ -53,6 +53,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       if (signal.aborted) return;
       main.classList.remove('going'); meet([c]);
       if (someone) words.append(h('p', { class: 'is' }, [kindNameOf(altar, c.kind), say('common.level', { n: someone.level })].filter(Boolean).join(', ')), h('p', null, say('captive.serves')));
+      if (!c.who && captures.likelier) words.append(h('p', null, say('captive.likelier', { n: captures.likelier })));
       const on_ = act(say('captive.goOn'), () => { sound.play('rustle'); if (all[n + 1]) void stand(n + 1); else on(); });
       loose.replaceWith(on_); on_.focus({ preventScroll: true });
     };

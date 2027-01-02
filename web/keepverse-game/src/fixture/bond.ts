@@ -38,5 +38,6 @@ export class ToyBond {
   keep(pacts: PactsView): PactsView { return (this.#pacts = pacts); }
 
   named(who: string): PatronView { return { ...this.#patron, who, price: Math.max(1, this.#patron.price) }; }
+  free(): PatronView { return (this.#patron = { ...this.#patron, who: null }); }
   name(who: string): PatronView { return (this.#patron = this.named(who)); }
 }
