@@ -32,11 +32,13 @@ test('everyone holds what it was given, in all it may wear, and a body of a stac
   const thing = (id: string | null) => id && { base: id, fabled: id };
   for (const id of kinds) {
     expect(new Set([...weapons.map(w => figureOf(armed(id, w)).draw(plainInks)), figureOf(armed(id)).draw(plainInks)]).size).toBe(6);
+    // Who has no arm holds it with the head.
+    const arms = dressedParts(id, { Weapon: null, Armour: null, Charm: null } as never).some(p => p.name === 'arm');
     for (const w of [null, ...weapons]) for (const a of [null, 'base.coat', 'base.plate', 'unique.widows-kettle']) for (const c of [null, 'base.drum', 'base.lens', 'unique.the-empty-banner']) {
       const parts = dressedParts(id, { Weapon: thing(w), Armour: thing(a), Charm: thing(c) } as never), names = parts.map(p => p.name), way = w && heldOf(w)!.way;
       expect(new Set(names).size).toBe(names.length);
       expect(names.length).toBeLessThanOrEqual(PARTS);
-      expect(names).toEqual(expect.arrayContaining(['body', ...(way === 'bow' ? ['bow', 'draw'] : way ? ['arm'] : []), ...(c ? ['charm'] : [])]));
+      expect(names).toEqual(expect.arrayContaining(['body', ...(!arms ? ['head'] : way === 'bow' ? ['bow', 'draw'] : way ? ['arm'] : []), ...(c ? ['charm'] : [])]));
       for (const p of parts) expect(p.picture).not.toMatch(/NaN|undefined/);
     }
   }

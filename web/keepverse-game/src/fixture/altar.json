@@ -144,6 +144,11 @@
      "kind": "species.cleric",
      "name": "Cleric",
      "text": "Red Thread every other turn."
+    },
+    {
+     "kind": "species.ash-hart",
+     "name": "Ash Hart",
+     "text": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone."
     }
    ]
   },

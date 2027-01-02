@@ -115,7 +115,7 @@ const peoples: Record<string, People> = {
       ready: { lean: 9, head: 20, arm: 20, cape: -9, tail: 16, reach: -0.3 }, strike: { lean: -7, head: -14, arm: -16, cape: 16, tail: -22, reach: 0.52 }, guard: { lean: 3, head: 10, cape: -4 },
     } } },
   'species.ash-hart': { draw: ashHart, size: 1, face: [282, 24, 236], sway: { cape: 3.4, tail: 12, head: 1.8, lean: 0.6 }, fights: { axe: antlered, bow: antlered, staff: antlered },
-    wears: { pot: [150, 330, 0.76, 1.25], lens: [236, 330, 0.9, 1.3], drum: [196, 322, 0.8, 1.3], banner: [110, 256, 0.9, -1.9], pauldron: null, coat: caparison, plate: barding }, own: { size: 0.98, poses: antlered } },
+    wears: { pack: [126, 302, 0.9, -1.8], pot: [150, 330, 0.76, 1.25], lens: [236, 330, 0.9, 1.3], drum: [196, 322, 0.8, 1.3], banner: [110, 256, 0.9, -1.9], pauldron: null, coat: caparison, plate: barding }, own: { size: 0.98, poses: antlered } },
   'species.swordsman': { draw: swordsman, size: 1, face: [84, 36, 236], sway: { ...sway, slung: 1 }, wears: { pot: [166, 262, 0.8, 0.6], lens: [160, 342, 0.92, 0.8] }, fights: overhead, own: { size: 0.84, poses: {
     ready: { lean: 8, arm: 20, shield: 6, reach: -0.12 }, strike: { lean: -18, arm: -128, shield: 20, head: 8, reach: 0.36 }, guard: { lean: -6, shield: -4, reach: 0.05 },
   } } },
