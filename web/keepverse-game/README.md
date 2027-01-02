@@ -19,6 +19,9 @@ npm run build    # type check, dist/app (the game), dist/lib (one file per scree
 a graphics card gives a picture in seconds (`?still=high` with everything on). `tools/play.py` plays that way from the command line:
 `open`, `look`, `click`, `key`, a picture after each. Its `--help` says the rest.
 
+`tools/let_go.py` walks through every page twice and fails when anything of a page stays in memory after it was left. Run it after
+a change to a screen's beginning or end, to `stage` or to the shell. What a screen makes goes with `onLeave`, `signal` or its stage.
+
 ## Who may import what
 
 | Folder | Holds | May import |

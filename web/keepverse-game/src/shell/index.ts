@@ -5,15 +5,20 @@ import { Navigator } from './navigator.ts';
 import { ribbon } from './ribbon.ts';
 
 /** Every folder of `screens` is a page of the book, loaded when it is first opened. */
-const pages = new Map(Object.entries(import.meta.glob<{ mount: Mount }>('../screens/*/index.ts')).map(([path, load]) => [path.split('/').at(-2) as Place, load]));
+const pages: ReadonlyMap<Place, () => Promise<{ mount: Mount }>> = new Map(Object.entries(import.meta.glob<{ mount: Mount }>('../screens/*/index.ts')).map(([path, load]) => [path.split('/').at(-2) as Place, load]));
+/** The name of every page there is. */
+export const places = (): Place[] => [...pages.keys()];
 const beds: Record<Leaf, Bed> = { cover: 'title', camp: 'camp', land: 'battle' };
 /** Whether the player wants music is remembered on this machine, where the browser allows it. */
 const wish = { key: 'keepverse.music', read: (): boolean => { try { return localStorage.getItem(wish.key) !== 'off'; } catch { return true; } }, write: (on: boolean): void => { try { localStorage.setItem(wish.key, on ? 'on' : 'off'); } catch { /* then it holds for this visit */ } } };
 
 export interface GameOptions { client: GameClient; start?: Place; settings?: Partial<Settings>; theme?: Partial<Theme>; onPlace?: (place: Place) => void }
 
+/** Call it to take the game out again. */
+export interface Game { (): void; /** Turns to a page, as if the player had gone there. */ go(place: Place): void }
+
 /** The whole game: shows one screen, listens where the player goes next and turns the page. */
-export function mountGame(element: HTMLElement, { client, start = 'title', settings, theme, onPlace }: GameOptions): () => void {
+export function mountGame(element: HTMLElement, { client, start = 'title', settings, theme, onPlace }: GameOptions): Game {
   const all = { ...defaultSettings(), ...settings }, leave = new AbortController(), sound = new Synth(all.volume);
   const book = h('div', { style: 'position:relative;width:100%;height:100%;overflow:hidden;background:#100e20' });
   element.append(book);
@@ -32,6 +37,13 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
       if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement)) made.toggle();
     }, { signal: leave.signal });
   }
+  /** Lays a page and says when it is ready. It stands apart from the turning, so that what a page is told to call never
+   *  holds the page before it: else every page would keep the last one, and that one its own, back to the first. */
+  const lay = (mount: Mount, of: string | undefined, screen: HTMLElement, ask: (place: Place) => void): { ready: Promise<void>; unmount: () => void } => {
+    let unmount = () => {};
+    const ready = new Promise<void>(done => { unmount = mount(screen, { client, of, settings: all, theme, onEvent: e => { if (e.type === 'go') ask(e.place); else done(); } }); });
+    return { ready, unmount };
+  };
   const nav: Navigator<Place, Page> = new Navigator<Place, Page>({
     open: async (place, ask, old) => {
       // What never stops moving on the old page would take the time the new one needs.
@@ -42,8 +54,7 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
       page.style.zIndex = old ? '1' : '2';
       // The bookmark stays last, so a keyboard reaches the page first.
       book.insertBefore(page, mark?.root ?? null);
-      let unmount = () => {};
-      const ready = new Promise<void>(done => { unmount = mount(screen, { client, of, settings: all, theme, onEvent: e => { if (e.type === 'go') ask(e.place); else done(); } }); });
+      const { ready, unmount } = lay(mount, of, screen, ask);
       onPlace?.(place);
       music.play(beds[mount.leaf]);
       // A heavy page is drawn before it is uncovered, but nobody waits long for it: it has a cover of its own.
@@ -68,7 +79,7 @@ export function mountGame(element: HTMLElement, { client, start = 'title', setti
     },
   });
   nav.go(start);
-  return () => { leave.abort(); nav.close(); music.stop(); sound.sleep(); book.remove(); };
+  return Object.assign(() => { leave.abort(); nav.close(); music.stop(); sound.sleep(); book.remove(); }, { go: (place: Place) => nav.go(place) });
 }
 
 interface Page { place: Place; leaf: Leaf; page: HTMLElement; screen: HTMLElement; unmount: () => void }

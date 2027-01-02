@@ -1,7 +1,7 @@
 import { Group } from 'three';
 import { ease, type Clock, type Ease } from '#kit';
 import { cut, extent, type CutStyle, type Cutout } from './cutout.ts';
-import { Puppet, release, type Joints, type PuppetStyle } from './puppet.ts';
+import { Puppet, type Joints, type PuppetStyle } from './puppet.ts';
 import type { Layer } from './stage.ts';
 
 /** The room one figure may take at size 1: to the left and to the right of where it stands, and up. Who needs more is
@@ -16,7 +16,6 @@ export class Mannequin implements Layer {
   readonly #detail: Partial<CutStyle>;
   readonly #room: Room;
   #puppet: Puppet | null = null;
-  #cutout: Cutout | null = null;
   #worn = '';
   #asked = 0;
   #pose: Joints = {};
@@ -40,8 +39,6 @@ export class Mannequin implements Layer {
     if (old && turn) await this.#clock.tween(85, k => { this.root.rotation.y = (k * Math.PI) / 2; }, ease.in);
     if (ask !== this.#asked) return;
     old?.dispose();
-    if (this.#cutout) release(this.#cutout);
-    this.#cutout = whole;
     const e = extent(whole), { size, hover } = this.#style, room = this.#room, fit = Math.min(1, (room.left + room.right) / (e.right - e.left), room.tall / (e.top + hover));
     this.#puppet = new Puppet(whole, { ...this.#style, size: size * fit, middle: Math.min(Math.max(0, e.right - room.right / fit), e.left + room.left / fit) }, this.#clock);
     void this.#puppet.pose(this.#pose, 1);
@@ -61,5 +58,5 @@ export class Mannequin implements Layer {
     this.#puppet?.sheet('glow', this.#glow * (0.2 + Math.sin(now * 5) * 0.05));
   }
 
-  dispose(): void { this.#asked++; this.#puppet?.dispose(); if (this.#cutout) release(this.#cutout); }
+  dispose(): void { this.#asked++; this.#puppet?.dispose(); }
 }
