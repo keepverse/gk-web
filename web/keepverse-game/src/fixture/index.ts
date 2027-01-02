@@ -1,4 +1,4 @@
-import { Refused, type Commands, type GameClient, type Views } from '#port';
+import { Refused, type Commands, type GameClient, type MapReport, type Views } from '#port';
 import { ToyAltar } from './altar.ts';
 import { ToyLegion } from './legion.ts';
 import * as pages from './pages.ts';
@@ -7,16 +7,16 @@ import { ToyBattle } from './toy.ts';
 import { ToyTree } from './tree.ts';
 
 /** A whole game behind the port, inside the browser: recorded pages, one playable toy fight and a toy tree. */
-export function fixtureClient(): GameClient {
+export function fixtureClient(alive = false): GameClient {
   let battle = new ToyBattle();
-  const land = new ToyLand();
+  const land = new ToyLand(alive);
   let won = false;
   const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
   const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion);
   const copy = structuredClone as <T>(v: T) => T;
   const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view() };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
-    'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with),
+    'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with), 'land.welcome': give => land.foreseeWelcome(give.whom, give.bodies),
     'hero.create': pages.born,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
@@ -34,6 +34,8 @@ export function fixtureClient(): GameClient {
       return page === 'legion' ? legion.with(species, offer.name, bodies) : altar.view();
     },
   };
+  /** A fight somebody forced on the legion is a new one. */
+  const forced = (r: MapReport): MapReport => { if (r.place === 'battle') battle = new ToyBattle(); return r; };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
     'save.open': () => ({ place: 'camp' }), 'hero.create': () => ({ place: 'camp' }),
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
@@ -41,7 +43,7 @@ export function fixtureClient(): GameClient {
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
-    'land.go': give => land.go(give.to), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => land.end(),
+    'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => forced(land.end()), 'land.welcome': give => land.welcome(give.whom, give.bodies),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
     'altar.call': ({ rite, count }) => altar.call(rite, count), 'altar.bodies': ({ species, bodies }) => altar.bodies(species, bodies), 'altar.promote': ({ stack }) => altar.promote(stack), 'person.name': ({ who, name }) => altar.rename(who, name), 'person.lock': ({ who }) => altar.lock(who),
     'legion.order': give => legion.send({ do: 'legion.order', give }), 'legion.split': give => legion.send({ do: 'legion.split', give }), 'legion.join': give => legion.send({ do: 'legion.join', give }),

@@ -2,9 +2,11 @@ import { between, blot, hoursOfLand, isRemembered, landIds, landOf, puff, star }
 import { boardCss, Field, noMarks, PITCH, Pointing } from '#board';
 import { defineScreen, ease, h, type Say } from '#kit';
 import { hexKey, sameHex, type Arrival, type Hex, type LandPiece, type LandLegion, type MapReport, type MapView, type Told, type WayPreview } from '#port';
+import { peopleCss } from '#people';
 import { place, Stage, Vfx } from '#stage';
+import { ambush } from './ambush.ts';
 import { Card } from './card.ts';
-import { ageAt, apart, around, deedsOn, groundAt, groundId, hexOfGround, idle, indexOf, rowsBefore, seenTiles, whereIs } from './chart.ts';
+import { ageAt, apart, around, deedsOn, groundAt, groundId, hexOfGround, idle, indexOf, knownOf, noticing, rowsBefore, seenTiles, unnoticed, whereIs } from './chart.ts';
 import { CAMP, Company } from './company.ts';
 import { Eye } from './eye.ts';
 import { Tinder } from './fire.ts';
@@ -12,27 +14,33 @@ import { Hud, type Way } from './hud.ts';
 import { Labels } from './labels.ts';
 import css from './map.css?inline';
 import { enough, offers, type Answer, type Deed } from './offers.ts';
+import { Prints } from './prints.ts';
+import { Ring } from './ring.ts';
 import { Sheet, extentOf } from './sheet.ts';
 import { Pin, Slip, type View, type Words } from './slip.ts';
-import { groundAge, ofGround, ofPiece } from './subject.ts';
+import { groundAge, list, ofHex, ofPiece, signsOn, whoIs } from './subject.ts';
 import { Telling, type Line } from './telling.ts';
+import { walksOf } from './tracks.ts';
 import { Trail } from './trail.ts';
 
 const SKIP = 40;
 const reason = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 /** The news that was shown last: it is told once, however often the player comes back to this page. */
 let heard = '';
-/** How the last fight went, in two lines. */
-function outcome({ news, hero, day }: MapView, say: Say): Line[] {
-  const key = JSON.stringify([hero.save, day, hero.xp, news]);
-  if (!news || key === heard) return [];
+/** How the last fight went, and what people told this morning. */
+function arrival({ news, hero, day, heard: rumours }: MapView, say: Say): Line[] {
+  const key = JSON.stringify([hero.save, day, hero.xp, news, rumours]);
+  if (key === heard) return [];
   heard = key;
-  const parts = news.parts.map(g => say('map.gives', { n: g.have, name: g.name })).join(', ');
-  return [[say(news.won ? 'compendium.won' : 'compendium.lost'), say('drop.xp', { n: news.xp }), ...(news.levelled ? [say('drop.newLevel', { n: hero.level })] : [])].join('. '), ...(parts ? [say('map.won', { what: parts })] : [])].map(text => ({ text, show: null }));
+  const parts = news?.parts.map(g => say('map.gives', { n: g.have, name: g.name })).join(', '), when = (n: number) => say(n > 1 ? 'map.daysAgo' : n ? 'map.dayAgo' : 'map.daysNone', { n });
+  return [
+    ...(news ? [[say(news.won ? 'compendium.won' : 'compendium.lost'), say('drop.xp', { n: news.xp }), ...(news.levelled ? [say('drop.newLevel', { n: hero.level })] : [])].join('. ')] : []), ...(parts ? [say('map.won', { what: parts })] : []),
+    ...rumours.map(r => say(r.who ? 'map.heardFortune' : 'map.heardRule', { name: r.name, who: r.who ?? '', thing: r.thing ?? '', where: r.place, when: when(r.ago) })),
+  ].map(text => ({ text, show: null }));
 }
 
 /** The land the player walks over, drawn on a page folded out of the book. */
-export const mount = defineScreen(boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('map.field') });
   root.append(scene, cover);
@@ -49,7 +57,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), sheet = stage.add(new Sheet(stage, map, say('map.unseen')));
   const field = stage.add(new Field(stage, theme, vfx, { ids: landIds, of: landOf, plates: false, rests: isRemembered }));
-  const tinder = stage.add(new Tinder()), trail = stage.add(new Trail()), route = stage.add(new Trail()), company = stage.add(new Company(stage, theme, vfx));
+  const prints = stage.add(new Prints()), ring = stage.add(new Ring(at => indexOf(map, at) >= 0)), tinder = stage.add(new Tinder()), trail = stage.add(new Trail()), route = stage.add(new Trail()), company = stage.add(new Company(stage, theme, vfx));
   const eye = stage.add(new Eye(stage, extentOf(map), room));
   const labels = stage.add(new Labels(root, stage, company.spots, say, id => choose(id), id => focus(id))), slip = stage.add(new Slip(root, stage)), goal = stage.add(new Pin(root, stage, () => walk(), () => labels.about(mine)));
   onLeave(() => clearTimeout(resting));
@@ -57,7 +65,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     find: id => find(id), creep: (legion, creeps) => void order(() => client.send('land.creep', { legion, creeps })), halt: legion => void order(() => client.send('land.halt', { legion })),
     end: () => void endDay(), camp: () => toCamp(), rise: by => rise(by), whole: () => { eye.whole(); rise(0); }, skip: () => skip(), open: page => open(page), again: id => again(id),
   });
-  const card = new Card(root, hud.column, say, { close: () => pin(null), press: deed => act(deed), aim: deed => foretell(deed) }), telling = new Telling({ root, stage, field, sheet, company, labels, eye, hud, vfx, sound, say }, map);
+  const card = new Card(root, hud.column, say, signal, { close: () => pin(null), press: deed => act(deed), aim: deed => foretell(deed) }), telling = new Telling({ root, stage, field, sheet, prints, company, labels, eye, hud, vfx, sound, say }, map);
 
   // ---- what the player is at
   /** Who stopped on the way: where to, and what the way round would cost, if that is why. */
@@ -97,19 +105,23 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const idAt = (at: Hex): string => pieceAt(at)?.id ?? groundId(at);
   const pinned = (): Hex | null => pieceOf(chosen)?.at ?? hexOfGround(chosen);
   const beside = (at: Hex): boolean => { const l = us(); return !!l && apart(l.at, at) <= 1; };
-  /** Ground that has a card of its own: beside them, where something can be done, and farther off where nobody can stand for it. */
-  const carded = (id: string | null): boolean => { const at = hexOfGround(id); return !!at && deedsOn(map, at).length > 0 && (beside(at) || id === steep); };
+  /** Ground that has a card of its own: beside them, where something can be done, and farther off where nobody can stand for it. What
+   *  somebody left there, or what is foretold, is told of once it is chosen. */
+  const carded = (id: string | null): boolean => { const at = hexOfGround(id); return !!at && (deedsOn(map, at).length > 0 && (beside(at) || id === steep) || id === chosen && signsOn(map, at, say).length > 0); };
   const clear = () => labels.keepOff([...hud.edges(), ...card.edges]);
   /** What a slip about somebody keeps off: them, and then the edges, the player's own people, the goal and the way. */
-  const view = (id: string | null, way: readonly Hex[] = []): View => ({ about: () => (id ? labels.about(id) : []), others: () => [...labels.edges, ...labels.words(id), ...(id === mine ? [] : labels.about(mine)), ...goal.box(), ...way.map(h => { const p = stage.project(place(h)); return { x: p.x, y: p.y - 18, w: 46, h: 36 }; })] });
-  const title = (at: Hex): string => { const p = pieceAt(at), ground = groundAt(map, at); return p?.name ?? (sameHex(at, map.camp) ? say('map.camp') : ground ? map.words[ground]?.name ?? '' : say('map.unseen')); };
+  const view = (id: string | null, way: readonly Hex[] = []): View => ({ about: () => (id ? labels.about(id) : []), others: () => [...labels.edges, ...noticing(map, us()!, way).flatMap(n => (n.who.id === id ? [] : labels.about(n.who.id))), ...labels.words(id), ...(id === mine ? [] : labels.about(mine)), ...goal.box(), ...way.map(h => { const p = stage.project(place(h)); return { x: p.x, y: p.y - 18, w: 46, h: 36 }; })] });
+  const title = (at: Hex): string => { const p = pieceAt(at), ground = groundAt(map, at); return p?.name ?? map.omens.find(o => sameHex(o.at, at))?.name ?? (sameHex(at, map.camp) ? say('map.camp') : ground ? map.words[ground]?.name ?? '' : say('map.unseen')); };
   const words = (at: Hex, { answer: { value: way, why }, to }: Awaited<ReturnType<typeof upTo>>): Words => {
-    const p = pieceAt(at), nights = way?.nights.length ?? 0, blank = ageAt(map, at) < 0, by = beside(at), can = p ? [] : deedsOn(map, at), up = to !== at;
+    const p = pieceAt(at), us = map.legions.find(l => l.id === mine)!, nights = way?.nights.length ?? 0, blank = ageAt(map, at) < 0, by = beside(at), can = p ? [] : deedsOn(map, at), up = to !== at;
     const facts: Words['facts'] = way ? [['effort', say('map.effort', { n: way.effort })], nights ? ['night', nights === 1 ? say('map.nightsOne') : say('map.nights', { n: nights })] : ['day', say('map.today')]] : [];
-    const press = eye.high ? 'map.pressLook' : way && !(p && by) ? (chosen === idAt(at) ? 'map.pressAgain' : p || can.length ? 'map.pressOpen' : 'map.press') : p || can.length ? 'map.pressOpen' : null;
+    const open = chosen === idAt(at), press = eye.high ? 'map.pressLook' : way && !(p && by) ? (open ? 'map.pressAgain' : p || can.length ? 'map.pressOpen' : 'map.press') : p || can.length ? 'map.pressOpen' : null;
     // What they could do there is said before they walk up to it.
     const able = can.filter(d => d.can).map(d => d.name).join(', '), then = p?.kind === 'wild' && way ? enough(map, way, say) : !by && can.length && (up || !way) ? { text: able ? say('map.could', { what: able }) : say('map.couldNone'), can: !!able } : null;
-    return { title: title(at), facts, then, age: p ? null : blank ? (way ? say('map.guess') : null) : groundAge(map, at, say), why: by && (p || can.length) ? null : why, press: press && say(press) };
+    const met = noticing(map, us, way?.path ?? []).filter(n => n.who !== p).map(n => whoIs(n.who));
+    // The card of whoever stands there tells of the rest.
+    const signs: Words['signs'] = [...(p || open ? [] : signsOn(map, at, say)), ...(met.length ? [['sight', say('map.noticeWay', { what: list(met, say('map.and')) })] as const] : [])];
+    return { title: title(at), facts, signs, then, age: p ? null : blank ? (way ? say('map.guess') : null) : groundAge(map, at, say), why: by && (p || can.length) ? null : why, press: press && say(press) };
   };
 
   const refresh = () => {
@@ -117,25 +129,31 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     clearTimeout(resting);
     foretell(null);
     company.warm(aimed ? [aimed.id] : own ? [own.id] : []);
-    labels.point(aimed?.id ?? own?.id ?? (at && sameHex(at, map.camp) ? CAMP : pieceOf(chosen)?.id ?? null));
+    labels.point(aimed?.id ?? own?.id ?? (at && sameHex(at, map.camp) ? CAMP : pieceOf(chosen)?.id ?? (at ? groundId(at) : chosen)));
     clear();
     scene.classList.toggle('can', !!at && !eye.high); scene.classList.toggle('cannot', false);
     // What is chosen keeps its card; else whatever is pointed at is told of. While something is shown, no card is in its way.
     void tellCard(busy ? null : pieceOf(chosen) || carded(chosen) ? chosen : aimed ? aimed.id : at && carded(groundId(at)) ? groundId(at) : null, turn);
-    if (!at) slip.say(stuck?.at ?? null, stuck && { title: stuck.title, facts: [], age: null, then: null, why: stuck.why, press: null }, view(mine));
-    else if (own) slip.say(at, aimed || carded(groundId(at)) ? { title: title(at), facts: [], age: null, then: null, why: null, press: say('map.pressOpen') } : null, view(own.id));
+    if (!at) slip.say(stuck?.at ?? null, stuck && { title: stuck.title, facts: [], age: null, signs: [], then: null, why: stuck.why, press: null }, view(mine));
+    else if (own) slip.say(at, aimed || carded(groundId(at)) ? { title: title(at), facts: [], age: null, signs: [], then: null, why: null, press: say('map.pressOpen') } : null, view(own.id));
     if (!pin || !l) goal.show(null);
-    if (!to || !l) { trail.show({ q: 0, r: 0 }, null); void standing(turn); return; }
+    if (!to || !l) { trail.show({ q: 0, r: 0 }, null); heed(null); void standing(turn); return; }
     // A pointer on its way to somewhere else asks nothing.
     resting = window.setTimeout(() => void Promise.all([upTo(to), pin && pin !== to ? upTo(pin) : null]).then(([a, p]) => {
       if (turn !== asked) return;
       const way = a.answer.value, set = pin && !(pieceAt(pin) && beside(pin)) && (p ?? a).answer.value;
       // An open card says all there is to say about what stands beside them.
-      if (at && !own) slip.say(at, chosen === idAt(at) && beside(at) && !set ? null : words(at, a), view(aimed?.id ?? (sameHex(at, map.camp) ? CAMP : null), way?.path));
+      if (at && !own) slip.say(at, chosen === idAt(at) && beside(at) && !set ? null : words(at, a), view(aimed?.id ?? (sameHex(at, map.camp) ? CAMP : groundId(at)), way?.path));
       scene.classList.toggle('cannot', !way && !eye.high && !aimed && !(at && carded(groundId(at))));
       goal.show(set && !eye.high ? pin : null, say('map.go'), set ? costOf(set) : '');
-      route.show(l.at, null); trail.show(l.at, way, company.size); labels.nights(way);
+      route.show(l.at, null); trail.show(l.at, way, company.size); labels.nights(way); heed(way);
     }), answers.has(`go ${mine} ${hexKey(to)}`) ? 0 : 50);
+  };
+  /** How near one may come before somebody notices: shown for a herd in hand, and for those a way that is being chosen comes too near. */
+  const heed = (way: WayPreview | null) => {
+    const l = us(), held = busy ? null : pieceAt(hand.cursor) ?? pieceOf(chosen), herd = held?.kind === 'wild' ? held : null, met = l ? noticing(map, l, way?.path ?? []) : [], first = way?.path.find(h => met.some(n => sameHex(n.at, h))) ?? null;
+    ring.show([...new Set([...(l && herd && knownOf(herd) !== 'told' && unnoticed(l, herd) ? [herd] : []), ...met.map(n => n.who)])].map(p => p.at), l?.noticedAt ?? 0, first);
+    labels.lives(herd);
   };
   const costOf = (way: WayPreview): string => { const n = way.nights.length; return n ? `${way.effort}, ${say(n === 1 ? 'map.nightShort' : 'map.nightsShort', { n })}` : String(way.effort); };
   /** With nothing else pointed at, the way a legion is on already. */
@@ -155,17 +173,18 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   // ---- the card, and what can be done
   const tellCard = async (id: string | null, turn: number) => {
-    const p = pieceOf(id), at = hexOfGround(id), subject = p ? ofPiece(p, say) : at && ofGround(map, at, say), l = us();
+    const p = pieceOf(id), at = hexOfGround(id), l = us(), subject = l && (p ? ofPiece(p, map, l, say) : at && ofHex(map, at, say));
     if (!subject || !l) { card.show(null, false, []); return; }
     const deeds = await offers(subject, p, {
       map, us: l, say, way: upTo, go: to => void go(to), meet: whom => void away(() => client.send('land.meet', { legion: mine, whom })),
       use: (thing, use) => void order(() => client.send('land.use', { legion: mine, thing, with: use })), act: (deed, to) => void order(() => client.send('land.do', { legion: mine, deed, to })),
+      mayWelcome: (whom, bodies) => ask(`welcome ${mine} ${whom} ${bodies ?? ''}`, () => client.preview('land.welcome', { legion: mine, whom, ...(bodies ? { bodies } : {}) })), welcome: (whom, bodies) => { const name = pieceOf(whom)?.name ?? ''; void order(() => client.send('land.welcome', { legion: mine, whom, bodies }), null, async r => [{ text: say('map.joined', { n: bodies, name }), show: null }, ...await telling.play(r)]); },
       mayMeet: whom => ask(`meet ${mine} ${whom}`, () => client.preview('land.meet', { legion: mine, whom })),
       foresee: (deed, to) => ask(`do ${mine} ${deed} ${hexKey(to)}`, () => client.preview('land.do', { legion: mine, deed, to })),
       foreseeUse: (thing, use) => ask(`use ${mine} ${thing} ${use}`, () => client.preview('land.use', { legion: mine, thing, with: use })),
     });
     if (turn !== asked) return;
-    card.show(subject, id === chosen, deeds, eye.carded(subject.at), hud.notesEnd);
+    card.show(subject, id === chosen, deeds, eye.carded(subject.at), hud.right);
     clear(); foretell(null);
   };
   const act = (deed: Deed) => {
@@ -186,7 +205,16 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
       const report = await send();
       if (signal.aborted) return;
       answers.clear();
-      const [lines] = await Promise.all([show(report), evening(spent(report.map))]);
+      const [lines] = await Promise.all([show(report), evening(spent(report.map))]), foe = report.told.find(t => t.what === 'attacked' || t.what === 'cornered'), who = foe && [...report.map.pieces, ...map.pieces].find(p => p.id === foe.who);
+      if (signal.aborted) return;
+      if (report.place !== 'map') {
+        left = true;
+        hud.playing(false);
+        sound.play('denied');
+        if (foe && who) await ambush(root, foe, who, report.map.legions.find(l => l.id === foe.whom)?.name ?? '', say);
+        emit({ type: 'go', place: report.place });
+        return;
+      }
       const goals = new Map(map.legions.map(l => [l.id, l.goal]));
       map = report.map;
       if (at) held.delete(mine);
@@ -200,10 +228,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
       hud.tell(lines);
     } catch (e) {
       sound.play('denied');
-      if (at) slip.say(at, { title: title(at), facts: [], age: null, then: null, why: reason(e), press: null }); else hud.tell([{ text: reason(e), show: null }]);
-    } finally { if (!signal.aborted) { busy = false; skipping = false; pace(); } }
-    if (signal.aborted) return;
-    settle();
+      if (at) slip.say(at, { title: title(at), facts: [], age: null, signs: [], then: null, why: reason(e), press: null }); else hud.tell([{ text: reason(e), show: null }]);
+    } finally { if (!signal.aborted && !left) { busy = false; skipping = false; pace(); } }
+    if (!signal.aborted && !left) settle();
   };
   const go = (to: Hex) => order(() => client.send('land.go', { legion: mine, to }), to);
   const again = (id: string) => { const to = held.get(id)?.to ?? map.legions.find(l => l.id === id)?.goal; if (to) { mine = id; void go(to); } };
@@ -222,10 +249,14 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     return out;
   };
 
+  /** What happens while nobody walks. */
+  const nightly = new Set(['roamed', 'gone', 'foretold', 'came', 'averted', 'found', 'heard']);
   const endDay = () => order(() => client.send('land.end', {}), null, async report => {
+    // Somebody who forces a fight in the evening leaves no night to tell of.
+    if (report.place !== 'map') return telling.play(report);
     // First the evening, with everybody where they stood; what the night changed is seen in the morning.
-    const byNight = (t: Told) => t.what === 'roamed' || t.what === 'gone' || (t.what === 'changed' && !t.whom), dusk = report.told.filter(t => t.day === map.day && !byNight(t)), dawn = report.told.filter(t => !dusk.includes(t)), met = new Map(dusk.filter(t => t.what === 'sighted').map(t => [t.whom, t.at]));
-    const pieces = [...map.pieces, ...report.map.pieces.flatMap(p => (met.has(p.id) && !map.pieces.some(o => o.id === p.id) ? [{ ...p, at: met.get(p.id)! }] : []))], lines = await telling.play({ told: dusk, map: { ...report.map, day: map.day, pieces, rows: rowsBefore(report.map, map, dawn.filter(t => t.what === 'changed').map(t => t.at)) } });
+    const byNight = (t: Told) => nightly.has(t.what) || (t.what === 'changed' && !t.whom), dusk = report.told.filter(t => t.day === map.day && !byNight(t)), dawn = report.told.filter(t => !dusk.includes(t)), met = new Map(dusk.filter(t => t.what === 'sighted').map(t => [t.whom, t.at]));
+    const pieces = [...map.pieces, ...report.map.pieces.flatMap(p => (met.has(p.id) && !map.pieces.some(o => o.id === p.id) ? [{ ...p, at: met.get(p.id)! }] : []))], lines = await telling.play({ told: dusk, place: 'map', map: { ...report.map, day: map.day, pieces, omens: map.omens, tracks: map.tracks, rows: rowsBefore(report.map, map) } });
     if (!stage.clock.calm) {
       const from = shade;
       sound.play('fall');
@@ -237,7 +268,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
       await stage.clock.tween(620, k => lit(1 - k, 1 - k), ease.inOut);
       shade = 0;
     }
-    return [...lines, ...await telling.play({ told: dawn, map: report.map })];
+    return [...lines, ...await telling.play({ told: dawn, place: 'map', map: report.map })];
   });
 
   /** To another page of the book. */
@@ -262,12 +293,14 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   stage.add({ update: dt => {
     const want = eye.smaller ** 0.72, size = grown && !stage.clock.calm ? grown + (want - grown) * (1 - Math.exp(-dt * 9)) : want;
     if (Math.abs(size - grown) < 0.002) return;
-    grown = company.size = size; labels.rise(eye.height, size); hud.height(eye.height > 0.98);
+    grown = prints.size = company.size = size; labels.rise(eye.height, size); hud.height(eye.height > 0.98);
   } });
   const find = (id: string) => { mine = id; eye.land(us()!.at); scene.focus({ preventScroll: true }); refresh(); };
   /** By its label: a legion is found, a piece is taken in hand. */
   const choose = (id: string) => { if (id === CAMP) { toCamp(); return; } if (map.legions.some(l => l.id === id)) { find(id); return; } pin(id); };
-  const focus = (id: string) => { const at = pieceOf(id)?.at ?? map.legions.find(l => l.id === id)?.at ?? (id === CAMP ? map.camp : null); if (at && !busy) { eye.reveal(at); hand.keyed(); hand.aim(at); } };
+  /** Where something stands that has a figure or a label. */
+  const whereOf = (id: string | null): Hex | null => pieceOf(id)?.at ?? hexOfGround(id) ?? (id === CAMP ? map.camp : map.legions.find(l => l.id === id)?.at ?? null);
+  const focus = (id: string) => { const at = whereOf(id); if (at && !busy) { eye.reveal(at); hand.keyed(); hand.aim(at); } };
 
   const press = (at: Hex) => {
     const p = pieceAt(at);
@@ -284,7 +317,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   const hand = new Pointing(stage, scene, {
     has: at => indexOf(map, at) >= 0, from: () => us()?.at ?? map.camp, free: () => !busy, press, later: () => skip(),
     // The player's own people never stand in the way of what lies behind them: only their label means them.
-    who: (x, y) => { const said = labels.at(x, y), seen = said ?? company.at(x, y), id = said || !map.legions.some(l => l.id === seen) ? seen : null; return pieceOf(id)?.at ?? (id === CAMP ? map.camp : map.legions.find(l => l.id === id)?.at ?? null); },
+    who: (x, y) => { const said = labels.at(x, y), seen = said ?? company.at(x, y), id = said || !map.legions.some(l => l.id === seen) ? seen : null; return whereOf(id); },
     over: at => { if (at) sound.play('hover'); refresh(); }, moved: (x, y) => card.clear(x, y),
     safe: true, pull: (dx, dy) => eye.pull(dx, dy), pinch: (by, x, y) => eye.pinch(by, x, y),
   }, signal);
@@ -301,7 +334,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   scene.addEventListener('pointermove', () => { steering = false; }, { signal });
   root.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (busy) { if (e.key === ' ' || e.key === 'Escape') { skip(); e.preventDefault(); } return; }
+    if (busy) { if (!left && (e.key === ' ' || e.key === 'Escape')) { skip(); e.preventDefault(); } return; }
     const run = keys[e.key] ?? keys[e.key.toLowerCase()];
     if (e.key.length === 1 && card.key(e.key.toUpperCase())) { /* A deed of the card took it. */ }
     else if (e.key === 'Enter' && e.target === scene && !steering && pinned()) walk();
@@ -327,7 +360,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
 
   // ---- the page opens
   const tiles = seenTiles(map);
-  lit(shade); hud.show(map, new Map()); labels.show(map); sheet.show(map);
+  lit(shade); hud.show(map, new Map()); labels.show(map); sheet.show(map); prints.show(walksOf(map.tracks));
   await Promise.all([vfx.load(), field.lay(tiles)]);
   if (signal.aborted) return;
   telling.lie(map);
@@ -340,7 +373,7 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
   sound.play('unfold');
   void Promise.all([opening, field.open(us()?.at ?? map.camp)]).then(async () => {
     if (signal.aborted) return;
-    busy = false; pace(); settle(); hud.tell(outcome(map, say));
+    busy = false; pace(); settle(); hud.tell(arrival(map, say));
     scene.focus({ preventScroll: true });
   }).catch(error => { console.error(error); emit({ type: 'failed', why: reason(error) }); });
 });

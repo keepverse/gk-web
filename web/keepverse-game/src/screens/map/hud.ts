@@ -20,6 +20,7 @@ export class Hud {
   /** The day and the legions, at the upper left. */
   readonly column: HTMLElement;
   readonly #day = h('span', { class: 'day' });
+  readonly #sky = h('span', { class: 'sky' });
   readonly #legions = h('ul', { class: 'legions' });
   readonly #bag: HTMLElement;
   readonly #camp: HTMLButtonElement;
@@ -41,7 +42,7 @@ export class Hud {
     this.#whole = tool('page', say('map.whole'), () => actions.whole());
     const skip = sheet({ tag: 'button', seed: 22, corner: 8, className: 'act quiet skip' }, svg(iconOf('mark.skip')), h('span', null, say('map.skip')));
     skip.addEventListener('click', () => actions.skip());
-    this.column = h('div', { class: 'column' }, h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h2', { title: map.text }, map.name), this.#day)), this.#legions);
+    this.column = h('div', { class: 'column' }, h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, h('h2', { title: map.text }, map.name), this.#day, this.#sky)), this.#legions);
     this.#page = h('div', { class: 'hud' }, this.column,
       h('div', { class: 'corner' }, h('div', { class: 'top' }, this.#bag, h('div', { class: 'heights', role: 'group' }, tool('rise', say('map.lower'), () => actions.rise(-0.2)), tool('sink', say('map.higher'), () => actions.rise(0.2)), this.#whole)), this.#news),
       h('div', { class: 'choices' }, this.#camp, this.#end), h('div', { class: 'watch' }, skip));
@@ -51,6 +52,9 @@ export class Hud {
   /** `ways`: for who is on the way or has stopped on it, where to and how it goes on. */
   show(map: MapView, ways: ReadonlyMap<string, Way>): void {
     this.#day.replaceChildren(svg(landSign('day')), this.#say('map.day', { n: map.day }));
+    const { now, since, changes } = map.sky, turns = changes === null ? null : this.#say(changes === 1 ? 'map.turnsOne' : 'map.turns', { n: changes });
+    this.#sky.replaceChildren(svg(landSign(now)), [this.#say(since === 1 ? `map.${now}` : `map.${now}For`, { n: since }), turns].filter(Boolean).join(', '));
+    this.#sky.title = [this.#say(`map.${now}Hint`), ...(turns ? [] : [this.#say('map.turnsNone')])].join(' ');
     const key = JSON.stringify([map.legions, map.costs, map.hero.points, map.hero.nodes, [...ways]]);
     if (key !== this.#drawn) {
       // What a key had chosen stays chosen when its row is written anew.
@@ -82,19 +86,19 @@ export class Hud {
       h('button', { type: 'button', class: 'who', 'aria-label': `${say('map.find', { name: l.name })}. ${left}. ${order}`, onclick: () => this.#do.find(l.id) },
         h('img', { src: portraitOf(l.species, 'warband'), alt: '' }), h('b', null, l.name), h('span', { class: 'troops' }, l.stacks.map(s => `${s.bodies} ${s.name}`).join(', '))),
       h('div', { class: 'effort', role: 'img', 'aria-label': left }, svg(landSign('effort')), h('span', { class: 'pips', style: `--of:${max}` }, ...Array.from({ length: max }, (_, i) => h('i', { class: i < now ? 'left' : '' }))), h('b', null, now)),
-      h('div', { class: 'order' }, h('span', null, order), way?.now ? h('button', { type: 'button', class: 'again', onclick: () => this.#do.again(l.id) }, svg(landSign('again')), say(round === null ? 'map.goOn' : 'map.goRound'), round === null ? null : h('span', { class: 'price' }, svg(landSign('effort')), round), key('O')) : null, l.goal ? h('button', { type: 'button', class: 'halt', onclick: () => this.#do.halt(l.id) }, svg(landSign('halt')), say('map.halt'), key('H')) : null, h('span', { class: 'tipped' }, creep, h('span', { class: 'tip', role: 'tooltip', id: 'creeping' }, say('map.creepHint', { n: map.costs.creep, crouch: map.costs.crouch })))), pages);
+      h('div', { class: 'order' }, h('span', null, order), way?.now ? h('button', { type: 'button', class: 'again', onclick: () => this.#do.again(l.id) }, svg(landSign('again')), say(round === null ? 'map.goOn' : 'map.goRound'), round === null ? null : h('span', { class: 'price' }, svg(landSign('effort')), round), key('O')) : null, l.goal ? h('button', { type: 'button', class: 'halt', onclick: () => this.#do.halt(l.id) }, svg(landSign('halt')), say('map.halt'), key('H')) : null, h('span', { class: 'tipped' }, creep, h('span', { class: 'tip', role: 'tooltip', id: 'creeping' }, say('map.creepHint', { n: map.costs.creep, crouch: map.costs.crouch }), ' ', say(l.noticedAt > 1 ? 'map.creepNoticed' : l.noticedAt ? 'map.creepNoticedOne' : 'map.creepNoticedNone', { n: l.noticedAt })))), pages);
   }
 
-  /** At most three lines about what has just happened. Each leads to its place, and they stay until the next order. */
-  tell(lines: readonly { text: string; show: (() => void) | null }[]): void {
-    this.#news.replaceChildren(...lines.slice(0, 3).map((l, i) => h('li', { style: `--i:${i}` }, h('i', { style: `clip-path:${rim(l.text.length + i, 'torn')}` }), l.show ? h('button', { type: 'button', onclick: l.show }, l.text) : h('span', null, l.text))));
+  /** At most four lines about what has just happened, what matters most first. Each leads to its place, and they stay until the next order. */
+  tell(lines: readonly { text: string; show: (() => void) | null; first?: boolean }[]): void {
+    this.#news.replaceChildren(...[...lines].sort((a, b) => Number(!!b.first) - Number(!!a.first)).slice(0, 4).map((l, i) => h('li', { style: `--i:${i}` }, h('i', { style: `clip-path:${rim(l.text.length + i, 'torn')}` }), l.show ? h('button', { type: 'button', onclick: l.show }, l.text) : h('span', null, l.text))));
   }
   height(whole: boolean): void { this.#whole.setAttribute('aria-pressed', String(whole)); }
   playing(on: boolean): void { this.#page.classList.toggle('watching', on); for (const b of [this.#end, this.#camp]) b.setAttribute('aria-disabled', String(on)); }
   /** What lies over the page. */
   edges(): Element[] { return [...this.#page.querySelectorAll('.plaque, .legion, .bag:not([hidden]), .heights, .news > li, .choices > *')]; }
-  /** How far down the notes at the upper right reach, in CSS pixels. */
-  get notesEnd(): number { const b = this.#page.querySelector('.corner')!; return b.getBoundingClientRect().bottom - this.#page.getBoundingClientRect().top; }
+  /** What is free at the right side, between the notes and the choices of the day, in CSS pixels. */
+  get right(): { top: number; low: number } { const at = (part: string) => this.#page.querySelector(part)!.getBoundingClientRect(), y = this.#page.getBoundingClientRect().top; return { top: at('.corner').bottom - y, low: at('.choices').top - y }; }
   /** Where things fly that go into the bag. */
   bagAt(): { x: number; y: number } { const b = this.#page.querySelector('.corner')!.getBoundingClientRect(); return { x: b.left + 30, y: b.top + 30 }; }
   dispose(): void { this.#page.remove(); }
