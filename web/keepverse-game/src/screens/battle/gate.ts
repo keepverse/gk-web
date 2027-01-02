@@ -27,7 +27,7 @@ export async function packsDown(holder: HTMLElement, first: BattleView, { say, s
     let over = false;
     const cards = who.map(({ id }) => {
       const a = at(on, id) ?? who.find(x => x.id === id)!, { goods, level, size } = borneBy(a.facts), ids = goods.slice(0, 3).map(g => g.id), nth = placeOf(a), gains = differences(a.facts, at(off, id)?.facts ?? a.facts);
-      const back = h('img', { class: 'on', src: url(packedPicture(size, ids)), alt: '' }), ground = h('img', { class: 'off', src: url(pilePicture(ids, 100, '#1b8577')), alt: '' }), where = h('em', null);
+      const back = h('img', { class: 'on', src: url(packedPicture(size, ids)), alt: '' }), ground = h('img', { class: 'off', src: url(pilePicture(ids, '#1b8577')), alt: '' }), where = h('em', null);
       const b = h('button', { type: 'button', class: 'loaded', onclick: () => { if (down.has(id)) down.delete(id); else down.add(id); sound.play(down.has(id) ? 'load' : 'lift', 0.7); void change(); } },
         h('span', { class: 'seen' }, back, h('img', { class: 'face', src: portraitOf(bodyOf(a), 'warband'), alt: '' }), ground), h('span', { class: 'told' }, h('b', null, nth ? h('i', null, nth) : null, a.name), level ? h('small', { title: level.value }, level.name) : null, h('span', { class: 'chgs' }, ...gains.map(changeLine)), where));
       return { id, b, where };
@@ -41,6 +41,11 @@ export async function packsDown(holder: HTMLElement, first: BattleView, { say, s
     draw(); holder.append(root); laid(); go.focus({ preventScroll: true });
   });
 }
-export const pileWords = (view: BattleView, at: { q: number; r: number }, say: Say): { name: string; text: string }[] => view.piles.filter(p => p.at.q === at.q && p.at.r === at.r).map(p => ({
-  name: say('battle.packOf', { name: view.actors.find(a => a.id === p.owner)?.name ?? '' }), text: [`${told(thingsIn(p.holds), say) || '\u2013'}.`, ...(p.left < 100 ? [say('battle.packHolds', { n: p.left })] : []), ...view.intents.flatMap(i => i.spoils.filter(s => s.owner === p.owner).map(s => say('battle.packSoon', { name: view.actors.find(a => a.id === i.actor)?.name ?? '', n: s.left })))].join(' '),
-}));
+/** What a pack holds, who will take it, and when whoever has it is gone with it. */
+export const pileWords = (view: BattleView, at: { q: number; r: number }, say: Say): { name: string; text: string }[] => {
+  const named = (id: string | null) => view.actors.find(a => a.id === id)?.name ?? '';
+  return view.piles.filter(p => p.at.q === at.q && p.at.r === at.r).map(p => ({
+    name: say('battle.packOf', { name: named(p.owner) }),
+    text: [`${told(thingsIn(p.holds), say) || '\u2013'}.`, ...(p.by ? [say(p.off === null ? 'battle.packStuck' : p.off === 1 ? 'battle.packNext' : 'battle.packOff', { name: named(p.by), n: p.off ?? 0 })] : view.intents.filter(i => i.takes.some(t => t.owner === p.owner)).map(i => say('battle.packSoon', { name: named(i.actor) })))].join(' '),
+  }));
+};
