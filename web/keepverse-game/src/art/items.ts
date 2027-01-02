@@ -2,10 +2,9 @@ import { part, picture, plainInks, rareRim, rimmed, type Inks } from './draw.ts'
 import { antlerBrand, ashCloak, moonlitMantle, pinionMantle, starGrip, talonGrip } from './items/beasts.ts';
 import { bledCoat, brambleCoat, splitRam, tuskRam } from './items/made.ts';
 import { emberStaff, glassAnvil, hookAxe, longBow, longQuarrelBolt, loosed, theLongQuarrel, type Layers } from './items/weapons.ts';
-import { coat, drum, lens, plate, theEmptyBanner, widowsKettle, type Shown } from './items/worn.ts';
+import { coat, drum, lens, packCoat, plate, theEmptyBanner, widowsKettle, yokes, type Shown } from './items/worn.ts';
 
 /** What the things in `made.ts` are made of. */
-export { goodPicture } from './goods.ts';
 
 /** What a thing looks like lying on the shelf: 360 x 360. A weapon leans across it; `with` is laid under it. */
 const leaning = (weapon: Layers, size: number, drop: number, under?: (c: Inks) => string): Shown => c => {
@@ -19,7 +18,7 @@ interface ItemArt { shown: Shown; held?: Held }
 /** One entry per item. A named item is its own thing, whatever it is made from. */
 const items: Record<string, ItemArt> = {
   'base.hook-axe': { shown: leaning(hookAxe, 0.84, 56), held: { way: 'axe', layers: hookAxe } }, 'base.long-bow': { shown: leaning(longBow, 0.72, 0, loosed), held: { way: 'bow', layers: longBow } }, 'base.ember-staff': { shown: leaning(emberStaff, 0.7, 76), held: { way: 'staff', layers: emberStaff } },
-  'base.coat': { shown: coat }, 'base.plate': { shown: plate }, 'base.drum': { shown: drum }, 'base.lens': { shown: lens },
+  'base.coat': { shown: coat }, 'base.plate': { shown: plate }, 'base.drum': { shown: drum }, 'base.lens': { shown: lens }, 'base.pack-coat': { shown: packCoat }, 'base.yokes': { shown: yokes },
   'base.tusk-ram': { shown: tuskRam }, 'base.split-ram': { shown: splitRam }, 'base.bramble-coat': { shown: brambleCoat }, 'base.bled-coat': { shown: bledCoat },
   'base.pinion-mantle': { shown: pinionMantle }, 'base.moonlit-mantle': { shown: moonlitMantle }, 'base.talon-grip': { shown: talonGrip }, 'base.star-grip': { shown: starGrip }, 'base.antler-brand': { shown: leaning(antlerBrand, 0.72, 66), held: { way: 'axe', layers: antlerBrand } }, 'base.ash-cloak': { shown: ashCloak },
   'unique.glass-anvil': { shown: leaning(glassAnvil, 0.74, 66), held: { way: 'axe', layers: glassAnvil } }, 'unique.the-long-quarrel': { shown: leaning(theLongQuarrel, 0.68, 0, longQuarrelBolt), held: { way: 'bow', layers: theLongQuarrel } },

@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "30000000000000000000009885703565",
+    "id": "a0000000000000000000000000000001",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "30000000000000000000009885703565",
+     "save": "a0000000000000000000000000000001",
      "place": "camp"
     },
     "note": "You won. 288 experience."
@@ -114,7 +114,7 @@
    {
     "id": "species.spearman",
     "name": "Spearman",
-    "gift": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+    "gift": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
     "blow": {
      "power": 12,
      "range": 1,
@@ -245,7 +245,7 @@
    {
     "id": "species.reed-witch",
     "name": "Reed Witch",
-    "gift": "Frost Strikes that flood Open ground. The next one freezes it.",
+    "gift": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
     "blow": {
      "power": 9,
      "range": 3,
@@ -324,37 +324,6 @@
     ]
    },
    {
-    "id": "species.mighty-dragon",
-    "name": "Mighty Dragon",
-    "gift": "Flies. Breathes fire down a line and beats away whoever crowds it. One is worth fifty spears, and asks a lord who could lead a thousand.",
-    "blow": {
-     "power": 45,
-     "range": 1,
-     "tags": [
-      "Fire"
-     ]
-    },
-    "bodies": {
-     "species.swordsman": 1,
-     "species.bowman": 1,
-     "species.spearman": 1
-    },
-    "skills": [
-     {
-      "id": "skill.dragonfire",
-      "name": "Dragonfire",
-      "slot": "Main",
-      "text": "Breathe down a straight line: every enemy in it is hit, and burns."
-     },
-     {
-      "id": "skill.wing-beat",
-      "name": "Wing Beat",
-      "slot": "Quick",
-      "text": "Throw every enemy beside you 2 hexes away."
-     }
-    ]
-   },
-   {
     "id": "species.bramble-boar",
     "name": "Bramble Boar",
     "gift": "Lower their heads along a line, then run down all of it, whoever is in the way. Hard to push. Below 30% health they leave.",
@@ -384,6 +353,24 @@
       "text": "Lowers its head at someone two hexes off or more. Instead of its next move it runs down the whole line: whoever stands there then is struck and pushed along, friend or not. Stone ends the run and breaks."
      }
     ]
+   },
+   {
+    "id": "species.ash-hart",
+    "name": "Ash Hart",
+    "gift": "Leave fire where they have run, and no fire hurts them. Below 75% health they are gone.",
+    "blow": {
+     "power": 10,
+     "range": 1,
+     "tags": [
+      "Fire"
+     ]
+    },
+    "bodies": {
+     "species.swordsman": 3,
+     "species.bowman": 4,
+     "species.spearman": 4
+    },
+    "skills": []
    }
   ],
   "stacks": [
@@ -416,7 +403,7 @@
    {
     "kind": "species.spearman",
     "name": "Spearmen",
-    "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+    "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
     "skills": [
      {
       "id": "skill.set-spears",
@@ -659,25 +646,25 @@
   "items": [
    {
     "item": {
-     "id": "i2-bold",
-     "base": "base.ember-staff",
-     "name": "Leeching Ember-staff",
+     "id": "i5-even",
+     "base": "base.hook-axe",
+     "name": "Leeching Hook-axe",
      "slot": "Weapon",
      "rarity": "wrought",
-     "level": 8,
+     "level": 7,
      "gifts": [
       {
-       "from": "base.ember-staff",
-       "source": "Ember-staff",
-       "text": "+24.6 weapon power",
+       "from": "base.hook-axe",
+       "source": "Hook-axe",
+       "text": "+28.5 weapon power",
        "op": "flat",
        "tags": [],
        "needs": []
       },
       {
-       "from": "base.ember-staff",
-       "source": "Ember-staff",
-       "text": "+3 Strike range",
+       "from": "base.hook-axe",
+       "source": "Hook-axe",
+       "text": "+1 Strike range",
        "op": "flat",
        "tags": [
         "Strike"
@@ -685,9 +672,9 @@
        "needs": []
       },
       {
-       "from": "base.ember-staff",
-       "source": "Ember-staff",
-       "text": "Strikes burn.",
+       "from": "base.hook-axe",
+       "source": "Hook-axe",
+       "text": "Shoves with every Strike.",
        "op": "tag",
        "tags": [
         "Strike"
@@ -695,11 +682,13 @@
        "needs": []
       },
       {
-       "from": "base.ember-staff",
-       "source": "Ember-staff",
-       "text": "25% increased status strength",
-       "op": "increased",
-       "tags": [],
+       "from": "base.hook-axe",
+       "source": "Hook-axe",
+       "text": "+1 Strike push",
+       "op": "flat",
+       "tags": [
+        "Strike"
+       ],
        "needs": []
       },
       {
@@ -711,28 +700,28 @@
        "needs": []
       },
       {
+       "from": "affix.heavy-handed",
+       "source": "Heavy-handed",
+       "text": "+1 Melee push",
+       "op": "flat",
+       "tags": [
+        "Melee"
+       ],
+       "needs": [
+        {
+         "score": "might",
+         "minimum": 4,
+         "met": false
+        }
+       ]
+      },
+      {
        "from": "affix.smouldering",
        "source": "Smouldering",
        "text": "40% increased status strength",
        "op": "increased",
        "tags": [],
        "needs": []
-      },
-      {
-       "from": "affix.farcast",
-       "source": "Farcast",
-       "text": "+1 Ranged range",
-       "op": "flat",
-       "tags": [
-        "Ranged"
-       ],
-       "needs": [
-        {
-         "score": "finesse",
-         "minimum": 4,
-         "met": true
-        }
-       ]
       }
      ],
      "fabled": null
@@ -741,42 +730,56 @@
      {
       "name": "Strike damage",
       "before": "38.4",
-      "after": "35.5",
+      "after": "30.2",
       "better": false,
       "of": "skill.strike"
      },
      {
       "name": "Strike range",
       "before": "5",
-      "after": "4",
+      "after": "1",
       "better": false,
       "of": "skill.strike"
      },
      {
       "name": "Strike counts as",
       "before": "Iron Ranged",
-      "after": "Element Fire Ranged",
+      "after": "Iron Melee",
       "better": null,
       "of": "skill.strike"
      },
      {
       "name": "Hookline damage",
       "before": "15.4",
-      "after": "13.4",
+      "after": "15.5",
+      "better": true,
+      "of": "skill.hookline"
+     },
+     {
+      "name": "Hookline range",
+      "before": "4",
+      "after": "3",
       "better": false,
       "of": "skill.hookline"
      },
      {
       "name": "Hookline status strength",
       "before": "110",
-      "after": "181.5",
+      "after": "154",
       "better": true,
       "of": "skill.hookline"
      },
      {
-      "name": "Strike status strength",
+      "name": "Strike push",
       "before": "none",
-      "after": "181.5",
+      "after": "1",
+      "better": true,
+      "of": "skill.strike"
+     },
+     {
+      "name": "Strike: damage for each hex a wall or body cuts short",
+      "before": "none",
+      "after": "12.7",
       "better": true,
       "of": "skill.strike"
      },
@@ -791,56 +794,108 @@
    },
    {
     "item": {
-     "id": "i2-armour",
-     "base": "base.plate",
-     "name": "Captain's Plate",
+     "id": "i5-armour",
+     "base": "base.coat",
+     "name": "Stout Coat",
      "slot": "Armour",
      "rarity": "plain",
-     "level": 8,
+     "level": 7,
      "gifts": [
       {
-       "from": "base.plate",
-       "source": "Plate",
-       "text": "+8.2 armour",
+       "from": "base.coat",
+       "source": "Coat",
+       "text": "+3.8 armour",
        "op": "flat",
        "tags": [],
        "needs": []
       },
       {
-       "from": "base.plate",
-       "source": "Plate",
-       "text": "-4 speed",
+       "from": "base.coat",
+       "source": "Coat",
+       "text": "+1 move",
        "op": "flat",
        "tags": [],
        "needs": []
       },
       {
-       "from": "affix.captains",
-       "source": "Captain's",
-       "text": "20% increased troop damage",
+       "from": "affix.stout",
+       "source": "Stout",
+       "text": "24% increased health",
        "op": "increased",
        "tags": [],
+       "needs": []
+      }
+     ],
+     "fabled": null
+    },
+    "changes": [
+     {
+      "name": "Troops: Health",
+      "before": "8352",
+      "after": "7200",
+      "better": false,
+      "of": "species.spearman"
+     },
+     {
+      "name": "Troops: Strike damage",
+      "before": "1508.6",
+      "after": "1293.1",
+      "better": false,
+      "of": "species.spearman"
+     }
+    ]
+   },
+   {
+    "item": {
+     "id": "i5-charm",
+     "base": "base.lens",
+     "name": "Brisk Lens",
+     "slot": "Charm",
+     "rarity": "wrought",
+     "level": 7,
+     "gifts": [
+      {
+       "from": "base.lens",
+       "source": "Lens",
+       "text": "-1 Element Main cooldown",
+       "op": "flat",
+       "tags": [
+        "Element",
+        "Main"
+       ],
+       "needs": []
+      },
+      {
+       "from": "affix.brisk",
+       "source": "Brisk",
+       "text": "-1 Quick cooldown",
+       "op": "flat",
+       "tags": [
+        "Quick"
+       ],
        "needs": [
         {
-         "score": "command",
+         "score": "finesse",
          "minimum": 3,
          "met": true
         }
        ]
       },
       {
-       "from": "affix.captains",
-       "source": "Captain's",
-       "text": "20% increased troop health",
+       "from": "affix.smouldering",
+       "source": "Smouldering",
+       "text": "40% increased status strength",
        "op": "increased",
        "tags": [],
-       "needs": [
-        {
-         "score": "command",
-         "minimum": 3,
-         "met": true
-        }
-       ]
+       "needs": []
+      },
+      {
+       "from": "affix.keen",
+       "source": "Keen",
+       "text": "24% increased damage",
+       "op": "increased",
+       "tags": [],
+       "needs": []
       }
      ],
      "fabled": null
@@ -854,25 +909,46 @@
       "of": null
      },
      {
-      "name": "Armour",
-      "before": "3.8",
-      "after": "8.2",
+      "name": "Strike damage",
+      "before": "38.4",
+      "after": "45.9",
       "better": true,
-      "of": null
+      "of": "skill.strike"
      },
      {
-      "name": "Move",
-      "before": "6",
-      "after": "5",
-      "better": false,
-      "of": null
+      "name": "Trade Places cooldown",
+      "before": "2",
+      "after": "1",
+      "better": true,
+      "of": "skill.trade-places"
      },
      {
-      "name": "Speed",
-      "before": "14",
-      "after": "10",
-      "better": false,
-      "of": null
+      "name": "Hookline damage",
+      "before": "15.4",
+      "after": "18.4",
+      "better": true,
+      "of": "skill.hookline"
+     },
+     {
+      "name": "Hookline cooldown",
+      "before": "2",
+      "after": "1",
+      "better": true,
+      "of": "skill.hookline"
+     },
+     {
+      "name": "Hookline status strength",
+      "before": "110",
+      "after": "154",
+      "better": true,
+      "of": "skill.hookline"
+     },
+     {
+      "name": "Stone Oath cooldown",
+      "before": "2",
+      "after": "1",
+      "better": true,
+      "of": "skill.stone-oath"
      },
      {
       "name": "Stone Oath Ward",
@@ -882,18 +958,46 @@
       "of": "skill.stone-oath"
      },
      {
+      "name": "Rally cooldown",
+      "before": "2",
+      "after": "1",
+      "better": true,
+      "of": "skill.rally"
+     },
+     {
       "name": "Red Thread healing",
       "before": "66",
       "after": "55.5",
       "better": false,
       "of": "skill.red-thread"
+     },
+     {
+      "name": "Troops: Bodies",
+      "before": "48",
+      "after": "40",
+      "better": false,
+      "of": "species.spearman"
+     },
+     {
+      "name": "Troops: Health",
+      "before": "8352",
+      "after": "6000",
+      "better": false,
+      "of": "species.spearman"
+     },
+     {
+      "name": "Troops: Strike damage",
+      "before": "1508.6",
+      "after": "1082",
+      "better": false,
+      "of": "species.spearman"
      }
     ]
    }
   ],
   "xp": 288,
   "levelled": false,
-  "cost": "Maren Vale fell in the fight. That cost you 1 of 3 prizes."
+  "cost": null
  },
  "hero": {
   "hero": {
@@ -918,7 +1022,7 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000000009885703565",
+   "save": "a0000000000000000000000000000001",
    "place": "camp"
   },
   "attributes": [
@@ -1083,6 +1187,38 @@
     "of": null
    },
    {
+    "id": "hero/load",
+    "name": "Load",
+    "value": "11",
+    "gifts": [
+     {
+      "from": "species.fenner",
+      "source": "Fenner",
+      "text": "+11 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": null
+   },
+   {
+    "id": "hero/slots",
+    "name": "Slots",
+    "value": "4",
+    "gifts": [
+     {
+      "from": "species.fenner",
+      "source": "Fenner",
+      "text": "+4 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": null
+   },
+   {
     "id": "hero/skill.strike/damage",
     "name": "Strike damage",
     "value": "38.4",
@@ -1177,12 +1313,12 @@
    {
     "id": "troop/health",
     "name": "Troops: Health",
-    "value": "7152",
+    "value": "8352",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+56 health",
+      "text": "+65.6 health",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1233,12 +1369,12 @@
    {
     "id": "troop/armour",
     "name": "Troops: Armour",
-    "value": "3.5",
+    "value": "4.1",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+3.5 armour",
+      "text": "+4.1 armour",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1287,14 +1423,46 @@
     "of": "species.spearman"
    },
    {
-    "id": "troop/skill.strike/damage",
-    "name": "Troops: Strike damage",
-    "value": "1287.8",
+    "id": "troop/load",
+    "name": "Troops: Load",
+    "value": "10",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+21 weapon power",
+      "text": "+10 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": "species.spearman"
+   },
+   {
+    "id": "troop/slots",
+    "name": "Troops: Slots",
+    "value": "4",
+    "gifts": [
+     {
+      "from": "species.spearman",
+      "source": "Spearmen",
+      "text": "+4 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "of": "species.spearman"
+   },
+   {
+    "id": "troop/skill.strike/damage",
+    "name": "Troops: Strike damage",
+    "value": "1508.6",
+    "gifts": [
+     {
+      "from": "species.spearman",
+      "source": "Spearmen",
+      "text": "+24.6 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1749,12 +1917,12 @@
     "name": "Keen Long-bow",
     "slot": "Weapon",
     "rarity": "plain",
-    "level": 7,
+    "level": 6,
     "gifts": [
      {
       "from": "base.long-bow",
       "source": "Long-bow",
-      "text": "+22.8 weapon power",
+      "text": "+21 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1782,26 +1950,108 @@
      {
       "from": "affix.keen",
       "source": "Keen",
+      "text": "18% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   {
+    "id": "i2-bold",
+    "base": "base.ember-staff",
+    "name": "Keen Ember-staff",
+    "slot": "Weapon",
+    "rarity": "wrought",
+    "level": 8,
+    "gifts": [
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+24.6 weapon power",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+3 Strike range",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "Strikes burn.",
+      "op": "tag",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "25% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.keen",
+      "source": "Keen",
       "text": "24% increased damage",
       "op": "increased",
       "tags": [],
       "needs": []
      },
      {
-      "from": "affix.farcast",
-      "source": "Farcast",
-      "text": "+1 Ranged range",
+      "from": "affix.leeching",
+      "source": "Leeching",
+      "text": "Every hit heals you for part of its damage.",
+      "op": "trigger",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   {
+    "id": "i3-even",
+    "base": "base.plate",
+    "name": "Stout Plate",
+    "slot": "Armour",
+    "rarity": "plain",
+    "level": 7,
+    "gifts": [
+     {
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "+7.6 armour",
       "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
-      "needs": [
-       {
-        "score": "finesse",
-        "minimum": 4,
-        "met": true
-       }
-      ]
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "-4 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.stout",
+      "source": "Stout",
+      "text": "24% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
      }
     ],
     "fabled": null
@@ -1832,7 +2082,7 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000000009885703565",
+   "save": "a0000000000000000000000000000001",
    "place": "camp"
   },
   "troops": [
@@ -1881,110 +2131,41 @@
  },
  "contracts": [
   {
-   "id": "c3-safe",
+   "id": "c4-safe",
    "offer": "Safe",
    "level": 7,
-   "title": "Silence by the Drowned Chapel",
+   "title": "Debts on Kettle Moor",
    "foes": [
     {
-     "kind": "species.reed-witch",
-     "name": "Silent Aud",
+     "kind": "species.seraph",
+     "name": "Hask the Younger",
      "bodies": 1,
      "elite": true,
      "late": null,
      "facts": [
       {
        "name": "Health",
-       "value": "58",
+       "value": "126",
        "kind": null
       },
       {
        "name": "Armour",
-       "value": "0",
+       "value": "8.2",
        "kind": null
       },
       {
        "name": "Move",
-       "value": "3",
+       "value": "4",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "15",
-       "kind": null
-      },
-      {
-       "name": "Strike",
-       "value": "64.8 at range 1",
-       "kind": null
-      },
-      {
-       "name": "Level",
        "value": "8",
-       "kind": "level"
-      },
-      {
-       "name": "Trait",
-       "value": "Regenerator: Heals 5% of its health at the start of each turn.",
-       "kind": "trait"
-      },
-      {
-       "name": "Points",
-       "value": "Wits 10, Might 7, Finesse 5",
-       "kind": "scores"
-      },
-      {
-       "name": "Wears",
-       "value": "Hook-axe: Shoves with every Strike.",
-       "kind": "carries"
-      },
-      {
-       "name": "Wears",
-       "value": "Smouldering: Stronger burns, bleeds and charges.",
-       "kind": "carries"
-      },
-      {
-       "name": "Skills",
-       "value": "Cinder Sweep, Rime Lance, Forked Spark, Shoulder Charge, Hookline, Slipstep",
-       "kind": "skills"
-      },
-      {
-       "name": "Nodes",
-       "value": "Kindling Mind, Wide Weather, Flashpoint, Heavy Hands, Follow Through, Ram the Wall, Tempered",
-       "kind": "nodes"
-      }
-     ]
-    },
-    {
-     "kind": "species.ashling",
-     "name": "Brother Cord",
-     "bodies": 1,
-     "elite": true,
-     "late": null,
-     "facts": [
-      {
-       "name": "Health",
-       "value": "122",
-       "kind": null
-      },
-      {
-       "name": "Armour",
-       "value": "0",
-       "kind": null
-      },
-      {
-       "name": "Move",
-       "value": "3",
-       "kind": null
-      },
-      {
-       "name": "Speed",
-       "value": "9",
        "kind": null
       },
       {
        "name": "Strike",
-       "value": "48.9 at range 1",
+       "value": "79.8 at range 1",
        "kind": null
       },
       {
@@ -1999,80 +2180,195 @@
       },
       {
        "name": "Points",
-       "value": "Might 12, Wits 9",
+       "value": "Wits 11, Might 6, Vigour 5",
+       "kind": "scores"
+      },
+      {
+       "name": "Wears",
+       "value": "Hook-axe: Shoves with every Strike.",
+       "kind": "carries"
+      },
+      {
+       "name": "Wears",
+       "value": "Keen: More damage.",
+       "kind": "carries"
+      },
+      {
+       "name": "Skills",
+       "value": "Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep, Stone Oath, Red Thread",
+       "kind": "skills"
+      },
+      {
+       "name": "Nodes",
+       "value": "Kindling Mind, Wide Weather, Flashpoint, Heavy Hands, Follow Through, Tempered, Breakwater",
+       "kind": "nodes"
+      },
+      {
+       "name": "Cloth",
+       "value": "1",
+       "kind": "good.cloth"
+      }
+     ]
+    },
+    {
+     "kind": "species.lancer",
+     "name": "Osk of the Ferry",
+     "bodies": 1,
+     "elite": true,
+     "late": null,
+     "facts": [
+      {
+       "name": "Health",
+       "value": "109",
+       "kind": null
+      },
+      {
+       "name": "Armour",
+       "value": "6.2",
+       "kind": null
+      },
+      {
+       "name": "Move",
+       "value": "5",
+       "kind": null
+      },
+      {
+       "name": "Speed",
+       "value": "16",
+       "kind": null
+      },
+      {
+       "name": "Strike",
+       "value": "60.5 at range 1",
+       "kind": null
+      },
+      {
+       "name": "Level",
+       "value": "8",
+       "kind": "level"
+      },
+      {
+       "name": "Trait",
+       "value": "Swift: Acts sooner and moves 1 further.",
+       "kind": "trait"
+      },
+      {
+       "name": "Points",
+       "value": "Might 10, Wits 7, Vigour 5",
        "kind": "scores"
       },
       {
        "name": "Skills",
-       "value": "Cinder Sweep, Rime Lance, Shoulder Charge, Slipstep",
+       "value": "Cinder Sweep, Rime Lance, Slipstep, Stone Oath, Red Thread",
        "kind": "skills"
       },
       {
        "name": "Nodes",
        "value": "Heavy Hands, Follow Through, Ram the Wall, Kindling Mind, Wide Weather, Flashpoint, Tempered",
        "kind": "nodes"
+      },
+      {
+       "name": "Cloth",
+       "value": "1",
+       "kind": "good.cloth"
       }
      ]
     },
     {
-     "kind": "species.fenner",
-     "name": "Fenner",
-     "bodies": 11,
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "bodies": 4,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "4",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
-     "kind": "species.korrin",
-     "name": "Korrin",
-     "bodies": 11,
+     "kind": "species.gryphon",
+     "name": "Gryphons",
+     "bodies": 4,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "3",
+       "kind": "good.cloth"
+      }
+     ]
+    },
+    {
+     "kind": "species.cleric",
+     "name": "Clerics",
+     "bodies": 3,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "5",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 11,
+     "bodies": 3,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "4",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
-     "kind": "species.lancer",
-     "name": "Lancers",
-     "bodies": 10,
+     "kind": "species.ashling",
+     "name": "Ashling",
+     "bodies": 3,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "4",
+       "kind": "good.cloth"
+      }
+     ]
     },
     {
-     "kind": "species.bowman",
-     "name": "Bowmen",
-     "bodies": 11,
+     "kind": "species.mighty-dragon",
+     "name": "Mighty Dragons",
+     "bodies": 2,
      "elite": false,
      "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.swordsman",
-     "name": "Swordsmen",
-     "bodies": 10,
-     "elite": false,
-     "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Cloth",
+       "value": "36",
+       "kind": "good.cloth"
+      }
+     ]
     }
    ],
    "grounds": [
-    "ground.brush",
-    "ground.ember",
-    "ground.stone"
+    "ground.ice",
+    "ground.stone",
+    "ground.water"
    ],
    "twists": [],
    "promised": {
-    "id": "i3-safe",
+    "id": "i4-safe",
     "base": "base.hook-axe",
-    "name": "Smouldering Hook-axe",
+    "name": "Keen Hook-axe",
     "slot": "Weapon",
     "rarity": "plain",
     "level": 7,
@@ -2116,9 +2412,9 @@
       "needs": []
      },
      {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "40% increased status strength",
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "24% increased damage",
       "op": "increased",
       "tags": [],
       "needs": []
@@ -2128,24 +2424,24 @@
    },
    "xp": 220,
    "words": {
-    "ground.brush": {
-     "name": "Brush",
-     "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-    },
-    "ground.ember": {
-     "name": "Ember",
-     "text": "Entering or starting a turn here sets you Burning. Spreads to Brush, then goes out."
+    "ground.ice": {
+     "name": "Ice",
+     "text": "Anyone pushed across it slides 1 further. Melts."
     },
     "ground.stone": {
      "name": "Stone",
      "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+    },
+    "ground.water": {
+     "name": "Water",
+     "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
     }
    },
    "changes": [
     {
      "name": "Strike damage",
      "before": "38.4",
-     "after": "30.2",
+     "after": "37.5",
      "better": false,
      "of": "skill.strike"
     },
@@ -2166,7 +2462,7 @@
     {
      "name": "Hookline damage",
      "before": "15.4",
-     "after": "15.5",
+     "after": "19.2",
      "better": true,
      "of": "skill.hookline"
     },
@@ -2175,13 +2471,6 @@
      "before": "4",
      "after": "3",
      "better": false,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
      "of": "skill.hookline"
     },
     {
@@ -2194,7 +2483,7 @@
     {
      "name": "Strike: damage for each hex a wall or body cuts short",
      "before": "none",
-     "after": "12.7",
+     "after": "15.7",
      "better": true,
      "of": "skill.strike"
     }
@@ -2206,93 +2495,14 @@
    }
   },
   {
-   "id": "c3-even",
+   "id": "c4-even",
    "offer": "Even",
    "level": 8,
-   "title": "Steel by the Drowned Chapel",
+   "title": "Debts at the Old Quarry",
    "foes": [
     {
-     "kind": "species.korrin",
-     "name": "The Lame Duke",
-     "bodies": 1,
-     "elite": true,
-     "late": null,
-     "facts": [
-      {
-       "name": "Health",
-       "value": "189",
-       "kind": null
-      },
-      {
-       "name": "Armour",
-       "value": "0",
-       "kind": null
-      },
-      {
-       "name": "Move",
-       "value": "3",
-       "kind": null
-      },
-      {
-       "name": "Speed",
-       "value": "15",
-       "kind": null
-      },
-      {
-       "name": "Strike",
-       "value": "64.3 at range 1",
-       "kind": null
-      },
-      {
-       "name": "Level",
-       "value": "9",
-       "kind": "level"
-      },
-      {
-       "name": "Trait",
-       "value": "Soul Eater: Heals 15% of its health when it fells a body.",
-       "kind": "trait"
-      },
-      {
-       "name": "Points",
-       "value": "Might 10, Finesse 7, Vigour 7",
-       "kind": "scores"
-      },
-      {
-       "name": "Wears",
-       "value": "Hook-axe: Shoves with every Strike.",
-       "kind": "carries"
-      },
-      {
-       "name": "Wears",
-       "value": "Heavy-handed: Melee skills push 1 further.",
-       "kind": "carries"
-      },
-      {
-       "name": "Wears",
-       "value": "Farcast: Ranged skills reach 1 further.",
-       "kind": "carries"
-      },
-      {
-       "name": "Wears",
-       "value": "Leeching: Every hit heals you for part of its damage.",
-       "kind": "carries"
-      },
-      {
-       "name": "Skills",
-       "value": "Shoulder Charge, Hookline, Stone Oath, Red Thread",
-       "kind": "skills"
-      },
-      {
-       "name": "Nodes",
-       "value": "Heavy Hands, Follow Through, Ram the Wall, Breakwater, Thick Blood, Answer Back, Bone to Blade, True Aim",
-       "kind": "nodes"
-      }
-     ]
-    },
-    {
      "kind": "species.cleric",
-     "name": "The Pale Cousin",
+     "name": "Hob the Lesser",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2309,17 +2519,101 @@
       },
       {
        "name": "Move",
-       "value": "3",
+       "value": "5",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "15",
+       "value": "25",
        "kind": null
       },
       {
        "name": "Strike",
-       "value": "32.3 at range 3",
+       "value": "69.6 at range 3",
+       "kind": null
+      },
+      {
+       "name": "Level",
+       "value": "9",
+       "kind": "level"
+      },
+      {
+       "name": "Trait",
+       "value": "Swift: Acts sooner and moves 1 further.",
+       "kind": "trait"
+      },
+      {
+       "name": "Points",
+       "value": "Finesse 13, Vigour 10",
+       "kind": "scores"
+      },
+      {
+       "name": "Wears",
+       "value": "Ember-staff: Strikes burn.",
+       "kind": "carries"
+      },
+      {
+       "name": "Wears",
+       "value": "Keen: More damage.",
+       "kind": "carries"
+      },
+      {
+       "name": "Wears",
+       "value": "Smouldering: Stronger burns, bleeds and charges.",
+       "kind": "carries"
+      },
+      {
+       "name": "Wears",
+       "value": "Leeching: Every hit heals you for part of its damage.",
+       "kind": "carries"
+      },
+      {
+       "name": "Skills",
+       "value": "Hookline, Stone Oath",
+       "kind": "skills"
+      },
+      {
+       "name": "Nodes",
+       "value": "True Aim, Soft Step, Open Season, Thick Blood, Answer Back, Bone to Blade, Ore Back, Heavy Hands",
+       "kind": "nodes"
+      },
+      {
+       "name": "Hides",
+       "value": "1",
+       "kind": "good.hides"
+      }
+     ]
+    },
+    {
+     "kind": "species.gryphon",
+     "name": "Captain Brine",
+     "bodies": 1,
+     "elite": true,
+     "late": null,
+     "facts": [
+      {
+       "name": "Health",
+       "value": "71",
+       "kind": null
+      },
+      {
+       "name": "Armour",
+       "value": "2.2",
+       "kind": null
+      },
+      {
+       "name": "Move",
+       "value": "6",
+       "kind": null
+      },
+      {
+       "name": "Speed",
+       "value": "27",
+       "kind": null
+      },
+      {
+       "name": "Strike",
+       "value": "42.2 at range 1",
        "kind": null
       },
       {
@@ -2334,74 +2628,145 @@
       },
       {
        "name": "Points",
-       "value": "Vigour 10, Might 7, Finesse 7",
+       "value": "Finesse 13, Might 10",
        "kind": "scores"
       },
       {
        "name": "Skills",
-       "value": "Shoulder Charge, Hookline, Stone Oath",
+       "value": "Shoulder Charge, Hookline",
        "kind": "skills"
       },
       {
        "name": "Nodes",
-       "value": "Thick Blood, Answer Back, Bone to Blade, Heavy Hands, Follow Through, Ram the Wall, Breakwater, True Aim",
+       "value": "True Aim, Soft Step, Open Season, Heavy Hands, Follow Through, Ram the Wall, Thick Blood, Drilled",
        "kind": "nodes"
+      },
+      {
+       "name": "Hides",
+       "value": "1",
+       "kind": "good.hides"
+      }
+     ]
+    },
+    {
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "bodies": 20,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "11",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "10",
+       "kind": "good.ore"
+      }
+     ]
+    },
+    {
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "bodies": 20,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "11",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "10",
+       "kind": "good.ore"
+      }
+     ]
+    },
+    {
+     "kind": "species.ashling",
+     "name": "Ashling",
+     "bodies": 19,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "10",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "10",
+       "kind": "good.ore"
       }
      ]
     },
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 15,
+     "bodies": 19,
      "elite": false,
      "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "10",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "9",
+       "kind": "good.ore"
+      }
+     ]
+    },
+    {
+     "kind": "species.korrin",
+     "name": "Korrin",
+     "bodies": 19,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "10",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "10",
+       "kind": "good.ore"
+      }
+     ]
     },
     {
      "kind": "species.lancer",
      "name": "Lancers",
-     "bodies": 15,
+     "bodies": 19,
      "elite": false,
      "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.fenner",
-     "name": "Fenner",
-     "bodies": 15,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.bowman",
-     "name": "Bowmen",
-     "bodies": 15,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.swordsman",
-     "name": "Swordsmen",
-     "bodies": 15,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.ashling",
-     "name": "Ashling",
-     "bodies": 15,
-     "elite": false,
-     "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Hides",
+       "value": "10",
+       "kind": "good.hides"
+      },
+      {
+       "name": "Ore",
+       "value": "9",
+       "kind": "good.ore"
+      }
+     ]
     }
    ],
    "grounds": [
-    "ground.brush",
     "ground.ice",
-    "ground.stone"
+    "ground.stone",
+    "ground.water"
    ],
    "twists": [
     {
@@ -2411,25 +2776,25 @@
     }
    ],
    "promised": {
-    "id": "i3-even",
-    "base": "base.hook-axe",
-    "name": "Heavy-handed Hook-axe",
+    "id": "i4-even",
+    "base": "base.ember-staff",
+    "name": "Keen Ember-staff",
     "slot": "Weapon",
     "rarity": "wrought",
     "level": 8,
     "gifts": [
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+30.8 weapon power",
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+24.6 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+1 Strike range",
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+3 Strike range",
       "op": "flat",
       "tags": [
        "Strike"
@@ -2437,9 +2802,9 @@
       "needs": []
      },
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "Shoves with every Strike.",
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "Strikes burn.",
       "op": "tag",
       "tags": [
        "Strike"
@@ -2447,46 +2812,28 @@
       "needs": []
      },
      {
-      "from": "base.hook-axe",
-      "source": "Hook-axe",
-      "text": "+1 Strike push",
-      "op": "flat",
-      "tags": [
-       "Strike"
-      ],
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "25% increased status strength",
+      "op": "increased",
+      "tags": [],
       "needs": []
      },
      {
-      "from": "affix.heavy-handed",
-      "source": "Heavy-handed",
-      "text": "+1 Melee push",
-      "op": "flat",
-      "tags": [
-       "Melee"
-      ],
-      "needs": [
-       {
-        "score": "might",
-        "minimum": 4,
-        "met": false
-       }
-      ]
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "24% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
      },
      {
-      "from": "affix.farcast",
-      "source": "Farcast",
-      "text": "+1 Ranged range",
-      "op": "flat",
-      "tags": [
-       "Ranged"
-      ],
-      "needs": [
-       {
-        "score": "finesse",
-        "minimum": 4,
-        "met": true
-       }
-      ]
+      "from": "affix.smouldering",
+      "source": "Smouldering",
+      "text": "40% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
      },
      {
       "from": "affix.leeching",
@@ -2501,10 +2848,6 @@
    },
    "xp": 288,
    "words": {
-    "ground.brush": {
-     "name": "Brush",
-     "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
-    },
     "ground.ice": {
      "name": "Ice",
      "text": "Anyone pushed across it slides 1 further. Melts."
@@ -2512,48 +2855,59 @@
     "ground.stone": {
      "name": "Stone",
      "text": "Blocks movement and sight. Breaks when someone is thrown into it."
+    },
+    "ground.water": {
+     "name": "Water",
+     "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
     }
    },
    "changes": [
     {
      "name": "Strike damage",
      "before": "38.4",
-     "after": "32.6",
-     "better": false,
+     "after": "44",
+     "better": true,
      "of": "skill.strike"
     },
     {
      "name": "Strike range",
      "before": "5",
-     "after": "1",
+     "after": "3",
      "better": false,
      "of": "skill.strike"
     },
     {
      "name": "Strike counts as",
      "before": "Iron Ranged",
-     "after": "Iron Melee",
+     "after": "Element Fire Ranged",
      "better": null,
      "of": "skill.strike"
     },
     {
      "name": "Hookline damage",
      "before": "15.4",
-     "after": "16.7",
+     "after": "16.6",
      "better": true,
      "of": "skill.hookline"
     },
     {
-     "name": "Strike push",
-     "before": "none",
-     "after": "1",
-     "better": true,
-     "of": "skill.strike"
+     "name": "Hookline range",
+     "before": "4",
+     "after": "3",
+     "better": false,
+     "of": "skill.hookline"
     },
     {
-     "name": "Strike: damage for each hex a wall or body cuts short",
+     "name": "Hookline status strength",
+     "before": "110",
+     "after": "181.5",
+     "better": true,
+     "of": "skill.hookline"
+    },
+    {
+     "name": "Strike status strength",
      "before": "none",
-     "after": "13.7",
+     "after": "181.5",
      "better": true,
      "of": "skill.strike"
     },
@@ -2566,42 +2920,42 @@
     }
    ],
    "opening": {
-    "id": "opening.dug-in",
-    "name": "Dug In",
-    "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
+    "id": "opening.head-on",
+    "name": "Head On",
+    "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
    }
   },
   {
-   "id": "c3-bold",
+   "id": "c4-bold",
    "offer": "Bold",
    "level": 9,
-   "title": "Lanterns behind the Granary",
+   "title": "A Long Night at Tanner's Gate",
    "foes": [
     {
-     "kind": "species.seraph",
-     "name": "Hollis Graymane",
+     "kind": "species.spearman",
+     "name": "Perrin Ashdown",
      "bodies": 1,
      "elite": true,
      "late": null,
      "facts": [
       {
        "name": "Health",
-       "value": "169",
+       "value": "123",
        "kind": null
       },
       {
        "name": "Armour",
-       "value": "9.4",
+       "value": "6.9",
        "kind": null
       },
       {
        "name": "Move",
-       "value": "5",
+       "value": "4",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "13",
+       "value": "15",
        "kind": null
       },
       {
@@ -2626,12 +2980,7 @@
       },
       {
        "name": "Wears",
-       "value": "Drum: Your stacks go into the fight with more bodies.",
-       "kind": "carries"
-      },
-      {
-       "name": "Wears",
-       "value": "Smouldering: Stronger burns, bleeds and charges.",
+       "value": "Pack Coat: All straps and pockets. You carry as much as three, and it stops little.",
        "kind": "carries"
       },
       {
@@ -2645,6 +2994,11 @@
        "kind": "carries"
       },
       {
+       "name": "Wears",
+       "value": "Brisk: Quick skills return a turn sooner.",
+       "kind": "carries"
+      },
+      {
        "name": "Skills",
        "value": "Hookline, Stone Oath, Rally, Red Thread",
        "kind": "skills"
@@ -2653,39 +3007,44 @@
        "name": "Nodes",
        "value": "Drilled, Quick March, One Will, True Aim, Crossed Lines, Soft Step",
        "kind": "nodes"
+      },
+      {
+       "name": "Amber",
+       "value": "14",
+       "kind": "good.amber"
       }
      ]
     },
     {
-     "kind": "species.lancer",
-     "name": "Osk of the Ferry",
+     "kind": "species.fenner",
+     "name": "Agda Stormcrow",
      "bodies": 1,
      "elite": true,
      "late": null,
      "facts": [
       {
        "name": "Health",
-       "value": "118",
+       "value": "171",
        "kind": null
       },
       {
        "name": "Armour",
-       "value": "7.1",
+       "value": "0",
        "kind": null
       },
       {
        "name": "Move",
-       "value": "6",
+       "value": "5",
        "kind": null
       },
       {
        "name": "Speed",
-       "value": "21",
+       "value": "14",
        "kind": null
       },
       {
        "name": "Strike",
-       "value": "32.4 at range 1",
+       "value": "24.9 at range 1",
        "kind": null
       },
       {
@@ -2695,7 +3054,7 @@
       },
       {
        "name": "Trait",
-       "value": "Swift: Acts sooner and moves 1 further.",
+       "value": "Steadfast: Hard to push, and never frozen.",
        "kind": "trait"
       },
       {
@@ -2712,96 +3071,145 @@
        "name": "Nodes",
        "value": "Drilled, Quick March, One Will, True Aim, Crossed Lines, Soft Step",
        "kind": "nodes"
+      },
+      {
+       "name": "Amber",
+       "value": "3",
+       "kind": "good.amber"
+      }
+     ]
+    },
+    {
+     "kind": "species.bowman",
+     "name": "Bowmen",
+     "bodies": 23,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
+      }
+     ]
+    },
+    {
+     "kind": "species.ashling",
+     "name": "Ashling",
+     "bodies": 23,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
+      }
+     ]
+    },
+    {
+     "kind": "species.swordsman",
+     "name": "Swordsmen",
+     "bodies": 23,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
+      }
+     ]
+    },
+    {
+     "kind": "species.korrin",
+     "name": "Korrin",
+     "bodies": 22,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
       }
      ]
     },
     {
      "kind": "species.gryphon",
      "name": "Gryphons",
+     "bodies": 23,
+     "elite": false,
+     "late": null,
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
+      }
+     ]
+    },
+    {
+     "kind": "species.lancer",
+     "name": "Lancers",
      "bodies": 22,
      "elite": false,
      "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.fenner",
-     "name": "Fenner",
-     "bodies": 22,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.bowman",
-     "name": "Bowmen",
-     "bodies": 22,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.reed-witch",
-     "name": "Reed Witches",
-     "bodies": 20,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.ashling",
-     "name": "Ashling",
-     "bodies": 20,
-     "elite": false,
-     "late": null,
-     "facts": []
-    },
-    {
-     "kind": "species.korrin",
-     "name": "Korrin",
-     "bodies": 20,
-     "elite": false,
-     "late": null,
-     "facts": []
+     "facts": [
+      {
+       "name": "Amber",
+       "value": "46",
+       "kind": "good.amber"
+      }
+     ]
     }
    ],
    "grounds": [
-    "ground.ember",
-    "ground.stone",
-    "ground.water"
+    "ground.brush",
+    "ground.ice",
+    "ground.stone"
    ],
    "twists": [
+    {
+     "id": "twist.shared-blood",
+     "name": "Shared Blood",
+     "text": "40% of the damage an enemy takes goes to its friends instead."
+    },
     {
      "id": "twist.your-shadow",
      "name": "Your Shadow",
      "text": "The elite has your scores and your tree nodes."
-    },
-    {
-     "id": "twist.still-air",
-     "name": "Still Air",
-     "text": "Cooldowns only count down when a body falls."
     }
    ],
    "promised": {
-    "id": "i3-bold",
-    "base": "base.drum",
-    "name": "Smouldering Drum",
-    "slot": "Charm",
+    "id": "i4-bold",
+    "base": "base.pack-coat",
+    "name": "Captain's Pack Coat",
+    "slot": "Armour",
     "rarity": "wrought",
     "level": 9,
     "gifts": [
      {
-      "from": "base.drum",
-      "source": "Drum",
-      "text": "20% increased troop bodies",
-      "op": "increased",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+2.2 armour",
+      "op": "flat",
       "tags": [],
       "needs": []
      },
      {
-      "from": "affix.smouldering",
-      "source": "Smouldering",
-      "text": "40% increased status strength",
-      "op": "increased",
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+20 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+8 slots",
+      "op": "flat",
       "tags": [],
       "needs": []
      },
@@ -2840,38 +3248,103 @@
       "op": "increased",
       "tags": [],
       "needs": []
+     },
+     {
+      "from": "affix.brisk",
+      "source": "Brisk",
+      "text": "-1 Quick cooldown",
+      "op": "flat",
+      "tags": [
+       "Quick"
+      ],
+      "needs": [
+       {
+        "score": "finesse",
+        "minimum": 3,
+        "met": true
+       }
+      ]
      }
     ],
     "fabled": null
    },
    "xp": 364,
    "words": {
-    "ground.ember": {
-     "name": "Ember",
-     "text": "Entering or starting a turn here sets you Burning. Spreads to Brush, then goes out."
+    "ground.brush": {
+     "name": "Brush",
+     "text": "Blocks sight. Ranged hits from 2 or more hexes away deal 30% less to whoever stands here. Burns."
+    },
+    "ground.ice": {
+     "name": "Ice",
+     "text": "Anyone pushed across it slides 1 further. Melts."
     },
     "ground.stone": {
      "name": "Stone",
      "text": "Blocks movement and sight. Breaks when someone is thrown into it."
-    },
-    "ground.water": {
-     "name": "Water",
-     "text": "Costs 2 to enter and puts out Burning. Carries Storm. Freezes."
     }
    },
    "changes": [
     {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
+     "name": "Armour",
+     "before": "3.8",
+     "after": "2.2",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Move",
+     "before": "6",
+     "after": "5",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Load",
+     "before": "11",
+     "after": "31",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Slots",
+     "before": "4",
+     "after": "12",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Trade Places cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.trade-places"
+    },
+    {
+     "name": "Hookline cooldown",
+     "before": "2",
+     "after": "1",
      "better": true,
      "of": "skill.hookline"
+    },
+    {
+     "name": "Stone Oath cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.stone-oath"
+    },
+    {
+     "name": "Rally cooldown",
+     "before": "2",
+     "after": "1",
+     "better": true,
+     "of": "skill.rally"
     }
    ],
    "opening": {
-    "id": "opening.head-on",
-    "name": "Head On",
-    "text": "They come straight for you. Whoever is faster than you takes a place first, and strikes only after one of yours has acted."
+    "id": "opening.dug-in",
+    "name": "Dug In",
+    "text": "They hold their ground, their shooters in Brush. They come when you are within 2 hexes, when one of them is hurt, or when round 4 begins."
    }
   }
  ]

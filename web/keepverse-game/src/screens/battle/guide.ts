@@ -2,7 +2,7 @@ import { standing } from '#board';
 import type { Text } from '#kit';
 import type { BattlePreview, BattleView } from '#port';
 
-type Lesson = 'charge' | 'move' | 'aim' | 'push' | 'plan' | 'end' | 'troop';
+type Lesson = 'charge' | 'pack' | 'move' | 'aim' | 'push' | 'plan' | 'end' | 'troop';
 export interface Advice { text: Text; /** An actor, or `end` for the button. */ beside: string }
 type Memory = Pick<Storage, 'getItem' | 'setItem'>;
 const KEY = 'keepverse.taught';
@@ -24,11 +24,11 @@ export class Guide {
     const c = view.choices, me = view.actors.find(a => a.id === c?.actor);
     if (!c || !me) return null;
     const enemy = (at: { q: number; r: number }) => view.actors.find(a => a.side === 'enemy' && standing(a) && a.at.q === at.q && a.at.r === at.r);
-    const prey = c.skills.filter(s => s.ready).flatMap(s => s.targets).map(enemy).find(Boolean), thrown = preview?.outcomes.find(o => o.to && view.actors.find(a => a.id === o.actor)?.side === 'enemy'), plan = view.intents.find(i => i.path.length && i.target);
+    const prey = c.skills.filter(s => s.ready).flatMap(s => s.targets).map(enemy).find(Boolean), thrown = preview?.outcomes.find(o => o.to && view.actors.find(a => a.id === o.actor)?.side === 'enemy'), plan = view.intents.find(i => i.path.length && i.target), lies = (owner: string) => view.piles.some(p => p.owner === owner && p.left > 0), thief = view.intents.find(i => i.spoils.some(s => lies(s.owner)));
     const run = view.marks.some(m => m.from && m.hexes.some(h => h.q === me.at.q && h.r === me.at.r));
     // Who stands in the way of a charge hears of nothing else.
     const fits: Record<Lesson, string | null | undefined> = {
-      charge: run ? me.id : null, push: thrown?.actor, aim: prey?.id, move: !prey && c.move.length ? me.id : null, troop: me.rank === 'troop' ? me.id : null, plan: this.#known.has('move') ? plan?.actor : null, end: !prey && !c.move.length ? 'end' : null,
+      charge: run ? me.id : null, pack: thief?.actor, push: thrown?.actor, aim: prey?.id, move: !prey && c.move.length ? me.id : null, troop: me.rank === 'troop' ? me.id : null, plan: this.#known.has('move') ? plan?.actor : null, end: !prey && !c.move.length ? 'end' : null,
     };
     if (!this.#now || !fits[this.#now]) {
       const next = (Object.keys(fits) as Lesson[]).find(k => fits[k] && !this.#known.has(k));

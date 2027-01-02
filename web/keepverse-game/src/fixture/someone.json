@@ -9,13 +9,10 @@
   "nodes": 0,
   "worn": {
    "Weapon": null,
-   "Armour": {
-    "base": "base.plate",
-    "fabled": null
-   },
+   "Armour": null,
    "Charm": null
   },
-  "save": "30000000000000000000009885703565",
+  "save": "a0000000000000000000000000000001",
   "place": "camp"
  },
  "attributes": [
@@ -78,20 +75,12 @@
   {
    "id": "hero/armour",
    "name": "Armour",
-   "value": "12.3",
+   "value": "5.3",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
      "text": "+5.3 armour",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "+7 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -126,7 +115,7 @@
   {
    "id": "hero/speed",
    "name": "Speed",
-   "value": "7",
+   "value": "11",
    "gifts": [
     {
      "from": "species.swordsman",
@@ -145,17 +134,41 @@
      "needs": []
     },
     {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "-4 speed",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
      "from": "finesse",
      "source": "Finesse",
      "text": "+1 speed",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": null
+  },
+  {
+   "id": "hero/load",
+   "name": "Load",
+   "value": "15",
+   "gifts": [
+    {
+     "from": "species.swordsman",
+     "source": "Swordsmen",
+     "text": "+15 load",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": null
+  },
+  {
+   "id": "hero/slots",
+   "name": "Slots",
+   "value": "3",
+   "gifts": [
+    {
+     "from": "species.swordsman",
+     "source": "Swordsmen",
+     "text": "+3 slots",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -314,6 +327,38 @@
      "from": "species.bowman",
      "source": "Bowmen",
      "text": "+12 speed",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": "species.bowman"
+  },
+  {
+   "id": "troop/load",
+   "name": "Troops: Load",
+   "value": "9",
+   "gifts": [
+    {
+     "from": "species.bowman",
+     "source": "Bowmen",
+     "text": "+9 load",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "of": "species.bowman"
+  },
+  {
+   "id": "troop/slots",
+   "name": "Troops: Slots",
+   "value": "6",
+   "gifts": [
+    {
+     "from": "species.bowman",
+     "source": "Bowmen",
+     "text": "+6 slots",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -572,33 +617,7 @@
  ],
  "worn": {
   "Weapon": null,
-  "Armour": {
-   "id": "w1",
-   "base": "base.plate",
-   "name": "Plate",
-   "slot": "Armour",
-   "rarity": "plain",
-   "level": 6,
-   "gifts": [
-    {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "+7 armour",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    },
-    {
-     "from": "base.plate",
-     "source": "Plate",
-     "text": "-4 speed",
-     "op": "flat",
-     "tags": [],
-     "needs": []
-    }
-   ],
-   "fabled": null
-  },
+  "Armour": null,
   "Charm": null
  },
  "bag": [
@@ -608,12 +627,12 @@
    "name": "Keen Long-bow",
    "slot": "Weapon",
    "rarity": "plain",
-   "level": 7,
+   "level": 6,
    "gifts": [
     {
      "from": "base.long-bow",
      "source": "Long-bow",
-     "text": "+22.8 weapon power",
+     "text": "+21 weapon power",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -641,26 +660,10 @@
     {
      "from": "affix.keen",
      "source": "Keen",
-     "text": "24% increased damage",
+     "text": "18% increased damage",
      "op": "increased",
      "tags": [],
      "needs": []
-    },
-    {
-     "from": "affix.farcast",
-     "source": "Farcast",
-     "text": "+1 Ranged range",
-     "op": "flat",
-     "tags": [
-      "Ranged"
-     ],
-     "needs": [
-      {
-       "score": "finesse",
-       "minimum": 4,
-       "met": false
-      }
-     ]
     }
    ],
    "fabled": null
@@ -668,7 +671,7 @@
   {
    "id": "i2-bold",
    "base": "base.ember-staff",
-   "name": "Leeching Ember-staff",
+   "name": "Keen Ember-staff",
    "slot": "Weapon",
    "rarity": "wrought",
    "level": 8,
@@ -710,6 +713,106 @@
      "needs": []
     },
     {
+     "from": "affix.keen",
+     "source": "Keen",
+     "text": "24% increased damage",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.leeching",
+     "source": "Leeching",
+     "text": "Every hit heals you for part of its damage.",
+     "op": "trigger",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "fabled": null
+  },
+  {
+   "id": "i3-even",
+   "base": "base.plate",
+   "name": "Stout Plate",
+   "slot": "Armour",
+   "rarity": "plain",
+   "level": 7,
+   "gifts": [
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "+7.6 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "-4 speed",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "affix.stout",
+     "source": "Stout",
+     "text": "24% increased health",
+     "op": "increased",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "fabled": null
+  },
+  {
+   "id": "i5-even",
+   "base": "base.hook-axe",
+   "name": "Leeching Hook-axe",
+   "slot": "Weapon",
+   "rarity": "wrought",
+   "level": 7,
+   "gifts": [
+    {
+     "from": "base.hook-axe",
+     "source": "Hook-axe",
+     "text": "+28.5 weapon power",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.hook-axe",
+     "source": "Hook-axe",
+     "text": "+1 Strike range",
+     "op": "flat",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.hook-axe",
+     "source": "Hook-axe",
+     "text": "Shoves with every Strike.",
+     "op": "tag",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
+     "from": "base.hook-axe",
+     "source": "Hook-axe",
+     "text": "+1 Strike push",
+     "op": "flat",
+     "tags": [
+      "Strike"
+     ],
+     "needs": []
+    },
+    {
      "from": "affix.leeching",
      "source": "Leeching",
      "text": "Every hit heals you for part of its damage.",
@@ -718,28 +821,28 @@
      "needs": []
     },
     {
+     "from": "affix.heavy-handed",
+     "source": "Heavy-handed",
+     "text": "+1 Melee push",
+     "op": "flat",
+     "tags": [
+      "Melee"
+     ],
+     "needs": [
+      {
+       "score": "might",
+       "minimum": 4,
+       "met": true
+      }
+     ]
+    },
+    {
      "from": "affix.smouldering",
      "source": "Smouldering",
      "text": "40% increased status strength",
      "op": "increased",
      "tags": [],
      "needs": []
-    },
-    {
-     "from": "affix.farcast",
-     "source": "Farcast",
-     "text": "+1 Ranged range",
-     "op": "flat",
-     "tags": [
-      "Ranged"
-     ],
-     "needs": [
-      {
-       "score": "finesse",
-       "minimum": 4,
-       "met": false
-      }
-     ]
     }
    ],
    "fabled": null

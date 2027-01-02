@@ -1,0 +1,31 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../../src",
+    "outDir": "../../../dist/types",
+    "tsBuildInfoFile": "../../../dist/types/screens-market.tsbuildinfo"
+  },
+  "include": [
+    "."
+  ],
+  "references": [
+    {
+      "path": "../../../src/port"
+    },
+    {
+      "path": "../../../src/kit"
+    },
+    {
+      "path": "../../../src/art"
+    },
+    {
+      "path": "../../../src/stage"
+    },
+    {
+      "path": "../../../src/people"
+    },
+    {
+      "path": "../../../src/band"
+    }
+  ]
+}

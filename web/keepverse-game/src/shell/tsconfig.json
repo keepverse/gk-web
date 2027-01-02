@@ -22,6 +22,9 @@
       "path": "../../src/kit"
     },
     {
+      "path": "../../src/band"
+    },
+    {
       "path": "../../src/fixture"
     },
     {

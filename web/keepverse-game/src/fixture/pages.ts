@@ -1,7 +1,9 @@
-import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, PersonView, QuestsView, TitleView } from '#port';
+import type { AltarView, BurdenView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, MarketView, NumberView, PersonView, QuestsView, TitleView } from '#port';
 import souls from './altar.json';
+import carried from './burden.json';
 import creatures from './compendium.json';
 import band from './legion.json';
+import cart from './market.json';
 import named from './people.json';
 import told from './chronicle.json';
 import asked from './quests.json';
@@ -13,6 +15,8 @@ const pages = recorded as unknown as { title: TitleView; creation: CreationView;
 export const { creation, camp, contracts, drop, hero } = pages;
 export const compendium = creatures as unknown as CompendiumView;
 export const legion = band as unknown as LegionView;
+export const burden = carried as unknown as BurdenView;
+export const market = cart as unknown as MarketView;
 export const altar = souls as unknown as AltarView;
 export const chronicle = told as unknown as ChronicleView;
 export const quests = asked as unknown as QuestsView;
@@ -27,7 +31,7 @@ export function someone(p: PersonView): HeroView { const s = other as unknown as
 /** Health, armour, move and speed of one body of each people, with nothing on. */
 const bodies: Record<string, readonly [health: number, armour: number, move: number, speed: number]> = {
   'species.korrin': [55, 0, 3, 8], 'species.ashling': [55, 0, 3, 8], 'species.fenner': [55, 0, 4, 8], 'species.spearman': [32, 2, 3, 9], 'species.bowman': [24, 0, 3, 12], 'species.gryphon': [30, 1, 5, 14],
-  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.mighty-dragon': [550, 10, 5, 10],
+  'species.swordsman': [34, 3, 2, 6], 'species.lancer': [38, 3, 4, 11], 'species.reed-witch': [26, 0, 3, 10], 'species.cleric': [26, 1, 3, 8], 'species.seraph': [44, 4, 4, 7], 'species.bramble-boar': [30, 1, 4, 9], 'species.ash-hart': [26, 0, 6, 17], 'species.mighty-dragon': [550, 10, 5, 10],
 };
 /** What a draft could do: toy numbers in the shape a real server sends, so that the page answers every point. */
 export function born({ species, stack, weapon, attributes: a }: HeroDraft): NumberView[] {

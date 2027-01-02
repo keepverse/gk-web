@@ -64,8 +64,8 @@ export interface WornBrief { base: ContentId; fabled: ContentId | null }
 export type Side = 'warband' | 'enemy';
 
 /** A short fact about someone. `kind` says what it is about when a page may show it apart: `trait` and `carries` read "Name: what it does",
- *  `scores`, `skills` and `nodes` are one list of names each. */
-export interface Fact { name: string; value: string; kind: 'level' | 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | null }
+ *  `scores`, `skills` and `nodes` are one list of names each, and an id is a record it is about: a good on its back with how many, a level of burden. */
+export interface Fact { name: string; value: string; kind: 'level' | 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | (ContentId & {}) | null }
 
 export interface Meter { now: number; max: number }
 
@@ -99,6 +99,10 @@ export interface ActorView {
   control: number;
   /** How near the next turn of its own is, out of 100. */
   tug: number;
+  /** It bears something it could put down. What it bears is among its facts. */
+  carries: boolean;
+  /** What it bore lies on the ground. */
+  down: boolean;
 }
 
 export interface TileView { at: Hex; ground: ContentId }
@@ -107,7 +111,7 @@ export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' 
 
 /** What an enemy, or one of the player's own who will do as it likes, does if nobody interferes. `path` holds the hexes it enters, without the one it stands on.
  *  A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[] }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[]; /** Packs it ends its turn on, and the percent left of each then. */ spoils: readonly { owner: string; at: Hex; left: number }[] }
 /** `amount` is the blow as it lands, also what Ward takes of it. `falls`: dead when that turn is over. */
 export interface Harm { actor: string; amount: number; falls: boolean }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
@@ -138,6 +142,8 @@ export interface Choices {
   canLeave: boolean;
   /** Nothing came of the last move but the walking, and nothing was done since. */
   canTakeBack: boolean;
+  /** It bears something, and nothing was done yet but the walking. Putting it down takes the whole turn. */
+  canPutDown: boolean;
 }
 
 export interface BattleView {
@@ -160,13 +166,18 @@ export interface BattleView {
   contract: { level: number; offer: string } | null;
   /** How the two sides stand when it begins. */
   opening: { id: ContentId } & Word;
-  /** What happened before the player's first choice. Show `from`, play `events`, and this view is reached. */
+  /** Every pack that lies on the ground. There may be more than one on a hex. */
+  piles: readonly PileView[];
+  /** What happened before the player's first choice, until that is made. Show `from`, play `events`, and this view is reached. */
   before: { from: BattleView; events: readonly BattleEvent[] } | null;
 }
 
 /** `from` is where a charge down these hexes begins; null for a blow that falls on them. */
 /** `harms`: what it would do as everybody stands now, also to its owner. */
 export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null; harms: readonly Harm[] }
+
+/** A pack on the ground: whose it was, how many percent of it are left, and what is in it. Whoever wins takes that. */
+export interface PileView { at: Hex; owner: string; side: Side; left: number; holds: readonly Fact[] }
 
 export type BattleCommand =
   | { do: 'move'; to: Hex }
@@ -175,6 +186,8 @@ export type BattleCommand =
   /** Takes the last move back. */
   | { do: 'back' }
   | { do: 'leave' }
+  /** Puts down what it bears, and ends the turn. */
+  | { do: 'down' }
   | { do: 'end' };
 
 /** Events that share a beat happen at the same moment; beats play in order. */
@@ -200,6 +213,11 @@ export type BattleEvent = { beat: number; source: string } & (
   | { type: 'Triggered'; actor: string; name: string }
   | { type: 'BodyFell'; actor: string; bodies: number }
   | { type: 'ActorFell'; actor: string }
+  /** A pack lies on the ground now: put down, or left there by one who fell. */
+  | { type: 'PutDown'; actor: string; at: Hex }
+  | { type: 'LeftBehind'; actor: string; at: Hex }
+  /** An enemy ended its turn on the pack of `owner`, and `left` percent of it are left. */
+  | { type: 'Spoiled'; actor: string; at: Hex; owner: string; left: number }
   | { type: 'Ended'; result: 'won' | 'lost' }
 );
 
@@ -212,6 +230,8 @@ export interface BattlePreview {
   intents: readonly IntentView[];
   /** The very events that giving the command would return, up to the next enemy turn. */
   events: readonly BattleEvent[];
+  /** All packs that would lie there then. */
+  piles: readonly PileView[];
 }
 
 export interface ActorOutcome {
@@ -326,6 +346,8 @@ export interface Commands {
   'hero.create': { give: HeroDraft; preview: readonly NumberView[]; result: Arrival };
   'contract.take': { give: { contract: string }; preview: null; result: Arrival };
   'battle.act': { give: BattleCommand; preview: BattlePreview; result: BattleStep };
+  /** Before the first order of a fight: exactly these put their packs down. The fight begins anew with them on the ground. */
+  'battle.down': { give: { who: readonly string[] }; preview: BattleView; result: BattleStep };
   'battle.leave': { give: null; preview: null; result: Arrival };
   'drop.take': { give: { item: string }; preview: readonly ChangeView[]; result: Arrival };
   /** `who` is anybody of the player's people; without it the hero is meant. So it is with points and nodes. */
@@ -356,6 +378,7 @@ export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './altar.ts';
+export type * from './band.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './quests.ts';
