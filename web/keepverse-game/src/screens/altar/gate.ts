@@ -12,6 +12,8 @@ const LAMP = { x: 0, y: HIGH * 0.36 };
 const FAR = 0.47;
 /** Where ten stand before the gate once they have come out, and where one does. Behind the linen they stand in the same order. */
 const OUT: readonly (readonly [x: number, z: number])[] = [[0, 3.1], [-1.5, 2.85], [1.5, 2.85], [-3, 2.55], [3, 2.55], [-0.78, 1.15], [0.78, 1.15], [-2.3, 0.95], [2.3, 0.95], [3.75, 0.8]], ALONE: readonly [number, number] = [0, 1.9];
+/** The same when the first is very large: it looms behind all the others. */
+const LOOMS: typeof OUT = [[0, 0.1], [-1, 3], [1, 3], [-2.25, 2.8], [2.25, 2.8], [-3.45, 2.45], [3.45, 2.45], [-1.9, 1.1], [1.9, 1.1], [3.1, 0.9]];
 
 interface Comer { person: PersonView; puppet: Puppet; at: Vector3; to: Vector3; shade: Shade; /** Where its shadow comes to rest on the linen, and how large. */ spot: { x: number; y: number; size: number }; warm: number; goes: boolean; seed: number; lit: number }
 interface Group_ { kind: string; shades: Shade[]; slot: number }
@@ -112,8 +114,8 @@ export class Gate extends Tome {
   }
 
   /** A call: the fallen go into the lamp, its colour says how rare the one is who hears it, a shadow comes near, and then there is a
-   *  face. Ten come together, and the linen falls. `rungs` are all there are, the commonest first. */
-  async call(came: readonly PersonView[], rungs: readonly string[]): Promise<void> {
+   *  face. Ten come together, and the linen falls. `rungs` are all there are, the commonest first; `out` is when they step out. */
+  async call(came: readonly PersonView[], rungs: readonly string[], out: () => void): Promise<void> {
     const { clock } = this.#stage, rank = (p: PersonView) => rungs.indexOf(p.rarity ?? ''), many = came.length > 1;
     this.#hurried = false;
     // The rarest stands in the middle, and comes last.
@@ -151,12 +153,14 @@ export class Gate extends Tome {
     this.#play(best > 2 ? 'crown' : best > 1 ? 'bloom' : best ? 'heal' : 'turn');
     if (!this.#hurried && best) this.#stage.kick(0, 0.5, 0.3 + best * 0.2);
     await clock.wait(many ? 420 : best > 1 ? 480 : 160);
+    out();
     for (const [i, c] of [...comers].reverse().entries()) void clock.wait(i * 70).then(() => { c.to.set(...this.#out(comers.indexOf(c), many)); });
     await clock.wait(many ? 1150 : 760);
     for (const c of comers) if (c.person.shining) this.#vfx.smoulder(c.person.id, c.at, '#ffe08a');
     clock.hurry = 1;
   }
-  #out(i: number, many: boolean): [number, number, number] { const [x, z] = many ? OUT[i % OUT.length]! : ALONE; return [x, FLOOR, z]; }
+  #out(i: number, many: boolean): [number, number, number] { const [x, z] = many ? (this.#looms ? LOOMS : OUT)[i % OUT.length]! : ALONE; return [x, FLOOR + (many && !i && this.#looms ? 0.62 : 0), z]; }
+  get #looms(): boolean { const first = this.#comers[0]; return !!first && figureOf(first.person.kind).grand > 1; }
 
   /** They go into the lamp, all at once, and each leaves a spark. */
   async #sink(): Promise<void> {
@@ -182,7 +186,7 @@ export class Gate extends Tome {
     const { clock } = this.#stage, art = figureOf(c.person.kind), { shade: s, spot } = c, high = art.hover > 0 || art.grand > 1, from = { x: side ? side * WIDE * 0.42 : LAMP.x + 0.1, y: high ? HIGH * 0.8 : LAMP.y * 0.7 };
     if (art.grand > 1 && !side) {
       this.#play('swing', 1.4);
-      await clock.tween(760, k => { s.size = spot.size * 2; s.far = 1; s.x = -WIDE * 0.9 + WIDE * 1.8 * k; s.y = HIGH * 0.1 + Math.sin(k * 3.1) * 0.5; s.dark = Math.sin(Math.PI * k) * 0.95; }, ease.linear);
+      await clock.tween(760, k => { s.size = spot.size * 2; s.far = 0.75; s.x = -WIDE * 0.9 + WIDE * 1.8 * k; s.y = HIGH * 0.1 + Math.sin(k * 3.1) * 0.5; s.dark = Math.sin(Math.PI * k) * 0.95; }, ease.linear);
       await clock.wait(240); this.#play('stone', 0.7); if (!this.#hurried) this.#stage.kick(0, 0.7, 0.6);
     }
     s.way = 1;
@@ -191,7 +195,7 @@ export class Gate extends Tome {
   }
 
   async #ready(person: PersonView, i: number, many: boolean): Promise<Comer> {
-    const kind = armed(person.kind), art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10, detail: 1.5, ...(person.shining ? { band: { ink: '#ffd35c', wide: 8 } } : {}) }), e = art.stands ?? extent(cutout), size = Math.min(art.size * (many ? 0.84 : 1.12), (many ? 1.5 : 2.7) / (e.right - e.left)), seed = Number(/\d+$/.exec(person.id)?.[0] ?? i);
+    const kind = armed(person.kind), art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10, detail: 1.5, ...(person.shining ? { band: { ink: '#ffd35c', wide: 8 } } : {}) }), e = art.stands ?? extent(cutout), size = Math.min(art.size * (many ? 0.84 : art.grand > 1 ? 1 : 1.12), (many ? 1.5 : 2.7) / (e.right - e.left)), seed = Number(/\d+$/.exec(person.id)?.[0] ?? i);
     const back = many && i >= 5, x = many ? [0, -1.02, 1.02, -2, 2, -0.52, 0.52, -1.52, 1.52, 2.35][i % 10]! : 0, z = AT - (back ? 1.7 : 0.75), y = FLOOR + (back ? 0.62 : 0.1);
     const puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed: seed * 1.7, facing: 1, middle: (e.left + e.right) / 2 }, this.#stage.clock), shade = await Shade.of(kind, seed);
     puppet.root.position.set(x, y, z); puppet.stand(0); this.#folk.add(puppet.root);
@@ -204,7 +208,7 @@ export class Gate extends Tome {
   /** Where somebody who came stands now: head and feet. */
   place(who: string): { head: Vector3; foot: Vector3 } | null {
     const c = this.#comers.find(x => x.person.id === who), art = c && figureOf(c.person.kind);
-    return c && art ? { head: c.at.clone().setY(FLOOR + Math.min(c.puppet.height, (art.stands?.top ?? 9) * c.spot.size)), foot: c.at.clone().setY(FLOOR).setZ(c.at.z + 0.3) } : null;
+    return c && art ? { head: c.at.clone().setY(c.at.y + Math.min(c.puppet.height, (art.stands?.top ?? 9) * c.spot.size)), foot: c.at.clone().setY(FLOOR).setZ(c.at.z + 0.3) } : null;
   }
   greet(who: string): void { const c = this.#comers.find(x => x.person.id === who); if (c) void c.puppet.pose({ lean: 7, head: -6, arm: 14 }, 170).then(() => c.puppet.pose({}, 420, ease.back)); }
 
@@ -226,7 +230,9 @@ export class Gate extends Tome {
     super.update(dt, now);
     const calm = this.#stage.clock.calm, flick = calm ? 0 : Math.sin(now * 9.7) * 0.5 + Math.sin(now * 16.3 + 1) * 0.3;
     this.#linen.update(calm ? 0 : now);
-    this.#glow.color.copy(this.#linen.tone); this.#glow.intensity = this.#linen.power * (26 + flick * 2.4) * (1 + this.#linen.open * 0.3);
+    // Once the way is free the light stands behind those who come, and not among them.
+    const free = Math.max(this.#linen.open, this.#linen.fallen); this.#glow.position.z = AT + 1.9 - 3.1 * free;
+    this.#glow.color.copy(this.#linen.tone); this.#glow.intensity = this.#linen.power * (26 + flick * 2.4) * (1 - 0.35 * free);
     this.#lantern.intensity += ((this.#comers.length && (this.#linen.open > 0.5 || this.#linen.fallen) ? 46 : 0) - this.#lantern.intensity) * Math.min(1, dt * 3 * this.#stage.clock.hurry);
     this.#ring = Math.max(0, this.#ring - dt * 0.42); this.#bell.rotation.z = calm ? 0 : Math.sin(now * 7.2) * 0.5 * this.#ring * this.#ring;
     for (const s of this.#fallen.flatMap(g => g.shades)) s.update(now, calm);
@@ -245,6 +251,9 @@ export class Gate extends Tome {
 
   dispose(): void { this.#linen.dispose(); for (const g of this.#fallen) for (const s of g.shades) s.dispose(); for (const c of [...this.#comers, ...this.#leaving]) { c.puppet.dispose(); c.shade.dispose(); } }
 }
-/** What must be seen: the gate with its roof while nothing happens; the linen alone during a call; or those who came, before it. */
-export const seenFrom = (what: 'gate' | 'call' | 'came' | 'ten'): Vector3[] => what === 'call' ? [[-2.9, FLOOR, AT], [2.9, FLOOR, AT], [-2.9, 3.75, AT], [2.9, 3.75, AT]].map(([x, y, z]) => new Vector3(x, y, z)) : what === 'gate' ? [[-3.7, FLOOR - 0.1, 0.6], [3.7, FLOOR - 0.1, 0.6], [-3.5, 4.8, AT], [3.5, 4.8, AT]].map(([x, y, z]) => new Vector3(x, y, z))
-  : what === 'ten' ? [[-3.9, FLOOR, 3.5], [4, FLOOR, 3.5], [-3.2, 3.4, AT], [3.2, 3.4, AT]].map(([x, y, z]) => new Vector3(x, y, z)) : [[-2.3, FLOOR, 2.4], [2.3, FLOOR, 2.4], [-2.6, 3.4, AT], [2.6, 3.4, AT]].map(([x, y, z]) => new Vector3(x, y, z));
+/** What must be seen: the gate with its roof while nothing happens; the linen alone during a call; or those who came, before it, with one
+ *  who is `grand` from wing to wing. */
+export function seenFrom(what: 'gate' | 'call' | 'came' | 'ten', grand = false): Vector3[] {
+  const corners = (low: number, near: number, wide: number, high: number, far: number) => [[-low, FLOOR, near], [low, FLOOR, near], [-wide, high, far], [wide, high, far]].map(([x, y, z]) => new Vector3(x, y, z));
+  return what === 'call' ? corners(2.9, AT, 2.9, 3.75, AT) : what === 'gate' ? corners(3.7, 0.6, 3.5, 4.8, AT) : what === 'ten' ? corners(4.1, 3.5, 3.2, 3.4, AT) : grand ? corners(2.55, 2.4, 2.55, 3.6, ALONE[1]) : corners(2.2, 2.4, 2.4, 3.2, AT);
+}

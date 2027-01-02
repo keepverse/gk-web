@@ -73,6 +73,15 @@ export function grave(dice: Dice, lit: boolean): string {
     lit ? shape('M104 196L104 172L124 172L124 196Z', '#fbf1da', 4) + flat('M114 146C122 156 124 162 120 168C116 173 110 172 108 167C106 160 112 156 114 146Z', '#ffc04d') : '');
 }
 
+/** The hill behind the camp, with a way up between stones and small lights. */
+export function knoll(): string {
+  const way = [[214, 392], [262, 340], [196, 288], [236, 236], [208, 186], [222, 140]] as const;
+  let stones = '';
+  for (const [x, y, k] of [[96, 268, 0.34], [330, 250, 0.36], [138, 206, 0.28], [300, 190, 0.28], [64, 340, 0.42], [366, 334, 0.42]] as const) stones += shape(`M${x - 44 * k} ${y}L${x - 46 * k} ${y - 84 * k}C${x - 40 * k} ${y - 128 * k} ${x + 40 * k} ${y - 128 * k} ${x + 46 * k} ${y - 84 * k}L${x + 44 * k} ${y}Z`, '#5b5686', 4);
+  return picture(440, 400, shape('M4 400C30 300 90 250 124 180C150 124 176 106 222 104C270 106 292 126 318 184C350 252 410 300 436 400Z', '#413a6e', 6), cuts([60, 330, 120, 236], [150, 300, 180, 150], 6, 5, '#2c2752', 8), cuts([300, 300, 290, 190], [400, 380, 340, 250], 6, 5, '#2c2752', -8),
+    line(`M${way.map(([x, y]) => `${x} ${y}`).join('L')}`, '#2c2752', 22), line(`M${way.map(([x, y]) => `${x} ${y}`).join('L')}`, '#a99bc4', 12), stones, ...way.slice(0, 5).map(([x, y], n) => flat(`M${x + (n % 2 ? 26 : -26)} ${y - 18}q9 12 0 18q-9 -6 0 -18Z`, '#ffd27a')));
+}
+
 /** The camp's own small gate, with the sheet lit from behind and those who wait there. */
 export function farGate(dice: Dice, kinds: readonly string[]): { gate: string; sheet: string } {
   const some = kinds.slice(0, 4), wide = 600 / Math.max(3, some.length);

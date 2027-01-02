@@ -112,7 +112,7 @@ export class Shade {
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
       fragmentShader: /* glsl */`varying vec2 vUv; uniform sampler2D uSharp, uSoft; uniform float uFar, uDark, uRim;
         void main(){ float s = texture2D(uSharp, vUv).a, b = texture2D(uSoft, vUv).a, a = mix(s, b*b*(3. - 2.*b), smoothstep(.0, .8, uFar)); float edge = max(0., b - s)*uRim;
-          gl_FragColor = vec4(mix(vec3(.05,.014,.03), vec3(4.,3.,1.2), step(.02, edge)*min(1., edge*2.)), max(a*(.9 - .3*uFar), edge*1.6)*uDark); }`,
+          gl_FragColor = vec4(mix(vec3(.05,.014,.03), vec3(4.,3.,1.2), step(.02, edge)*min(1., edge*2.)), max(a*(.95 - .22*uFar), edge*1.6)*uDark); }`,
     }));
     // Always over the linen it falls on.
     this.#mesh.renderOrder = 2; this.root.add(this.#mesh);

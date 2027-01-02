@@ -12,7 +12,7 @@ interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 export const mount = defineScreen(css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree, compendium, legion] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null)]);
+  const [camp, contracts, hero, tree, compendium, legion, altar] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null)]);
   if (signal.aborted) return;
 
   // A narrow screen steps back, so that the whole camp stays in view.
@@ -21,7 +21,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium });
+  await land.load({ camp, contracts, hero, tree, compendium, altar });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -62,6 +62,7 @@ export const mount = defineScreen(css, async ({ root, client, emit, theme, setti
     exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say('camp.unruly', { n: unruly }) : null),
+    ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
   // The hero is a second way to the same page, for the pointer only.

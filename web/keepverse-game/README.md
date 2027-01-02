@@ -58,6 +58,7 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
   make room by themselves, and shadows follow the camera: 640 hexes are 14 draw calls.
 - **A ground, status or element:** an entry in `grounds.ts`, `icons.ts` or `effects.ts` (ink in `kit/tokens.ts`).
 - **A skill:** an icon in `icons.ts` and how it is performed in `skills.ts`. Without them it follows its tags.
+- **A rung of rarity:** one record in `altar.ts`: its place, its inks and the light behind the linen.
 - **An effect:** a method in `stage/vfx.ts`, called from `screens/battle/director.ts`, which has one entry per port event.
 - **A language:** one table with the keys of `kit/en.ts`, added in `locale.ts`. The fonts cover Vietnamese.
 - **A server:** a function that returns a `GameClient`, chosen in `shell/main.ts`. `BattleEvent.beat` groups what happens at once.

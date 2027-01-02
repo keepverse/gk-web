@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { armed, dressed, dressedParts, figureOf, heldOf, homeOf, plainInks } from '#art';
+import { armed, dressed, dressedParts, figureOf, heldOf, homeOf, plainInks, rungArtOf } from '#art';
 import { fixtureClient } from '#fixture';
 import { PARTS } from '#stage';
 
@@ -50,4 +50,9 @@ test('the recorded board has captains, and each is drawn in its own colours with
     expect(foe).not.toBe(dressed(kind, { [item.slot]: item }));
     expect(foe).not.toContain(plainInks.cloth);
   }
+});
+
+test('every rung at the altar has a light of its own, and the rarer the more rays', async () => {
+  const ranks = (await fixtureClient().read('altar')).rungs.map(r => rungArtOf(r.id).rank);
+  expect(ranks).toEqual([...new Set(ranks)].sort((a, b) => b - a));
 });

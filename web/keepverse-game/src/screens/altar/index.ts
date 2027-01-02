@@ -1,6 +1,6 @@
-import { blot, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star } from '#art';
+import { blot, figureOf, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star } from '#art';
 import { defineScreen, elementOf, h, rim, sheet, svg } from '#kit';
-import { changesOf, peopleCss, stepper } from '#people';
+import { changesOf, peopleCss, stepper, warning } from '#people';
 import type { AltarView, BodyOffer, LegionView, PersonView } from '#port';
 import { seen, Stage, Vfx, type View, type Window } from '#stage';
 import type { Vector3 } from 'three';
@@ -49,7 +49,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
   const frame = () => {
     const wide = Math.max(1, root.clientWidth), high = Math.max(1, root.clientHeight), free = looks === 'call' ? 0.99 : aside.offsetLeft / wide - 0.01;
-    stage.rest(close(seenFrom(looks), { left: 0.01, right: free, top: looks === 'call' ? 0.04 : looks === 'gate' ? 0.1 : 0.06, bottom: looks === 'gate' ? (strip.offsetTop - high * 0.1) / high : looks === 'call' ? 0.96 : 0.87 }, wide / high));
+    stage.rest(close(seenFrom(looks, came.some(p => figureOf(p.kind).grand > 1)), { left: 0.01, right: free, top: looks === 'call' ? 0.04 : looks === 'gate' ? 0.1 : 0.06, bottom: looks === 'gate' ? (strip.offsetTop - said.offsetHeight - (names.firstElementChild instanceof HTMLElement ? names.firstElementChild.offsetHeight * (names.classList.contains('crowd') ? 2 : 1) + 8 : 0)) / high : looks === 'call' ? 0.96 : 0.87 }, wide / high));
   };
   const look = (at: typeof looks) => { looks = at; frame(); };
 
@@ -81,8 +81,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     what.textContent = say('altar.take', { n, name: o.name }); price.replaceChildren(svg(soul()), grouped(o.price * n));
     void client.preview('altar.bodies', { species: o.kind, bodies: n }, 'legion').then(then => {
       if (mine !== asked || signal.aborted || !legion) return;
-      const list = changesOf(legion, then, say, 5);
-      take.disabled = false; answer.replaceChildren(...(list.length ? list : [h('li', { class: 'calm' }, say('altar.obey'))]));
+      const list = changesOf(legion, then, say, 5), loud = warning(then, say);
+      take.disabled = false; answer.replaceChildren(...(loud && loud !== warning(legion, say) ? [h('li', { class: 'no loud' }, loud)] : []), ...(list.length ? list : [h('li', { class: 'calm' }, say('altar.obey'))]));
     }, (e: unknown) => { if (mine !== asked || signal.aborted) return; take.disabled = true; answer.replaceChildren(h('li', { class: 'no' }, e instanceof Error ? e.message : String(e))); });
   };
   const buy = async () => {
@@ -123,7 +123,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     camp.addEventListener('click', () => void part(), { signal });
     const again = lastCall && view.rites.find(r => r.id === lastCall!.rite), cost = again && lastCall ? (lastCall.count === 10 ? again.ten : again.one) : Infinity;
     return [h('header', { class: `card-head${p.shining ? ' shines' : ''}`, style: `--rung:${art.ink};--of:${homeOf(p.kind).pale}` }, h('img', { src: portraitOf(p.kind, 'warband'), alt: '' }), h('div', null, h('p', { class: 'rung' }, svg(rungSeal(p.rarity ?? '')), h('b', null, p.rarity ?? ''), p.shining ? h('em', null, say('altar.shining')) : null), h('label', { class: 'name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'kind' }, `${species?.name ?? ''}, ${say('common.level', { n: p.level })}`))),
-      species ? h('p', { class: 'does' }, species.text) : null, h('ul', { class: 'traits' }, ...p.traits.map(t => h('li', null, h('b', null, t.name), t.text))), h('div', { class: 'ways' }, march, places, camp), again && cost <= view.souls ? h('button', { type: 'button', class: 'deed', onclick: () => void part().then(() => lastCall && call(lastCall.rite, lastCall.count)) }, svg(soul()), h('span', null, `${say('altar.again')} (${say(lastCall!.count === 10 ? 'altar.ten' : 'altar.one').toLowerCase()})`), h('span', { class: 'price' }, grouped(cost))) : null].filter(n => n !== null);
+      species ? h('p', { class: 'does' }, species.text) : null, h('ul', { class: 'traits' }, ...p.traits.map(t => h('li', null, h('b', null, t.name), t.text))), h('div', { class: 'ways' }, places, march, camp), again && cost <= view.souls ? h('button', { type: 'button', class: 'deed', onclick: () => void part().then(() => lastCall && call(lastCall.rite, lastCall.count)) }, svg(soul()), h('span', null, `${say('altar.again')} (${say(lastCall!.count === 10 ? 'altar.ten' : 'altar.one').toLowerCase()})`), h('span', { class: 'price' }, grouped(cost))) : null].filter(n => n !== null);
   };
   /** A name under everybody who came. */
   const drawMet = () => { const on = marching(); met.replaceChildren(...came.map(p => h('button', { type: 'button', class: `one${p.id === who ? ' chosen' : ''}${p.shining ? ' shines' : ''}${on.has(p.id) ? ' marching' : ''}`, 'data-who': p.id, style: `--rung:${rungArtOf(p.rarity ?? '').ink}`, 'aria-pressed': p.id === who, onclick: () => choose(p.id), onpointerenter: () => { gate.eager = p.id; }, onpointerleave: () => { gate.eager = null; } }, svg(rungSeal(p.rarity ?? '')), h('b', null, p.name), on.has(p.id) ? svg(iconOf('mark.rein')) : null))); };
@@ -140,7 +140,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const order = rungs();
     view = now.altar; kind = null; main.classList.add('calling'); look('call'); pay(view.souls);
     skip.focus({ preventScroll: true });
-    await gate.call(now.came, order);
+    await gate.call(now.came, order, () => { came = now.came; look(came.length > 1 ? 'ten' : 'came'); });
     legion = await client.read('legion').catch(() => legion);
     if (signal.aborted) return;
     came = now.came; who = [...came].sort((a, b) => order.indexOf(b.rarity ?? '') - order.indexOf(a.rarity ?? '') || Number(b.shining) - Number(a.shining))[0]!.id; gate.chosen = came.length > 1 ? who : null;
@@ -161,14 +161,16 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   // ---- the fallen, by name and number, and the kinds that can be called
   const drawFallen = () => {
     said.textContent = view.last.length ? say('altar.fallen') : view.bodies.length ? say('altar.known') : say('altar.nobody');
-    names.replaceChildren(...(view.last.length ? view.last.map(t => h('li', null, h('b', null, t.bodies), h('span', null, t.name), h('em', null, svg(soul()), t.souls))) : view.bodies.map(b => h('li', null, h('span', null, b.name)))));
+    names.replaceChildren(...(view.last.length ? view.last.map(t => h('li', null, h('b', null, t.bodies), h('span', null, t.name), h('em', null, svg(soul()), t.souls))) : []));
     names.classList.toggle('crowd', gate.waiting > 6);
   };
   const drawOffers = () => offers.replaceChildren(...view.bodies.map(b => h('button', { type: 'button', class: `offer${b.kind === kind ? ' chosen' : ''}${b.price > view.souls ? ' dear' : ''}`, 'aria-pressed': b.kind === kind, 'aria-label': `${b.name}. ${say('altar.each', { n: b.price })}. ${say('altar.have', { n: b.have })}`, style: `--of:${homeOf(b.kind).pale}`, onclick: () => { if (busy) return; kind = kind === b.kind ? null : b.kind; sound.play('select'); many.of(1, 1); draw(); if (kind) foresee(); } },
     h('img', { src: portraitOf(b.kind, 'warband'), alt: '', draggable: 'false' }), h('b', null, b.name), h('span', { class: 'price' }, svg(soul()), grouped(b.price)), b.have ? h('em', null, b.have) : null)));
   const draw = () => {
-    const p = came.find(c => c.id === who), o = offerOf(kind);
+    const p = came.find(c => c.id === who), o = offerOf(kind), held = (root.getRootNode() as ShadowRoot).activeElement, had = !!held && side.contains(held);
     side.replaceChildren(...(p ? drawCard(p) : o ? drawBodies(o) : drawRites())); side.scrollTop = 0;
+    // Who pressed a thing that is gone now stands at the next one.
+    if (had) (side.querySelector<HTMLElement>('.ways .act:not(:disabled), .act:not(:disabled)') ?? back).focus({ preventScroll: true });
     if (o && !p) foresee();
     drawOffers(); drawMet(); count.textContent ||= grouped(view.souls); strip.hidden = !view.bodies.length;
   };
