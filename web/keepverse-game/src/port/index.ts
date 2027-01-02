@@ -113,7 +113,7 @@ export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' 
 
 /** What an enemy, or one of the player's own who will do as it likes, does if nobody interferes. `path` holds the hexes it enters, without the one it stands on.
  *  A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[]; /** Packs it ends its turn on, and the percent left of each then. */ spoils: readonly { owner: string; at: Hex; left: number }[] }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[]; /** Packs it ends its turn on, and takes. */ takes: readonly { owner: string; at: Hex }[]; /** In which of its turns it is over the rim with the packs it has or takes now, this one being the first; null when it has none or gets nowhere. */ off: number | null }
 /** `amount` is the blow as it lands, also what Ward takes of it. `falls`: dead when that turn is over. */
 export interface Harm { actor: string; amount: number; falls: boolean }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
@@ -168,7 +168,7 @@ export interface BattleView {
   contract: { level: number; offer: string } | null;
   /** How the two sides stand when it begins. */
   opening: { id: ContentId } & Word;
-  /** Every pack that lies on the ground. There may be more than one on a hex. */
+  /** Every pack that is off its owner's back: on the ground, or on the back of who took it. There may be more than one on a hex. */
   piles: readonly PileView[];
   /** What happened before the player's first choice, until that is made. Show `from`, play `events`, and this view is reached. */
   before: { from: BattleView; events: readonly BattleEvent[] } | null;
@@ -178,8 +178,9 @@ export interface BattleView {
 /** `harms`: what it would do as everybody stands now, also to its owner. */
 export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex[]; from: Hex | null; harms: readonly Harm[] }
 
-/** A pack on the ground: whose it was, how many percent of it are left, and what is in it. Whoever wins takes that. */
-export interface PileView { at: Hex; owner: string; side: Side; left: number; holds: readonly Fact[] }
+/** A pack on the ground: whose it was, and what is in it. Whoever wins takes that. `by` is the enemy who has it on its back, and it is over the rim with it in
+ *  the `off`th of its next turns; null when it gets nowhere. */
+export interface PileView { at: Hex; owner: string; side: Side; holds: readonly Fact[]; by: string | null; off: number | null }
 
 export type BattleCommand =
   | { do: 'move'; to: Hex }
@@ -218,8 +219,12 @@ export type BattleEvent = { beat: number; source: string } & (
   /** A pack lies on the ground now: put down, or left there by one who fell. */
   | { type: 'PutDown'; actor: string; at: Hex }
   | { type: 'LeftBehind'; actor: string; at: Hex }
-  /** An enemy ended its turn on the pack of `owner`, and `left` percent of it are left. */
-  | { type: 'Spoiled'; actor: string; at: Hex; owner: string; left: number }
+  /** An enemy ended its turn on the pack of `owner` and has it on its back now. */
+  | { type: 'TakenUp'; actor: string; at: Hex; owner: string }
+  /** That one fell, and the pack lies there again. */
+  | { type: 'Dropped'; actor: string; at: Hex; owner: string }
+  /** That one is over the rim with it, for good. */
+  | { type: 'CarriedOff'; actor: string; owner: string }
   | { type: 'Ended'; result: 'won' | 'lost' }
 );
 
@@ -232,7 +237,7 @@ export interface BattlePreview {
   intents: readonly IntentView[];
   /** The very events that giving the command would return, up to the next enemy turn. */
   events: readonly BattleEvent[];
-  /** All packs that would lie there then. */
+  /** All packs there would be then. */
   piles: readonly PileView[];
 }
 

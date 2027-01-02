@@ -98,9 +98,10 @@ class Run {
 
   finish(): void {
     const who = this.active;
-    if (who?.side === 'enemy') for (const p of this.s.piles.filter(p => p.side === 'warband' && p.left > 0 && sameHex(p.at, who.at))) {
-      Object.assign(p, { left: Math.floor(p.left / 4), holds: p.holds.map(f => ({ ...f, value: String(Math.floor(Number(f.value) / 4)) })).filter(f => f.value !== '0') });
-      this.next(); this.say({ type: 'Spoiled', source: 'packs', actor: who.id, at: who.at, owner: p.owner, left: p.left });
+    if (who?.side === 'enemy') for (const p of this.s.piles.filter(p => p.side === 'warband' && !p.by && sameHex(p.at, who.at))) {
+      p.by = who.id;
+      this.next(); this.say({ type: 'TakenUp', source: 'packs', actor: who.id, at: who.at, owner: p.owner });
+      this.status(who, 'status.burdened', 'packs', null);
     }
     if (who) {
       for (const st of [...who.statuses]) {
@@ -112,7 +113,7 @@ class Run {
     this.advance();
   }
 
-  status(who: Body, id: ContentId, source: string, left = 2): void {
+  status(who: Body, id: ContentId, source: string, left: number | null = 2): void {
     const had = who.statuses.find(x => x.id === id);
     if (had) { had.stacks = id === 'status.burning' ? Math.min(3, had.stacks + 1) : 1; had.left = left; } else who.statuses.push({ id, stacks: 1, left });
     this.say({ type: 'Status', source, actor: who.id, status: { ...who.statuses.find(x => x.id === id)! }, gone: false });
@@ -128,7 +129,7 @@ class Run {
   unload(who: Body, type: 'PutDown' | 'LeftBehind' = 'PutDown'): void {
     if (!who.pack.length || who.down) return;
     if (who.pack.some(f => f.kind === laden.kind)) who.speed += 3;
-    this.s.piles.push({ at: who.at, owner: who.id, side: who.side, left: 100, holds: who.pack.filter(f => f.kind !== laden.kind) });
+    this.s.piles.push({ at: who.at, owner: who.id, side: who.side, holds: who.pack.filter(f => f.kind !== laden.kind), by: null, off: null });
     who.down = true;
     if (type === 'PutDown') this.next();
     this.say({ type, source: 'packs', actor: who.id, at: who.at });
@@ -138,10 +139,26 @@ class Run {
     const now = Math.ceil(who.hp / who.each);
     for (let n = before - 1; n >= now; n--) this.say({ type: 'BodyFell', source: 'hp', actor: who.id, bodies: n });
     if (now > 0) return;
+    for (const p of this.s.piles.filter(p => p.by === who.id)) { Object.assign(p, { by: null, at: who.at }); this.say({ type: 'Dropped', source: 'packs', actor: who.id, at: who.at, owner: p.owner }); }
     this.unload(who, 'LeftBehind');
     this.say({ type: 'ActorFell', source: 'hp', actor: who.id });
+    this.gone(who);
+  }
+  gone(who: Body): void {
     this.s.actors = this.s.actors.filter(a => a !== who);
     if (!this.s.actors.some(a => a.side === 'enemy')) this.end('won'); else if (!this.s.actors.some(a => a.side === 'warband')) this.end('lost');
+  }
+
+  /** With somebody's pack on its back it only wants to be gone. */
+  flee(who: Body): void {
+    const rim = (h: Hex) => far(h, { q: 0, r: 0 }), way = [[who.at], ...this.reach(who).values()].sort((a, b) => rim(b.at(-1)!) - rim(a.at(-1)!) || a.length - b.length)[0]!;
+    if (way.length > 1) this.do({ do: 'move', to: way.at(-1)! });
+    if (!this.s.actors.includes(who) || this.s.result || rim(who.at) < RADIUS || way.length > who.move) return;
+    this.next();
+    for (const p of this.s.piles.filter(p => p.by === who.id)) this.say({ type: 'CarriedOff', source: 'packs', actor: who.id, owner: p.owner });
+    this.s.piles = this.s.piles.filter(p => p.by !== who.id);
+    this.say({ type: 'Left', source: 'leaving', actor: who.id, bodies: Math.ceil(who.hp / who.each) });
+    this.gone(who);
   }
 
   end(result: 'won' | 'lost'): void { this.s.result = result; this.next(); this.next(); this.say({ type: 'Ended', source: 'round', result }); }
@@ -291,7 +308,8 @@ class Run {
   /** One enemy turn: walk to the best hex, then strike. */
   think(): void {
     const who = this.active!, foes = this.s.actors.filter(a => a.side !== who.side);
-    const score = (h: Hex) => { const prey = foes.filter(f => far(f.at, h) <= who.range); const fear = this.ground(h) === 'ground.ember' ? 30 : 0; return (prey.length ? 100 + (prey.some(p => p.rank === 'hero') ? 12 : 0) : 0) - 3 * Math.abs(Math.min(...foes.map(f => far(f.at, h))) - who.range) - fear + (who.flies && this.s.piles.some(p => p.side === 'warband' && p.left > 0 && sameHex(p.at, h)) ? 130 : 0); };
+    if (this.s.piles.some(p => p.by === who.id)) { this.flee(who); if (!this.s.result) this.finish(); return; }
+    const score = (h: Hex) => { const prey = foes.filter(f => far(f.at, h) <= who.range); const fear = this.ground(h) === 'ground.ember' ? 30 : 0; return (prey.length ? 100 + (prey.some(p => p.rank === 'hero') ? 12 : 0) : 0) - 3 * Math.abs(Math.min(...foes.map(f => far(f.at, h))) - who.range) - fear + (who.flies && this.s.piles.some(p => p.side === 'warband' && !p.by && sameHex(p.at, h)) ? 130 : 0); };
     const ways = this.reach(who), best = [[who.at], ...ways.values()].sort((a, b) => score(b.at(-1)!) - score(a.at(-1)!) || a.length - b.length)[0]!;
     if (best.length > 1) this.do({ do: 'move', to: best.at(-1)! });
     const prey = this.s.actors.includes(who) ? foes.filter(f => far(f.at, who.at) <= who.range).sort((a, b) => a.hp - b.hp)[0] : undefined;
@@ -305,8 +323,8 @@ class Run {
 const words: BattleView['words'] = {
   'ground.brush': { name: 'Brush', text: 'Hides those who stand in it. Burns.' }, 'ground.ember': { name: 'Ember', text: 'Burns whoever enters or waits here.' }, 'ground.water': { name: 'Water', text: 'Slow to cross. Puts out fire.' },
   'ground.ice': { name: 'Ice', text: 'Whoever is pushed here slides on.' }, 'ground.stone': { name: 'Stone', text: 'In the way, until someone is thrown into it.' },
-  'status.burning': { name: 'Burning', text: 'Hurts when its turn starts.' }, 'status.chilled': { name: 'Chilled', text: 'Slower.' }, 'status.staggered': { name: 'Staggered', text: 'No armour.' }, 'status.ward': { name: 'Ward', text: 'Absorbs damage.' }, 'rule.pincer': { name: 'Pincer', text: 'Two friends around one enemy.' },
-  packs: { name: 'Packs on the ground', text: 'An enemy that ends its turn on one spoils three quarters of every good in it. Whoever wins takes what is left; whoever loses leaves it there.' },
+  'status.burning': { name: 'Burning', text: 'Hurts when its turn starts.' }, 'status.chilled': { name: 'Chilled', text: 'Slower.' }, 'status.staggered': { name: 'Staggered', text: 'No armour.' }, 'status.ward': { name: 'Ward', text: 'Absorbs damage.' }, 'status.burdened': { name: 'Burdened', text: 'Has somebody else\u2019s pack and makes for the rim.' }, 'rule.pincer': { name: 'Pincer', text: 'Two friends around one enemy.' },
+  packs: { name: 'Packs on the ground', text: 'An enemy that ends its turn on one takes it and makes for the rim. Over the rim it is gone, even if you win; fell the thief, and it lies there again. Nobody gets at a pack while somebody stands on it. Win, and you pick up what lies there; lose, and all of it is gone.' },
 };
 const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Impact' };
 
@@ -331,13 +349,21 @@ export class ToyBattle {
       tiles: all.map(at => ({ at, ground: run.ground(at) })),
       actors: state.actors.map((a, i) => ({ id: a.id, place: 1 + state.actors.slice(0, i).filter(b => b.side === a.side && (b.rank === 'troop') === (a.rank === 'troop')).length, kind: a.kind, name: a.name, side: a.side, rank: a.rank, at: a.at, hp: { now: a.hp, max: a.most }, bodies: { now: Math.ceil(a.hp / a.each), max: a.most / a.each }, ward: a.ward, statuses: a.statuses.map(s => ({ ...s })), facts: [...a.facts.map(f => ({ ...f, kind: f.kind ?? null })), ...(a.down ? [] : a.pack)], carries: a.pack.length > 0 && !a.down, down: a.down, weapon: gear[a.rank]?.Weapon.base ?? null, worn: gear[a.rank] ?? null, control: 100, tug: 0 })),
       order: [...turns(state.queue, 'now'), ...turns([...state.actors].sort((a, b) => b.speed - a.speed).map(a => a.id), 'next')],
-      intents: state.result ? [] : this.#intents(state), piles: structuredClone(state.piles),
+      intents: state.result ? [] : this.#intents(state), piles: this.#piles(state),
       choices: mine ? {
         actor: who.id, canLeave: false, canTakeBack: !!this.#undo, canPutDown: who.pack.length > 0 && !who.down && !state.main && !state.quick, canHold: !state.moved && !state.main && !state.quick && !state.held.includes(who.id), move: state.moved ? [] : [...run.reach(who).values()].map(p => p.at(-1)!),
         skills: has.map((id): SkillChoice => { const s = skills[id]!, blocked = run.blocked(who, id); return { id, name: s.name, slot: s.slot, tags: run.tags(who, id), text: s.text, open: true, missing: [], ready: !blocked, blocked, cooldown: state.cooldown[`${who.id} ${id}`] ?? 0, targets: blocked ? [] : run.targets(who, id), reach: id === 'skill.strike' ? who.range : id === 'skill.stone-oath' ? 2 : id === 'skill.rally' ? 0 : id === 'skill.cinder-sweep' ? 1 : 3 }; }),
       } : null,
     };
   }
+
+  /** In how many of its turns somebody is over the rim. */
+  #off(state: State, id: string): number | null {
+    const copy = structuredClone(state), run = new Run(copy), who = copy.actors.find(a => a.id === id);
+    for (let n = 1; who && n < 9; n++) { Object.assign(copy, { queue: [id], turn: 0, moved: false, result: null }); run.flee(who); if (!copy.actors.includes(who)) return n; }
+    return null;
+  }
+  #piles(state: State): PileView[] { return state.piles.map(p => { const by = state.actors.find(a => a.id === p.by); return { ...structuredClone(p), ...(by ? { at: by.at, off: this.#off(state, by.id) } : {}) }; }); }
 
   #intents(state: State): IntentView[] {
     const copy = structuredClone(state), run = new Run(copy);
@@ -346,12 +372,14 @@ export class ToyBattle {
     const plans = new Map<string, IntentView>();
     for (const e of run.log) {
       if (!('actor' in e)) continue;
-      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], spoils: [] });
-      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null, harms: [], spoils: [] }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
-      if (e.type === 'Spoiled') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], spoils: [] }), spoils: [{ owner: e.owner, at: e.at, left: e.left }] });
+      if (e.type === 'Moved' && e.source === 'move') plans.set(e.actor, { actor: e.actor, path: e.path, target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], takes: [], off: null });
+      if (e.type === 'Acted') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], sure: true, leaves: false, quick: null, harms: [], takes: [], off: null }), target: copy.actors.find(a => sameHex(a.at, e.at))?.id ?? state.actors.find(a => sameHex(a.at, e.at))?.id ?? null, skill: e.skill, amount: 0 });
+      if (e.type === 'Left') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], target: null, skill: null, amount: 0, sure: true, quick: null, harms: [], takes: [] }), leaves: true, off: 1 });
+      if (e.type === 'TakenUp') plans.set(e.actor, { ...(plans.get(e.actor) ?? { actor: e.actor, path: [], target: null, skill: null, amount: 0, sure: true, leaves: false, quick: null, harms: [], takes: [], off: null }), takes: [{ owner: e.owner, at: e.at }] });
       if (e.type === 'Hit' && e.by && plans.has(e.by)) plans.set(e.by, { ...plans.get(e.by)!, amount: e.amount, target: e.actor });
     }
-    return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy');
+    const has = (id: string) => copy.piles.some(p => p.by === id);
+    return [...plans.values()].filter(p => state.actors.find(a => a.id === p.actor)?.side === 'enemy').map(p => (has(p.actor) ? { ...p, off: 1 + (this.#off(copy, p.actor) ?? 0) } : p));
   }
 
   /** The field as it would be then. */
@@ -374,7 +402,7 @@ export class ToyBattle {
       path: run.log.flatMap(e => (e.type === 'Moved' && e.actor === who.id ? e.path : [])), area, outcomes,
       grounds: all.filter(h => copy.tiles[hexKey(h)] !== before.tiles[hexKey(h)]).map(at => ({ at, ground: copy.tiles[hexKey(at)]! })),
       intents: copy.result || stopped ? [] : this.#intents(copy),
-      events: run.log, piles: structuredClone(copy.piles),
+      events: run.log, piles: this.#piles(copy),
     };
   }
 

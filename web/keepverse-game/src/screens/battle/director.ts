@@ -46,8 +46,12 @@ export class Director {
   constructor(crew: Stagehands, view: BattleView) { this.#c = crew; this.#view = this.#next = view; this.#learn(view); }
 
   #marks: readonly Omit<MarkView, 'harms'>[] = [];
+  /** Every pack that is off its owner's back, by that owner. */
+  #packs = new Map<string, PileView>();
+  /** Also of those who are gone. */
+  readonly #names = new Map<string, string>();
 
-  #learn(view: BattleView): void { this.#view = view; this.#marks = view.marks; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
+  #learn(view: BattleView): void { this.#view = view; this.#packs = new Map(view.piles.map(p => [p.owner, p])); for (const a of view.actors) this.#names.set(a.id, a.name); this.#marks = view.marks; this.#shown = new Map(view.actors.filter(standing).map(a => [a.id, { ...a, hp: { ...a.hp }, bodies: { ...a.bodies }, statuses: [...a.statuses] }])); }
   /** The fight begins anew, from this. */
   begin(view: BattleView): void { this.#next = view; this.#learn(view); }
   get #hurried(): boolean { return this.#c.stage.clock.rate > 4; }
@@ -74,7 +78,7 @@ export class Director {
     clock.hurry = 1;
     this.#learn(step.view);
     this.#c.piles.show(step.view.piles);
-    for (const a of this.#shown.values()) this.#c.figures.bear(a.id, packOn(a));
+    for (const a of this.#shown.values()) this.#c.figures.bear(a.id, packOn(a, step.view.piles));
     for (const a of this.#shown.values()) { const p = place(a.at), s = this.#c.spots.get(a.id); if (s) Object.assign(s, { x: p.x, y: FLOOR, z: p.z }); this.#label(a.id); }
     this.#c.figures.warm([]);
     if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
@@ -417,15 +421,27 @@ export class Director {
 
     LeftBehind: e => this.#unload(e.actor, e.at, 0.6),
 
-    Spoiled: async e => {
-      const c = this.#c, at = c.piles.where(e.owner);
+    TakenUp: async e => {
+      const c = this.#c, at = c.piles.where(e.owner), pack = this.#packs.get(e.owner), a = this.#shown.get(e.actor);
+      if (!pack || !a) return;
       c.stage.look({ x: at.x * 0.6, z: at.z * 0.6, near: 0.62 });
-      await c.figures.pose(e.actor, 'strike', 150);
-      c.audio.play('tear'); c.vfx.scraps(at, ['#cfa062', '#a5683a', '#7a4826', c.theme.paperLight], 34, 1.05); c.vfx.dust(at.clone().setY(FLOOR), 5, 1);
-      if (!this.#hurried) c.stage.kick(0.5, 0.4, 0.7);
-      await c.piles.spoil(e.owner, e.left);
+      c.overlay.caption('', c.say('battle.packTaken', { name: a.name, owner: this.#nameOf(e.owner) }));
+      await c.figures.pose(e.actor, 'guard', 150);
+      c.audio.play('lift'); c.vfx.dust(at.clone().setY(FLOOR), 5, 1);
+      await c.piles.lift(e.owner, this.#chest(e.actor));
+      this.#packs.set(e.owner, { ...pack, by: e.actor });
+      c.figures.bear(e.actor, packOn(a, [...this.#packs.values()]));
       this.#settling.push(c.figures.pose(e.actor, 'rest', 300));
       await c.stage.clock.wait(260);
+    },
+
+    Dropped: async e => { const pack = this.#packs.get(e.owner); if (pack) await this.#land({ ...pack, at: e.at, by: null, off: null }, e.actor, 0.6); },
+
+    CarriedOff: async e => {
+      const c = this.#c;
+      this.#packs.delete(e.owner);
+      c.audio.play('denied');
+      c.overlay.caption('', c.say('battle.packGone', { name: this.#nameOf(e.actor), owner: this.#nameOf(e.owner) }));
     },
 
     Ended: async e => {
@@ -445,7 +461,7 @@ export class Director {
         if (e.result === 'won') c.vfx.scraps(this.#chest(a.id).setY(3.4), [c.theme.gold, c.theme.goldLight, c.theme.paperLight, c.theme.warband], 60, 1.1);
       }
       // Whatever still lies there is the winner's.
-      if (e.result === 'won') for (const p of this.#next.piles) c.vfx.sparks(c.piles.where(p.owner), c.theme.goldLight, 16, 1.1);
+      if (e.result === 'won') for (const p of this.#next.piles.filter(x => !x.by)) c.vfx.sparks(c.piles.where(p.owner), c.theme.goldLight, 16, 1.1);
       // Lost: the ink runs out over the page, from the middle to the rim.
       if (e.result === 'lost') for (let i = 0; i < 26; i++) void clock.wait(200 + i * 55).then(() => c.vfx.ink(new Vector3(middle.x + Math.cos(i * 2.4) * i * 0.3, 0, middle.z + Math.sin(i * 2.4) * i * 0.26), c.theme.ink, 2 + this.#dice() * 2.6));
       await clock.wait(e.result === 'won' ? 800 : 1500);
@@ -454,13 +470,20 @@ export class Director {
 
   /** What somebody bears comes off the back and down on the page. */
   async #unload(actor: string, at: Hex, strong: number): Promise<void> {
-    const c = this.#c, a = this.#shown.get(actor) ?? this.#next.actors.find(x => x.id === actor);
+    const a = this.#shown.get(actor) ?? this.#next.actors.find(x => x.id === actor);
     if (!a) return;
-    const pile: PileView = { at, owner: actor, side: a.side, left: 100, holds: a.facts }, from = this.#chest(actor);
-    c.figures.bear(actor, null); a.carries = false;
-    await c.piles.fall(pile, from);
-    c.audio.play('load', strong); c.vfx.dust(c.piles.where(actor).setY(FLOOR), 6, 0.7 + strong * 0.4);
+    a.carries = false;
+    await this.#land({ at, owner: actor, side: a.side, holds: a.facts, by: null, off: null }, actor, strong);
   }
+
+  async #land(pile: PileView, off: string, strong: number): Promise<void> {
+    const c = this.#c, from = this.#chest(off);
+    this.#packs.set(pile.owner, pile);
+    c.figures.bear(off, null);
+    await c.piles.fall(pile, from);
+    c.audio.play('load', strong); c.vfx.dust(c.piles.where(pile.owner).setY(FLOOR), 6, 0.7 + strong * 0.4);
+  }
+  #nameOf(id: string): string { return this.#names.get(id) ?? this.#next.actors.find(a => a.id === id)?.name ?? ''; }
 
   #aim(by: string | null, targets: readonly string[]): void { this.#c.overlay.point(by ?? this.#view.order[0]?.actor ?? null, targets); }
 

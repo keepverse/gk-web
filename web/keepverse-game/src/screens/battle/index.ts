@@ -83,7 +83,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
   if (signal.aborted) return;
   overlay.enter(here());
   /** Who bears what, and what lies there. */
-  const laden = (v: BattleView) => { piles.show(v.piles); for (const a of v.actors.filter(standing)) figures.bear(a.id, packOn(a)); };
+  const laden = (v: BattleView) => { piles.show(v.piles); for (const a of v.actors.filter(standing)) figures.bear(a.id, packOn(a, v.piles)); };
   laden(view);
   const director = new Director({ stage, ground, figures, vfx, piles, hud, overlay, audio, spots, theme, name, say, words: view.words }, view);
 
@@ -152,7 +152,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
       if (still() && reach) { draw(preview, reach); explain(command.to, price?.why, price?.also, reach); }
     });
     // An enemy, or a hex while a skill is in hand: the answer comes at once. An empty hex too far to walk to waits for a resting pointer.
-    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why); });
+    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why, pileWords(view, hand.cursor, say)); });
   };
 
   /** What a blow does to the chance of taking those it touches: whoever falls of it falls as they are bound now, everybody else is as the rules foresee them. */
