@@ -2,5 +2,5 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "rootDir": "..", "outDir": "../dist/types/embed", "tsBuildInfoFile": "../dist/types/embed.tsbuildinfo" },
   "include": ["."],
-  "references": [{ "path": "../src/kit" }, { "path": "../src/fixture" }, { "path": "../src/remote" }]
+  "references": [ { "path": "../src/shell" },{ "path": "../src/kit" }, { "path": "../src/fixture" }, { "path": "../src/remote" }]
 }
