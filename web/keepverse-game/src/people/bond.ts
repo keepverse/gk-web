@@ -24,7 +24,8 @@ export const ailment = (w: WoundView, marches: boolean, say: Say): HTMLElement =
 /** What a fall does to somebody who is well, said before it happens. */
 export const warnOfFalls = ({ falls, below, low }: WoundsView, say: Say): string => [falls ? say('bond.falls', { word: falls }) : '', low ? say('bond.low', { n: below, word: low }) : ''].filter(Boolean).join(' ');
 /** Those who march and do not survive one more fall; the hero as well. */
-export const onTheEdge = (wounds: WoundsView, people: readonly PersonView[]): string[] => wounds.hurt.filter(w => w.deadly && people.some(p => p.id === w.who && p.marches)).map(w => w.name);
+export const onTheEdge = (wounds: WoundsView, people: readonly PersonView[]): string[] => marchHurt(wounds, people).filter(w => w.deadly).map(w => w.name);
+export const marchHurt = (wounds: WoundsView, people: readonly PersonView[]): readonly WoundView[] => wounds.hurt.filter(w => people.some(p => p.id === w.who && p.marches));
 
 const memory = (m: MemoryView, say: Say): string => say(m.kind === 'fell' && !m.name ? 'bond.fellAlone' : `bond.${m.kind}`, { name: m.name ?? '', where: m.where });
 /** What they did, in short sentences (`own` for the hero, who marches with nobody else): first how long they have been there, then what is worth telling, the newest first. */
@@ -35,14 +36,14 @@ export const deedsOf = (r: RenownView | undefined, say: Say, own = false): { kin
 export const knotsOf = (pacts: PactsView, p: PactView): { at: number; tied: boolean; name: string }[] => pacts.ranks.map(r => ({ at: r.from / p.most, tied: p.loyalty >= r.from, name: r.name }));
 export type { Hang };
 
-/** What the player has been shown once. It is remembered as long as the book is open, also when it is loaded anew. */
+/** What the player has been shown once. It is remembered for good: nothing is shown twice because the tale is opened another day. */
 const shown = (key: string) => {
   let here: string[] = [];
-  const read = (): string[] => { try { return JSON.parse(sessionStorage.getItem(key) ?? '[]') as string[]; } catch { return []; } };
+  const read = (): string[] => { try { return JSON.parse(localStorage.getItem(key) ?? '[]') as string[]; } catch { return []; } };
   return {
     has: (what: string): boolean => here.includes(what) || read().includes(what),
-    add: (what: readonly string[]): void => { here = [...new Set([...read(), ...here, ...what])].slice(-60); try { sessionStorage.setItem(key, JSON.stringify(here)); } catch { /* Then it holds until the page is loaded anew. */ } },
-    forget: (): void => { here = []; try { sessionStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
+    add: (what: readonly string[]): void => { here = [...new Set([...read(), ...here, ...what])].slice(-60); try { localStorage.setItem(key, JSON.stringify(here)); } catch { /* Then it holds until the page is loaded anew. */ } },
+    forget: (): void => { here = []; try { localStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
   };
 };
 const mourned = shown('keepverse.mourned'), met = shown('keepverse.met'), named = shown('keepverse.stepped');

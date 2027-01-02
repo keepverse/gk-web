@@ -33,8 +33,8 @@ a change to a screen's beginning or end, to `stage` or to the shell. What a scre
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
 | `src/people` | who obeys and why, the difference between two legions, how many, and the tabs of the legion's two pages: shared by the screens that deal with stacks; who somebody is, what ails them and what they did | port, kit, art |
-| `src/places` | pieces of the world that several screens show: the fire, the gate of the dead with its linen | port, kit, stage, art |
-| `src/band` | goods with their numbers, how full the backs are, what a peddler wants, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
+| `src/places` | pieces of the world that several screens show: the fire, the gate of the dead with its linen, the shut book, the eye that looks up at them | port, kit, stage, art |
+| `src/band` | goods with their numbers, how full the backs are, what a peddler wants and would take, what a contract would bring, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
 | `src/screens/*` | one screen each | port, kit, stage, art, board, people, places, band. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
@@ -74,3 +74,17 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **An effect:** a method in `stage/vfx.ts`, called from `screens/battle/director.ts`, which has one entry per port event.
 - **A language:** one table with the keys of `kit/en.ts`, added in `locale.ts`. The fonts cover Vietnamese.
 - **A server:** a function that returns a `GameClient`, chosen in `shell/main.ts`. `BattleEvent.beat` groups what happens at once.
+
+## Good to know
+
+- **What comes first after a fight, a rest or a night** is asked in one place, `placeAfter` in `people/bond.ts`: a farewell, a captive, then what
+  was found or where the tale stands. `lastRites` is the part of it about the dead; the camp, the reward and the land ask it before they open.
+- **Told once:** what a fight cost is remembered by the save and the number of the fight (`lastFight` in `people/farewell.ts`), a captive by
+  who it was. Both stay in the browser. Who has had a farewell is kept by the rules.
+- **Shared styles meet.** `peopleCss` and `bandCss` stand before a screen's own, so short names such as `.left`, `.gone`, `.fell` or
+  `.things` are taken. Names of one's own, or the screen's class before them, save an hour.
+- **A disabled button loses the focus**, and the page hears no key after that. Focus the `main` of the page, with `tabindex="-1"`, before it goes.
+- **Leaving while a page opens:** after the last `await`, ask `signal.aborted` before anything starts.
+- **A moment that can be skipped** sets `stage.clock.hurry`, and `1` again at its end. What is held by hand, like the screw of the press, goes
+  by the time of a frame and not by the clock of the stage.
+- **Ask the refusal too.** `client.preview` also refuses for want of souls; that is no answer to what the thing would do.

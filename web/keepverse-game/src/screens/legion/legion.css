@@ -73,3 +73,4 @@
 
 /* bodies that are only lent, and the way out of disobedience */
 .lent { font-style: normal; font-weight: 700; color: #7a5616; } .tag .lent { margin-left: .2em; font-size: .72em; } .narrow .lead.dim { display: none; } .unled > .cure { margin: .45em 0 0; padding-top: .4em; border-top: 2px dashed color-mix(in srgb, var(--enemy) 40%, transparent); color: var(--ink); } .where small { display: block; margin-top: .25em; font: 700 calc(var(--rem) * .95)/1 var(--type-text); text-align: center; }
+.how-more { font-size: calc(var(--rem) * .96); line-height: 1.15; color: var(--ink-soft); font-weight: 600; } .post-tag .hurt-mark { flex: none; width: 1.5em; height: 1.25em; margin-left: .3em; vertical-align: -.25em; } .post-tag.deadly { box-shadow: 0 0 0 2.5px var(--enemy); }

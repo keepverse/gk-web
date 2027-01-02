@@ -1,8 +1,8 @@
 import { blot, puff, star } from '#art';
-import { backs, bandCss, gathered, told } from '#band';
+import { backs, bandCss, gathered, losses, told } from '#band';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
-import { farewell, lastRites, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
+import { farewell, lastFight, lastRites, peopleCss, placeAfter, readBond, toll, toMourn, untold, woundOf } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
@@ -106,14 +106,14 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   root.append(ways, plate, words, all);
 
   // ---- who did not come back: told once aloud, and then still to be seen until the next fight
-  const souls = altar?.last ?? [], tell = () => farewell(root, legion!, souls, bond, { say, signal, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
+  const fight = lastFight(camp.hero.save, bond, people[0]?.id), souls = altar?.last ?? [], goods = losses(burden?.last, say), tell = () => farewell(root, legion!, souls, bond, fight, { say, signal, goods, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
   const missed = legion && toll(legion, bond, say, () => { sound.play('rustle'); void tell(); });
   if (missed) plate.after(missed);
   let line = 0, said: HTMLElement | null = null;
   const speak = (own?: string) => {
     if (!(own || notes.length) || leaving || signal.aborted) return;
     said?.classList.add('went'); const old = said; setTimeout(() => old?.remove(), 260);
-    said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, own ?? notes[line % notes.length]!));
+    said = h('div', { class: 'say', 'aria-hidden': 'true' }, h('i', null), h('span', null, own ?? notes[line % notes.length]!));
     words.append(said); land.speak(own ? line : line++);
     clearTimeout(next); next = setTimeout(() => speak(), 5600);
   };
@@ -146,7 +146,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   root.classList.add('ready');
   sound.play('unfold');
   ways.focus({ preventScroll: true });
-  if (legion && untold(legion, souls)) void tell();
+  if (legion && untold(legion, fight, goods)) void tell();
   void land.open().then(() => { root.classList.add('settled'); speak(); });
 });
 export default mount;

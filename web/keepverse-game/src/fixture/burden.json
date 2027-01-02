@@ -6,6 +6,7 @@
    "name": "Maren Vale",
    "named": true,
    "bodies": 1,
+   "lent": 0,
    "share": 46,
    "level": {
     "id": "burden.light",
@@ -53,6 +54,7 @@
    "name": "Dunstan",
    "named": true,
    "bodies": 1,
+   "lent": 0,
    "share": 47,
    "level": {
     "id": "burden.light",
@@ -100,6 +102,7 @@
    "name": "Rafe",
    "named": true,
    "bodies": 1,
+   "lent": 0,
    "share": 45,
    "level": {
     "id": "burden.light",
@@ -139,7 +142,8 @@
    "kind": "species.spearman",
    "name": "Spearmen",
    "named": false,
-   "bodies": 48,
+   "bodies": 40,
+   "lent": 8,
    "share": 50,
    "level": {
     "id": "burden.light",
@@ -229,6 +233,7 @@
    "name": "Bowmen",
    "named": false,
    "bodies": 24,
+   "lent": 0,
    "share": 32,
    "level": {
     "id": "burden.light",
@@ -310,7 +315,8 @@
    "kind": "species.swordsman",
    "name": "Swordsmen",
    "named": false,
-   "bodies": 26,
+   "bodies": 22,
+   "lent": 4,
    "share": 50,
    "level": {
     "id": "burden.light",
@@ -372,6 +378,7 @@
    "name": "Lancers",
    "named": false,
    "bodies": 16,
+   "lent": 0,
    "share": 86,
    "level": {
     "id": "burden.heavy",
@@ -407,7 +414,8 @@
    "kind": "species.gryphon",
    "name": "Gryphons",
    "named": false,
-   "bodies": 11,
+   "bodies": 9,
+   "lent": 2,
    "share": 55,
    "level": {
     "id": "burden.laden",
@@ -452,6 +460,7 @@
    "name": "Reed Witches",
    "named": false,
    "bodies": 7,
+   "lent": 0,
    "share": 49,
    "level": {
     "id": "burden.light",
@@ -495,7 +504,6 @@
    "n": 3,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
@@ -555,7 +563,6 @@
    "n": 5,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
@@ -615,7 +622,6 @@
    "n": 4,
    "weight": 2,
    "perSlot": 1,
-   "worth": 6,
    "tags": [
     "Long"
    ],
@@ -675,7 +681,6 @@
    "n": 1,
    "weight": 2,
    "perSlot": 1,
-   "worth": 6,
    "tags": [
     "Long"
    ],
@@ -735,7 +740,6 @@
    "n": 28,
    "weight": 5,
    "perSlot": 2,
-   "worth": 11,
    "tags": [
     "Dense"
    ],
@@ -795,7 +799,6 @@
    "n": 52,
    "weight": 2,
    "perSlot": 1,
-   "worth": 5,
    "tags": [
     "Long"
    ],
@@ -855,7 +858,6 @@
    "n": 48,
    "weight": 4,
    "perSlot": 1,
-   "worth": 9,
    "tags": [
     "Long"
    ],
@@ -915,7 +917,6 @@
    "n": 46,
    "weight": 3,
    "perSlot": 4,
-   "worth": 7,
    "tags": [
     "Dense"
    ],
@@ -975,7 +976,6 @@
    "n": 16,
    "weight": 1,
    "perSlot": 2,
-   "worth": 4,
    "tags": [
     "Fresh"
    ],
@@ -1035,7 +1035,6 @@
    "n": 11,
    "weight": 1,
    "perSlot": 4,
-   "worth": 4,
    "tags": [
     "Fine"
    ],
@@ -1095,7 +1094,6 @@
    "n": 38,
    "weight": 2,
    "perSlot": 1,
-   "worth": 7,
    "tags": [
     "Long"
    ],
@@ -1155,7 +1153,6 @@
    "n": 0,
    "weight": 4,
    "perSlot": 2,
-   "worth": 10,
    "tags": [
     "Dense"
    ],
@@ -1215,7 +1212,6 @@
    "n": 19,
    "weight": 4,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Liquid"
    ],
@@ -1275,7 +1271,6 @@
    "n": 0,
    "weight": 1,
    "perSlot": 1,
-   "worth": 10,
    "tags": [
     "Fine"
    ],
@@ -1335,7 +1330,6 @@
    "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 9,
    "tags": [
     "Dense"
    ],
@@ -1393,9 +1387,8 @@
    "name": "Moon Cap",
    "text": "Pale, cold, and still growing when it is cut. Found after rain beside water, or in whoever ate one.",
    "n": 0,
-   "weight": 1,
-   "perSlot": 2,
-   "worth": 12,
+   "weight": 2,
+   "perSlot": 1,
    "tags": [
     "Fresh"
    ],
@@ -1403,47 +1396,47 @@
     {
      "back": "person-4",
      "name": "Rafe",
-     "each": 9
+     "each": 4.5
     },
     {
      "back": "stack-2",
      "name": "Bowmen",
-     "each": 9
+     "each": 4.5
     },
     {
      "back": "hero",
      "name": "Maren Vale",
-     "each": 8
+     "each": 4
     },
     {
      "back": "stack-1",
      "name": "Spearmen",
-     "each": 8
+     "each": 4
     },
     {
      "back": "stack-4",
      "name": "Lancers",
-     "each": 8
+     "each": 4
     },
     {
      "back": "stack-6",
      "name": "Reed Witches",
-     "each": 7
+     "each": 3.5
     },
     {
      "back": "person-2",
      "name": "Dunstan",
-     "each": 6
+     "each": 3
     },
     {
      "back": "stack-3",
      "name": "Swordsmen",
-     "each": 6
+     "each": 3
     },
     {
      "back": "stack-5",
      "name": "Gryphons",
-     "each": 4
+     "each": 2
     }
    ],
    "item": null
@@ -1455,7 +1448,6 @@
    "n": 0,
    "weight": 5,
    "perSlot": 2,
-   "worth": 16,
    "tags": [
     "Dense"
    ],
@@ -1515,7 +1507,6 @@
    "n": 0,
    "weight": 3,
    "perSlot": 2,
-   "worth": 11,
    "tags": [
     "Dense"
    ],
@@ -1575,7 +1566,6 @@
    "n": 0,
    "weight": 2,
    "perSlot": 1,
-   "worth": 9,
    "tags": [
     "Long"
    ],
@@ -1635,7 +1625,6 @@
    "n": 0,
    "weight": 12,
    "perSlot": 1,
-   "worth": 240,
    "tags": [
     "Dense"
    ],
@@ -1695,7 +1684,6 @@
    "n": 0,
    "weight": 18,
    "perSlot": 1,
-   "worth": 220,
    "tags": [
     "Dense"
    ],
@@ -1757,7 +1745,6 @@
    "n": 1,
    "weight": 4,
    "perSlot": 1,
-   "worth": 6.6,
    "tags": [
     "Long"
    ],
@@ -1880,7 +1867,6 @@
    "n": 2,
    "weight": 4,
    "perSlot": 1,
-   "worth": 16,
    "tags": [
     "Long"
    ],
@@ -2019,7 +2005,6 @@
    "n": 1,
    "weight": 4,
    "perSlot": 1,
-   "worth": 13,
    "tags": [
     "Long"
    ],
@@ -2237,6 +2222,7 @@
    }
   ],
   "parts": [],
+  "stolen": [],
   "lost": [
    {
     "id": "i8-lost",
@@ -2340,7 +2326,6 @@
     "name": "Wyrm Plate"
    }
   ],
-  "craved": 180,
   "enough": [
    {
     "id": "good.split-tusk",
@@ -2355,7 +2340,39 @@
     "name": "Star Iron"
    }
   ],
-  "had": 50,
   "step": 6
+ },
+ "after": {
+  "name": "Widow Pash",
+  "fights": 3,
+  "craves": [
+   {
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
+   },
+   {
+    "id": "good.amber",
+    "name": "Amber"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "enough": [
+   {
+    "id": "good.salt",
+    "name": "Salt"
+   },
+   {
+    "id": "good.moon-cap",
+    "name": "Moon Cap"
+   },
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
+   }
+  ],
+  "step": 7
  }
 }

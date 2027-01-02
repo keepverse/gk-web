@@ -158,6 +158,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   await Promise.all([vfx.load(), bench.load()]);
   if (signal.aborted) return;
   drawBook(); draw(); frame(); await Promise.all([show(), ask()]);
+  if (signal.aborted) return;
   stage.start();
   root.classList.add('ready'); sound.play('unfold');
   void bench.open();
