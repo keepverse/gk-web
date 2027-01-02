@@ -83,9 +83,9 @@ export class ToyBand {
     for (const id of give.items) off(id, 1);
     const step = m.peddler.step, bought = m.gear.filter(g => take.items.includes(g.item.id));
     m = { ...m, yours: m.yours.map(y => { const n = give.goods[y.id] ?? 0, given = y.given + n; return { ...y, have: y.have - n, given, until: step - (given % step), next: round(this.#worth(y.id, n + 1) - this.#worth(y.id, n)) }; }).filter(y => y.have > 0),
-      spare: [...m.spare.filter(s => !give.items.includes(s.item.id)), ...bought.map(g => ({ item: g.item, worth: Math.floor(g.asks / 1.25) }))], gear: m.gear.filter(g => !bought.includes(g)), people: m.people.map(p => ({ ...p, bodies: p.bodies - (take.bodies[p.kind] ?? 0) })).filter(p => p.bodies > 0) };
+      spare: [...m.spare.filter(s => !give.items.includes(s.item.id)), ...bought.map(g => ({ item: g.item, worth: g.asks / 5 }))], gear: m.gear.filter(g => !bought.includes(g)), people: m.people.map(p => ({ ...p, bodies: p.bodies - (take.bodies[p.kind] ?? 0) })).filter(p => p.bodies > 0) };
     v = { ...v, line: v.line.map(b => { const more = take.bodies[b.kind] ?? 0; if (!more || b.id === 'hero') return b; const k = b.bodies / (b.bodies + more), fresh: Open<BackView> = { ...b, bodies: b.bodies + more, share: Math.round(b.share * k), load: { ...b.load, has: round(b.load.has / k, 10) }, slots: { ...b.slots, has: round(b.slots.has / k, 10) } }; this.#level(fresh); return fresh; }),
-      gear: [...v.gear.filter(w => !give.items.includes(w.id)), ...bought.map(g => ({ id: g.item.id, name: g.item.name, text: '', n: 0, weight: 4, perSlot: 1, worth: 60, tags: [], best: v.line.map(b => ({ back: b.id, name: b.name, each: 3 })), item: g.item }))] };
+      gear: [...v.gear.filter(w => !give.items.includes(w.id)), ...bought.map(g => ({ id: g.item.id, name: g.item.name, text: '', n: 0, weight: 4, perSlot: 1, worth: g.asks / 5, tags: [], best: v.line.map(b => ({ back: b.id, name: b.name, each: 3 })), item: g.item }))] };
     for (const g of bought) { const b = [...v.line].sort((x, y) => x.share - y.share)[0] as Open<BackView> | undefined; if (b) this.#load(v, b, g.item.id, 1); }
     return { burden: this.#counted(v), market: m };
   }

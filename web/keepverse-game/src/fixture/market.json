@@ -126,7 +126,7 @@
     ],
     "fabled": null
    },
-   "asks": 260,
+   "asks": 100,
    "changes": [
     {
      "name": "Strike damage",
@@ -253,7 +253,7 @@
     ],
     "fabled": null
    },
-   "asks": 260,
+   "asks": 100,
    "changes": [
     {
      "name": "Armour",
@@ -379,7 +379,7 @@
     ],
     "fabled": null
    },
-   "asks": 260,
+   "asks": 100,
    "changes": [
     {
      "name": "Trade Places cooldown",
@@ -613,7 +613,7 @@
     ],
     "fabled": null
    },
-   "worth": 72
+   "worth": 7.5
   },
   {
    "item": {
@@ -679,7 +679,7 @@
     ],
     "fabled": null
    },
-   "worth": 208
+   "worth": 20
   },
   {
    "item": {
@@ -717,7 +717,7 @@
     ],
     "fabled": null
    },
-   "worth": 84
+   "worth": 8.2
   },
   {
    "item": {
@@ -801,7 +801,7 @@
     ],
     "fabled": null
    },
-   "worth": 182
+   "worth": 18
   }
  ]
 }

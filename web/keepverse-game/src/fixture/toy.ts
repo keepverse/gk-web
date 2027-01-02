@@ -99,7 +99,7 @@ class Run {
   finish(): void {
     const who = this.active;
     if (who?.side === 'enemy') for (const p of this.s.piles.filter(p => p.side === 'warband' && p.left > 0 && sameHex(p.at, who.at))) {
-      Object.assign(p, { left: Math.floor(p.left / 2), holds: p.holds.map(f => ({ ...f, value: String(Math.floor(Number(f.value) / 2)) })).filter(f => f.value !== '0') });
+      Object.assign(p, { left: Math.floor(p.left / 4), holds: p.holds.map(f => ({ ...f, value: String(Math.floor(Number(f.value) / 4)) })).filter(f => f.value !== '0') });
       this.next(); this.say({ type: 'Spoiled', source: 'packs', actor: who.id, at: who.at, owner: p.owner, left: p.left });
     }
     if (who) {
@@ -306,7 +306,7 @@ const words: BattleView['words'] = {
   'ground.brush': { name: 'Brush', text: 'Hides those who stand in it. Burns.' }, 'ground.ember': { name: 'Ember', text: 'Burns whoever enters or waits here.' }, 'ground.water': { name: 'Water', text: 'Slow to cross. Puts out fire.' },
   'ground.ice': { name: 'Ice', text: 'Whoever is pushed here slides on.' }, 'ground.stone': { name: 'Stone', text: 'In the way, until someone is thrown into it.' },
   'status.burning': { name: 'Burning', text: 'Hurts when its turn starts.' }, 'status.chilled': { name: 'Chilled', text: 'Slower.' }, 'status.staggered': { name: 'Staggered', text: 'No armour.' }, 'status.ward': { name: 'Ward', text: 'Absorbs damage.' }, 'rule.pincer': { name: 'Pincer', text: 'Two friends around one enemy.' },
-  packs: { name: 'Packs on the ground', text: 'An enemy that ends its turn on one spoils half of what is in it. Whoever wins takes what is left.' },
+  packs: { name: 'Packs on the ground', text: 'An enemy that ends its turn on one spoils three quarters of every good in it. Whoever wins takes what is left; whoever loses leaves it there.' },
 };
 const outcomeNotes: Partial<Record<BattleEvent['type'], string>> = { Impact: 'Impact' };
 

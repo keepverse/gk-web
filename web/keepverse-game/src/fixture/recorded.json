@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "70000000000000000000000000000002",
+    "id": "70000000000000000000000000000003",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,7 @@
        "fabled": null
       }
      },
-     "save": "70000000000000000000000000000002",
+     "save": "70000000000000000000000000000003",
      "place": "camp"
     },
     "note": "You won. 288 experience."
@@ -320,37 +320,6 @@
       "name": "Name the Judged",
       "slot": "Quick",
       "text": "Choose where your next mark falls."
-     }
-    ]
-   },
-   {
-    "id": "species.mighty-dragon",
-    "name": "Mighty Dragon",
-    "gift": "Flies. Breathes fire down a line and beats away whoever crowds it. One is worth fifty spears, and asks a lord who could lead a thousand.",
-    "blow": {
-     "power": 45,
-     "range": 1,
-     "tags": [
-      "Fire"
-     ]
-    },
-    "bodies": {
-     "species.swordsman": 1,
-     "species.bowman": 1,
-     "species.spearman": 1
-    },
-    "skills": [
-     {
-      "id": "skill.dragonfire",
-      "name": "Dragonfire",
-      "slot": "Main",
-      "text": "Breathe down a straight line: every enemy in it is hit, and burns."
-     },
-     {
-      "id": "skill.wing-beat",
-      "name": "Wing Beat",
-      "slot": "Quick",
-      "text": "Throw every enemy beside you 2 hexes away."
      }
     ]
    },
@@ -1035,7 +1004,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000000000000000000002",
+   "save": "70000000000000000000000000000003",
    "place": "camp"
   },
   "attributes": [
@@ -2095,7 +2064,7 @@
      "fabled": null
     }
    },
-   "save": "70000000000000000000000000000002",
+   "save": "70000000000000000000000000000003",
    "place": "camp"
   },
   "troops": [

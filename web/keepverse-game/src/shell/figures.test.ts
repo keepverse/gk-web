@@ -3,13 +3,17 @@ import { armed, dressed, dressedParts, figureOf, hasPicture, heldOf, homeOf, loo
 import { fixtureClient } from '#fixture';
 import { PARTS } from '#stage';
 
-test('everyone the recorded game names has a figure of its own, and nobody else gets one', async () => {
+// Not everybody the game knows may be begun as, so the creation page alone does not name them all.
+const everybody = async () => {
   const client = fixtureClient(), [creation, contracts, camp, battle] = await Promise.all([client.read('creation'), client.read('contracts'), client.read('camp'), client.read('battle')]);
-  const kinds = new Set([...creation.species.map(s => s.id), ...creation.stacks.map(s => s.kind), ...contracts.flatMap(c => c.foes.map(f => f.kind)), ...camp.troops.map(t => t.kind), ...battle.actors.map(a => a.kind)]);
-  expect(kinds.size).toBe(creation.species.length);
+  return { creation, kinds: [...new Set([...creation.species.map(s => s.id), ...creation.stacks.map(s => s.kind), ...contracts.flatMap(c => c.foes.map(f => f.kind)), ...camp.troops.map(t => t.kind), ...battle.actors.map(a => a.kind)])] };
+};
+
+test('everyone the recorded game names has a figure of its own, and nobody else gets one', async () => {
+  const { creation, kinds } = await everybody();
   for (const kind of kinds) for (const weapon of [undefined, ...creation.weapons.map(w => w.base)]) expect(figureOf(weapon ? armed(kind, weapon) : kind).poses.rest).toBeDefined();
-  expect(new Set(creation.species.map(s => figureOf(s.id).draw)).size).toBe(creation.species.length);
-  expect(new Set(creation.species.map(s => homeOf(s.id))).size).toBe(creation.species.length);
+  expect(new Set(kinds.map(k => figureOf(k).draw)).size).toBe(kinds.length);
+  expect(new Set(kinds.map(homeOf)).size).toBe(kinds.length);
   for (const kind of ['species.nobody', 'unit.spearman', '', 'species.nobody+base.hook-axe']) expect(() => figureOf(kind)).toThrow('no figure');
 });
 
@@ -24,9 +28,9 @@ test('a hero can be made of every people with every stack, with a weapon or none
 });
 
 test('everyone holds what it was given, in all it may wear, and a body of a stack keeps what it was born with', async () => {
-  const { species } = await fixtureClient().read('creation'), weapons = ['base.hook-axe', 'unique.glass-anvil', 'base.long-bow', 'unique.the-long-quarrel', 'base.ember-staff'];
+  const { kinds } = await everybody(), weapons = ['base.hook-axe', 'unique.glass-anvil', 'base.long-bow', 'unique.the-long-quarrel', 'base.ember-staff'];
   const thing = (id: string | null) => id && { base: id, fabled: id };
-  for (const { id } of species) {
+  for (const id of kinds) {
     expect(new Set([...weapons.map(w => figureOf(armed(id, w)).draw(plainInks)), figureOf(armed(id)).draw(plainInks)]).size).toBe(6);
     for (const w of [null, ...weapons]) for (const a of [null, 'base.coat', 'base.plate', 'unique.widows-kettle']) for (const c of [null, 'base.drum', 'base.lens', 'unique.the-empty-banner']) {
       const parts = dressedParts(id, { Weapon: thing(w), Armour: thing(a), Charm: thing(c) } as never), names = parts.map(p => p.name), way = w && heldOf(w)!.way;
