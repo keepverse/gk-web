@@ -12,6 +12,10 @@ const cues = {
   denied: (k, t) => k.tone(t, { length: 0.14, from: 150, to: 110, gain: 0.16, wave: 'triangle' }),
   step: (k, t) => { k.noise(t, { length: 0.06, from: 900, to: 420, gain: 0.22 }); k.noise(t + 0.02, { length: 0.05, from: 3800, gain: 0.05 }); },
   rustle: (k, t) => k.noise(t, { length: 0.26, from: 2400, to: 5200, gain: 0.13, attack: 0.06, flutter: 31 }),
+  /** Colour takes on paper: a soft tap. */
+  dab: (k, t) => { k.noise(t, { length: 0.05, from: 2200, to: 900, q: 1.4, gain: 0.14 }); k.tone(t, { length: 0.08, from: 620, to: 900, gain: 0.045, wave: 'triangle' }); },
+  /** Two blades close on cloth. */
+  snip: (k, t) => { for (const at of [0, 0.16]) { k.noise(t + at, { length: 0.07, from: 5600, to: 2600, q: 3, gain: 0.22 }); k.tone(t + at + 0.06, { length: 0.07, from: 3100, gain: 0.05, wave: 'triangle' }); } },
   /** A load comes down on a back: wood, leather, and the ground under it. */
   load: (k, t, s) => { k.tone(t, { length: 0.3, from: 118, to: 44, gain: 0.62 * s }); k.noise(t, { length: 0.12, from: 620, to: 210, gain: 0.34 * s }); k.noise(t + 0.07, { length: 0.2, from: 1500, to: 800, q: 3, gain: 0.1 * s, flutter: 21 }); },
   lift: (k, t) => { k.noise(t, { length: 0.16, from: 900, to: 2600, gain: 0.15, attack: 0.05, flutter: 27 }); k.tone(t, { length: 0.12, from: 190, to: 260, gain: 0.06, wave: 'triangle' }); },
