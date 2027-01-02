@@ -2708,7 +2708,18 @@
    "levelled": false,
    "lessons": []
   },
-  "warnings": []
+  "warnings": [],
+  "day": 1,
+  "at": {
+   "id": "place.birch-hollow",
+   "name": "The Birch Hollow",
+   "text": "Brush to the knee, water in every dip, and something that lives in both.",
+   "land": true,
+   "closed": null,
+   "been": true,
+   "kitchen": 0,
+   "peddler": false
+  }
  },
  "contracts": [
   {

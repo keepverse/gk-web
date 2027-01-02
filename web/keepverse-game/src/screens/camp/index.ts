@@ -16,12 +16,15 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
   const [camp, contracts, hero, tree, compendium, legion, altar, people, bond, burden, lands] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), readBond(client), client.read('burden').catch(() => null), client.read('lands').catch(() => null)]);
+  const roads = await client.read('road').then(() => true, () => false);
   const [standard, companies] = await Promise.all([client.read('standard').catch(() => null), client.read('companies').catch(() => null)]);
   if (signal.aborted) return;
 
   // Whoever died comes before everything else.
   const rites = bond.wounds.over || toMourn(bond.wounds).length ? await lastRites(client) : null;
   if (rites) { emit({ type: 'go', place: rites }); return; }
+  // Who is on the road has struck the camp.
+  if (camp.hero.place === 'road') { emit({ type: 'go', place: 'road' }); return; }
 
   // A narrow screen steps back, so that the whole camp stays in view.
   const near = 0.66 * Math.max(1, 1.79 / Math.max(1.62, scene.clientWidth / Math.max(1, scene.clientHeight)));
@@ -29,7 +32,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: [...namedLost(companies).map(l => ({ kind: l.species })), ...bond.wounds.graves], burden, standard: standard && { how: standard.taken || !standard.name ? 'bare' : standard.flies ? 'flies' : 'rolled', colour: standard.patterns.find(p => p.on)?.colour ?? '#8c2f39' } });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: [...namedLost(companies).map(l => ({ kind: l.species })), ...bond.wounds.graves], burden, roads, standard: standard && { how: standard.taken || !standard.name ? 'bare' : standard.flies ? 'flies' : 'rolled', colour: standard.patterns.find(p => p.on)?.colour ?? '#8c2f39' } });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -80,11 +83,11 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
   // One land needs no choosing. Who has never been out is shown where it begins, and the rest waits a little more quietly.
-  const choice = (lands?.lands.filter(l => !l.closed).length ?? 0) > 1, fresh = !!lands && lands.lands.every(l => l.ago === null);
+  const open = lands?.lands.filter(l => !l.closed).length, choice = (open ?? 0) > 1, walled = !!camp.at && !camp.at.land, fresh = !!open && lands!.lands.every(l => l.ago === null);
   const others = people.length > 1, spend = people.slice(1).reduce((n, p) => n + p.points + p.nodes, 0);
   const exits = [
-    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', choice ? 'lands' : 'map', say('camp.land'), fresh ? say('camp.begin') : null), exit('contracts', 'contracts', say('camp.contracts'), null),
-    exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
+    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), ...(open === 0 || walled ? [] : [exit('land', choice ? 'lands' : 'map', say('camp.land'), fresh ? say('camp.begin') : null)]), ...(walled ? [] : [exit('contracts', 'contracts', say('camp.contracts'), null)]),
+    exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), roads ? exit('road', 'road', say('camp.road'), null) : exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
@@ -96,6 +99,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   // A hero alone is a second way to the same page, for the pointer only.
   const self = exits[1]!.button; if (!others) { self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren(); }
   ways.append(...exits.map(e => e.button));
+  // The signpost leads to the roads, so the way out of the game has a small sign of its own.
+  if (roads) ways.append(h('button', { type: 'button', class: 'out', onclick: () => { if (leaving) return; leaving = true; sound.play('select'); emit({ type: 'go', place: 'title' }); } }, say('camp.title')));
   // Whoever presses one of a stack sits down with that stack. The label of the legion still leads to all of them.
   const sitting = land.ranks.flatMap(r => {
     const s = legion?.stacks.find(x => x.kind === r.kind), known = companies?.companies.find(c => c.stack === s?.id);

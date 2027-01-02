@@ -6,7 +6,7 @@ import { gathered, things } from './things.ts';
 /** Where the player goes when a fight is over. Where the rules say, unless it left something on the ground: then straight to
  *  that, for it is gone when the next fight begins. A reward comes first, and the book of creatures tells of it itself. */
 export async function afterFight(client: GameClient, place: Place): Promise<Place> {
-  if (place !== 'camp' && place !== 'map') return place;
+  if (place !== 'camp' && place !== 'map' && place !== 'road') return place;
   const burden = await client.read('burden').catch(() => null);
   return burden?.last && burden.ground.length ? 'burden' : place;
 }

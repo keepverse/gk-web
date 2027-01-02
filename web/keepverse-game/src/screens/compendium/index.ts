@@ -1,5 +1,5 @@
 import { homeOf, picture, planks, portraitOf } from '#art';
-import { chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
+import { backTo, chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
 import type { CompendiumView, CreatureView, RecipeView, SetView } from '#port';
 import css from './compendium.css?inline';
 import { pic, portrait, seedOf, url, type Beast } from './creature.ts';
@@ -14,8 +14,8 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
   const d = chance(77);
   let at = 0, busy = false, herds: Herd[] = [], beast: Beast | null = null, shut: (() => void) | null = null;
 
-  const leave = (place: 'camp' | 'map' | 'hero' | 'chronicle') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
-  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(view.hero.place === 'map' ? 'common.backLand' : 'common.back')));
+  const leave = (place: 'camp' | 'map' | 'road' | 'hero' | 'chronicle') => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(backTo(view.hero.place))));
   back.addEventListener('click', () => leave(view.hero.place));
   const tales = sheet({ tag: 'button', seed: 6, corner: 8, className: 'act quiet other' }, h('span', null, say('chronicle.title')));
   tales.addEventListener('click', () => leave('chronicle'));

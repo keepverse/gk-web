@@ -1,5 +1,5 @@
 import { attributeArtOf, blot, nodeIconOf, nodeRankOf, puff, star } from '#art';
-import { chance, defineScreen, h, rim, sheet, svg } from '#kit';
+import { backTo, chance, defineScreen, h, rim, sheet, svg } from '#kit';
 import type { ChangeView, ContentId, HeroBrief, TreeView } from '#port';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
@@ -53,7 +53,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
   });
   const purse = h('div', { class: 'purse' }), plaque = h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(4, 'torn')}` }), h('div', null, h('h1', null, other ? say('tree.of', { name: self.hero.name }) : say('tree.title')), purse));
   const plan = h('section', { class: 'plan' }), slip = h('section', { class: 'about' });
-  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, other ? say('tree.back', { name: self.hero.name }) : say(self.hero.place === 'map' ? 'common.backLand' : 'common.back')) as HTMLButtonElement;
+  const back = sheet({ tag: 'button', seed: 5, corner: 10, className: 'act quiet' }, other ? say('tree.back', { name: self.hero.name }) : say(backTo(self.hero.place))) as HTMLButtonElement;
   const reset = sheet({ tag: 'button', seed: 8, corner: 10, className: 'act quiet' }, say('tree.reset')) as HTMLButtonElement;
   const word = h('p', { class: 'word', role: 'status' });
   const on = sheet({ tag: 'button', seed: 6, corner: 10, className: 'act' }, say(other ? 'hero.people' : 'common.contracts')) as HTMLButtonElement;

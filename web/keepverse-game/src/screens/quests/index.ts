@@ -1,5 +1,5 @@
 import { goodPicture, groundOf, planks, portraitOf } from '#art';
-import { chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
+import { backTo, chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
 import type { QuestsView, QuestView } from '#port';
 import css from './quests.css?inline';
 
@@ -12,7 +12,7 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
   let view: QuestsView = await client.read('quests'), busy = false;
   if (signal.aborted) return;
   const leave = () => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place: view.hero.place }); };
-  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(view.hero.place === 'map' ? 'common.backLand' : 'common.back')));
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(backTo(view.hero.place))));
   back.addEventListener('click', leave);
   const said = h('p', { class: 'note', role: 'alert' }), board = h('div', { class: 'notes' });
   const refuse = (error: unknown) => { sound.play('denied'); said.textContent = error instanceof Error ? error.message : String(error); said.classList.add('shown'); setTimeout(() => said.classList.remove('shown'), 3200); };

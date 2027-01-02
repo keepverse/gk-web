@@ -1,6 +1,6 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
 import { bandCss, carrying, comes, daysTold, following, inKind, looksOf, promised, sent, share, storesStrip, told, waited, wants } from '#band';
-import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
+import { backTo, chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
 import type { Barter, BurdenView, Commands, MarketView, Place, ThingView, Ways } from '#port';
 import css from './market.css?inline';
 import { Scale } from './scale.ts';
@@ -121,7 +121,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
 
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
-  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(hero.hero.place === 'map' ? 'common.backLand' : 'common.back'))); back.addEventListener('click', () => leave(hero.hero.place), { signal });
+  const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(backTo(hero.hero.place)))); back.addEventListener('click', () => leave(hero.hero.place), { signal });
   const scale = new Scale(settings.reducedMotion, image, (side, id) => change(() => { if (side === 'give') { if (deal.goods[id]) delete deal.goods[id]; else toggle(deal.items, id); } else if (deal.bodies[id]) delete deal.bodies[id]; else if (deal.food[id]) delete deal.food[id]; else toggle(deal.bought, id); }));
   // They move for as long as the page is open, so they are painted once.
   const paper = (drawing: string, [x, y, w, high]: readonly [number, number, number, number], style = '') => painted(url(rimmed(drawing.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${w} ${high}" width="${w}" height="${high}"`), '#fdf5e3', 6)), w, high, style);

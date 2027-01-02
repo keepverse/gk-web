@@ -1,15 +1,15 @@
-import { board, campStandard, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, campStandard, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks, walls } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { AltarView, BurdenView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView, PersonView } from '#port';
 import { Hearth } from '#places';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; /** Whose stones stand at the edge, the last of them last. */ graves: readonly { kind: string }[]; burden: BurdenView | null; /** The legion's standard as it stands by the tents; null where nobody keeps one. */ standard: { how: 'flies' | 'bare' | 'rolled'; colour: string } | null }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; /** Whose stones stand at the edge, the last of them last. */ graves: readonly { kind: string }[]; burden: BurdenView | null; /** The legion's standard as it stands by the tents; null where nobody keeps one. */ standard: { how: 'flies' | 'bare' | 'rolled'; colour: string } | null; /** There are roads from here. */ roads: boolean }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest' | 'market' | 'standard';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest' | 'market' | 'standard' | 'road';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -70,10 +70,10 @@ export class Camp extends Tome {
     for (const [x, z, size, turn] of [[-10.6, -7.9, 1.9, 0.1], [-9.3, -8.3, 1.55, 0], [-3.2, -8.2, 1.25, 0], [-2.1, -7.8, 1.5, 0], [10.4, -7.8, 1.9, -0.1], [11.6, -7, 2.1, -0.2], [-11.8, -6.6, 2.2, 0.2], [3.9, -8, 1.3, 0]] as const) far.push(wood('#234f5c', '#4f8688', x, z, size, turn));
     for (const [x, z, size, turn] of [[-10.5, -4.6, 2, 0.3], [-9.4, -5.6, 1.7, 0.15], [10.9, -4.2, 1.9, -0.3]] as const) far.push(wood('#1b3f4e', '#3f7a7c', x, z, size, turn));
     for (const [x, z, size, turn] of [[-6.5, 5, 1, 0.2], [6.5, 5.1, 1, -0.2], [-9, 3.2, 1.05, 0.3], [9.2, 2.6, 1.1, -0.3]] as const) far.push({ picture: fern(d, '#132c3c', '#2f6468'), x, z, size, turn });
-    const { hero, troops } = pages.camp;
+    const { hero, troops, at: place } = pages.camp, walled = !!place && !place.land;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves, pages.burden?.peddler.fights === 0), this.#cart(pages.burden), this.#standard(pages.standard)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), walled ? this.#walls() : this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(pages.roads ? 'road' : 'title'), walled ? null : this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves, pages.burden?.peddler.fights === 0), this.#cart(pages.burden), this.#standard(pages.standard)]);
     this.things.set('rest', { at: FIRE.clone(), wide: 1.5, tall: 1.5, warm: on => { this.#fire.eager = on; }, hop: () => this.#vfx.sparks(FIRE.clone().setY(0.6), this.#theme.goldLight, 9, 0.5) });
   }
 
@@ -240,9 +240,16 @@ export class Camp extends Tome {
     this.#cast(at.x, at.z, 0.5, 2.2);
   }
 
-  async #way(): Promise<void> {
+  /** A stronghold has its walls where the board would stand, for it has no board. */
+  async #walls(): Promise<void> {
+    await this.#stand(walls(), 0.35, -2.5, 1.3, 220);
+    this.#cast(-0.9, -2.5, 0.9, 2.4); this.#cast(1.6, -2.5, 0.9, 2.4);
+  }
+
+  /** The signpost: where roads leave from here it leads to them, and else out of the game. */
+  async #way(name: 'road' | 'title'): Promise<void> {
     const at = new Vector3(6.75, 0, 1.1), { hinge, materials, tall } = await this.#stand(signpost(), at.x, at.z, 0.98, 420, -0.22);
-    this.#thing('title', at, 1.6, tall, { hinge, materials });
+    this.#thing(name, at, 1.6, tall, { hinge, materials });
     this.#cast(at.x, at.z, 0.6, 1.6);
   }
 

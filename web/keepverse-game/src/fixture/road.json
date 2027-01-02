@@ -1,0 +1,473 @@
+{
+ "camp": {
+  "day": 1,
+  "at": {
+   "id": "place.birch-hollow",
+   "name": "The Birch Hollow",
+   "text": "Brush to the knee, water in every dip, and something that lives in both.",
+   "land": true,
+   "closed": null,
+   "been": true,
+   "kitchen": 0,
+   "peddler": false
+  },
+  "places": [
+   {
+    "id": "place.birch-hollow",
+    "name": "The Birch Hollow",
+    "text": "Brush to the knee, water in every dip, and something that lives in both.",
+    "land": true,
+    "closed": null,
+    "been": true,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.sinking-mere",
+    "name": "The Sinking Mere",
+    "text": "More water than ground, and the ground moves.",
+    "land": true,
+    "closed": "Nobody knows the way there yet. Whoever has seen 4 parts of The Birch Hollow finds it; you have seen 0.",
+    "been": false,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.kettlewall",
+    "name": "Kettlewall",
+    "text": "One wall, one gate, and a fire under a kettle that has not gone out since the gate was hung. Whoever has nothing is fed, and not a spoon more.",
+    "land": false,
+    "closed": null,
+    "been": false,
+    "kitchen": 33,
+    "peddler": true
+   }
+  ],
+  "roads": [
+   {
+    "id": "road-1",
+    "kind": "road.coppice",
+    "name": "The Coppice Track",
+    "text": "It winds between stools of hazel, and one sees as far as the next bend. There are nuts, and springs.",
+    "from": "place.birch-hollow",
+    "to": "place.kettlewall",
+    "days": 2,
+    "ground": "ground.brush",
+    "water": true,
+    "finds": 30
+   }
+  ],
+  "words": {
+   "ground.brush": "Brush"
+  },
+  "way": null,
+  "choices": [
+   {
+    "order": "road.take",
+    "road": "road-1",
+    "to": "place.kettlewall",
+    "days": 2,
+    "no": null,
+    "ahead": {
+     "days": 2,
+     "arrives": true,
+     "stores": {
+      "food": 2.1,
+      "water": 2.6,
+      "eats": 4,
+      "drinks": 4,
+      "fresh": 98,
+      "weariest": "Wren",
+      "fed": 100,
+      "soon": [],
+      "spoilt": []
+     },
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "tired": null,
+     "who": null,
+     "limps": null,
+     "turned": null,
+     "return": 2,
+     "lost": []
+    },
+    "roamers": {
+     "title": "Lanterns at Tanner's Gate",
+     "level": 1,
+     "who": [
+      {
+       "kind": "species.spearman",
+       "name": "Spearmen",
+       "bodies": 3
+      },
+      {
+       "kind": "species.bowman",
+       "name": "Bowmen",
+       "bodies": 2
+      }
+     ],
+     "carry": [
+      {
+       "id": "good.meat",
+       "name": "Meat",
+       "n": 3,
+       "item": null
+      },
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 3,
+       "item": null
+      }
+     ],
+     "day": 1,
+     "until": 10
+    }
+   }
+  ],
+  "stores": {
+   "food": 4,
+   "water": 2.6,
+   "eats": 4,
+   "drinks": 4,
+   "fresh": 100,
+   "weariest": "Wren",
+   "fed": 100,
+   "soon": [],
+   "spoilt": []
+  }
+ },
+ "met": {
+  "day": 1,
+  "at": {
+   "id": "place.birch-hollow",
+   "name": "The Birch Hollow",
+   "text": "Brush to the knee, water in every dip, and something that lives in both.",
+   "land": true,
+   "closed": null,
+   "been": true,
+   "kitchen": 0,
+   "peddler": false
+  },
+  "places": [
+   {
+    "id": "place.birch-hollow",
+    "name": "The Birch Hollow",
+    "text": "Brush to the knee, water in every dip, and something that lives in both.",
+    "land": true,
+    "closed": null,
+    "been": true,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.sinking-mere",
+    "name": "The Sinking Mere",
+    "text": "More water than ground, and the ground moves.",
+    "land": true,
+    "closed": "Nobody knows the way there yet. Whoever has seen 4 parts of The Birch Hollow finds it; you have seen 0.",
+    "been": false,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.kettlewall",
+    "name": "Kettlewall",
+    "text": "One wall, one gate, and a fire under a kettle that has not gone out since the gate was hung. Whoever has nothing is fed, and not a spoon more.",
+    "land": false,
+    "closed": null,
+    "been": false,
+    "kitchen": 33,
+    "peddler": true
+   }
+  ],
+  "roads": [
+   {
+    "id": "road-1",
+    "kind": "road.coppice",
+    "name": "The Coppice Track",
+    "text": "It winds between stools of hazel, and one sees as far as the next bend. There are nuts, and springs.",
+    "from": "place.birch-hollow",
+    "to": "place.kettlewall",
+    "days": 2,
+    "ground": "ground.brush",
+    "water": true,
+    "finds": 30
+   }
+  ],
+  "words": {
+   "ground.brush": "Brush"
+  },
+  "way": {
+   "road": "road-1",
+   "from": "place.birch-hollow",
+   "to": "place.kettlewall",
+   "gone": 0,
+   "left": 2,
+   "limps": false,
+   "worn": false,
+   "met": {
+    "title": "Lanterns at Tanner's Gate",
+    "level": 1,
+    "who": [
+     {
+      "kind": "species.spearman",
+      "name": "Spearmen",
+      "bodies": 3
+     },
+     {
+      "kind": "species.bowman",
+      "name": "Bowmen",
+      "bodies": 2
+     }
+    ],
+    "carry": [
+     {
+      "id": "good.meat",
+      "name": "Meat",
+      "n": 3,
+      "item": null
+     },
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 3,
+      "item": null
+     }
+    ],
+    "day": 1,
+    "until": 10
+   }
+  },
+  "choices": [
+   {
+    "order": "road.slip",
+    "road": "road-1",
+    "to": "place.kettlewall",
+    "days": 2,
+    "no": null,
+    "ahead": null,
+    "roamers": null
+   },
+   {
+    "order": "road.fight",
+    "road": "road-1",
+    "to": null,
+    "days": 0,
+    "no": null,
+    "ahead": null,
+    "roamers": null
+   }
+  ],
+  "stores": {
+   "food": 4.2,
+   "water": 2.1,
+   "eats": 4,
+   "drinks": 4,
+   "fresh": 100,
+   "weariest": "Wren",
+   "fed": 100,
+   "soon": [],
+   "spoilt": []
+  }
+ },
+ "way": {
+  "day": 2,
+  "at": {
+   "id": "place.birch-hollow",
+   "name": "The Birch Hollow",
+   "text": "Brush to the knee, water in every dip, and something that lives in both.",
+   "land": true,
+   "closed": null,
+   "been": true,
+   "kitchen": 0,
+   "peddler": false
+  },
+  "places": [
+   {
+    "id": "place.birch-hollow",
+    "name": "The Birch Hollow",
+    "text": "Brush to the knee, water in every dip, and something that lives in both.",
+    "land": true,
+    "closed": null,
+    "been": true,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.sinking-mere",
+    "name": "The Sinking Mere",
+    "text": "More water than ground, and the ground moves.",
+    "land": true,
+    "closed": "Nobody knows the way there yet. Whoever has seen 4 parts of The Birch Hollow finds it; you have seen 0.",
+    "been": false,
+    "kitchen": 0,
+    "peddler": false
+   },
+   {
+    "id": "place.kettlewall",
+    "name": "Kettlewall",
+    "text": "One wall, one gate, and a fire under a kettle that has not gone out since the gate was hung. Whoever has nothing is fed, and not a spoon more.",
+    "land": false,
+    "closed": null,
+    "been": false,
+    "kitchen": 33,
+    "peddler": true
+   }
+  ],
+  "roads": [
+   {
+    "id": "road-1",
+    "kind": "road.coppice",
+    "name": "The Coppice Track",
+    "text": "It winds between stools of hazel, and one sees as far as the next bend. There are nuts, and springs.",
+    "from": "place.birch-hollow",
+    "to": "place.kettlewall",
+    "days": 2,
+    "ground": "ground.brush",
+    "water": true,
+    "finds": 30
+   }
+  ],
+  "words": {
+   "ground.brush": "Brush"
+  },
+  "way": {
+   "road": "road-1",
+   "from": "place.birch-hollow",
+   "to": "place.kettlewall",
+   "gone": 1,
+   "left": 1,
+   "limps": false,
+   "worn": false,
+   "met": null
+  },
+  "choices": [
+   {
+    "order": "road.on",
+    "road": "road-1",
+    "to": "place.kettlewall",
+    "days": 1,
+    "no": null,
+    "ahead": {
+     "days": 1,
+     "arrives": true,
+     "stores": {
+      "food": 2.1,
+      "water": 2.6,
+      "eats": 4,
+      "drinks": 4,
+      "fresh": 98,
+      "weariest": "Wren",
+      "fed": 100,
+      "soon": [],
+      "spoilt": []
+     },
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "tired": null,
+     "who": null,
+     "limps": null,
+     "turned": null,
+     "return": 1,
+     "lost": []
+    },
+    "roamers": null
+   },
+   {
+    "order": "road.back",
+    "road": "road-1",
+    "to": "place.birch-hollow",
+    "days": 1,
+    "no": null,
+    "ahead": {
+     "days": 1,
+     "arrives": true,
+     "stores": {
+      "food": 2.1,
+      "water": 2.6,
+      "eats": 4,
+      "drinks": 4,
+      "fresh": 98,
+      "weariest": "Wren",
+      "fed": 100,
+      "soon": [],
+      "spoilt": []
+     },
+     "level": {
+      "id": "burden.light",
+      "name": "Light",
+      "upTo": 50,
+      "takes": []
+     },
+     "tired": null,
+     "who": null,
+     "limps": null,
+     "turned": null,
+     "return": 1,
+     "lost": []
+    },
+    "roamers": {
+     "title": "Lanterns at Tanner's Gate",
+     "level": 1,
+     "who": [
+      {
+       "kind": "species.spearman",
+       "name": "Spearmen",
+       "bodies": 3
+      },
+      {
+       "kind": "species.bowman",
+       "name": "Bowmen",
+       "bodies": 2
+      }
+     ],
+     "carry": [
+      {
+       "id": "good.meat",
+       "name": "Meat",
+       "n": 3,
+       "item": null
+      },
+      {
+       "id": "good.timber",
+       "name": "Timber",
+       "n": 3,
+       "item": null
+      }
+     ],
+     "day": 1,
+     "until": 10
+    }
+   },
+   {
+    "order": "road.rest",
+    "road": "road-1",
+    "to": null,
+    "days": 1,
+    "no": null,
+    "ahead": null,
+    "roamers": null
+   }
+  ],
+  "stores": {
+   "food": 3.2,
+   "water": 2.1,
+   "eats": 4,
+   "drinks": 4,
+   "fresh": 99,
+   "weariest": "Wren",
+   "fed": 100,
+   "soon": [],
+   "spoilt": []
+  }
+ }
+}

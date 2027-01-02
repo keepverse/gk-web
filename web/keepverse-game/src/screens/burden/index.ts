@@ -1,6 +1,6 @@
 import { blot, iconOf, peddlerFace, puff, star } from '#art';
 import { ailing, bandCss, carrying, comes, counted, following, looksOf, promised, sent, storesStrip, things, told, waited, wants } from '#band';
-import { defineScreen, h, rim, sheet, svg } from '#kit';
+import { backTo, defineScreen, h, rim, sheet, svg } from '#kit';
 import { legionTabs, peopleCss, stepper } from '#people';
 import { Refused, type BackView, type BurdenView, type CarriedView, type Commands, type LevelView, type Place, type WareView } from '#port';
 import { fit, seen, Stage, Vfx } from '#stage';
@@ -101,7 +101,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.burden') });
-  const head = h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave(camp.hero.place) }, svg(iconOf('mark.left'))), h('h1', null, say('legion.title')), legionTabs('burden', say, leave));
+  const head = h('header', { class: 'head' }, h('button', { type: 'button', class: 'round-act', 'aria-label': say(backTo(camp.hero.place)), onclick: () => leave(camp.hero.place) }, svg(iconOf('mark.left'))), h('h1', null, say('legion.title')), legionTabs('burden', say, leave));
   const last = h('section', { class: 'last', 'aria-label': say('people.lastFight') }), peddler = h('button', { type: 'button', class: 'peddler', onclick: () => leave('market') }), shelf = h('section', { class: 'shelf' }), says = h('section', { class: 'says', 'aria-live': 'polite' }), dock = h('div', { class: 'dock' }, h('i', { class: 'under', style: `clip-path:${rim(251, 'torn')}` }), h('i', { style: `clip-path:${rim(252)}` }), shelf, says);
   const note = h('p', { class: 'note', role: 'alert' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), side = h('div', { class: 'above' }, last, peddler);
   main.append(head, side, field, dock, note, ghost); root.append(main);
@@ -209,12 +209,12 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   };
   /** What the last fight brought and took, until the next one begins. */
   const drawAbove = () => {
-    const l = view.last, p = view.peddler, out = camp.hero.place === 'map',
+    const l = view.last, p = view.peddler, here = camp.hero.place, out = here !== 'camp',
       // One row for each, so that it never hides those who walk behind; what is left out is a number, and its names are in the tip.
       line = (word: string | null, list: NonNullable<BurdenView['last']>['taken'], more = '') => { const all = [...list].sort((a, b) => b.n - a.n), rest = all.slice(5); return all.length ? [h('p', { class: more }, word ? h('span', null, word) : null, things(all.slice(0, rest.length ? 4 : 5), looks, more ? 'named' : ''), rest.length ? h('em', { title: told(all.slice(4), say) }, `+${all.length - 4}`) : null)] : []; };
     last.hidden = !l || !(l.taken.length || l.parts.length || l.stolen.length || l.lost.length || l.gone.length);
     if (l && !last.hidden) last.replaceChildren(h('i', { class: 'under', style: `clip-path:${rim(261, 'torn')}` }), h('i', { style: `clip-path:${rim(262, 'torn')}` }), h('div', null, h('h2', null, say(l.taken.length || l.parts.length ? 'burden.last' : 'burden.lastNone')), ...line(null, l.taken), ...line(say('burden.parts'), l.parts), ...line(say('burden.stolen'), l.stolen, 'lost'), ...line(say('burden.lost'), l.lost, 'lost'), ...line(say('burden.left'), l.gone, 'lost'),
-      sheet({ tag: 'button', seed: 17, corner: 8, className: 'act on' }, say(out ? 'common.backLand' : 'common.contracts')))); last.querySelector('.act')?.addEventListener('click', () => leave(out ? 'map' : 'contracts'), { signal });
+      sheet({ tag: 'button', seed: 17, corner: 8, className: 'act on' }, say(out ? backTo(here) : 'common.contracts')))); last.querySelector('.act')?.addEventListener('click', () => leave(out ? here : 'contracts'), { signal });
     peddler.replaceChildren(h('i', { class: 'under', style: `clip-path:${rim(263)}` }), h('i', { style: `clip-path:${rim(264)}` }), h('img', { class: 'face', src: peddlerFace(p.name), alt: '' }), h('span', { class: 'who' }, h('b', null, p.name), h('small', null, comes(p, say))), wants(p, say), ...(p.fights ? [] : [h('em', null, say('burden.market'))]), ...(view.after ? [following(view.after, say)] : []));
     peddler.classList.toggle('here', p.fights === 0);
   };

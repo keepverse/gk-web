@@ -475,7 +475,7 @@ export class Director {
     const a = this.#shown.get(actor) ?? this.#next.actors.find(x => x.id === actor);
     if (!a) return;
     a.carries = false;
-    await this.#land({ at, owner: actor, side: a.side, holds: a.facts, by: null, off: null }, actor, strong);
+    await this.#land({ at, owner: actor, side: a.side, holds: a.facts, by: null, off: null, stays: false }, actor, strong);
   }
 
   async #land(pile: PileView, off: string, strong: number): Promise<void> {

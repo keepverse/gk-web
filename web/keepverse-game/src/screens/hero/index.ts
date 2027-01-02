@@ -120,7 +120,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, o
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}${takes(s) ? (s.carried ? ' along' : ' at-home') : ''}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${takes(s) ? `, ${say(s.carried ? 'hero.along' : 'hero.atHome')}` : ''}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
         h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? (takes(s) && !s.carried ? h('span', { class: 'skill-need' }, say('hero.atHome')) : null) : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
-    ways.replaceChildren(way(say('hero.tree'), other ? `tree/${other}` : 'tree', true, view.hero.nodes), ...(order.length > 1 ? [way(say('hero.people'), 'people', !other)] : []), ...(other ? [] : view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
+    ways.replaceChildren(way(say('hero.tree'), other ? `tree/${other}` : 'tree', true, view.hero.nodes), ...(order.length > 1 ? [way(say('hero.people'), 'people', !other)] : []), ...(other ? [] : view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : view.hero.place === 'road' ? [way(say('hero.road'), 'road', true)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
     near.replaceChildren(...reach());
     if (held) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   };

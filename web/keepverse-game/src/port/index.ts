@@ -3,6 +3,8 @@
 
 export type ContentId = string;
 
+import type { PlaceKnown } from './road.ts';
+
 /** Axial hex on the battlefield. */
 export interface Hex { readonly q: number; readonly r: number }
 
@@ -56,7 +58,7 @@ export interface SkillView {
   text: string;
 }
 
-export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null; /** The page one is on when nothing else is open: the camp, or the land. */ place: 'camp' | 'map' }
+export interface HeroBrief { name: string; species: ContentId; level: number; xp: number; xpToNext: number; points: number; nodes: number; /** All it wears, for the figure. */ worn: Readonly<Record<ItemSlot, WornBrief | null>>; /** The save it belongs to. */ save: string | null; /** The page one is on when nothing else is open: the camp, the land, or the road. */ place: 'camp' | 'map' | 'road' }
 
 /** Just enough of a worn item to draw it. */
 export interface WornBrief { base: ContentId; fabled: ContentId | null }
@@ -105,7 +107,12 @@ export interface ActorView {
   carries: boolean;
   /** What it bore lies on the ground. */
   down: boolean;
+  /** What one of its bodies has left of what it spends. */
+  pools: readonly PoolView[];
 }
+
+/** What a skill takes of a pool. Less than nothing is what it gives back. */
+export interface CostView { pool: string; name: string; amount: number }
 
 export interface TileView { at: Hex; ground: ContentId }
 
@@ -113,7 +120,7 @@ export interface TurnView { actor: string; round: 'now' | 'next'; state: 'done' 
 
 /** What an enemy, or one of the player's own who will do as it likes, does if nobody interferes. `path` holds the hexes it enters, without the one it stands on.
  *  A skill without a target or a path is one it will prepare: at whom, nobody knows before it does. */
-export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[]; /** Packs it ends its turn on, and takes. */ takes: readonly { owner: string; at: Hex }[]; /** In which of its turns it is over the rim with the packs it has or takes now, this one being the first; null when it has none or gets nowhere. */ off: number | null }
+export interface IntentView { actor: string; path: readonly Hex[]; target: string | null; skill: ContentId | null; amount: number; /** False when the player acts first, so it may still change. */ sure: boolean; /** It will go over the rim, alive. */ leaves: boolean; /** What it adds to its main skill in the same turn. */ quick: QuickIntent | null; /** Everyone it will hurt in its whole turn, of either side. */ harms: readonly Harm[]; /** Packs it ends its turn on, and takes. */ takes: readonly { owner: string; at: Hex }[]; /** In which of its turns it is over the rim with the packs it has or takes now, this one being the first; null when it has none or gets nowhere. */ off: number | null; /** It has packs and fights on with them for now. */ stays: boolean }
 /** `amount` is the blow as it lands, also what Ward takes of it. `falls`: dead when that turn is over. */
 export interface Harm { actor: string; amount: number; falls: boolean }
 /** `hexes` is where the skill takes its owner, step by step, or else what it covers. `path` does not hold those steps. `first`: it comes before the main skill. */
@@ -132,6 +139,7 @@ export interface SkillChoice extends SkillView {
   targets: readonly Hex[];
   /** How many hexes away it can be aimed now; 0 for one that is used on oneself. */
   reach: number;
+  costs: readonly CostView[];
 }
 
 /** What the active player actor may do right now. */
@@ -180,7 +188,7 @@ export interface MarkView { actor: string; skill: ContentId; hexes: readonly Hex
 
 /** A pack on the ground: whose it was, and what is in it. Whoever wins takes that. `by` is the enemy who has it on its back, and it is over the rim with it in
  *  the `off`th of its next turns; null when it gets nowhere. */
-export interface PileView { at: Hex; owner: string; side: Side; holds: readonly Fact[]; by: string | null; off: number | null }
+export interface PileView { at: Hex; owner: string; side: Side; holds: readonly Fact[]; by: string | null; off: number | null; /** That one fights on with it for now. */ stays: boolean }
 
 export type BattleCommand =
   | { do: 'move'; to: Hex }
@@ -256,6 +264,8 @@ export interface ActorOutcome {
   statuses: readonly StatusView[];
   /** Ready-to-read notes such as "Impact" or "Parting blow". */
   notes: readonly string[];
+  /** What it would have left of what it spends, where that changes. */
+  pools: readonly { pool: string; name: string; left: { before: number; after: number }; most: number; /** What having so little would do to it. */ status: Word | null }[];
 }
 
 export interface BattleStep { events: readonly BattleEvent[]; view: BattleView }
@@ -297,6 +307,9 @@ export interface CampView {
   warnings: readonly string[];
   /** How the last contract ended, until the next one is taken. */
   news: { won: boolean; xp: number; levelled: boolean } | null;
+  day: number;
+  /** Where the camp stands, or stood last; null where nobody keeps a world. */
+  at: PlaceKnown | null;
 }
 
 export interface ContractView {
@@ -428,3 +441,4 @@ export type * from './sets.ts';
 export type * from './legion.ts';
 export type * from './company.ts';
 export type * from './standard.ts';
+export type * from './road.ts';
