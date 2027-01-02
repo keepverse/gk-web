@@ -109,3 +109,4 @@
 .dying svg:first-child { width: 1.8em; height: 1.5em; } .you:has(.dying + .unruly) > p { display: none; }
 .kv .only-hurt { color: var(--ink); --cut: var(--paper); background: var(--grain), linear-gradient(170deg, var(--paper-light), var(--paper)); animation: none; } .only-hurt svg:first-child { width: 1.8em; height: 1.5em; }
 /* On a phone there is no room for both, and they roll up together. */ @container (max-height: 560px) { .rest { display: block; overflow: hidden auto; scrollbar-width: thin; margin-left: calc(var(--rem) * -1.05); padding-left: calc(var(--rem) * 1.05); } .rest > .tell { overflow: visible; margin: 0 0 calc(var(--rem) * .4); padding: 0; } }
+.kv .owed { max-width: calc(var(--rem) * 24); font-size: calc(var(--rem) * .82); animation: none; } .owed > span { display: grid; gap: .2em; }

@@ -104,6 +104,8 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const brought = burden?.last ? gathered([...burden.last.taken, ...burden.last.parts]) : [], notes = [...(brought.length && !burden!.ground.length ? [say('burden.onBacks', { what: told(brought, say) })] : []), ...camp.notes];
   const words = h('div', { class: 'words' }), all = h('ul', { class: 'sr' }, ...notes.map(n => h('li', null, n)));
   root.append(ways, plate, words, all);
+  // A word that would run out on the next contract stays on the page; a press shows what was promised.
+  if (camp.warnings.length) plate.after(h('button', { type: 'button', class: 'owed', onclick: () => { if (leaving) return; leaving = true; sound.play('select'); emit({ type: 'go', place: 'quests' }); } }, ...camp.warnings.map(w => h('span', null, w))));
 
   // ---- who did not come back: told once aloud, and then still to be seen until the next fight
   const fight = lastFight(camp.hero.save, bond, people[0]?.id), souls = altar?.last ?? [], goods = losses(burden?.last, say), tell = () => farewell(root, legion!, souls, bond, fight, { say, signal, goods, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });

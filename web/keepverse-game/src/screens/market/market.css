@@ -40,3 +40,4 @@
 .room > * { opacity: 0; transition: opacity .5s; } .ready .room > *:not(.note, .ghost) { opacity: 1; } .ready .yours { animation: from-left .6s .1s cubic-bezier(.2,1.2,.4,1) backwards; } .ready .theirs { animation: from-right .6s .18s cubic-bezier(.2,1.2,.4,1) backwards; } @keyframes from-left { from { translate: -110% 0; } } @keyframes from-right { from { translate: 110% 0; } }
 .large .top .wants { display: none; } .large .next small { display: none; }
 .urged { animation: urge 1.1s ease-in-out infinite alternate; } .urged .sheet-face { background: var(--grain), linear-gradient(170deg, var(--gold-light), var(--gold) 75%) !important; } @keyframes urge { to { translate: 0 -3px; } }
+.mine .of em.promised { flex-basis: 100%; color: var(--warband-deep); } .words em.bad { display: block; color: #ffb3bf; font-weight: 800; }
