@@ -199,6 +199,7 @@ export const en = {
   'captive.goOn': 'Go on',
   'captive.nobody': 'Nobody stands here bound.',
   'graves.title': 'The graves',
+  'graves.nobodyBack': 'Nobody came back from \u201c{where}\u201d.',
   'graves.none': 'Nobody lies here yet.',
   'graves.hint': 'Walk from stone to stone.',
   'graves.gate': 'To the altar',

@@ -31,13 +31,6 @@ export const shears = (): string => picture(240, 240,
 /** A needle, point up, with its thread, 120 x 360. */
 export const needle = (thread = '#b22f4d'): string => picture(120, 360,
   line('M60 286C20 320 96 330 70 356', ink, 14), line('M60 286C20 320 96 330 70 356', thread, 7), shape('M60 6C72 60 74 220 70 300C68 318 52 318 50 300C46 220 48 60 60 6Z', c.metal, 7), flat('M60 22C68 70 70 220 66 298L60 300Z', c.metalDeep), line('M60 262L60 292', ink, 8));
-/** For a stack nobody came back from: one low, broad stone with as many heads cut in it as fit, 520 x 320. */
-export function broadStone(head: string): string {
-  const moss = (x: number, y: number, k: number) => cuts([x - 16 * k, y - 8, x - 4, y + 7], [x + 16 * k, y - 9, x + 4, y + 7], 4, 4, '#6f9a6a');
-  const faces = [110, 260, 410].map((x, i) => `<g transform="translate(${x} ${i === 1 ? 122 : 136})"><ellipse rx="56" ry="60" fill="#565a80" stroke="#2b2b47" stroke-width="6"/><clipPath id="in${i}"><ellipse rx="52" ry="56"/></clipPath><g clip-path="url(#in${i})">${head.replace(/<svg /, '<svg x="-56" y="-56" ')}</g></g>`).join('');
-  return picture(520, 320, shape('M20 312L26 132C40 68 120 40 260 34C400 40 480 68 494 132L500 312Z', '#9a9ec2', 8), flat('M330 40C424 52 474 82 488 136L494 308L420 308C436 200 420 92 330 40Z', '#7579a3'), cuts([44, 220, 42, 296], [62, 230, 60, 300], 3, 4, '#4a4d72'), faces,
-    line('M106 232L414 232M140 258L380 258M180 284L340 284', '#3b3e62', 8), moss(60, 296, 1.7), moss(462, 292, 1.5), moss(70, 96, 1), moss(440, 84, 0.9));
-}
 /** Small enough to stand behind the plate of whoever bears it, 120 x 160. */
 export const bearerMark = (): string => picture(120, 160,
   line('M26 18L26 152', ink, 18), line('M26 18L26 152', wood, 8), dot(26, 16, 14, ink), dot(26, 16, 8, c.gold),

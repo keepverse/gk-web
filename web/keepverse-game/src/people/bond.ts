@@ -55,6 +55,9 @@ type Captured = CapturesView['last'][number];
 /** Those who fell under the seal in the last fight and have not stood before the hero yet. */
 export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
+/** The stacks nobody came back from that had a name of their own, the last first. `kinds` tells what a kind is called. */
+export const namedLost = (companies: CompaniesView | null, kinds: readonly { kind: string; name: string }[]): CompaniesView['lost'][number][] =>
+  [...(companies?.lost ?? [])].reverse().filter(l => { const kind = kinds.find(k => k.kind === l.species)?.name; return !!kind && l.called !== kind; });
 type Stepped = CompaniesView['stepped'][number];
 const steppedKey = (s: Stepped) => JSON.stringify([s.who, s.stack, s.left, s.of, s.where]);
 /** Those who stepped out of a stack after the last fight and have not been seen to yet. */

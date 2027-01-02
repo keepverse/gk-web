@@ -1,11 +1,11 @@
 import { board, campStandard, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
-import type { AltarView, BurdenView, CampView, CompendiumView, ContractView, GraveView, HeroView, ItemView, TreeView, PersonView } from '#port';
+import type { AltarView, BurdenView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView, PersonView } from '#port';
 import { Hearth } from '#places';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; graves: readonly GraveView[]; burden: BurdenView | null; /** The legion's standard as it stands by the tents; null where nobody keeps one. */ standard: { how: 'flies' | 'bare' | 'rolled'; colour: string } | null }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; /** Whose stones stand at the edge, the last of them last. */ graves: readonly { kind: string }[]; burden: BurdenView | null; /** The legion's standard as it stands by the tents; null where nobody keeps one. */ standard: { how: 'flies' | 'bare' | 'rolled'; colour: string } | null }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
@@ -267,7 +267,7 @@ export class Camp extends Tome {
   }
 
   /** At the edge of the firelight, a stone for each of those who died last, and a light before them. A cart takes their place, and they stand closer together on the other side. */
-  async #graves(graves: readonly GraveView[], cart: boolean): Promise<void> {
+  async #graves(graves: readonly { kind: string }[], cart: boolean): Promise<void> {
     if (!graves.length) return;
     const last = graves.slice(cart ? -2 : -3), at = cart ? new Vector3(1.42, 0, 4.85) : new Vector3(-5.25, 0, 4.75), size = cart ? 0.4 : 0.5, step = size * 1.56, d = chance(19);
     const stones = await Promise.all(last.map((g, i) => this.#stand(headstone(d, g.kind), at.x + (i - (last.length - 1) / 2) * step, at.z - (i % 2) * 0.35, size, 380 + i * 70, 0.16)));
