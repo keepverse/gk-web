@@ -170,6 +170,7 @@ export const en = {
   'press.riseTitle': 'They can rise a rung',
   'press.riseWhat': 'Once in a life. They keep every star, and learn one trait more.',
   'press.marches': 'marches',
+  'press.behind': 'stands behind you',
   'press.locked': 'held fast',
   'press.clear': 'Take {name} down again',
   'patron.nobody': 'Nobody stands behind you.',
