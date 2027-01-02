@@ -105,7 +105,7 @@ export function paper(options: PaperOptions = {}): PaperMaterial {
       diffuseColor.rgb = mix(diffuseColor.rgb, uHue*(.55 + .6*dot(diffuseColor.rgb, vec3(.3,.6,.1))), uDye);
       diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uFlash);`)
       .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
-      { vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); float h = fibreHere*.007; vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); vec3 g = sign(det)*(dFdx(h)*r1 + dFdy(h)*r2); normal = normalize(abs(det)*normal - g); }`)
+      { vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); float h = fibreHere*.007; vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); vec3 g = sign(det)*(dFdx(h)*r1 + dFdy(h)*r2); vec3 bent = abs(det)*normal - g; float far = dot(bent, bent); /* Seen exactly edge on there is no relief, and nothing to divide by. */ if (far > 0.) normal = bent/sqrt(far); }`)
       .replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
       totalEmissiveRadiance += diffuseColor.rgb*(uGlow + vGlow) + uTint*uFlash*.35 + vec3(2.6,.7,.12)*charLine;`);
   };

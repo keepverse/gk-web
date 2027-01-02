@@ -15,7 +15,7 @@ export function fixtureClient(): GameClient {
   const copy = structuredClone as <T>(v: T) => T;
   const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), map: () => land.view() };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
-    'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to),
+    'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with),
     'hero.create': pages.born,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
@@ -32,7 +32,7 @@ export function fixtureClient(): GameClient {
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
-    'land.go': give => land.go(give.to), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing), 'land.end': () => land.end(),
+    'land.go': give => land.go(give.to), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => land.end(),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
     'legion.order': give => legion.send({ do: 'legion.order', give }), 'legion.split': give => legion.send({ do: 'legion.split', give }), 'legion.join': give => legion.send({ do: 'legion.join', give }),
     'legion.send': give => legion.send({ do: 'legion.send', give }), 'legion.name': give => legion.send({ do: 'legion.name', give }), 'legion.accept': give => legion.send({ do: 'legion.accept', give }),

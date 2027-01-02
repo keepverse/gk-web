@@ -1,4 +1,4 @@
-import { goodPicture } from '#art';
+import { goodPicture, landOf } from '#art';
 import type { Field } from '#board';
 import { h, type Say, type Synth } from '#kit';
 import { hexKey, type Hex, type MapReport, type MapView, type Told } from '#port';
@@ -7,12 +7,15 @@ import { place } from '#stage';
 import { apart, groundAt, printOf, seenTiles } from './chart.ts';
 import type { Company } from './company.ts';
 import type { Eye } from './eye.ts';
-import { url, type Hud } from './hud.ts';
+import type { Hud } from './hud.ts';
+import type { Labels } from './labels.ts';
 import type { Sheet } from './sheet.ts';
+import { url } from './subject.ts';
 
-export interface Parts { root: HTMLElement; stage: Stage; field: Field; sheet: Sheet; company: Company; eye: Eye; hud: Hud; vfx: Vfx; sound: Synth; say: Say }
+export interface Parts { root: HTMLElement; stage: Stage; field: Field; sheet: Sheet; company: Company; labels: Labels; eye: Eye; hud: Hud; vfx: Vfx; sound: Synth; say: Say }
 /** Milliseconds: one step of a walk, and how long the wave from a lookout takes to reach the next ring of hexes. */
 const STEP = 210, RING = 120;
+const EMBER = 'ground.ember', ASH = 'ground.ash';
 export interface Line { text: string; show: (() => void) | null }
 
 /** Shows what an order led to, in the order in which it happened, and leaves the page as the port tells it. What is worth
@@ -29,13 +32,12 @@ export class Telling {
   /** The page was printed from this map. */
   lie(map: MapView): void { for (const t of seenTiles(map)) this.#printed.set(hexKey(t.at), t.ground); this.#map = map; this.#learn(map); }
 
-  /** `wanted` is where somebody was sent; whoever stops before that has seen something. */
-  async play(report: MapReport, wanted: Hex | null = null): Promise<Line[]> {
+  async play(report: MapReport): Promise<Line[]> {
     const { stage, company, eye, sound, vfx } = this.#c, { told, map } = report, calm = stage.clock.calm;
     const fresh = seenTiles(map).filter(t => !this.#printed.has(hexKey(t.at))), walked = told.filter(t => t.what === 'moved').map(t => t.at);
     // How far they must have seen on this walk, for every hex that is new to have been found on it.
     const reach = Math.max(0, ...fresh.map(f => Math.min(Infinity, ...walked.map(w => apart(w, f.at)))).filter(Number.isFinite));
-    const fromAbove = told.some(t => t.what === 'used' && this.#seesFrom(t));
+    const fromAbove = told.some(t => t.what === 'used' && this.#seesFrom(t)), made = told.filter(t => t.what === 'changed' && t.whom);
     if (!calm) for (const t of told) {
       if (t.what === 'moved') {
         if (!eye.high) eye.to(place(t.at));
@@ -43,18 +45,22 @@ export class Telling {
         sound.play('step');
         await company.step(t.who, t.at, STEP);
         vfx.dust(place(t.at, 0.15), 3, 0.6);
-      } else if (t.what === 'sighted') { if (!fromAbove) await this.#sight(t, map); }
+      } else if (t === made[0]) await this.#make(made, map);
+      else if (t.what === 'changed') continue;
+      else if (t.what === 'sighted') { if (!fromAbove) await this.#sight(t, map); }
       else if (fromAbove) await this.#climb(t, this.#seesFrom(t), report);
-      else if (t.what === 'used') { void company.bow(t.who); await stage.clock.wait(180); await this.#fly(t); }
+      else if (t.what === 'used' && !made.length) { void company.bow(t.who); await stage.clock.wait(180); await this.#fly(t); }
       else if (t.what === 'roamed') await this.#roam(t);
-      else if (t.what === 'barred' || t.what === 'longer') { sound.play('denied'); await company.bow(t.who); }
+      else if (t.what === 'gone') await this.#gone(t, map);
+      else if (['barred', 'longer', 'stopped'].includes(t.what)) { sound.play('denied'); await company.bow(t.who); }
     }
     else {
       for (const t of told) if (t.what === 'used' && this.#seesFrom(t)) eye.circle(t.at, this.#seesFrom(t));
       if (walked.length) eye.reveal(walked.at(-1)!);
-      for (const t of told) if (t.what === 'sighted' && !fromAbove) eye.reveal(t.at);
+      for (const t of told) if ((t.what === 'sighted' && !fromAbove) || t.what === 'gone') eye.reveal(t.at);
     }
-    const lines = this.#lines(told, map, wanted);
+    for (const t of told) if (t.what === 'gone') this.#c.labels.empty(t.at, this.#goneText(t));
+    const lines = this.#lines(told, map);
     await this.settle(map);
     return lines;
   }
@@ -81,8 +87,48 @@ export class Telling {
   /** How far one sees from the thing that was used; 0 for one that shows nothing. */
   #seesFrom(t: Told): number { return Object.keys(t.numbers).length ? 0 : Math.max(0, ...(this.#map.pieces.find(p => p.id === t.whom)?.uses ?? []).map(u => u.sees)); }
 
-  /** From the top of a tree the land comes up in a wave, ring after ring and in all its colours, with whoever stands on it.
-   *  When the climber is down again, what is out of sight folds into memory, from the rim back to the tree. */
+  /** A deed: the one who leads strikes, and the ground is another. What a thing sets off runs outwards from it. */
+  async #make(made: readonly Told[], map: MapView): Promise<void> {
+    const { stage, company, eye, sound, vfx } = this.#c, [first] = made, from = this.#map.pieces.find(p => p.id === first!.whom)?.at ?? first!.at, grounds = made.map(t => groundAt(map, t.at)), fire = grounds.includes(EMBER);
+    if (made.length > 1) eye.circle(from, Math.max(4, ...made.map(t => apart(t.at, from))));
+    await company.strike(first!.who);
+    sound.play(fire ? 'Fire' : grounds.includes('ground.ice') ? 'Frost' : groundAt(this.#map, first!.at) === 'ground.stone' ? 'stone' : 'tear');
+    stage.kick(0.2, -0.6, 0.5);
+    const thing = made.length > 1 ? company.show(map, first!.whom!) : null;
+    await Promise.all([thing, ...made.map(async t => {
+      const ground = groundAt(map, t.at);
+      await stage.clock.wait(apart(t.at, from) * 170);
+      if (ground === EMBER) vfx.sparks(place(t.at, 0.5), '#ff9a3c', 16, 1.2); else vfx.scraps(place(t.at, 0.5), [landOf(groundAt(this.#map, t.at) ?? '').chip, landOf(ground ?? '').chip], 12, 0.9);
+      if (ground) await this.#print(t.at, ground);
+    })]);
+    await stage.clock.wait(stage.clock.lasting(fire || made.length > 1 ? 700 : 260));
+  }
+
+  /** What the night does to the land, seen from above in the dark: first the fire goes on, hex by hex, then it burns down, ice
+   *  gives way and something grows again. */
+  async night(told: readonly Told[], map: MapView): Promise<void> {
+    const { stage, eye, sound, vfx } = this.#c, { clock } = stage, to = (t: Told) => groundAt(map, t.at);
+    const changes = told.filter(t => t.what === 'changed' && !t.whom), fires = [...this.#printed].filter(([, g]) => g === EMBER).map(([key]) => { const [q, r] = key.split(',').map(Number); return { q: q!, r: r! }; });
+    if (!changes.length) return;
+    const middle = { q: Math.round(changes.reduce((n, t) => n + t.at.q, 0) / changes.length), r: Math.round(changes.reduce((n, t) => n + t.at.r, 0) / changes.length) };
+    const back = eye.high ? null : eye.frame(middle, Math.max(2.6, ...changes.map(t => apart(t.at, middle))) + 0.9);
+    await clock.wait(420);
+    const far = (t: Told) => Math.min(9, ...fires.map(f => apart(f, t.at))), caught = changes.filter(t => to(t) === EMBER).sort((a, b) => far(a) - far(b)), rest = changes.filter(t => !caught.includes(t));
+    if (caught.length) {
+      sound.play('Fire');
+      await Promise.all(caught.map(async (t, i) => { await clock.wait(i * Math.min(190, 1300 / caught.length)); vfx.sparks(place(t.at, 0.6), '#ffb04a', 18, 1.3); await this.#print(t.at, EMBER); }));
+      await clock.wait(clock.lasting(650));
+    }
+    if (rest.length) {
+      sound.play(rest.some(t => to(t) === 'ground.water') ? 'Frost' : 'rustle');
+      await Promise.all(rest.map(async (t, i) => { await clock.wait(i * Math.min(120, 900 / rest.length)); vfx.dust(place(t.at, 0.2), 4, 0.8); const ground = printOf(map, t.at); if (ground) await this.#print(t.at, ground); }));
+      await clock.wait(clock.lasting(480));
+    }
+    back?.();
+  }
+
+  /** From the top of a tree the land comes up in a wave, ring after ring, with whoever stands on it.
+   *  All of it was seen today, so it keeps its colours until night. */
   async #climb(t: Told, sees: number, { told, map }: MapReport): Promise<void> {
     const { stage, company, eye, sound, vfx } = this.#c, { clock } = stage, around = (a: Hex) => apart(a, t.at);
     const ring = seenTiles(map).filter(x => around(x.at) <= sees), news = told.filter(x => x.what === 'sighted' && x.whom);
@@ -99,8 +145,6 @@ export class Telling {
     await clock.wait(clock.lasting(news.length ? 1300 : 700));
     company.warm([]);
     await company.climb(t.who, 0, 460);
-    sound.play('rustle');
-    await Promise.all(ring.map(x => this.#print(x.at, printOf(map, x.at)!, (sees - around(x.at)) * 55)));
   }
 
   /** Somebody new: the eye goes there and comes back. */
@@ -115,6 +159,21 @@ export class Telling {
     company.warm([t.whom]);
     await stage.clock.wait(stage.clock.lasting(950));
     company.warm([]);
+    if (legion && !eye.high) eye.to(company.spots.get(legion.id) ?? place(legion.at));
+    await stage.clock.wait(260);
+  }
+
+  #goneText(t: Told): string { const p = this.#map.pieces.find(p => p.id === t.who); return this.#c.say('map.gone', { what: p ? `${t.numbers.bodies ?? p.bodies} ${p.name}` : '' }); }
+  /** Somebody was believed to be here and is not: the eye goes there as it does for somebody new. */
+  async #gone(t: Told, map: MapView): Promise<void> {
+    const { stage, company, labels, eye, sound, vfx } = this.#c, legion = map.legions[0];
+    if (!eye.high) eye.to(place(t.at));
+    await stage.clock.wait(260);
+    sound.play('fall');
+    await company.vanish(t.who);
+    vfx.dust(place(t.at, 0.2), 8, 1);
+    labels.empty(t.at, this.#goneText(t));
+    await stage.clock.wait(stage.clock.lasting(1000));
     if (legion && !eye.high) eye.to(company.spots.get(legion.id) ?? place(legion.at));
     await stage.clock.wait(260);
   }
@@ -143,23 +202,31 @@ export class Telling {
   }
 
   /** The same in words, for who skips, who listens and who wants no movement. */
-  #lines(told: readonly Told[], map: MapView, wanted: Hex | null): Line[] {
+  #lines(told: readonly Told[], map: MapView): Line[] {
     const say = this.#c.say, piece = (id: string | null) => map.pieces.find(p => p.id === id), name = (id: string) => map.legions.find(l => l.id === id)?.name ?? '';
     const names = (good: string) => map.goods.find(g => g.id === good)?.name ?? this.#names.get(good) ?? '';
-    const stopped = told.filter(t => t.what === 'sighted').flatMap(t => { const l = map.legions.find(l => l.id === t.who), to = wanted ?? this.#map.legions.find(l => l.id === t.who)?.goal; return l && to && !l.goal && apart(l.at, to) > 1 ? [l.name] : []; });
+    const sightedText = (id: string | null) => { const p = piece(id); return p ? say('map.sighted', { what: p.bodies ? `${p.bodies} ${p.name}` : p.name }) : ''; };
+    const nameOf = (ground: string | null) => (ground && map.words[ground]?.name) ?? '', made = told.filter(t => t.what === 'changed' && t.whom), night = told.filter(t => t.what === 'changed' && !t.whom);
     const lines = told.flatMap((t): Line[] => {
       const show = () => this.#c.eye.land(t.at);
       // Who walks into sight overnight was not on the page before: that is news of the same kind.
       const came = t.what === 'roamed' && !this.#map.pieces.some(p => p.id === t.who) ? t.who : null;
-      if (t.what === 'sighted' || came) { const p = piece(came ?? t.whom); return p ? [{ text: say('map.sighted', { what: p.bodies ? `${p.bodies} ${p.name}` : p.name }), show }] : []; }
+      if (t.what === 'sighted' || came) { const text = sightedText(came ?? t.whom); return text ? [{ text, show }] : []; }
       if (t.what === 'used' && this.#seesFrom(t)) { const n = seenTiles(map).filter(x => !groundAt(this.#map, x.at)).length; return [{ text: n ? say('map.climbed', { n }) : say('map.climbedNone'), show: null }]; }
+      if (t === made[0]) return [{ text: made.length > 1 ? say('map.madeMany', { n: made.length, was: nameOf(groundAt(this.#map, t.at)), now: nameOf(groundAt(map, t.at)) }) : say('map.made', { was: nameOf(groundAt(this.#map, t.at)), now: nameOf(groundAt(map, t.at)) }), show }];
+      // What the night did to the ground is told once for each ground there is now.
+      if (night.includes(t)) { const to = groundAt(map, t.at), same = night.filter(x => groundAt(map, x.at) === to); return same[0] === t ? [{ text: say(same.length > 1 ? (to === EMBER ? 'map.nightFire' : to === ASH ? 'map.nightAsh' : 'map.madeMany') : to === EMBER ? 'map.nightFireOne' : to === ASH ? 'map.nightAshOne' : 'map.made', { n: same.length, was: nameOf(groundAt(this.#map, t.at)), now: nameOf(to) }), show }] : []; }
+      if (t.what === 'stopped') { const p = piece(t.whom); return [{ text: say('map.stoppedFor', { name: name(t.who), what: p ? (p.bodies ? `${p.bodies} ${p.name}` : p.name) : '' }), show: null }]; }
       if (t.what === 'used') return Object.entries(t.numbers).map(([good, n]) => ({ text: say('map.gathered', { n, name: names(good) }), show: null }));
       // Whoever is gone stands in the old map only.
       const wild = this.#map.pieces.find(p => p.id === t.who), what = wild ? `${wild.bodies} ${wild.name}` : '';
-      if (wild && (t.what === 'gone' || t.what === 'roamed')) return [{ text: say(t.what === 'gone' ? 'map.gone' : 'map.roamed', { what }), show }];
+      if (t.what === 'gone') return [{ text: this.#goneText(t), show }];
+      if (wild && t.what === 'roamed') return [{ text: say('map.roamed', { what }), show }];
       return t.what === 'barred' || t.what === 'longer' ? [{ text: say(t.what === 'barred' ? 'map.barred' : 'map.longer', { name: name(t.who) }), show }] : [];
     });
-    return [...lines, ...[...new Set(stopped)].map(n => ({ text: say('map.stopped', { name: n }), show: null }))];
+    // Whom they stopped for is said already in the line that they stopped.
+    const before = new Set(told.filter(t => t.what === 'stopped').map(t => t.whom));
+    return lines.filter((l, i) => lines.findIndex(o => o.text === l.text) === i && !(before.size && told.some(t => t.what === 'sighted' && before.has(t.whom) && l.text === sightedText(t.whom))));
   }
   #learn(map: MapView): void { for (const g of [...map.goods, ...map.pieces.flatMap(p => p.uses.flatMap(u => u.gives))]) this.#names.set(g.id, g.name); }
 }
