@@ -1,10 +1,10 @@
 import { board, boulder, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, groundOf, heldBy, inksOf, itemPicture, keep, knoll, lantern, logs, meadow, moon, notice, oldTree, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
-import type { AltarView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView } from '#port';
+import type { AltarView, CampView, CompendiumView, ContractView, HeroView, ItemView, TreeView, PersonView } from '#port';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly Pick<PersonView, 'kind' | 'worn'>[] }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
@@ -14,6 +14,8 @@ const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
 /** Where the band stands, by body. */
 const spots: readonly Slot[] = [[2.35, 2.3, -0.12], [3.55, 1.7, -0.2], [4.25, 3, -0.24], [5.1, 1.9, -0.3], [3.1, 3.75, -0.2], [5.8, 3.2, -0.34], [4.5, 0.75, -0.24], [2.95, 0.95, -0.14]];
+/** Where those with a name have their seats, around the fire. */
+const seats: readonly Slot[] = [[-1.02, 1.45, 0.08], [0.98, 1.3, -0.08], [-3.92, 3.3, 0.2], [1.72, 2.3, -0.16]];
 /** Who stands there: one of every stack, and then more of those who have more. */
 const band = (troops: CampView['troops']): string[] => { const out: string[] = []; for (let round = 1; out.length < spots.length && troops.some(t => t.bodies >= round); round++) for (const t of troops) if (t.bodies >= round && out.length < (round > 1 ? 6 : spots.length)) out.push(t.kind); else if (round > 1 && out.length >= 6) return out; return out; };
 
@@ -23,6 +25,7 @@ export class Camp extends Tome {
   /** Where words come from. */
   readonly voice = new Vector3();
   #band: Puppet[] = [];
+  #friends: Puppet[] = [];
   readonly #stage: Stage;
   readonly #vfx: Vfx;
   readonly #theme: Theme;
@@ -69,7 +72,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, pages.hero.worn), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar)]);
   }
 
   async #ground(): Promise<void> {
@@ -206,7 +209,7 @@ export class Camp extends Tome {
     }
   }
 
-  async #people(hero: string, species: string, kinds: readonly string[], points: number): Promise<void> {
+  async #people(hero: string, species: string, friends: CampPages['friends'], kinds: readonly string[], points: number): Promise<void> {
     const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number, picture = figureOf(kind).draw(inksOf('warband'))) => {
       const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = art.stands ?? extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
       puppet.root.position.set(x, FLOOR, z); puppet.root.rotation.y = turn; puppet.stand(0);
@@ -215,13 +218,15 @@ export class Camp extends Tome {
       return puppet;
     };
     const { height: tall } = await body(species, -2.55, 2.55, 0.16, 1, 1.24, 1, hero);
+    // Those with a name stand at the fire with the hero, in what they wear.
+    this.#friends = await Promise.all(friends.slice(0, seats.length).map((f, i) => { const [x, z, turn] = seats[i]!; return body(heldBy({ kind: f.kind, weapon: null, worn: f.worn }), x, z, turn, x > FIRE.x ? -1 : 1, 0.92, i * 2.3 + 5, dressed(f.kind, f.worn ?? {})); }));
     this.#band = await Promise.all(kinds.map((kind, i) => { const [x, z, turn] = spots[i]!; return body(kind, x, z, turn, -1, 1.06, i * 3.1 + 2); }));
     // Pressing those who stand there leads to the legion. Somebody is always there to press, even if it is an empty place.
     this.things.set('legion', { at: new Vector3(kinds.length ? 4.05 : 3.1, 0, 3.05), wide: kinds.length ? 4.5 : 2.4, tall: 2.5, warm: on => this.#band.forEach(p => p.sheet('glow', on ? 0.2 : 0)), hop: () => this.#band.forEach((p, i) => void this.#stage.clock.wait(i * 50).then(() => p.pose({ lean: 7, head: -5 }, 170)).then(() => p.pose({}, 420, ease.back))) });
     // The band speaks from between the board and the tree; a hero alone speaks for himself.
     if (kinds.length) this.voice.set(3, 2.3, 2); else this.voice.set(-2.3, tall + (points ? 1 : 0), 2.55);
     const lead = this.#folk[0]!;
-    this.things.set('self', { at: new Vector3(-2.45, 0, 2.55), wide: 1.9, tall: tall * 0.98, warm: on => lead.sheet('glow', on ? 0.22 : 0), hop: () => void lead.pose({ lean: 8, arm: 26, head: -4 }, 200).then(() => lead.pose({}, 420, ease.back)) });
+    this.things.set('self', { at: new Vector3(-2.45, 0, 2.55), wide: 1.9, tall: tall * 0.98, warm: on => { for (const p of [lead, ...this.#friends]) p.sheet('glow', on ? 0.22 : 0); }, hop: () => void lead.pose({ lean: 8, arm: 26, head: -4 }, 200).then(() => lead.pose({}, 420, ease.back)) });
     // Points not yet spent turn slowly over the hero.
     const star = await cut(spark(), { thick: 7, margin: 4, detail: 1.6 });
     for (let i = 0; i < Math.min(points, 6); i++) {

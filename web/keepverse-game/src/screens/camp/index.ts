@@ -22,7 +22,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches) });
   if (signal.aborted) return;
 
   // ---- the ways out
