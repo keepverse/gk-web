@@ -13,7 +13,7 @@ interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree, compendium, legion, burden] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('burden').catch(() => null)]);
+  const [camp, contracts, hero, tree, compendium, legion, altar, people, burden] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), client.read('burden').catch(() => null)]);
   if (signal.aborted) return;
 
   // A narrow screen steps back, so that the whole camp stays in view.
@@ -22,7 +22,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, burden });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, burden });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -31,7 +31,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   const point = (name: ThingName, on: boolean) => {
     if (leaving) return;
     land.things.get(name)?.warm(on);
-    if (name === 'hero') land.things.get('self')?.warm(on); else if (name === 'self') land.things.get('hero')?.warm(on);
+    if (!others && name === 'hero') land.things.get('self')?.warm(on); else if (!others && name === 'self') land.things.get('hero')?.warm(on);
     const t = land.things.get(name)!;
     stage.look(on ? { x: -0.15 + t.at.x * 0.08, near: near * 0.97 } : {});
     if (on) { sound.play('hover'); t.hop(); }
@@ -59,15 +59,17 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   };
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
+  const others = people.length > 1, spend = people.reduce((n, p) => n + (p.rarity === null ? 0 : p.points + p.nodes), 0);
   const exits = [
-    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', 'hero', '', null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
+    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say('camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
+    ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
-  // The hero is a second way to the same page, for the pointer only.
-  const self = exits[1]!.button; self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren();
+  // A hero alone is a second way to the same page, for the pointer only.
+  const self = exits[1]!.button; if (!others) { self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren(); }
   ways.append(...exits.map(e => e.button));
 
   // ---- who you are
@@ -106,7 +108,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   root.addEventListener('keydown', e => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
-    const list = exits.filter(x => x.name !== 'self').map(x => x.button), now = list.indexOf((root.getRootNode() as ShadowRoot).activeElement as HTMLButtonElement);
+    const list = exits.filter(x => others || x.name !== 'self').map(x => x.button), now = list.indexOf((root.getRootNode() as ShadowRoot).activeElement as HTMLButtonElement);
     list[(now < 0 ? 1 : now + step + list.length) % list.length]!.focus();
     e.preventDefault();
   }, { signal });

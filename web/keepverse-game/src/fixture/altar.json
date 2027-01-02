@@ -73,7 +73,7 @@
    "one": 360,
    "ten": 3240,
    "element": "Fire",
-   "turns": 2
+   "turns": 3
   }
  ],
  "rungs": [
@@ -134,7 +134,7 @@
     {
      "kind": "species.reed-witch",
      "name": "Reed Witch",
-     "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight."
+     "text": "Frost Strikes that flood Open ground. The next one freezes it."
     },
     {
      "kind": "species.cleric",
@@ -151,7 +151,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearman",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot."
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%."
     },
     {
      "kind": "species.bowman",
@@ -176,77 +176,77 @@
    "kind": "species.korrin",
    "name": "Korrin",
    "tier": 3,
-   "price": 200,
+   "price": 120,
    "have": 0
   },
   {
    "kind": "species.ashling",
    "name": "Ashling",
    "tier": 3,
-   "price": 200,
+   "price": 120,
    "have": 0
   },
   {
    "kind": "species.fenner",
    "name": "Fenner",
    "tier": 3,
-   "price": 200,
+   "price": 120,
    "have": 0
   },
   {
    "kind": "species.spearman",
    "name": "Spearmen",
    "tier": 1,
-   "price": 100,
+   "price": 60,
    "have": 52
   },
   {
    "kind": "species.bowman",
    "name": "Bowmen",
    "tier": 1,
-   "price": 100,
+   "price": 60,
    "have": 24
   },
   {
    "kind": "species.gryphon",
    "name": "Gryphons",
    "tier": 3,
-   "price": 150,
+   "price": 90,
    "have": 9
   },
   {
    "kind": "species.swordsman",
    "name": "Swordsmen",
    "tier": 2,
-   "price": 150,
+   "price": 90,
    "have": 22
   },
   {
    "kind": "species.lancer",
    "name": "Lancers",
    "tier": 4,
-   "price": 200,
+   "price": 120,
    "have": 16
   },
   {
    "kind": "species.reed-witch",
    "name": "Reed Witches",
    "tier": 3,
-   "price": 150,
+   "price": 90,
    "have": 7
   },
   {
    "kind": "species.cleric",
    "name": "Clerics",
    "tier": 3,
-   "price": 150,
+   "price": 90,
    "have": 0
   },
   {
    "kind": "species.mighty-dragon",
    "name": "Mighty Dragons",
    "tier": 9,
-   "price": 5000,
+   "price": 3000,
    "have": 0
   }
  ],

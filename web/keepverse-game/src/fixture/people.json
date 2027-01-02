@@ -19,10 +19,10 @@
   "name": "Nessa",
   "level": 7,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
-  "locked": false,
-  "from": null,
+  "locked": true,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Soul Eater",
@@ -38,10 +38,10 @@
   "name": "Dunstan",
   "level": 6,
   "marches": true,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Swift",
@@ -57,10 +57,10 @@
   "name": "Cass",
   "level": 5,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -76,10 +76,10 @@
   "name": "Rafe",
   "level": 4,
   "marches": true,
-  "rarity": null,
+  "rarity": "Heirloom",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -99,10 +99,10 @@
   "name": "Vigdis",
   "level": 3,
   "marches": false,
-  "rarity": null,
+  "rarity": "Cultivated",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Regenerator",
@@ -122,10 +122,10 @@
   "name": "Torvald the Unlucky",
   "level": 2,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -141,10 +141,10 @@
   "name": "Dagny",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -160,10 +160,10 @@
   "name": "Sunniva",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Guardian",
@@ -179,10 +179,10 @@
   "name": "Quenna the Tall",
   "level": 1,
   "marches": false,
-  "rarity": null,
-  "shining": false,
+  "rarity": "Chaff",
+  "shining": true,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Regenerator",
@@ -198,10 +198,10 @@
   "name": "Nils",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Open Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -217,10 +217,10 @@
   "name": "Merrick",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Soul Eater",
@@ -236,10 +236,10 @@
   "name": "Kester the Late",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Cultivated",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Regenerator",
@@ -259,10 +259,10 @@
   "name": "Signe",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Guardian",
@@ -278,10 +278,10 @@
   "name": "Tamsin of the Ford",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -297,10 +297,10 @@
   "name": "Tamsin the Quiet",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Soul Eater",
@@ -316,10 +316,10 @@
   "name": "Vesper",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Soul Eater",
@@ -335,10 +335,10 @@
   "name": "Piers Nightjar",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Swift",
@@ -354,10 +354,10 @@
   "name": "Rowan",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Sunwoven",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Guardian",
@@ -381,10 +381,10 @@
   "name": "Nils the Steady",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Steadfast",
@@ -400,10 +400,10 @@
   "name": "Emrys",
   "level": 1,
   "marches": false,
-  "rarity": null,
+  "rarity": "Chaff",
   "shining": false,
   "locked": false,
-  "from": null,
+  "from": "The Leaning Rite",
   "traits": [
    {
     "name": "Swift",

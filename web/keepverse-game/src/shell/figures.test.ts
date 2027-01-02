@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { armed, dressed, dressedParts, figureOf, hasPicture, heldOf, homeOf, lookOf, packPlace, peddlerPicture, plainInks } from '#art';
+import { armed, dressed, dressedParts, figureOf, hasPicture, heldOf, homeOf, lookOf, packPlace, peddlerPicture, plainInks, rungArtOf } from '#art';
 import { fixtureClient } from '#fixture';
 import { PARTS } from '#stage';
 
@@ -60,4 +60,9 @@ test('every good, every piece of gear and everybody who comes to barter has a pi
   expect(names).toContain(market.peddler.name);
   expect(new Set(names.map(peddlerPicture)).size).toBe(names.length);
   for (const b of burden.line) expect(packPlace(b.kind).every(Number.isFinite)).toBe(true);
+});
+
+test('every rung at the altar has a light of its own, and the rarer the more rays', async () => {
+  const ranks = (await fixtureClient().read('altar')).rungs.map(r => rungArtOf(r.id).rank);
+  expect(ranks).toEqual([...new Set(ranks)].sort((a, b) => b - a));
 });

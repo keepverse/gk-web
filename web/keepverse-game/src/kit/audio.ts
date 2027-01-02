@@ -37,6 +37,8 @@ const cues = {
   stone: (k, t) => { k.tone(t, { length: 0.3, from: 110, to: 38, gain: 0.9 }); for (let i = 0; i < 7; i++) k.noise(t + i * 0.045, { length: 0.06, from: 700 + Math.random() * 900, gain: 0.34 - i * 0.03 }); },
   ward: (k, t) => [523, 784, 1046].forEach((f, i) => k.tone(t + i * 0.06, { length: 0.7, from: f, gain: 0.12, attack: 0.03 })),
   heal: (k, t) => [392, 494, 587, 784].forEach((f, i) => k.tone(t + i * 0.08, { length: 0.6, from: f, gain: 0.1, attack: 0.04, wave: 'triangle' })),
+  /** One stroke of an old bell, and its long hum. */
+  toll: (k, t) => { [[110, 3.6, 0.2], [220, 2.8, 0.16], [262, 2.2, 0.1], [330, 1.7, 0.07], [440, 1.3, 0.06], [603, 0.9, 0.04]].forEach(([f, long, gain]) => k.tone(t, { length: long!, from: f!, gain: gain!, attack: 0.004 })); k.noise(t, { length: 0.05, from: 2600, gain: 0.12 }); },
   turn: (k, t) => { k.tone(t, { length: 0.5, from: 587, gain: 0.09, wave: 'triangle' }); k.tone(t + 0.09, { length: 0.7, from: 880, gain: 0.09, wave: 'triangle' }); },
   page: (k, t) => { k.noise(t, { length: 0.9, from: 700, to: 3800, gain: 0.34, attack: 0.35, flutter: 19 }); k.noise(t + 0.86, { length: 0.14, from: 480, gain: 0.5, type: 'lowpass' }); },
   sap: (k, t) => { k.tone(t, { length: 0.55, from: 196, to: 523, gain: 0.07, attack: 0.1, wave: 'triangle' }); k.noise(t, { length: 0.5, from: 500, to: 2400, gain: 0.09, attack: 0.2, flutter: 27 }); },
