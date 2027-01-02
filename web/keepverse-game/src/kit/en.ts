@@ -325,6 +325,7 @@ export const en = {
   'market.keep': 'They tire of a kind a little after every {n} of it.',
   'market.bought': 'The cart is empty. They thank you, and stay for your fire.',
   'market.lasts': 'All of it: {n} days for the band',
+  'market.lastsOne': 'All of it: one day for the band',
   'market.craved': 'craved',
   'market.had': 'had enough',
   'market.tiring': 'tiring',
