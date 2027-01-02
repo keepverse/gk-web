@@ -1,4 +1,4 @@
-import type { ContentId, Word } from './index.ts';
+import type { ContentId, ItemSlot, Word, WornBrief } from './index.ts';
 
 /** Souls of one kind, and how many fell for them. */
 export interface TakenView { kind: ContentId; name: string; bodies: number; souls: number }
@@ -8,6 +8,7 @@ export interface RiteView { id: ContentId; name: string; text: string; one: numb
 
 export interface RungView {
   id: string;
+  name: string;
   /** Percent of a call in a long row, with the sure ones counted in. */
   each: number;
   /** So many calls from now somebody this rare or rarer has come for sure; null where nothing is promised. */
@@ -26,7 +27,7 @@ export interface PersonView {
   level: number;
   /** With the hero now; the others rest in camp. */
   marches: boolean;
-  /** Null for the hero, whom nobody called. */
+  /** Id of their rung; null for the hero, whom nobody called. */
   rarity: string | null;
   shining: boolean;
   /** Held fast: nothing that takes people takes them. */
@@ -36,10 +37,14 @@ export interface PersonView {
   /** Left to spend. */
   points: number;
   nodes: number;
+  /** All they wear; null for one who wears nothing. */
+  worn: Readonly<Record<ItemSlot, WornBrief | null>> | null;
 }
 
 export interface AltarView {
   souls: number;
+  /** Name of a rung, until anybody was ever called: the very first who answers is of that rung at least. Null once it is used. */
+  first: string | null;
   /** Whose souls the last fight gave. */
   last: readonly TakenView[];
   rites: readonly RiteView[];

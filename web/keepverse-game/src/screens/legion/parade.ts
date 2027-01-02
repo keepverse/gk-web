@@ -1,6 +1,6 @@
-import { armed, attributeArtOf, dressed, figureOf, heldBy, inksOf, keep, paradeGround, pine, ridge } from '#art';
+import { attributeArtOf, dressed, figureOf, heldBy, inksOf, keep, paradeGround, pine, ridge } from '#art';
 import { chance, ease, Spring } from '#kit';
-import type { HeroBrief, LeaderView, LegionView, StackView } from '#port';
+import type { HeroBrief, LeaderView, LegionView, PersonView, StackView } from '#port';
 import { cut, extent, layFlat, Puppet, Reins, Tome, type Cutout, type Stage, type Stand, type Strand, type Vfx } from '#stage';
 import { Group, Vector3 } from 'three';
 
@@ -46,6 +46,7 @@ export class Parade extends Tome {
   /** Commanders on the ground, by id, and the place each of them has. */
   readonly #leaders = new Map<string, Body>();
   #posts: readonly string[] = [];
+  #worn: ReadonlyMap<string, PersonView['worn']> = new Map();
   #hero: Puppet | null = null;
   #view: LegionView | null = null;
   #open = false;
@@ -59,7 +60,8 @@ export class Parade extends Tome {
 
   constructor(stage: Stage, vfx: Vfx) { super(stage.clock); this.#stage = stage; this.#vfx = vfx; this.#reins = new Reins(FLOOR, PITCH); this.root.add(this.#reins.root, this.#folk); }
 
-  async load(hero: HeroBrief, view: LegionView): Promise<void> {
+  async load(hero: HeroBrief, view: LegionView, people: readonly PersonView[]): Promise<void> {
+    this.#worn = new Map(people.map(p => [p.id, p.worn]));
     const d = chance(29), stands: Stand[] = [
       { picture: ridge(d, '#8fa6b8', '#c3d3d6', 250, 1), x: -6, z: -10.2, size: 3.1 }, { picture: ridge(d, '#8fa6b8', '#c3d3d6', 240, 1), x: 6.2, z: -10.15, size: 3 }, { picture: ridge(d, '#5f8a86', '#9fc0a8', 170, 0), x: -1, z: -9.5, size: 3.2 },
       { picture: keep('#4d4a78', '#8d86b4', '#ffd27a'), x: 4.6, z: -8.9, size: 1.5, turn: -0.05 },
@@ -131,7 +133,7 @@ export class Parade extends Tome {
     await Promise.all(now.filter(l => !this.#leaders.has(l.id)).map(async l => { const b = await this.#leader(l, fresh ? postOf(posts.indexOf(l.id)) : CAMP); b.to.copy(postOf(posts.indexOf(l.id))); this.#leaders.set(l.id, b); }));
   }
   async #leader(l: LeaderView, from: Vector3): Promise<Body> {
-    const kind = armed(l.kind), art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10, detail: 1.4 }), e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.02, 1.95 / (e.right - e.left)), seed = this.#seed++;
+    const worn = this.#worn.get(l.id) ?? null, art = figureOf(heldBy({ kind: l.kind, weapon: null, worn })), cutout = await cut(dressed(l.kind, worn ?? {}), { thick: 10, detail: 1.4 }), e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.02, 1.95 / (e.right - e.left)), seed = this.#seed++;
     const puppet = new Puppet(cutout, { size, middle: (e.left + e.right) / 2, hover: art.hover * 0.6, sway: art.sway, seed: seed * 1.9, facing: 1 }, this.#stage.clock);
     puppet.stand(0); this.#folk.add(puppet.root);
     const up = new Spring(0, 105, 11.5); if (this.#open) up.target = 1;

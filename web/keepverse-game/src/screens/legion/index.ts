@@ -86,8 +86,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     if (t.on === 'found') return send('new');
     if (t.on === 'tent') return view.others.find(l => l.id === t.id)?.stacks.some(x => x.id === s.id) ? null : send(t.id);
     const there = view.stacks[t.at];
-    if (!marches(s.id)) return send(null);
-    if (!there) return all ? (view.stacks.at(-1)?.id === s.id ? null : order([...view.stacks.filter(x => x.id !== s.id), s].map(x => x.id))) : { do: 'legion.split', give: { stack: s.id, bodies: n } };
+    // The line has no gaps: of the empty places only the next one can be taken, and a whole stack that marches leaves its own behind.
+    const next = t.at === view.stacks.length, kin = view.stacks.find(x => x.kind === s.kind);
+    if (!marches(s.id)) return (kin ? there === kin : next) ? send(null) : null;
+    if (!there) return all || !next ? null : { do: 'legion.split', give: { stack: s.id, bodies: n } };
     if (there.id === s.id || !all) return null;
     return there.kind === s.kind ? { do: 'legion.join', give: { stack: s.id, into: there.id } } : moved(view.stacks.indexOf(s), t.at);
   };
@@ -186,7 +188,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       // One who is only troubled by others murmurs: no number until it weighs, or until it is asked.
       unruly = !calm || moves || (next < 100 && (next < QUIET || lit)), murmurs = !unruly && next < 100;
     const by = leaderOf(s.id, would ?? view);
-    return h('span', { class: `tag${murmurs ? ' murmurs' : ''}${unruly ? (calm ? ' uneasy' : ' unruly') : ''}`, style: `--of:${inkOf(s)}` }, h('b', { class: 'nth' }, at + 1), by.id === HERO ? null : h('img', { class: 'by', src: portraitOf(armed(by.kind), 'warband'), alt: by.name, title: by.name, style: `--of:${homeOf(by.kind).pale}` }), h('strong', null, s.bodies),
+    return h('span', { class: `tag${murmurs ? ' murmurs' : ''}${unruly ? (calm ? ' uneasy' : ' unruly') : ''}`, style: `--of:${inkOf(s)}` }, h('b', { class: 'nth' }, at + 1), by.id === HERO ? null : h('img', { class: 'by', src: portraitOf(armed(by.kind), 'warband'), alt: by.name, title: by.name, style: `--of:${homeOf(by.kind).pale}` }), h('strong', null, s.bodies, s.lent ? h('i', { class: 'lent' }, `+${s.lent}`) : null),
       unruly ? h('span', { class: `will${moves ? next > s.control ? ' better' : ' worse' : ''}` }, calm ? '' : svg(iconOf('mark.rein')), ...(moves ? [calm ? '' : h('s', null, percent(s.control)), h('i', { class: 'way' }), h('span', null, percent(next))] : [h('span', null, percent(next))])) : null);
   };
   const drawField = () => {
@@ -201,7 +203,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       if (s) b.setAttribute('aria-pressed', String(chosen?.on === 'stack' && chosen.id === s.id)); else b.removeAttribute('aria-pressed');
     });
     where.classList.toggle('on', !!hand);
-    if (in_) where.textContent = say('legion.where', { n: hand!.bodies, name: in_.name });
+    if (in_) where.replaceChildren(say(hand!.bodies === 1 ? 'legion.whereOne' : 'legion.where', { n: hand!.bodies, name: in_.name }), h('small', null, say('legion.first')));
   };
 
   // ---- what leading takes: the bodies who follow for nothing, and every leadership
@@ -221,6 +223,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       return h('li', { class: `lead${out ? ' out' : ''}${on && !wanted ? ' dim' : ''}${would && old.used !== l.used ? ' moves' : ''}`, style: `--here:${art.ink}`, 'aria-label': `${l.name}: ${say('legion.of', { used: l.used, has: l.has })}` }, h('i', { class: 'seal' }, svg(art.icon)),
         h('div', { class: 'bar' }, ...parts.map(p => h('b', { class: on ? (p.id === on ? 'lit' : 'dim') : '', style: `width:${((p.n / Math.max(1, l.has)) * 100).toFixed(2)}%;--of:${p.ink}` })), h('em', null, l.name)), h('span', null, h('b', null, Math.round(l.used)), ` / ${Math.round(l.has)}`));
     });
+    // For one who is chosen only what they ask for counts, and their own page needs the room.
+    leading.classList.toggle('narrow', chosen?.on === 'stack');
     leading.replaceChildren(h('h2', null, say('legion.free', { n: v.free.now, max: v.free.max })), svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ROW * 14} ${rows * 18}">${pegs}</svg>`, 'pegs'), h('h3', null, l0.id === HERO ? say('legion.leading') : say('legion.leadingOf', { name: l0.name })), h('ul', { class: 'leads' }, ...bars));
   };
 
@@ -231,17 +235,19 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const at = view.stacks.indexOf(s), here = at >= 0, n = many.value, asks = s.asks.map(a => h('span', { class: 'ask', style: `--here:${attributeArtOf(a.id).ink}` }, h('i', { class: 'seal' }, svg(attributeArtOf(a.id).icon)), h('b', null, a.amount), a.name)), out = s.lacks;
     const hold = h('button', { type: 'button', class: `deed main${hand ? ' held' : ''}`, onclick: () => (hand ? letGo() : take(s.id, many.value, false)) }, svg(iconOf('mark.rein')), h('span', null, say(hand ? 'legion.letGo' : 'legion.hand')));
     return [
-      h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), ` ${s.name}`), h('p', { class: 'asks' }, ...asks)),
-      ...(s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy'), h('span', null, say('legion.obeys', { n: percent(s.control) }))),
-        h('p', null, ...(s.short ? [here ? say(out.length > 1 ? 'legion.outs' : 'legion.out', { what: both(out.map(a => a.name), say) }) : say('legion.noLeader', { max: view.free.max }), s.tier >= view.freeBelow ? ` ${say('legion.always')}` : '', uneasy(s) ? ` ${say('legion.uneasyToo')}` : ''] : [say('legion.uneasyWhy')])), h('ul', { class: 'follows' }, ...follows(s, say)))] : []),
-      many.root,
+      h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), s.lent ? h('i', { class: 'lent' }, ` + ${s.lent}`) : null, ` ${s.name}`), h('p', { class: 'knows', title: say('people.learning', { now: s.xp, next: s.xpToNext }) }, h('b', null, say('common.level', { n: s.level })), h('i', { style: `--full:${s.xpToNext ? Math.min(1, s.xp / s.xpToNext) : 1}` }), s.lent ? h('small', { class: 'lent' }, say('legion.lent', { n: s.lent })) : null), h('p', { class: 'asks' }, ...asks)),
+      // In camp nobody has to be led.
+      ...(!here ? [h('p', { class: 'hint' }, say('legion.restful'))] : s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy'), h('span', null, say('legion.obeys', { n: percent(s.control) }))),
+        h('p', null, ...(s.short ? [out.map(a => say('legion.lack', { what: a.name, left: Math.floor(a.left), asks: Math.round(a.asks) })).join(' '), s.tier >= view.freeBelow ? ` ${say('legion.always')}` : '', uneasy(s) ? ` ${say('legion.uneasyToo')}` : ''] : [say('legion.uneasyWhy')])), h('ul', { class: 'follows' }, ...follows(s, say)), s.short ? h('p', { class: 'cure' }, say('legion.cure')) : null)] : [h('p', { class: 'hint' }, say('legion.first'))]),
+      h('div', { class: 'hands' }, many.root,
       here && view.leaders.filter(l => l.marches).length > 1 ? underWhom(s) : null,
-      h('div', { class: 'deeds' }, hold,
+      h('div', { class: `deeds${here ? n < s.bodies ? ' three' : ' with-order' : ''}` }, hold,
         ...(here ? [
           ...(view.others.length < view.splitOff ? [act(say('legion.found'), 'mark.leave', () => ({ do: 'legion.send', give: { stack: s.id, bodies: n, legion: 'new' } }), settle)] : []),
           ...(n < s.bodies && view.stacks.length < view.places ? [act(say('legion.apart'), 'mark.bodies', () => ({ do: 'legion.split', give: { stack: s.id, bodies: n } }))] : []),
-          h('div', { class: 'order' }, ...([[-1, 'mark.left', 'legion.earlier'], [1, 'mark.right', 'legion.later']] as const).map(([by, icon, word]) => { const b = offers(h('button', { type: 'button', class: 'deed', 'aria-label': say(word) }, svg(iconOf(icon)), h('span', null, say(word))), () => moved(at, at + by)); b.disabled = !moved(at, at + by); return b; })),
-        ] : [act(say('legion.back'), 'mark.move', () => ({ do: 'legion.send', give: { stack: s.id, bodies: n, legion: null } }))])),
+          // Places are changed by whole stacks.
+          n < s.bodies ? null : h('div', { class: 'order' }, ...([[-1, 'mark.left', 'legion.earlier'], [1, 'mark.right', 'legion.later']] as const).map(([by, icon, word]) => { const b = offers(h('button', { type: 'button', class: 'deed', 'aria-label': say(word) }, svg(iconOf(icon)), h('span', null, say(word))), () => moved(at, at + by)); b.disabled = !moved(at, at + by); return b; })),
+        ] : [act(say('legion.back'), 'mark.move', () => ({ do: 'legion.send', give: { stack: s.id, bodies: n, legion: null } }))]))),
     ].filter(n => n !== null);
   };
   /** A face for everybody who could lead them. */
@@ -264,7 +270,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const write = () => { const text = name.value.trim(); if (text && text !== l.name) void give({ do: 'legion.name', give: { legion: l.id, name: text } }); else name.value = l.name; };
     name.addEventListener('change', write, { signal }); name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
     return [h('label', { class: 'name' }, h('span', null, say('legion.name')), name), h('div', { class: 'rows' }, ...l.stacks.map(s => {
-      const b = h('button', { type: 'button', class: 'resting', 'data-stack': s.id, style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('b', null, `${s.bodies} ${s.name}`), s.short ? h('em', null, unled(s)) : null, svg(iconOf('mark.right')));
+      const b = h('button', { type: 'button', class: 'resting', 'data-stack': s.id, style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('b', null, `${s.bodies} ${s.name}`), h('em', null, say('common.level', { n: s.level })), svg(iconOf('mark.right')));
       b.addEventListener('click', () => pressStack(s.id), { signal });
       return b;
     }))];
@@ -293,7 +299,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       return b;
     };
     const held = (root.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-tent');
-    tents.replaceChildren(...view.others.map(l => touchable(h('button', { type: 'button', class: `tent${chosen?.on === 'tent' && chosen.id === l.id ? ' chosen' : ''}${hand ? (meant({ on: 'tent', id: l.id }) ? ' may' : ' not') : ''}${l.stacks.some(s => s.short) ? ' unruly' : ''}`, 'data-tent': l.id, 'aria-label': `${l.name}: ${l.stacks.map(s => `${s.bodies} ${s.name}`).join(', ')}` }, h('img', { src: url(restingTent(l.stacks.map(s => s.kind), homeOf(l.stacks[0]?.kind ?? '').ink)), alt: '', draggable: 'false' }), h('b', null, l.name), h('em', null, l.stacks.reduce((n, s) => n + s.bodies, 0))), { on: 'tent', id: l.id })),
+    tents.replaceChildren(...view.others.map(l => touchable(h('button', { type: 'button', class: `tent${chosen?.on === 'tent' && chosen.id === l.id ? ' chosen' : ''}${hand ? (meant({ on: 'tent', id: l.id }) ? ' may' : ' not') : ''}`, 'data-tent': l.id, 'aria-label': `${l.name}: ${l.stacks.map(s => `${s.bodies} ${s.name}`).join(', ')}` }, h('img', { src: url(restingTent(l.stacks.map(s => s.kind), homeOf(l.stacks[0]?.kind ?? '').ink)), alt: '', draggable: 'false' }), h('b', null, l.name), h('em', null, l.stacks.reduce((n, s) => n + s.bodies, 0))), { on: 'tent', id: l.id })),
       ...(view.others.length < view.splitOff ? [touchable(h('button', { type: 'button', class: `tent new${hand ? ' may' : ''}`, 'data-tent': 'new', 'aria-label': say('legion.found') }, h('img', { src: url(restingTent([], '')), alt: '', draggable: 'false' }), h('b', null, say('legion.found'))), { on: 'found' })] : []),
       ...(view.after?.yielded ? [h('button', { type: 'button', class: `tent asking${chosen?.on === 'asking' ? ' chosen' : ''}`, 'data-tent': 'asking', onclick: () => { if (hand) letGo(); choose({ on: 'asking' }); } }, h('img', { src: portraitOf(view.after.yielded.kind, 'enemy'), alt: '', draggable: 'false' }), h('b', null, say('camp.asks', { n: view.after.yielded.bodies })))] : []));
     const news = tents.querySelector<HTMLButtonElement>('.new'); if (news && !hand) news.tabIndex = -1;
@@ -319,7 +325,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
   main.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button || busy || hand) return;
-    const el = e.target as Element, at = el.closest('[data-place]')?.getAttribute('data-place'), stack = at ? view.stacks[Number(at)]?.id : el.closest('[data-stack]')?.getAttribute('data-stack');
+    const el = e.target as Element, at = el.closest('[data-place]')?.getAttribute('data-place'), tent = view.others.find(l => l.id === el.closest('[data-tent]')?.getAttribute('data-tent')), stack = at ? view.stacks[Number(at)]?.id : el.closest('[data-stack]')?.getAttribute('data-stack') ?? (tent?.stacks.length === 1 ? tent.stacks[0]!.id : undefined);
     if (stack) pressed = { id: stack, x: e.clientX, y: e.clientY, pointer: e.pointerId, stack };
   }, { signal });
   root.addEventListener('pointermove', e => {
@@ -374,7 +380,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const watch = new ResizeObserver(frame); watch.observe(root); onLeave(() => watch.disconnect());
 
   draw();
-  await Promise.all([parade.load(camp.hero, view), vfx.load()]);
+  await Promise.all([parade.load(camp.hero, view, people), vfx.load()]);
   if (signal.aborted) return;
   drawPosts(); frame();
   stage.start();

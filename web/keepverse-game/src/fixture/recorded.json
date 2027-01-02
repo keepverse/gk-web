@@ -2,7 +2,7 @@
  "title": {
   "saves": [
    {
-    "id": "30000000000000000000000000000002",
+    "id": "30000000000000000000009885703565",
     "hero": {
      "name": "Maren Vale",
      "species": "species.fenner",
@@ -25,7 +25,8 @@
        "fabled": null
       }
      },
-     "save": "30000000000000000000000000000002", "place": "camp"
+     "save": "30000000000000000000009885703565",
+     "place": "camp"
     },
     "note": "You won. 288 experience."
    }
@@ -131,7 +132,7 @@
       "id": "skill.set-spears",
       "name": "Set Spears",
       "slot": "Quick",
-      "text": "Stand instead of moving: until your next turn, Strike everyone who steps next to you, at 50%."
+      "text": "Plant your spears where you have walked. Until your next turn, Strike everyone who steps next to you, at 50%. You cannot move after this."
      }
     ]
    },
@@ -371,6 +372,12 @@
     },
     "skills": [
      {
+      "id": "skill.shed-brambles",
+      "name": "Shed Brambles",
+      "slot": "Quick",
+      "text": "Turn a hex beside you into Brush."
+     },
+     {
       "id": "skill.boars-run",
       "name": "Boar's Run",
       "slot": "Main",
@@ -415,7 +422,7 @@
       "id": "skill.set-spears",
       "name": "Set Spears",
       "slot": "Quick",
-      "text": "Stand instead of moving: until your next turn, Strike everyone who steps next to you, at 50%."
+      "text": "Plant your spears where you have walked. Until your next turn, Strike everyone who steps next to you, at 50%. You cannot move after this."
      }
     ]
    }
@@ -911,7 +918,8 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000000000000000002", "place": "camp"
+   "save": "30000000000000000000009885703565",
+   "place": "camp"
   },
   "attributes": [
    {
@@ -1169,12 +1177,12 @@
    {
     "id": "troop/health",
     "name": "Troops: Health",
-    "value": "8352",
+    "value": "7152",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+65.6 health",
+      "text": "+56 health",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1225,12 +1233,12 @@
    {
     "id": "troop/armour",
     "name": "Troops: Armour",
-    "value": "4.1",
+    "value": "3.5",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+4.1 armour",
+      "text": "+3.5 armour",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1281,12 +1289,12 @@
    {
     "id": "troop/skill.strike/damage",
     "name": "Troops: Strike damage",
-    "value": "1508.6",
+    "value": "1287.8",
     "gifts": [
      {
       "from": "species.spearman",
       "source": "Spearmen",
-      "text": "+24.6 weapon power",
+      "text": "+21 weapon power",
       "op": "flat",
       "tags": [],
       "needs": []
@@ -1824,7 +1832,8 @@
      "fabled": null
     }
    },
-   "save": "30000000000000000000000000000002", "place": "camp"
+   "save": "30000000000000000000009885703565",
+   "place": "camp"
   },
   "troops": [
    {
@@ -1879,7 +1888,7 @@
    "foes": [
     {
      "kind": "species.reed-witch",
-     "name": "Crook-nose Bel",
+     "name": "Silent Aud",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -1948,7 +1957,7 @@
     },
     {
      "kind": "species.ashling",
-     "name": "Perrin Ashdown",
+     "name": "Brother Cord",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2008,7 +2017,7 @@
     {
      "kind": "species.fenner",
      "name": "Fenner",
-     "bodies": 14,
+     "bodies": 11,
      "elite": false,
      "late": null,
      "facts": []
@@ -2016,7 +2025,7 @@
     {
      "kind": "species.korrin",
      "name": "Korrin",
-     "bodies": 13,
+     "bodies": 11,
      "elite": false,
      "late": null,
      "facts": []
@@ -2024,7 +2033,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 14,
+     "bodies": 11,
      "elite": false,
      "late": null,
      "facts": []
@@ -2032,7 +2041,7 @@
     {
      "kind": "species.lancer",
      "name": "Lancers",
-     "bodies": 13,
+     "bodies": 10,
      "elite": false,
      "late": null,
      "facts": []
@@ -2040,7 +2049,7 @@
     {
      "kind": "species.bowman",
      "name": "Bowmen",
-     "bodies": 13,
+     "bodies": 11,
      "elite": false,
      "late": null,
      "facts": []
@@ -2048,7 +2057,7 @@
     {
      "kind": "species.swordsman",
      "name": "Swordsmen",
-     "bodies": 13,
+     "bodies": 10,
      "elite": false,
      "late": null,
      "facts": []
@@ -2283,7 +2292,7 @@
     },
     {
      "kind": "species.cleric",
-     "name": "Hask the Younger",
+     "name": "The Pale Cousin",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2343,7 +2352,7 @@
     {
      "kind": "species.spearman",
      "name": "Spearmen",
-     "bodies": 20,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2351,7 +2360,7 @@
     {
      "kind": "species.lancer",
      "name": "Lancers",
-     "bodies": 19,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2359,7 +2368,7 @@
     {
      "kind": "species.fenner",
      "name": "Fenner",
-     "bodies": 19,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2367,7 +2376,7 @@
     {
      "kind": "species.bowman",
      "name": "Bowmen",
-     "bodies": 19,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2375,7 +2384,7 @@
     {
      "kind": "species.swordsman",
      "name": "Swordsmen",
-     "bodies": 19,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2383,7 +2392,7 @@
     {
      "kind": "species.ashling",
      "name": "Ashling",
-     "bodies": 18,
+     "bodies": 15,
      "elite": false,
      "late": null,
      "facts": []
@@ -2570,7 +2579,7 @@
    "foes": [
     {
      "kind": "species.seraph",
-     "name": "Ysolde Marr",
+     "name": "Hollis Graymane",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2649,7 +2658,7 @@
     },
     {
      "kind": "species.lancer",
-     "name": "Hask the Younger",
+     "name": "Osk of the Ferry",
      "bodies": 1,
      "elite": true,
      "late": null,
@@ -2733,7 +2742,7 @@
     {
      "kind": "species.reed-witch",
      "name": "Reed Witches",
-     "bodies": 22,
+     "bodies": 20,
      "elite": false,
      "late": null,
      "facts": []
@@ -2741,7 +2750,7 @@
     {
      "kind": "species.ashling",
      "name": "Ashling",
-     "bodies": 22,
+     "bodies": 20,
      "elite": false,
      "late": null,
      "facts": []
@@ -2749,7 +2758,7 @@
     {
      "kind": "species.korrin",
      "name": "Korrin",
-     "bodies": 21,
+     "bodies": 20,
      "elite": false,
      "late": null,
      "facts": []
