@@ -15,42 +15,47 @@
     {
      "id": "might",
      "name": "Might",
-     "amount": 12
+     "amount": 4
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 8
+     "id": "precision",
+     "name": "Precision",
+     "amount": 6
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "amount": 10
     }
    ],
    "covered": 40,
    "led": 0,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 90.0,
+   "astray": 10,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "3.5",
+     "value": "2.5",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "4",
+     "value": "3",
      "kind": null
     },
     {
      "name": "Speed",
-     "value": "9",
+     "value": "10",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "2102.6 at range 1",
+     "value": "1136.2 at range 1",
      "kind": null
     }
    ]
@@ -68,29 +73,29 @@
    "tier": 1,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "amount": 14
+     "id": "pierce",
+     "name": "Pierce",
+     "amount": 8
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 6
+     "id": "precision",
+     "name": "Precision",
+     "amount": 12
     }
    ],
    "covered": 24,
    "led": 0,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 90.0,
+   "astray": 10,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "0",
+     "value": "0.5",
      "kind": null
     },
     {
@@ -100,12 +105,12 @@
     },
     {
      "name": "Speed",
-     "value": "12",
+     "value": "13",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "555.1 at range 4",
+     "value": "921.9 at range 4",
      "kind": null
     }
    ]
@@ -123,44 +128,44 @@
    "tier": 2,
    "asks": [
     {
-     "id": "might",
-     "name": "Might",
-     "amount": 12.0
+     "id": "bulwark",
+     "name": "Bulwark",
+     "amount": 15.0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 18.0
+     "id": "vigor",
+     "name": "Vigor",
+     "amount": 15.0
     }
    ],
    "covered": 16,
    "led": 6,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 90.0,
+   "astray": 10,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "5.3",
+     "value": "5.4",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "3",
+     "value": "2",
      "kind": null
     },
     {
      "name": "Speed",
-     "value": "6",
+     "value": "7",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "1156.4 at range 1",
+     "value": "403.9 at range 1",
      "kind": null
     }
    ]
@@ -180,27 +185,34 @@
     {
      "id": "might",
      "name": "Might",
-     "amount": 28
+     "amount": 16
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "amount": 12
+     "id": "onslaught",
+     "name": "Onslaught",
+     "amount": 24
     }
    ],
    "covered": 0,
-   "led": 16,
-   "short": 0,
-   "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
-   "wild": false,
-   "late": false,
-   "leaves": 0,
+   "led": 8,
+   "short": 8,
+   "lacks": [
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "left": 4,
+     "asks": 24
+    }
+   ],
+   "control": 45.0,
+   "astray": 1.8,
+   "wild": true,
+   "late": true,
+   "leaves": 10,
    "facts": [
     {
      "name": "Armour",
-     "value": "4.4",
+     "value": "3.5",
      "kind": null
     },
     {
@@ -210,12 +222,12 @@
     },
     {
      "name": "Speed",
-     "value": "3",
+     "value": "4",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "216.5 at range 1",
+     "value": "157.9 at range 1",
      "kind": null
     }
    ]
@@ -233,51 +245,57 @@
    "tier": 3,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "amount": 12.0
+     "id": "agility",
+     "name": "Agility",
+     "amount": 15.0
     },
     {
-     "id": "might",
-     "name": "Might",
-     "amount": 18.0
+     "id": "retribution",
+     "name": "Retribution",
+     "amount": 15.0
     }
    ],
    "covered": 0,
-   "led": 1,
-   "short": 8,
+   "led": 6,
+   "short": 3,
    "lacks": [
     {
-     "id": "might",
-     "name": "Might",
+     "id": "agility",
+     "name": "Agility",
      "left": 10.0,
-     "asks": 18.0
+     "asks": 15.0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "left": 10.0,
+     "asks": 15.0
     }
    ],
-   "control": 10.5392,
-   "astray": 1.1,
-   "wild": true,
+   "control": 60.03,
+   "astray": 2.5,
+   "wild": false,
    "late": true,
-   "leaves": 79,
+   "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "1",
+     "value": "1.5",
      "kind": null
     },
     {
      "name": "Move",
-     "value": "6",
+     "value": "5",
      "kind": null
     },
     {
      "name": "Speed",
-     "value": "10",
+     "value": "17",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "27.2 at range 1",
+     "value": "91.6 at range 1",
      "kind": null
     }
    ]
@@ -295,29 +313,34 @@
    "tier": 3,
    "asks": [
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "composure",
+     "name": "Composure",
      "amount": 9.0
     },
     {
-     "id": "wits",
-     "name": "Wits",
-     "amount": 21.0
+     "id": "focus",
+     "name": "Focus",
+     "amount": 15.0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "amount": 6.0
     }
    ],
    "covered": 0,
    "led": 7,
    "short": 0,
    "lacks": [],
-   "control": 94.1,
-   "astray": 16.9,
+   "control": 90.0,
+   "astray": 10,
    "wild": false,
    "late": false,
    "leaves": 0,
    "facts": [
     {
      "name": "Armour",
-     "value": "0",
+     "value": "0.9",
      "kind": null
     },
     {
@@ -327,12 +350,12 @@
     },
     {
      "name": "Speed",
-     "value": "10",
+     "value": "11",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "64.6 at range 3",
+     "value": "89 at range 3",
      "kind": null
     }
    ]
@@ -362,30 +385,72 @@
      "id": "might",
      "name": "Might",
      "has": 100,
-     "used": 90.0
+     "used": 64
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 600,
-     "used": 12.0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 400,
-     "used": 108.0
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 90.0
     },
     {
-     "id": "command",
-     "name": "Command",
-     "has": 1000,
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 96
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 90.0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 9.0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 15.0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 90.0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 90.0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 6.0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
+     "has": 100,
      "used": 0
     }
    ]
@@ -405,30 +470,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 700,
-     "used": 448
+     "has": 100,
+     "used": 64
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 1000,
-     "used": 192
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 96
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -448,30 +555,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 100,
-     "used": 63.0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
-     "has": 800,
-     "used": 147.0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "fortitude",
+     "name": "Fortitude",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 54.0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 90.0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 36.0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -489,30 +638,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 1000,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 900,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -534,26 +725,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 1000,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 500,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -571,30 +804,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 600,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -612,30 +887,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 400,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -653,30 +970,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -694,30 +1053,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -735,30 +1136,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -776,30 +1219,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 400,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -821,26 +1306,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 200,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -862,26 +1389,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -899,30 +1468,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -940,30 +1551,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -985,26 +1638,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 200,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1026,26 +1721,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 200,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1063,30 +1800,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 300,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 400,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1104,30 +1883,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 600,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
+     "id": "vigor",
+     "name": "Vigor",
      "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1145,30 +1966,72 @@
     {
      "id": "might",
      "name": "Might",
-     "has": 400,
-     "used": 0
-    },
-    {
-     "id": "finesse",
-     "name": "Finesse",
      "has": 100,
      "used": 0
     },
     {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 300,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1190,26 +2053,68 @@
      "used": 0
     },
     {
-     "id": "finesse",
-     "name": "Finesse",
-     "has": 500,
-     "used": 0
-    },
-    {
-     "id": "wits",
-     "name": "Wits",
+     "id": "fortitude",
+     "name": "Fortitude",
      "has": 100,
      "used": 0
     },
     {
-     "id": "vigour",
-     "name": "Vigour",
-     "has": 200,
+     "id": "vigor",
+     "name": "Vigor",
+     "has": 100,
      "used": 0
     },
     {
-     "id": "command",
-     "name": "Command",
+     "id": "onslaught",
+     "name": "Onslaught",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "agility",
+     "name": "Agility",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "composure",
+     "name": "Composure",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "pierce",
+     "name": "Pierce",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "focus",
+     "name": "Focus",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "retribution",
+     "name": "Retribution",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "precision",
+     "name": "Precision",
+     "has": 100,
+     "used": 0
+    },
+    {
+     "id": "ferocity",
+     "name": "Ferocity",
      "has": 100,
      "used": 0
     }
@@ -1237,12 +2142,17 @@
       {
        "id": "might",
        "name": "Might",
-       "amount": 12
+       "amount": 4
       },
       {
-       "id": "vigour",
-       "name": "Vigour",
-       "amount": 8
+       "id": "precision",
+       "name": "Precision",
+       "amount": 6
+      },
+      {
+       "id": "retribution",
+       "name": "Retribution",
+       "amount": 10
       }
      ],
      "covered": 12,

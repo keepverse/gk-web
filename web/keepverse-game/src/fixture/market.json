@@ -101,7 +101,7 @@
       ],
       "needs": [
        {
-        "score": "might",
+        "score": "onslaught",
         "minimum": 4,
         "met": false
        }
@@ -117,9 +117,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -131,14 +131,14 @@
    "changes": [
     {
      "name": "Strike damage",
-     "before": "60.9",
-     "after": "52.2",
-     "better": false,
+     "before": "56.7",
+     "after": "65.4",
+     "better": true,
      "of": "skill.strike"
     },
     {
      "name": "Strike range",
-     "before": "5",
+     "before": "4",
      "after": "1",
      "better": false,
      "of": "skill.strike"
@@ -152,24 +152,17 @@
     },
     {
      "name": "Seal status strength",
-     "before": "110",
-     "after": "154",
+     "before": "125",
+     "after": "165",
      "better": true,
      "of": "skill.seal"
     },
     {
-     "name": "Hookline damage",
-     "before": "24.4",
-     "after": "26.8",
+     "name": "Pincer bonus",
+     "before": "0",
+     "after": "25",
      "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
+     "of": null
     },
     {
      "name": "Strike push",
@@ -181,7 +174,7 @@
     {
      "name": "Strike: damage for each hex a wall or body cuts short",
      "before": "none",
-     "after": "21.9",
+     "after": "27.5",
      "better": true,
      "of": "skill.strike"
     }
@@ -238,9 +231,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "focus",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -252,7 +245,7 @@
       "tags": [],
       "needs": [
        {
-        "score": "might",
+        "score": "fortitude",
         "minimum": 3,
         "met": false
        }
@@ -266,15 +259,15 @@
    "changes": [
     {
      "name": "Armour",
-     "before": "3.8",
-     "after": "2.1",
+     "before": "4.3",
+     "after": "2.6",
      "better": false,
      "of": null
     },
     {
      "name": "Move",
-     "before": "6",
-     "after": "5",
+     "before": "5",
+     "after": "4",
      "better": false,
      "of": null
     },
@@ -291,55 +284,6 @@
      "after": "12",
      "better": true,
      "of": null
-    },
-    {
-     "name": "Trade Places cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.trade-places"
-    },
-    {
-     "name": "Seal cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
-     "name": "Hookline cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Stone Oath cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.stone-oath"
-    },
-    {
-     "name": "Rally cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.rally"
-    },
-    {
-     "name": "Troops: Health",
-     "before": "11616",
-     "after": "9936",
-     "better": false,
-     "of": "species.spearman"
-    },
-    {
-     "name": "Troops: Strike damage",
-     "before": "2523.1",
-     "after": "2162.6",
-     "better": false,
-     "of": "species.spearman"
     }
    ]
   },
@@ -378,9 +322,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "focus",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -399,67 +343,11 @@
    "asks": 100,
    "changes": [
     {
-     "name": "Trade Places cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.trade-places"
-    },
-    {
-     "name": "Seal cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
      "name": "Seal status strength",
-     "before": "110",
-     "after": "154",
+     "before": "125",
+     "after": "165",
      "better": true,
      "of": "skill.seal"
-    },
-    {
-     "name": "Hookline cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Stone Oath cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.stone-oath"
-    },
-    {
-     "name": "Rally cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.rally"
-    },
-    {
-     "name": "Troops: Health",
-     "before": "11616",
-     "after": "9936",
-     "better": false,
-     "of": "species.spearman"
-    },
-    {
-     "name": "Troops: Strike damage",
-     "before": "2523.1",
-     "after": "2162.6",
-     "better": false,
-     "of": "species.spearman"
     }
    ]
   }
@@ -651,9 +539,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -734,9 +622,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -876,9 +764,9 @@
       ],
       "needs": [
        {
-        "score": "finesse",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }

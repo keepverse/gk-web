@@ -10,8 +10,8 @@
   "locked": false,
   "from": null,
   "traits": [],
-  "points": 2,
-  "nodes": 1,
+  "points": 58,
+  "nodes": 4,
   "worn": {
    "Weapon": {
     "base": "base.long-bow",
@@ -43,8 +43,8 @@
     "text": "Heals 15% of its health when it fells a body."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 52,
+  "nodes": 2,
   "worn": {
    "Weapon": null,
    "Armour": null,
@@ -70,8 +70,8 @@
     "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 42,
+  "nodes": 2,
   "worn": {
    "Weapon": null,
    "Armour": {
@@ -97,8 +97,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 34,
+  "nodes": 3,
   "worn": null
  },
  {
@@ -121,8 +121,8 @@
     "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 28,
+  "nodes": 3,
   "worn": {
    "Weapon": {
     "base": "base.ember-staff",
@@ -155,8 +155,8 @@
     "text": "Heals 15% of its health when it fells a body."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 17,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -175,8 +175,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 14,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -195,8 +195,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -215,8 +215,8 @@
     "text": "Friends beside it take 15% less from hits."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -235,8 +235,8 @@
     "text": "Heals 5% of its health at the start of each turn."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -255,8 +255,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -275,8 +275,8 @@
     "text": "Heals 15% of its health when it fells a body."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -299,8 +299,8 @@
     "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -319,8 +319,8 @@
     "text": "Friends beside it take 15% less from hits."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -339,8 +339,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -359,8 +359,8 @@
     "text": "Heals 15% of its health when it fells a body."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -379,8 +379,8 @@
     "text": "Heals 15% of its health when it fells a body."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -399,8 +399,8 @@
     "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -427,8 +427,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -447,8 +447,8 @@
     "text": "Hard to push, and never frozen."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  },
  {
@@ -467,8 +467,8 @@
     "text": "Acts sooner and moves 1 further."
    }
   ],
-  "points": 0,
-  "nodes": 0,
+  "points": 12,
+  "nodes": 2,
   "worn": null
  }
 ]
