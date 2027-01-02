@@ -1,8 +1,8 @@
-import { armed, blot, cord, itemImage, portraitOf, puff, star, type Hang } from '#art';
+import { armed, blot, cord, portraitOf, puff, star, type Hang } from '#art';
 import { defineScreen, h, sheet, svg } from '#kit';
-import { deedsOf, mourn, peopleCss, readBond, toMourn } from '#people';
+import { endOf, mourn, peopleCss, praiseOf, readBond, thingsOf, toMourn } from '#people';
 import { LOW, lowEye } from '#places';
-import type { GraveView, LeftView } from '#port';
+import type { GraveView } from '#port';
 import { Stage, Vfx } from '#stage';
 import { Beyond, seenHere } from './beyond.ts';
 import css from './parting.css?inline';
@@ -32,16 +32,14 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     rope.setAttribute('viewBox', `0 0 ${wide} ${high}`); rope.innerHTML = cord(cut ? { ...hang, from: end, to: from } : hang, { plaited: cut ? 1 - 0.3 * cut : 1, knots: [], thick: Math.max(4.5, high * 0.0105), cut: cut > 0 });
   };
 
-  const where = (l: LeftView): string => l.where === 'field' ? say('parting.field') : l.where === 'captain' ? `${say('parting.captain', { by: l.by ?? '' })}, ${say('parting.offer', { title: contracts.find(c => c.id === l.offer)?.title ?? '' })}` : l.by ? say('parting.homeBy', { by: l.by }) : say('parting.home');
   const act = (text: string, run: () => void) => { const b = sheet({ tag: 'button', seed: text.length + 3, corner: 9, className: 'act quiet' }, text) as HTMLButtonElement; b.addEventListener('click', e => { e.stopPropagation(); run(); }, { signal }); return b; };
   const say_ = async (g: GraveView, n: number): Promise<void> => {
-    const r = bond.renown.find(x => x.who === g.id), [marched, ...did] = deedsOf(r, say), best = did.filter(d => d.kind !== 'fell').slice(0, 3);
+    const praise = praiseOf(g, bond, say);
     cut = 0; going = false;
     await beyond.bring(g.kind, { ...g.worn, wound: 3 });
     if (signal.aborted) return;
-    const things = h('div', { class: 'things' }), button = act(say('parting.letGo'), () => void letGo());
-    side.replaceChildren(h('h1', null, g.name), h('ul', { class: 'lines' }, ...[...(r?.fights ? [marched!.text] : []), ...best.map(d => d.text)].map((t, i) => h('li', { style: `--i:${i}` }, t)),
-      h('li', { class: 'end', style: `--i:${best.length + 1}` }, !g.where ? say('parting.way') : g.by ? say('parting.struck', { by: g.by, where: g.where }) : say('parting.wound', { where: g.where }))), things, button);
+    const things = h('div', { class: 'wore' }), button = act(say('parting.letGo'), () => void letGo());
+    side.replaceChildren(h('h1', null, g.name), h('ul', { class: 'lines' }, ...praise.map((t, i) => h('li', { style: `--i:${i}` }, t)), h('li', { class: 'end', style: `--i:${praise.length}` }, endOf(g, say))), things, button);
     main.classList.remove('let-go'); draw();
     if (n) void beyond.appear();
     button.focus({ preventScroll: true });
@@ -51,7 +49,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       await beyond.go(() => { void stage.clock.tween(900, k => { cut = k; draw(); }); });
       if (signal.aborted) return;
       cut = 1; draw(); main.classList.remove('going'); main.classList.add('let-go');
-      if (g.left.length) things.replaceChildren(h('h2', null, say('parting.wore')), ...g.left.map((l, i) => h('p', { class: l.where, style: `--i:${i}` }, h('img', { src: itemImage(l.item, l.item.rarity), alt: '' }), h('span', null, h('b', null, l.item.name), ` ${where(l)}.`))));
+      const wore = thingsOf(g, contracts, say); if (wore) things.append(wore);
       const next = all[n + 1], go = act(say('parting.goOn'), () => { sound.play('rustle'); mourn([g]); if (next) void say_(next, n + 1); else on(); });
       button.replaceWith(go); go.focus({ preventScroll: true });
     };

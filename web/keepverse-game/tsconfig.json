@@ -9,6 +9,7 @@
     { "path": "src/screens/contracts" },
     { "path": "src/screens/creation" },
     { "path": "src/screens/drop" },
+    { "path": "src/screens/graves" },
     { "path": "src/screens/hero" },
     { "path": "src/screens/legion" },
     { "path": "src/screens/map" },

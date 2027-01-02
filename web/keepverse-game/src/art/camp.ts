@@ -7,9 +7,9 @@ const ink = '#1b1830', paper = '#fbf1da', wood = '#8a5a32', bark = '#5b3b33', go
 const r = Math.round;
 
 /** The evening behind the camp: an arched sheet, last light low, first stars high. */
-export function dusk(dice: Dice): string {
+export const dawn = (dice: Dice): string => dusk(dice, ['#5a6cae', '#7c8cc8', '#a6a6d6', '#d2b2d0', '#f0bcb6', '#fbd0a4', '#ffe8bb']);
+export function dusk(dice: Dice, bands: readonly string[] = ['#26255a', '#3a3272', '#5b4184', '#8a4f88', '#c0637c', '#e88a62', '#ffbe6e']): string {
   const stars = Array.from({ length: 46 }, () => { const y = 16 + dice() * dice() * 190; return dot(r(20 + dice() * 760), r(y), +(0.7 + dice() * 1.5).toFixed(1), '#fff3cf'); }).join('');
-  const bands = ['#26255a', '#3a3272', '#5b4184', '#8a4f88', '#c0637c', '#e88a62', '#ffbe6e'];
   let out = '<defs><clipPath id="arch"><path d="M10 360L10 92C110 30 250 8 400 8C550 8 690 30 790 92L790 360Z"/></clipPath></defs><g clip-path="url(#arch)">' + flat('M0 0L800 0L800 360L0 360Z', bands[0]!);
   bands.slice(1).forEach((b, i) => { const y = 92 + i * 34; out += flat(`M0 ${y}C130 ${y - 24} 220 ${y + 18} 380 ${y}S660 ${y - 20} 800 ${y + 6}L800 360L0 360Z`, b) + cuts([30 + i * 9, y + 6, 120, y + 2], [690, y + 4, 780, y + 8], 6, 1.7, bands[i]!, 3); });
   return picture(800, 360, `${out + stars}</g>`, line('M10 360L10 92C110 30 250 8 400 8C550 8 690 30 790 92L790 360', gold, 4));
