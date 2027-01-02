@@ -67,9 +67,12 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const give = async <C extends Deed>(what: C, args: Commands[C]['give'], cue: 'rustle' | 'lift') => {
     if (busy) return;
     busy = true;
+    const before = stack().places;
     try { outfits = await client.send(what, args) as OutfitsView; } catch (e) { busy = false; tell(e); return; }
     if (signal.aborted) return;
     busy = false; sound.play(cue);
+    // One thing for another: everybody may have both, so the chain is bared first for the colour to run along it.
+    if (stack().places.some(p => { const was = before.find(b => b.id === p.id)?.on; return !!was && !!p.on && p.on !== was; })) chain.paint(0, false);
     draw(true);
   };
   const show = (place: string | null) => { open = open === place ? null : place; sound.play(open ? 'unfold' : 'rustle'); draw(); if (open) drawer.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); else board.querySelector<HTMLElement>(`[data-place="${CSS.escape(place ?? '')}"]`)?.focus({ preventScroll: true }); };

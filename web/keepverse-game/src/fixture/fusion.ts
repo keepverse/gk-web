@@ -20,7 +20,7 @@ export class ToyFusion {
 
   offer(first: string, second: string, keep: readonly string[]): FusionOffer {
     const r = this.#recipe(first, second), picks = [...new Map([first, second].flatMap(id => this.#person(id).traits).map(t => [t.name, t])).values()];
-    return { kind: r.makes, name: r.name, rung: r.rung, needs: [], traits: 2, picks: picks.map(word => ({ trait: `trait.${word.name}`, word, needs: [], picked: keep.includes(`trait.${word.name}`) })) };
+    return { kind: r.makes, name: r.name, rung: r.rung, level: 1, needs: [], traits: 2, picks: picks.map(word => ({ trait: `trait.${word.name}`, word, needs: [], picked: keep.includes(`trait.${word.name}`) })) };
   }
   make(first: string, second: string, keep: readonly string[]): string {
     const r = this.#recipe(first, second), offer = this.offer(first, second, keep), a = this.#person(first), b = this.#person(second);

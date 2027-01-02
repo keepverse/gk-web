@@ -29,7 +29,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: [...namedLost(companies, [...(altar?.bodies ?? []), ...(legion?.stacks ?? [])]).map(l => ({ kind: l.species })), ...bond.wounds.graves], burden, standard: standard && { how: standard.taken || !standard.name ? 'bare' : standard.flies ? 'flies' : 'rolled', colour: standard.patterns.find(p => p.on)?.colour ?? '#8c2f39' } });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: [...namedLost(companies).map(l => ({ kind: l.species })), ...bond.wounds.graves], burden, standard: standard && { how: standard.taken || !standard.name ? 'bare' : standard.flies ? 'flies' : 'rolled', colour: standard.patterns.find(p => p.on)?.colour ?? '#8c2f39' } });
   if (signal.aborted) return;
 
   // ---- the ways out

@@ -32,6 +32,8 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(611, 'torn')}` }), h('i', { style: `clip-path:${rim(612)}` }), side), note);
   root.append(main);
   const tell = (e: unknown) => { sound.play('denied'); note.textContent = e instanceof Error ? e.message : String(e); note.classList.remove('on'); void note.offsetWidth; note.classList.add('on'); };
+  /** What was pressed in vain shakes, and marks what it lacks; the rules say why. */
+  const refused = (e: unknown, at: string) => { tell(e); const el = side.querySelector<HTMLElement>(at); if (!el) return; el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); };
 
   const how = (v: StandardView): How => (!v.name ? 'bare' : v.taken ? 'taken' : v.flies ? 'flies' : 'rolled');
   const person = (id: string | null) => people.find(p => p.id === id);
@@ -45,15 +47,15 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   let shown = colourOf(first);
 
   // ---- what is done
-  const send = async <C extends Deed>(what: C, give: Commands[C]['give']): Promise<boolean> => {
+  const send = async <C extends Deed>(what: C, give: Commands[C]['give'], at: string | null = null): Promise<boolean> => {
     if (busy) return false;
     busy = true;
-    try { view = await client.send(what, give) as StandardView; } catch (e) { busy = false; tell(e); return false; }
+    try { view = await client.send(what, give) as StandardView; } catch (e) { busy = false; if (at) refused(e, at); else tell(e); return false; }
     return !signal.aborted;
   };
   const raise = async (pattern: PatternView, name: string) => {
     const before = how(view), from = shown;
-    if (!await send('standard.raise', { pattern: pattern.id, who: view.taken || !view.bearer ? chosen : view.bearer, name })) return;
+    if (!await send('standard.raise', { pattern: pattern.id, who: view.taken || !view.bearer ? chosen : view.bearer, name }, view.name ? `[data-pattern="${pattern.id}"]` : '.slip')) return;
     naming = null; shown = pattern.colour; chosen = view.bearer ?? chosen; draw();
     if (before === 'flies' && how(view) === 'flies') await rise.cutAnew(from, pattern.colour); else sound.play('crown', 0.7);
     busy = false;
@@ -67,7 +69,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     await rise.show(worn(view));
   };
   const sew = async (ribbon: RibbonView) => {
-    if (!await send('standard.sew', { ribbon: ribbon.id })) return;
+    if (!await send('standard.sew', { ribbon: ribbon.id }, `[data-ribbon-of="${ribbon.id}"]`)) return;
     draw();
     const slot = view.ribbons.findIndex(r => r.id === ribbon.id);
     if (how(view) === 'flies') await rise.sewOn(slot, worn(view)); else sound.play('thread');
@@ -75,10 +77,19 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
 
   // ---- the sheet
+  /** A cloth that cannot be paid for is not given a name first: the rules are asked, and their refusal is said at once. */
+  const pickUp = async (p: PatternView) => {
+    if (p.needs.some(n => n.have < n.needs)) {
+      const why = await client.preview('standard.raise', { pattern: p.id, who: view.bearer ?? chosen, name: p.name }).then(() => null, (e: unknown) => e);
+      if (signal.aborted) return;
+      if (why) { refused(why, `[data-pattern="${p.id}"]`); return; }
+    }
+    naming = p.id; sound.play('rustle'); drawSide(); const field = side.querySelector('input')!; field.focus({ preventScroll: true }); field.select();
+  };
   const swatch = (p: PatternView) => h('button', { type: 'button', class: `swatch${p.on ? ' on' : ''}${naming === p.id ? ' picked' : ''}`, 'aria-pressed': String(p.on), 'data-pattern': p.id, style: `--cloth:${p.colour}`, onclick: () => {
     if (p.on) return;
     if (view.name) { void raise(p, ''); return; }
-    naming = p.id; sound.play('rustle'); drawSide(); const field = side.querySelector('input')!; field.focus({ preventScroll: true }); field.select();
+    void pickUp(p);
   } }, h('i', { class: 'flag-of' }), h('b', null, p.name), p.on ? h('em', null, say('standard.on')) : null, h('small', null, p.text), h('span', { class: 'gifts' }, ...p.gifts.map(g => h('i', null, g.text))), p.on ? null : asked(p.needs, say));
   const slip = (): HTMLElement | null => {
     const p = view.patterns.find(x => x.id === naming);
@@ -92,12 +103,12 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const n = Math.min(r.for, STITCHES), filled = Math.floor(Math.min(1, r.done / r.for) * n);
     return h('p', { class: 'deeds' }, h('span', { class: 'stitches', 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => h('i', { class: i < filled ? 'in' : null }))), h('span', null, say('standard.deeds', { done: Math.min(r.done, r.for), for: r.for })));
   };
-  const ribbon = (r: RibbonView) => h('li', { class: `ribbon${r.ready ? ' ready' : ''}`, style: `--ribbon:${r.colour}` },
+  const ribbon = (r: RibbonView) => h('li', { class: `ribbon${r.ready ? ' ready' : ''}`, 'data-ribbon-of': r.id, style: `--ribbon:${r.colour}` },
     h('header', null, h('i', { class: 'strips', 'aria-label': say('standard.sewn', { n: r.rank, of: r.ranks }) }, ...Array.from({ length: r.ranks }, (_, i) => h('i', { class: i < r.rank ? 'in' : null }))), h('b', null, r.name)),
     h('p', null, r.text), stitches(r),
     r.gifts.length ? h('p', { class: 'gives' }, h('b', null, `${say('standard.now')} `), r.gifts.map(g => g.text).join(', ')) : null,
     r.next.length ? h('p', { class: 'gives next' }, h('b', null, `${say('standard.next')} `), r.next.map(g => g.text).join(', ')) : null,
-    r.for === null ? null : h('div', { class: 'sewing' }, asked(r.needs, say), r.ready ? h('button', { type: 'button', class: 'do', 'data-ribbon': r.id, onclick: () => void sew(r) }, say('standard.sew')) : null));
+    r.for === null ? null : h('div', { class: 'sewing' }, asked(r.needs, say), h('button', { type: 'button', class: 'do', 'data-ribbon': r.id, 'aria-disabled': String(!r.ready), onclick: () => void sew(r) }, say('standard.sew'))));
   const drawSide = () => {
     const state = how(view), at = side.scrollTop;
     const words = state === 'bare' ? say('standard.none') : state === 'rolled' ? say('standard.rests') : state === 'taken' ? say('standard.taken') : null;
