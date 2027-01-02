@@ -1,6 +1,6 @@
 import { cloud, dusk, fern, homeOf, itemImage, meadow, peddlerCards, peddlerCart, pine, portraitOf, ridge, blurred, goodPicture, rimmed } from '#art';
 import { bandCss, carrying, comes, looksOf, told, wants } from '#band';
-import { chance, changeLine, defineScreen, groupChanges, h, rim, sheet } from '#kit';
+import { chance, changeLine, defineScreen, groupChanges, h, painted, rim, sheet } from '#kit';
 import type { Barter, BurdenView, Commands, MarketView, Place, ThingView } from '#port';
 import css from './market.css?inline';
 import { Scale } from './scale.ts';
@@ -118,8 +118,11 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const back = sheet({ tag: 'button', seed: 5, corner: 8, className: 'act quiet home' }, h('span', null, say(hero.hero.place === 'map' ? 'common.backLand' : 'common.back'))); back.addEventListener('click', () => leave(hero.hero.place), { signal });
   const scale = new Scale(settings.reducedMotion, image, (side, id) => change(() => { if (side === 'give') { if (deal.goods[id]) delete deal.goods[id]; else toggle(deal.items, id); } else if (deal.bodies[id]) delete deal.bodies[id]; else toggle(deal.bought, id); }));
-  const cards = peddlerCards(name), keeper = h('div', { class: 'keeper', 'aria-hidden': 'true' }, ...cards.map(c => pic(c.name, url(rimmed(c.picture.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="0 -60 420 580" width="420" height="580"'), '#fdf5e3', 6)), `transform-origin:${((c.pin[0] / 420) * 100).toFixed(1)}% ${(((c.pin[1] + 60) / 580) * 100).toFixed(1)}%`)));
-  const cart = pic('cart', url(rimmed(peddlerCart(name, [...view.peddler.craves, ...view.peddler.enough].map(g => goodPicture(g.id))).replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="-16 -56 652 592" width="652" height="592"'), '#fdf5e3', 6)));
+  // They move for as long as the page is open, so they are painted once.
+  const paper = (drawing: string, [x, y, w, high]: readonly [number, number, number, number], style = '') => painted(url(rimmed(drawing.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${w} ${high}" width="${w}" height="${high}"`), '#fdf5e3', 6)), w, high, style);
+  const cards = peddlerCards(name).map(c => ({ ...c, ...paper(c.picture, [0, -60, 420, 580], `transform-origin:${((c.pin[0] / 420) * 100).toFixed(1)}% ${(((c.pin[1] + 60) / 580) * 100).toFixed(1)}%`) })), stall = paper(peddlerCart(name, [...view.peddler.craves, ...view.peddler.enough].map(g => goodPicture(g.id))), [-16, -56, 652, 592]), cart = stall.card;
+  cards.forEach(c => c.card.classList.add(c.name)); cart.classList.add('cart');
+  const keeper = h('div', { class: 'keeper', 'aria-hidden': 'true' }, ...cards.map(c => c.card));
   const layer = (near: number, ...content: HTMLElement[]) => h('div', { class: 'layer', style: `--near:${near}`, 'aria-hidden': 'true' }, ...content), note = h('p', { class: 'note', role: 'alert' });
   const ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' });
   const middle = h('section', { class: 'middle', 'aria-label': say('market.scale') }, ...(view.here ? [cart, keeper, h('i', { class: 'counter' }), scale.root] : [h('div', { class: 'coming', style: `--far:${Math.min(3, view.peddler.fights)}` }, cart, keeper)]), h('div', { class: 'foot' }, words, ...(view.here ? [h('div', null, evenly, agree)] : [])));
@@ -155,7 +158,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   };
   requestAnimationFrame(tick);
   if (!settings.reducedMotion) room.addEventListener('pointermove', e => { const b = room.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width) * 2 - 1; ty = ((e.clientY - b.top) / b.height) * 2 - 1; }, { signal });
-  await Promise.all([...room.querySelectorAll('img')].map(i => i.decode().catch(() => undefined)));
+  await Promise.all([stall.ready, ...cards.map(c => c.ready), ...[...room.querySelectorAll('img')].map(i => i.decode().catch(() => undefined))]);
   if (signal.aborted) return;
   root.classList.add('ready');
   sound.play('unfold');

@@ -47,7 +47,7 @@ export interface ThingView { id: string; name: string; n: number }
 /** What lies on the ground until the next fight begins: of the spoils of the last one, or what was the band's own before.
  *  `byHand`: the player put it there, so it stays; anything else is picked up as soon as there is room. */
 export interface LyingView extends ThingView { from: 'spoils' | 'yours'; byHand: boolean; gear: boolean }
-/** What the last fight did to what is carried: taken from the backs of the beaten and from their bodies, lost with those who fell, gone with those who left. */
+/** What the last fight did to what is carried: taken from the backs of the beaten and from their bodies, lost on the field, gone with those who left. */
 export interface BroughtView { won: boolean; taken: readonly ThingView[]; parts: readonly ThingView[]; lost: readonly ThingView[]; gone: readonly ThingView[] }
 
 export interface GoodName { id: ContentId; name: string }

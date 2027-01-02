@@ -41,6 +41,13 @@ export function sheet(style: SheetStyle, ...children: (Node | string | null)[]):
     h('div', { class: 'sheet-on' }, ...children));
 }
 
+/** A picture as plain pixels. A rim inside an SVG is worked out again in every frame in which the picture moves. */
+export function painted(src: string, w: number, high: number, style: string): { card: HTMLCanvasElement; ready: Promise<void> } {
+  const k = Math.min(2.5, Math.max(1, (innerHeight * devicePixelRatio * 0.58) / high)), card = h('canvas', { width: Math.round(w * k), height: Math.round(high * k), style }), image = new Image();
+  image.src = src;
+  return { card, ready: image.decode().then(() => card.getContext('2d', { willReadFrequently: true })!.drawImage(image, 0, 0, card.width, card.height), () => undefined) };
+}
+
 let grain: string | null = null;
 /** Paper fibre, drawn once per page load. */
 export function grainUrl(): string {

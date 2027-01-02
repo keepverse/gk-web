@@ -31,8 +31,9 @@ a change to a screen's beginning or end, to `stage` or to the shell. What a scre
 | `src/stage` | three.js: cut-outs, puppets, book, camera, effects | kit, port |
 | `src/art` | every drawing and how it moves, by content id | nothing |
 | `src/board` | a field of hexes: ground, figures, labels, slips, marks of a choice, pointing | port, kit, stage, art |
-| `src/people` | who obeys and why, the difference between two legions, how many: shared by the screens that deal with stacks | port, kit, art |
-| `src/screens/*` | one screen each | port, kit, stage, art, board, people. **Never another screen** |
+| `src/people` | who obeys and why, the difference between two legions, how many, and the tabs of the legion's two pages: shared by the screens that deal with stacks | port, kit, art |
+| `src/band` | goods with their numbers, how full the backs are, what a peddler wants, what a pointer carries, where a fight leads: shared by the screens that show what is carried | port, kit, art |
+| `src/screens/*` | one screen each | port, kit, stage, art, board, people, band. **Never another screen** |
 | `src/fixture`, `src/remote` | the two clients: recorded pages and a toy fight; a real server | port |
 | `src/shell` | navigation and page turn; `main.ts` picks the client | everything |
 
@@ -53,6 +54,9 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
   in hand; for human arms `arms.ts` draws it. The kind alone is one body of a stack, with the weapon it was born with;
   `armed(species, weapon)` is a hero, and `dressed(species, worn)` draws it in everything it wears. `wears` says where things sit.
 - **An item:** its picture in `src/art/items` and a line in `items.ts`. A weapon is drawn once, upright around the grip, for hand and shelf.
+- **A good:** one entry of 240 x 240 in `goods.ts`. A pack is a picture in `packs.ts` with the places where goods show on it; where a body wears it
+  is `pack` in its `wears`. Something else that is borne hangs on a puppet's `hook`.
+- **A peddler:** a face, a hat and colours in `peddlers.ts`, by name. A name without them borrows somebody's.
 - **An attribute:** one record in `attributes.ts`: seal, inks, wood of its arm, and who moves when a point goes in.
 - **A tree node:** an emblem and its rank in `nodes.ts`. Without them it is a plain leaf.
 - **A land or an hour:** `places.ts`, chosen by the words of a contract's title, the same on the board and in the fight.

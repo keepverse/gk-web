@@ -72,7 +72,8 @@ export class Director {
     if (!step.view.result) { this.#swing = 0; this.#c.stage.look(); }
   }
 
-  async #one(e: Cue, i: number): Promise<void> { await (this.#plays[e.type] as (e: Cue, i: number) => Promise<unknown> | void).call(this, e, i); }
+  /** What a newer server tells and this page cannot show yet goes by unseen. */
+  async #one(e: Cue, i: number): Promise<void> { await (this.#plays[e.type] as ((e: Cue, i: number) => Promise<unknown> | void) | undefined)?.call(this, e, i); }
 
   #spot(id: string): Vector3 { const s = this.#c.spots.get(id); return s ? new Vector3(s.x, s.y, s.z) : new Vector3(); }
   #chest(id: string): Vector3 { return this.#spot(id).add(new Vector3(0, (this.#c.spots.get(id)?.tall ?? 2) * 0.5, 0.35)); }

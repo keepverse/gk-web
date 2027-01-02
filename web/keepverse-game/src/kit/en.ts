@@ -104,7 +104,7 @@ export const en = {
   'burden.last': 'The last fight brought',
   'burden.lastNone': 'The last fight brought nothing',
   'burden.parts': 'From the dead creatures',
-  'burden.lost': 'Lost with the fallen',
+  'burden.lost': 'Lost on the field',
   'burden.left': 'Gone with those who left',
   'burden.onBacks': 'The last fight brought {what}. It is on your backs.',
   'burden.each': '{n} each',
