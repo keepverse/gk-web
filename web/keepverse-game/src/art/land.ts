@@ -97,17 +97,25 @@ const fallenStar = () => crater(flat('M104 244C110 140 160 84 230 84C300 84 350 
 /** What was in it is gone, and who took it has left hair and a hollow. */
 const coldStar = () => crater(star(false), flat('M168 146C196 168 262 170 296 152L282 134L222 122Z', '#77738a'), cuts([120, 222, 148, 232], [126, 250, 158, 254], 4, 5, '#d9b98c', 6), cuts([326, 214, 348, 226], [322, 246, 346, 254], 4, 5, '#d9b98c', -6));
 const starHole = () => crater(shape('M170 262L186 236L206 262ZM232 270L246 246L268 268ZM290 256L300 236L318 254Z', '#4a4658', 5), line('M340 236L398 120', ink, 18), line('M340 236L398 120', '#a5713f', 9), shape('M356 108C382 92 418 104 436 132C412 126 388 124 366 130Z', '#c3ccd2', 6));
+/** Half dead: leaves on one side, and all of its weight over the way. */
+const oak = () => picture(460, 640, `<ellipse cx="170" cy="618" rx="120" ry="18" fill="#6d4630"/>`, shape('M104 622C132 560 126 470 138 396C146 340 186 290 236 250L268 274C226 318 204 364 204 424C204 498 210 566 244 622L204 606L170 626L140 604Z', '#6d4630', 9), flat('M196 300L236 250L268 274C226 318 204 364 204 424C204 498 210 566 244 622L204 606C178 520 176 380 196 300Z', '#432b2a'),
+  shape('M142 400C104 372 84 322 86 262L66 222L92 236L96 196L112 240C118 296 138 334 166 350Z', '#6d4630', 8), line('M88 262L58 250M104 222L124 196', ink, 9), shape('M222 262C236 214 246 168 236 110L262 74L262 122L292 96L272 148C276 196 274 236 262 276Z', '#6d4630', 8),
+  shape('M236 268C226 222 268 190 304 202C316 162 382 158 400 196C444 196 460 250 430 278C440 318 394 344 362 326C338 356 282 346 274 314C250 314 236 292 236 268Z', '#5f8a3c', 9), flat('M400 196C444 196 460 250 430 278C440 318 394 344 362 326C338 356 300 350 286 334C350 326 400 276 400 196Z', '#3d6231'), cuts([262, 250, 252, 290], [392, 220, 380, 296], 8, 6, '#a9c46c', 8),
+  cuts([146, 430, 142, 560], [186, 420, 188, 580], 4, 6, ink, 4), shape('M150 470C160 452 182 456 186 474C188 498 176 512 162 510C150 506 144 490 150 470Z', '#2b1d22', 6));
+const oakDown = () => picture(460, 320, `<ellipse cx="230" cy="276" rx="214" ry="30" fill="#6d4630"/>`, shape('M18 214L52 196L44 232L64 262L30 270C12 256 8 232 18 214Z', '#432b2a', 7), shape('M44 200C120 176 200 190 268 176L286 226C210 246 130 262 56 262C40 244 36 222 44 200Z', '#6d4630', 9), flat('M52 236C130 236 210 222 278 204L286 226C210 246 130 262 56 262Z', '#432b2a'), cuts([78, 206, 120, 200], [84, 250, 130, 244], 4, 5, ink),
+  shape('M176 190C172 160 152 142 128 130L160 136L166 112L180 142C194 156 202 172 204 188Z', '#6d4630', 7), shape('M252 196C240 150 282 116 320 130C336 92 400 92 412 132C452 138 464 190 436 214C442 254 396 276 366 258C338 286 284 274 280 242C262 234 252 216 252 196Z', '#5f8a3c', 9), flat('M412 132C452 138 464 190 436 214C442 254 396 276 366 258C338 286 300 278 288 262C360 256 410 210 412 132Z', '#3d6231'), cuts([278, 190, 270, 226], [400, 158, 390, 226], 8, 6, '#a9c46c', 7));
 /** Every thing in every state it can be in, as the land names it. */
 const things: Record<string, Record<string, () => string>> = {
   'thing.rubbing-stone': { 'Tusks lie around it': () => rubbingStone(true), Bare: () => rubbingStone(false) },
   'thing.lookout': { 'It can be climbed': lookout },
   'thing.dam': { 'It holds': () => dam(true), Broken: () => dam(false) },
   'thing.pitch-pool': { Still: () => pitchPool(true), 'Burnt out': () => pitchPool(false) },
+  'thing.old-oak': { 'It leans': oak, Felled: oakDown },
   'thing.moon-cap': { 'Full grown': moonCap, Eaten: moonEaten, Cut: moonCut },
   'thing.fallen-star': { 'Still warm': fallenStar, Cold: coldStar, 'A hole in the ground': starHole },
 };
 /** How much taller than a figure a thing stands. */
-const tall: Record<string, number> = { 'thing.lookout': 1.75 };
+const tall: Record<string, number> = { 'thing.lookout': 1.75, 'thing.old-oak': 1.5 };
 export const tallOf = (id: string): number => tall[id] ?? 1;
 /** A thing of the land, as it is. One without a drawing is a mistake in the content or here, so it is said aloud. */
 export function thingPicture(id: string, state: string | null): string {

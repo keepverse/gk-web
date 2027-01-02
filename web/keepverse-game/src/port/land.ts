@@ -86,6 +86,8 @@ export interface LandPiece {
   asks: number | null;
   /** Where they live, once their kind has been watched long enough. */
   home: Hex | null;
+  /** They sit in a pit today: they neither run nor come at anybody, and are found resting. */
+  held: boolean;
   fortune: FortuneView | null;
   /** Of a thing: how it is. */
   state: string | null;
@@ -103,8 +105,11 @@ export interface UsePreview { effort: number; changes: readonly { at: Hex; groun
 
 /** What happened after an order, in order: `moved` (numbers.effort), `sighted` (whom), `changed` (the ground there is another now: by who, with the deed `whom`; or overnight by itself, when fire went on, ice melted or something grew back), `used` (whom; numbers are goods by id), `stopped` (who was on the way to `at` and stopped because of `whom`, which has just been sighted: the same order goes on), `barred` (no way is left), `longer` (the way is barred and the way round costs numbers.effort: ordered again, it is walked), `roamed` (who: a wild legion in sight moved there overnight), `gone` (who: a wild legion that was believed to be at `at` is not there, seen overnight or on coming there; numbers.bodies is how many they were).
  * What creatures do when a legion comes near: `watched` (who let it be), `willing` (who would come along today), `fled` (who ran, to hex number numbers.to), `attacked` and `cornered` (who goes for it, or cannot get away: the report's `place` is then the battle).
- * What the land does: `foretold` (something will begin at `at` in numbers.days days), `came` and `averted` (it did, or was turned away; a star also comes, without being foretold), `found` (who came by a fortune, the thing `whom`), `heard` (somebody on the road tells of who, around `at`), `tracks` (fresh ones have been found at `at`: the page shows them). */
+ * What the land does: `foretold` (something will begin at `at` in numbers.days days), `came` and `averted` (it did, or was turned away; a star also comes, without being foretold), `found` (who came by a fortune, the thing `whom`), `held` (who has gone into a pit, and sits there that day), `heard` (somebody on the road tells of who, around `at`), `tracks` (fresh ones have been found at `at`: the page shows them). */
 export interface Told { what: string; day: number; at: Hex; who: string; whom: string | null; numbers: Readonly<Record<string, number>> }
+/** The lands one can go out to. `closed`: why nobody can go there yet. `seen`: how many of its `parts` somebody has been in. `ago`: days since anybody was there, null for never. `kinds`: creatures known to live there. */
+export interface LandsView { hero: HeroBrief; day: number; lands: readonly LandBrief[] }
+export interface LandBrief { id: ContentId; name: string; text: string; closed: string | null; seen: number; parts: number; ago: number | null; kinds: readonly ContentId[] }
 /** `place`: where the player is now, the land still or a fight somebody forced on them. */
 export interface MapReport { told: readonly Told[]; map: MapView; place: Place }
 /** What a fight would begin like. `resting`: they are found so, because somebody crept up on them, and it begins closer. `field`: what lies on it besides open ground, most first. */
@@ -118,10 +123,10 @@ export interface WayPreview { path: readonly Hex[]; nights: readonly Hex[]; effo
 type Ordered<T = unknown> = T & { legion?: string; key?: string };
 
 declare module './index.ts' {
-  interface Views { map: MapView }
+  interface Views { map: MapView; lands: LandsView }
   interface Commands {
     /** From the camp onto the land. */
-    'land.enter': { give: void; preview: null; result: Arrival };
+    'land.enter': { give: void | { land?: ContentId }; preview: null; result: Arrival };
     /** Only at the camp. */
     'land.leave': { give: void; preview: null; result: Arrival };
     /** Walks as far as today's effort goes; what is left of the way is walked at the end of each day. Going to a wild legion is going up to it. A refusal says why. */

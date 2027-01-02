@@ -13,7 +13,7 @@ interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
-  const [camp, contracts, hero, tree, compendium, legion, altar, people] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => [])]);
+  const [camp, contracts, hero, tree, compendium, legion, altar, people, lands] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), client.read('lands').catch(() => null)]);
   if (signal.aborted) return;
 
   // A narrow screen steps back, so that the whole camp stays in view.
@@ -26,7 +26,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   if (signal.aborted) return;
 
   // ---- the ways out
-  const ways = h('nav', { class: 'ways', tabindex: '-1', 'aria-label': say('camp.scene') });
+  const ways = h('nav', { class: `ways${lands?.lands.every(l => l.ago === null) ? ' fresh' : ''}`, tabindex: '-1', 'aria-label': say('camp.scene') });
   let leaving = false;
   const point = (name: ThingName, on: boolean) => {
     if (leaving) return;
@@ -45,7 +45,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     t.hop();
     // The camera walks there while the next page is being laid under this one.
     stage.look({ x: t.at.x, y: Math.min(2.4, t.tall * 0.5), z: t.at.z, near: 0.4 });
-    if (name !== 'land') { emit({ type: 'go', place }); return; }
+    if (place !== 'map') { emit({ type: 'go', place }); return; }
     // Who goes out onto the land is there only when the rules say so.
     client.send('land.enter', undefined).then(to => emit({ type: 'go', place: to.place }), (error: unknown) => {
       leaving = false; root.classList.remove('leaving'); stage.look({}); sound.play('denied');
@@ -59,9 +59,11 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
+  // One land needs no choosing. Who has never been out is shown where it begins, and the rest waits a little more quietly.
+  const choice = (lands?.lands.filter(l => !l.closed).length ?? 0) > 1, fresh = !!lands && lands.lands.every(l => l.ago === null);
   const others = people.length > 1, spend = people.slice(1).reduce((n, p) => n + p.points + p.nodes, 0);
   const exits = [
-    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
+    exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', choice ? 'lands' : 'map', say('camp.land'), fresh ? say('camp.begin') : null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
     exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),

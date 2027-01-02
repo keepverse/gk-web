@@ -866,7 +866,8 @@
    ],
    "fortune": null,
    "asks": null,
-   "home": null
+   "home": null,
+   "held": false
   },
   {
    "id": "thing-2",
@@ -905,7 +906,8 @@
    ],
    "fortune": null,
    "asks": null,
-   "home": null
+   "home": null,
+   "held": false
   },
   {
    "id": "wild-1",
@@ -951,7 +953,8 @@
    "home": {
     "q": 14,
     "r": 0
-   }
+   },
+   "held": false
   },
   {
    "id": "wild-2",
@@ -972,7 +975,8 @@
    "uses": [],
    "fortune": null,
    "asks": null,
-   "home": null
+   "home": null,
+   "held": false
   },
   {
    "id": "wild-3",
@@ -993,7 +997,8 @@
    "uses": [],
    "fortune": null,
    "asks": null,
-   "home": null
+   "home": null,
+   "held": false
   }
  ],
  "tracks": [

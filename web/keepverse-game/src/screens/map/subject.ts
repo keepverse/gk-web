@@ -31,7 +31,7 @@ function aboutWild(p: LandPiece, map: MapView, us: LandLegion, say: Say): Note[]
   const { mood, asks, fortune: f, home } = p, near = home && partOf(map, home);
   return [
     ...(asks === null ? [] : [{ sign: 'eager', name: say('map.willingToday'), text: say('map.willingText', { n: asks }) } as const]),
-    ...(mood && asks === null ? [{ sign: mood, name: say(`map.${mood}`), text: `${say(`map.${mood}Text`)} ${noticedOf(us, say)}` }] : []),
+    ...(p.held ? [{ sign: 'halt' as const, name: say('map.inPit'), text: '' }] : mood && asks === null ? [{ sign: mood, name: say(`map.${mood}`), text: `${say(`map.${mood}Text`)} ${noticedOf(us, say)}` }] : []),
     ...(f ? [{ sign: 'fortune', name: f.name && say('map.leader', { name: f.name }), text: `${f.trait}: ${f.leaves.length ? say('map.leaves', { text: f.text, what: list(f.leaves.map(g => say('map.gives', { n: g.have, name: g.name })), say('map.and')) }) : f.text}` } as const] : []),
     ...(home ? [{ sign: 'home', name: null, text: near ? say('map.homeNear', { where: near }) : say('map.home') } as const] : []),
   ];

@@ -1,4 +1,4 @@
-import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LegionView, NumberView, PersonView, QuestsView, TitleView } from '#port';
+import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, NumberView, PersonView, QuestsView, TitleView } from '#port';
 import souls from './altar.json';
 import creatures from './compendium.json';
 import band from './legion.json';
@@ -48,4 +48,10 @@ export function made(recipe: string): CompendiumView {
     ...c, parts: c.parts.map(p => ({ ...p, have: Math.max(0, p.have - spent(p.id)) })),
     recipes: c.recipes.map(r => ({ ...r, owned: r.id === recipe ? compendium.hero.level : r.owned, ready: false, needs: r.needs.map(n => ({ ...n, have: Math.max(0, n.have - spent(n.good)) })) })),
   })) };
+}
+
+/** The lands there are, as they are once the second is open. */
+export function landsOf(map: MapView): LandsView {
+  const { hero, day, name, text } = map;
+  return { hero, day, lands: [{ id: 'land.birch-hollow', name, text, closed: null, seen: 4, parts: 6, ago: 0, kinds: ['species.bramble-boar', 'species.gryphon'] }, { id: 'land.sinking-mere', name: 'The Sinking Mere', text: 'More water than ground, and the ground moves.', closed: null, seen: 0, parts: 6, ago: null, kinds: [] }] };
 }

@@ -14,7 +14,7 @@ export function fixtureClient(alive = false): GameClient {
   const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
   const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion);
   const copy = structuredClone as <T>(v: T) => T;
-  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view() };
+  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), lands: () => pages.landsOf(land.view()) };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with), 'land.welcome': give => land.foreseeWelcome(give.whom, give.bodies),
     'hero.create': pages.born, 'land.meet': () => ({ resting: false, field: [{ ground: 'ground.brush', name: 'Brush', count: 9 }, { ground: 'ground.water', name: 'Water', count: 4 }] }),
