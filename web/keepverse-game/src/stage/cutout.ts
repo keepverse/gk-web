@@ -25,16 +25,29 @@ const plain: CutStyle = { margin: 6, thick: 9, paper: '#fdf6e4', detail: 1.3, ba
 /** World units between two cards whose `z` differs by one. */
 export const STEP = 0.062;
 
-const made = new Map<string, Promise<Cutout>>();
+/** What was cut before, the longest unused first. It is kept so that a page one comes back to stands at once, and only up to
+ *  ROOM: the land, the weather and the sparks of every fight are drawn anew, so without an end to it every fight would
+ *  stay for ever. What goes from here lives on with whoever shows it. */
+const made = new Map<string, { cutout: Promise<Cutout>; size: number }>();
+/** Pixels of all pictures together; each takes four bytes. */
+const ROOM = 25e6;
+let held = 0;
 
 /** Cuts a picture into cards. Groups marked `data-part` become separate cards; a picture without them is one card.
  *  The origin is the bottom centre of the picture's box. Results are shared, so never dispose them. */
 export function cut(picture: string, style: Partial<CutStyle> = {}): Promise<Cutout> {
   const s = { ...plain, ...style };
   const key = `${s.margin}|${s.thick}|${s.paper}|${s.detail}|${s.band?.ink}${s.band?.wide}|${picture}`;
-  let result = made.get(key);
-  if (!result) made.set(key, (result = make(picture, s)));
-  return result;
+  const known = made.get(key);
+  if (known) { made.delete(key); made.set(key, known); return known.cutout; }
+  const fresh = { cutout: make(picture, s), size: 0 };
+  made.set(key, fresh);
+  void fresh.cutout.then(({ cards }) => {
+    for (const { map } of cards) { const c = map.image as HTMLCanvasElement; fresh.size += c.width * c.height; }
+    held += fresh.size;
+    for (const [old, { size }] of made) { if (held <= ROOM) break; if (size && old !== key) { made.delete(old); held -= size; } }
+  }, () => made.delete(key));
+  return fresh.cutout;
 }
 
 async function make(picture: string, style: CutStyle): Promise<Cutout> {

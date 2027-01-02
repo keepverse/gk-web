@@ -92,7 +92,7 @@ export class Synth {
     if (this.#context && this.#volume > 0) (cues[cue] as Voice)(this, this.#context.currentTime + 0.005, strength * sound.effects);
   }
 
-  sleep(): void { void this.#context?.close(); this.#context = null; }
+  sleep(): void { void this.#context?.close(); this.#context = this.#out = this.#hush = null; }
 
   noise(at: number, n: Noise): void {
     const c = this.#context!;
