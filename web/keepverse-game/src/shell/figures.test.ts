@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { armed, dressed, dressedParts, figureOf, heldOf, homeOf, plainInks } from '#art';
+import { armed, dressed, dressedParts, figureOf, hasPicture, heldOf, homeOf, lookOf, packPlace, peddlerPicture, plainInks } from '#art';
 import { fixtureClient } from '#fixture';
 import { PARTS } from '#stage';
 
@@ -49,4 +49,14 @@ test('the recorded board has captains, and each is drawn in its own colours with
     expect(foe).not.toBe(dressed(kind, { [item.slot]: item }));
     expect(foe).not.toContain(plainInks.cloth);
   }
+});
+
+test('every good, every piece of gear and everybody who comes to barter has a picture of its own', async () => {
+  const client = fixtureClient(), [burden, market] = await Promise.all([client.read('burden'), client.read('market')]);
+  for (const g of burden.goods) expect(hasPicture(g.id), g.id).toBe(true);
+  for (const { base } of [...burden.gear.map(g => g.item!), ...market.gear.map(g => g.item), ...market.spare.map(s => s.item)]) expect(lookOf({ base })).toBe(base);
+  const names = ['Hob Cartwright', 'Maren Saltfoot', 'Dorrin Half-ear', 'Widow Pash', 'Jory Lantern', 'Nan Brindle', 'Tobin Crate', 'Sela Longroad'];
+  expect(names).toContain(market.peddler.name);
+  expect(new Set(names.map(peddlerPicture)).size).toBe(names.length);
+  for (const b of burden.line) expect(packPlace(b.kind).every(Number.isFinite)).toBe(true);
 });

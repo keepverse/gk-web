@@ -64,8 +64,8 @@ export interface WornBrief { base: ContentId; fabled: ContentId | null }
 export type Side = 'warband' | 'enemy';
 
 /** A short fact about someone. `kind` says what it is about when a page may show it apart: `trait` and `carries` read "Name: what it does",
- *  `scores`, `skills` and `nodes` are one list of names each. */
-export interface Fact { name: string; value: string; kind: 'level' | 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | null }
+ *  `scores`, `skills` and `nodes` are one list of names each, and an id is a record it is about: a good on its back with how many, a level of burden. */
+export interface Fact { name: string; value: string; kind: 'level' | 'trait' | 'scores' | 'carries' | 'skills' | 'nodes' | (ContentId & {}) | null }
 
 export interface Meter { now: number; max: number }
 
@@ -344,5 +344,6 @@ export class Refused extends Error {}
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
+export type * from './band.ts';
 export type * from './compendium.ts';
 export type * from './legion.ts';

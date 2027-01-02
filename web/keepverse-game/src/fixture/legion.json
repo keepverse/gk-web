@@ -30,7 +30,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "5.3",
+     "value": "5.7",
      "kind": null
     },
     {
@@ -40,12 +40,12 @@
     },
     {
      "name": "Speed",
-     "value": "6",
+     "value": "2",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "409.4 at range 1",
+     "value": "444.5 at range 1",
      "kind": null
     }
    ]
@@ -95,7 +95,7 @@
     },
     {
      "name": "Strike",
-     "value": "332.4 at range 4",
+     "value": "360.9 at range 4",
      "kind": null
     }
    ]
@@ -104,7 +104,7 @@
    "id": "stack-3",
    "kind": "species.spearman",
    "name": "Spearmen",
-   "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+   "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
    "bodies": 14,
    "tier": 1,
    "asks": [
@@ -130,7 +130,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "3.5",
+     "value": "3.8",
      "kind": null
     },
     {
@@ -145,7 +145,7 @@
     },
     {
      "name": "Strike",
-     "value": "175.4 at range 1",
+     "value": "190.5 at range 1",
      "kind": null
     }
    ]
@@ -180,7 +180,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "5.3",
+     "value": "5.7",
      "kind": null
     },
     {
@@ -190,12 +190,12 @@
     },
     {
      "name": "Speed",
-     "value": "11",
+     "value": "3",
      "kind": null
     },
     {
      "name": "Strike",
-     "value": "164.7 at range 1",
+     "value": "143.1 at range 1",
      "kind": null
     }
    ]
@@ -230,7 +230,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1.8",
+     "value": "1.9",
      "kind": null
     },
     {
@@ -245,7 +245,7 @@
     },
     {
      "name": "Strike",
-     "value": "39 at range 3",
+     "value": "42.3 at range 3",
      "kind": null
     }
    ]
@@ -280,7 +280,7 @@
    "facts": [
     {
      "name": "Armour",
-     "value": "1.8",
+     "value": "1.9",
      "kind": null
     },
     {
@@ -295,7 +295,7 @@
     },
     {
      "name": "Strike",
-     "value": "53.5 at range 1",
+     "value": "58.1 at range 1",
      "kind": null
     }
    ]
@@ -304,7 +304,7 @@
    "id": "stack-7",
    "kind": "species.reed-witch",
    "name": "Reed Witches",
-   "text": "Frost Strikes that flood Open ground. The next one freezes it.",
+   "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight.",
    "bodies": 4,
    "tier": 3,
    "asks": [
@@ -345,7 +345,7 @@
     },
     {
      "name": "Strike",
-     "value": "4.6 at range 3",
+     "value": "5 at range 3",
      "kind": null
     }
    ]
@@ -398,7 +398,7 @@
      "id": "stack-8",
      "kind": "species.spearman",
      "name": "Spearmen",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%.",
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot.",
      "bodies": 10,
      "tier": 1,
      "asks": [

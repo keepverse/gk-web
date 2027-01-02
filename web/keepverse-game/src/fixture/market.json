@@ -1,0 +1,910 @@
+{
+ "peddler": {
+  "name": "Tobin Crate",
+  "fights": 0,
+  "craves": [
+   {
+    "id": "good.timber",
+    "name": "Timber"
+   },
+   {
+    "id": "good.ore",
+    "name": "Ore"
+   },
+   {
+    "id": "good.cloth",
+    "name": "Cloth"
+   }
+  ],
+  "craved": 180,
+  "enough": [
+   {
+    "id": "good.hides",
+    "name": "Hides"
+   },
+   {
+    "id": "good.split-tusk",
+    "name": "Split Tusk"
+   },
+   {
+    "id": "good.salt",
+    "name": "Salt"
+   }
+  ],
+  "had": 50,
+  "step": 5
+ },
+ "here": true,
+ "gear": [
+  {
+   "item": {
+    "id": "p1-1",
+    "base": "base.ember-staff",
+    "name": "Keen Ember-staff",
+    "slot": "Weapon",
+    "rarity": "wrought",
+    "level": 7,
+    "gifts": [
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+22.8 weapon power",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "+3 Strike range",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "Strikes burn.",
+      "op": "tag",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.ember-staff",
+      "source": "Ember-staff",
+      "text": "25% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "24% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.leeching",
+      "source": "Leeching",
+      "text": "Every hit heals you for part of its damage.",
+      "op": "trigger",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.smouldering",
+      "source": "Smouldering",
+      "text": "40% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   "asks": 142.5,
+   "changes": [
+    {
+     "name": "Strike damage",
+     "before": "55",
+     "after": "38.4",
+     "better": false,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Strike range",
+     "before": "1",
+     "after": "3",
+     "better": true,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Strike push",
+     "before": "3",
+     "after": "none",
+     "better": false,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Strike: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "none",
+     "better": false,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Strike counts as",
+     "before": "Iron Melee",
+     "after": "Element Fire Ranged",
+     "better": null,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Heave push",
+     "before": "4",
+     "after": "3",
+     "better": false,
+     "of": "skill.heave"
+    },
+    {
+     "name": "Heave: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "26.2",
+     "better": false,
+     "of": "skill.heave"
+    },
+    {
+     "name": "Shoulder Charge damage",
+     "before": "30.2",
+     "after": "27.4",
+     "better": false,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Shoulder Charge push",
+     "before": "4",
+     "after": "3",
+     "better": false,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "26.2",
+     "better": false,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Pincer bonus",
+     "before": "25",
+     "after": "0",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Strike status strength",
+     "before": "none",
+     "after": "198",
+     "better": true,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Leeching",
+     "before": "none",
+     "after": "Every hit heals you for part of its damage.",
+     "better": null,
+     "of": null
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "p1-2",
+    "base": "base.pack-coat",
+    "name": "Plated Pack Coat",
+    "slot": "Armour",
+    "rarity": "plain",
+    "level": 7,
+    "gifts": [
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+1.9 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+20 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+8 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.plated",
+      "source": "Plated",
+      "text": "30% increased armour",
+      "op": "increased",
+      "tags": [],
+      "needs": [
+       {
+        "score": "might",
+        "minimum": 3,
+        "met": true
+       }
+      ]
+     }
+    ],
+    "fabled": null
+   },
+   "asks": 71.3,
+   "changes": [
+    {
+     "name": "Health",
+     "before": "210",
+     "after": "182",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Armour",
+     "before": "8.8",
+     "after": "2.5",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Speed",
+     "before": "5",
+     "after": "9",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Load",
+     "before": "14",
+     "after": "34",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Slots",
+     "before": "3",
+     "after": "11",
+     "better": true,
+     "of": null
+    },
+    {
+     "name": "Stone Oath Ward",
+     "before": "42",
+     "after": "36.4",
+     "better": false,
+     "of": "skill.stone-oath"
+    },
+    {
+     "name": "Red Thread healing",
+     "before": "63",
+     "after": "54.6",
+     "better": false,
+     "of": "skill.red-thread"
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "p1-3",
+    "base": "base.lens",
+    "name": "Captain's Lens",
+    "slot": "Charm",
+    "rarity": "wrought",
+    "level": 7,
+    "gifts": [
+     {
+      "from": "base.lens",
+      "source": "Lens",
+      "text": "-1 Element Main cooldown",
+      "op": "flat",
+      "tags": [
+       "Element",
+       "Main"
+      ],
+      "needs": []
+     },
+     {
+      "from": "affix.captains",
+      "source": "Captain's",
+      "text": "20% increased troop damage",
+      "op": "increased",
+      "tags": [],
+      "needs": [
+       {
+        "score": "command",
+        "minimum": 3,
+        "met": false
+       }
+      ]
+     },
+     {
+      "from": "affix.captains",
+      "source": "Captain's",
+      "text": "20% increased troop health",
+      "op": "increased",
+      "tags": [],
+      "needs": [
+       {
+        "score": "command",
+        "minimum": 3,
+        "met": false
+       }
+      ]
+     },
+     {
+      "from": "affix.smouldering",
+      "source": "Smouldering",
+      "text": "40% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "24% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   "asks": 142.5,
+   "changes": [
+    {
+     "name": "Health",
+     "before": "210",
+     "after": "182",
+     "better": false,
+     "of": null
+    },
+    {
+     "name": "Strike damage",
+     "before": "55",
+     "after": "57.4",
+     "better": true,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Strike: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "30.1",
+     "better": true,
+     "of": "skill.strike"
+    },
+    {
+     "name": "Heave: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "30.1",
+     "better": true,
+     "of": "skill.heave"
+    },
+    {
+     "name": "Shoulder Charge damage",
+     "before": "30.2",
+     "after": "31.6",
+     "better": true,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Shoulder Charge: damage for each hex a wall or body cuts short",
+     "before": "28.9",
+     "after": "30.1",
+     "better": true,
+     "of": "skill.shoulder-charge"
+    },
+    {
+     "name": "Stone Oath Ward",
+     "before": "42",
+     "after": "36.4",
+     "better": false,
+     "of": "skill.stone-oath"
+    },
+    {
+     "name": "Red Thread healing",
+     "before": "63",
+     "after": "54.6",
+     "better": false,
+     "of": "skill.red-thread"
+    },
+    {
+     "name": "Troops: Bodies",
+     "before": "41",
+     "after": "34",
+     "better": false,
+     "of": "species.swordsman"
+    },
+    {
+     "name": "Troops: Health",
+     "before": "3116",
+     "after": "2584",
+     "better": false,
+     "of": "species.swordsman"
+    },
+    {
+     "name": "Troops: Strike damage",
+     "before": "533.3",
+     "after": "444.5",
+     "better": false,
+     "of": "species.swordsman"
+    }
+   ]
+  }
+ ],
+ "people": [
+  {
+   "kind": "species.cleric",
+   "name": "Clerics",
+   "text": "Red Thread every other turn.",
+   "bodies": 2,
+   "asks": 37.5
+  },
+  {
+   "kind": "species.gryphon",
+   "name": "Gryphons",
+   "text": "Fly over everything. Answer every melee hit at 50%.",
+   "bodies": 4,
+   "asks": 37.5
+  }
+ ],
+ "yours": [
+  {
+   "id": "good.amber",
+   "name": "Amber",
+   "have": 9,
+   "want": 100,
+   "why": "plain",
+   "next": 4,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.bled-hide",
+   "name": "Bled Hide",
+   "have": 1,
+   "want": 100,
+   "why": "plain",
+   "next": 6,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.boar-hide",
+   "name": "Bramble Hide",
+   "have": 4,
+   "want": 100,
+   "why": "plain",
+   "next": 6,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.boar-tusk",
+   "name": "Boar Tusk",
+   "have": 3,
+   "want": 100,
+   "why": "plain",
+   "next": 9,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.cloth",
+   "name": "Cloth",
+   "have": 38,
+   "want": 180,
+   "why": "craved",
+   "next": 12.6,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.herbs",
+   "name": "Herbs",
+   "have": 14,
+   "want": 100,
+   "why": "plain",
+   "next": 4,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.hides",
+   "name": "Hides",
+   "have": 26,
+   "want": 50,
+   "why": "enough",
+   "next": 2.5,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.oil",
+   "name": "Oil",
+   "have": 12,
+   "want": 100,
+   "why": "plain",
+   "next": 9,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.ore",
+   "name": "Ore",
+   "have": 26,
+   "want": 180,
+   "why": "craved",
+   "next": 19.8,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.salt",
+   "name": "Salt",
+   "have": 44,
+   "want": 50,
+   "why": "enough",
+   "next": 3.5,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.split-tusk",
+   "name": "Split Tusk",
+   "have": 5,
+   "want": 50,
+   "why": "enough",
+   "next": 4.5,
+   "given": 0,
+   "until": 5
+  },
+  {
+   "id": "good.timber",
+   "name": "Timber",
+   "have": 45,
+   "want": 180,
+   "why": "craved",
+   "next": 16.2,
+   "given": 0,
+   "until": 5
+  }
+ ],
+ "spare": [
+  {
+   "item": {
+    "id": "spare",
+    "base": "base.hook-axe",
+    "name": "Keen Hook-axe",
+    "slot": "Weapon",
+    "rarity": "plain",
+    "level": 6,
+    "gifts": [
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+26.3 weapon power",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+1 Strike range",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "Shoves with every Strike.",
+      "op": "tag",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+1 Strike push",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "affix.keen",
+      "source": "Keen",
+      "text": "18% increased damage",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.heavy-handed",
+      "source": "Heavy-handed",
+      "text": "+1 Melee push",
+      "op": "flat",
+      "tags": [
+       "Melee"
+      ],
+      "needs": [
+       {
+        "score": "might",
+        "minimum": 4,
+        "met": true
+       }
+      ]
+     }
+    ],
+    "fabled": null
+   },
+   "worth": 52
+  },
+  {
+   "item": {
+    "id": "i2-even",
+    "base": "base.coat",
+    "name": "Stout Coat",
+    "slot": "Armour",
+    "rarity": "wrought",
+    "level": 6,
+    "gifts": [
+     {
+      "from": "base.coat",
+      "source": "Coat",
+      "text": "+3.5 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.coat",
+      "source": "Coat",
+      "text": "+1 move",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.stout",
+      "source": "Stout",
+      "text": "18% increased health",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.brisk",
+      "source": "Brisk",
+      "text": "-1 Quick cooldown",
+      "op": "flat",
+      "tags": [
+       "Quick"
+      ],
+      "needs": [
+       {
+        "score": "finesse",
+        "minimum": 3,
+        "met": false
+       }
+      ]
+     },
+     {
+      "from": "affix.plated",
+      "source": "Plated",
+      "text": "25% increased armour",
+      "op": "increased",
+      "tags": [],
+      "needs": [
+       {
+        "score": "might",
+        "minimum": 3,
+        "met": true
+       }
+      ]
+     }
+    ],
+    "fabled": null
+   },
+   "worth": 105
+  },
+  {
+   "item": {
+    "id": "i3-safe",
+    "base": "base.plate",
+    "name": "Leeching Plate",
+    "slot": "Armour",
+    "rarity": "plain",
+    "level": 5,
+    "gifts": [
+     {
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "+6.4 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.plate",
+      "source": "Plate",
+      "text": "-4 speed",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.leeching",
+      "source": "Leeching",
+      "text": "Every hit heals you for part of its damage.",
+      "op": "trigger",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   "worth": 48
+  },
+  {
+   "item": {
+    "id": "i4-safe",
+    "base": "base.pack-coat",
+    "name": "Leeching Pack Coat",
+    "slot": "Armour",
+    "rarity": "plain",
+    "level": 5,
+    "gifts": [
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+1.6 armour",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+20 load",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.pack-coat",
+      "source": "Pack Coat",
+      "text": "+8 slots",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.leeching",
+      "source": "Leeching",
+      "text": "Every hit heals you for part of its damage.",
+      "op": "trigger",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   "worth": 48
+  },
+  {
+   "item": {
+    "id": "i5-even",
+    "base": "base.hook-axe",
+    "name": "Leeching Hook-axe",
+    "slot": "Weapon",
+    "rarity": "wrought",
+    "level": 7,
+    "gifts": [
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+28.5 weapon power",
+      "op": "flat",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+1 Strike range",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "Shoves with every Strike.",
+      "op": "tag",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "base.hook-axe",
+      "source": "Hook-axe",
+      "text": "+1 Strike push",
+      "op": "flat",
+      "tags": [
+       "Strike"
+      ],
+      "needs": []
+     },
+     {
+      "from": "affix.leeching",
+      "source": "Leeching",
+      "text": "Every hit heals you for part of its damage.",
+      "op": "trigger",
+      "tags": [],
+      "needs": []
+     },
+     {
+      "from": "affix.heavy-handed",
+      "source": "Heavy-handed",
+      "text": "+1 Melee push",
+      "op": "flat",
+      "tags": [
+       "Melee"
+      ],
+      "needs": [
+       {
+        "score": "might",
+        "minimum": 4,
+        "met": true
+       }
+      ]
+     },
+     {
+      "from": "affix.smouldering",
+      "source": "Smouldering",
+      "text": "40% increased status strength",
+      "op": "increased",
+      "tags": [],
+      "needs": []
+     }
+    ],
+    "fabled": null
+   },
+   "worth": 114
+  }
+ ]
+}

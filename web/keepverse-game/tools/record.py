@@ -2,9 +2,11 @@
 """Records the pages of a real server as the fixture, so that the client is always drawn with true content.
 
     record.py URL SAVE            SAVE must stand before its rewards: a won contract whose find is not chosen yet,
-                                  at level 3 or more, so that captains are on the board.
+                                  at level 3 or more, so that captains are on the board; something lies on the
+                                  ground, and the third fight since the last peddler is over, so that one is here.
 
-It reads every page, takes the first find, and reads what follows. The result is src/fixture/recorded.json."""
+It reads every page, takes the first find, and reads what follows. The result is src/fixture/recorded.json, and beside it
+the pages that are read by a part of the fixture of their own."""
 import json
 import pathlib
 import sys
@@ -28,7 +30,7 @@ pages = {page: call("read", page=page) for page in ("title", "creation", "drop",
 pages["title"]["saves"] = [s for s in pages["title"]["saves"] if s["id"] == save]
 call("send", command="drop.take", give={"item": pages["drop"]["items"][0]["item"]["id"]})
 pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
-parts = {page: call("read", page=page) for page in ("compendium", "legion")}
+parts = {page: call("read", page=page) for page in ("compendium", "legion", "burden", "market")}
 target = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture" / "recorded.json"
 target.write_text(json.dumps(pages, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 for name, page in parts.items():
