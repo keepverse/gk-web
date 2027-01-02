@@ -472,6 +472,7 @@ export const en = {
   'company.before': 'Stack before',
   'company.nobody': 'Nobody marches in a stack.',
   'camp.contracts': 'Contracts',
+  'camp.taken': 'taken',
   'camp.hero': 'Hero and gear',
   'camp.legion': 'The legion',
   'camp.asks': '{n} ask to join',

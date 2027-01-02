@@ -1,15 +1,15 @@
-import { board, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
+import { board, campStandard, chest, clearing, cloth, cloud, crow, dressed, dusk, farGate, fern, fieldBook, figureOf, gateway, goodPicture, graveLight, groundOf, headstone, heldBy, inksOf, itemPicture, keep, knoll, lantern, meadow, moon, notice, oldTree, peddlerCart, peddlerPicture, pennon, pine, rack, ridge, seat, signpost, spark, tent, tracks } from '#art';
 import { chance, ease, type Theme } from '#kit';
 import type { AltarView, BurdenView, CampView, CompendiumView, ContractView, GraveView, HeroView, ItemView, TreeView, PersonView } from '#port';
 import { Hearth } from '#places';
 import { assemble, cut, extent, Hinge, layFlat, Puppet, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, TubeGeometry, Vector3 } from 'three';
 
-export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; graves: readonly GraveView[]; burden: BurdenView | null }
+export interface CampPages { camp: CampView; contracts: readonly ContractView[]; hero: HeroView; tree: TreeView; /** Null where nobody keeps one. */ compendium: CompendiumView | null; altar: AltarView | null; /** Those with a name who march beside the hero. */ friends: readonly (Pick<PersonView, 'kind' | 'worn'> & { wound: number })[]; /** How badly the hero is hurt. */ wound: number; graves: readonly GraveView[]; burden: BurdenView | null; /** The legion's standard as it stands by the tents; null where nobody keeps one. */ standard: { how: 'flies' | 'bare' | 'rolled'; colour: string } | null }
 
 /** A thing in the camp that can be touched: where it is, how big, and how it answers. */
 export interface Thing { at: Vector3; wide: number; tall: number; warm(on: boolean): void; hop(): void }
-export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest' | 'market';
+export type ThingName = 'contracts' | 'hero' | 'tree' | 'title' | 'self' | 'compendium' | 'legion' | 'land' | 'altar' | 'graves' | 'rest' | 'market' | 'standard';
 
 const FLOOR = -0.14, FIRE = new Vector3(0.15, 0, 3.3);
 type Slot = readonly [x: number, z: number, turn: number];
@@ -26,6 +26,8 @@ export class Camp extends Tome {
   /** Where words come from. */
   readonly voice = new Vector3();
   #band: Puppet[] = [];
+  /** One of each stack that stands there: the kind, where their feet are, how tall they are and the figure. */
+  readonly ranks: { kind: string; at: Vector3; tall: number; puppet: Puppet }[] = [];
   #friends: Puppet[] = [];
   readonly #stage: Stage;
   readonly #vfx: Vfx;
@@ -71,7 +73,7 @@ export class Camp extends Tome {
     const { hero, troops } = pages.camp;
     const grass = groundOf('ground.brush').props[1]!.draw;
     for (const [x, z, size] of [[-4.9, 3.9, 0.5], [-5.5, 3.3, 0.38], [5.9, 3.9, 0.5], [6.6, 3.2, 0.4], [-2.6, -1.4, 0.5], [-2, -1.9, 0.36], [3.3, -1.3, 0.5], [3.9, -2, 0.4], [-3.4, -3.6, 0.6], [2.9, -4.4, 0.6], [-1, -5, 0.55], [7.9, -0.4, 0.55], [-8.2, 1.8, 0.6], [1.6, 5.3, 0.42], [-1.9, 5.4, 0.46]] as const) far.push({ picture: grass(d), x, z, size, turn: (d() - 0.5) * 0.5 });
-    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves, pages.burden?.peddler.fights === 0), this.#cart(pages.burden)]);
+    await Promise.all([this.furnish(far), this.#ground(), this.#hearth(), this.#notices(pages.contracts), this.#gear(pages.hero), this.#oldTree(pages.tree), this.#bunting(hero.level), this.#people(dressed(hero.species, { ...pages.hero.worn, wound: pages.wound }), heldBy({ kind: hero.species, weapon: null, worn: pages.hero.worn }), pages.friends, band(troops), hero.points), this.#way(), this.#gate(), this.#fieldBook(pages.compendium), this.#altar(pages.altar), this.#graves(pages.graves, pages.burden?.peddler.fights === 0), this.#cart(pages.burden), this.#standard(pages.standard)]);
     this.things.set('rest', { at: FIRE.clone(), wide: 1.5, tall: 1.5, warm: on => { this.#fire.eager = on; }, hop: () => this.#vfx.sparks(FIRE.clone().setY(0.6), this.#theme.goldLight, 9, 0.5) });
   }
 
@@ -212,6 +214,7 @@ export class Camp extends Tome {
     // Those with a name stand at the fire with the hero, in what they wear.
     this.#friends = await Promise.all(friends.slice(0, seats.length).map((f, i) => { const [x, z, turn] = seats[i]!; return body(heldBy({ kind: f.kind, weapon: null, worn: f.worn }), x, z, turn, x > FIRE.x ? -1 : 1, 0.92, i * 2.3 + 5, dressed(f.kind, { ...f.worn, wound: f.wound })); }));
     this.#band = await Promise.all(kinds.map((kind, i) => { const [x, z, turn] = spots[i]!; return body(kind, x, z, turn, -1, 1.06, i * 3.1 + 2); }));
+    this.ranks.push(...this.#band.map((puppet, i) => ({ kind: kinds[i]!, at: new Vector3(spots[i]![0], FLOOR, spots[i]![1]), tall: puppet.height, puppet })).filter((r, i) => kinds.indexOf(r.kind) === i));
     // Pressing those who stand there leads to the legion. Somebody is always there to press, even if it is an empty place.
     this.things.set('legion', { at: new Vector3(kinds.length ? 4.05 : 3.1, 0, 3.05), wide: kinds.length ? 4.5 : 2.4, tall: 2.5, warm: on => this.#band.forEach(p => p.sheet('glow', on ? 0.2 : 0)), hop: () => this.#band.forEach((p, i) => void this.#stage.clock.wait(i * 50).then(() => p.pose({ lean: 7, head: -5 }, 170)).then(() => p.pose({}, 420, ease.back))) });
     // The band speaks from between the board and the tree; a hero alone speaks for himself.
@@ -226,6 +229,15 @@ export class Camp extends Tome {
       this.#turning.push({ group: pin, y: pin.position.y, seed: i * 1.4 });
       if (!i) this.#vfx.smoulder('points', new Vector3(-2.45, tall + 0.1, 2.7), this.#theme.goldLight);
     }
+  }
+
+  /** By the tents: flying, rolled up while whoever carries it stays here, or the bare pole. */
+  async #standard(standard: CampPages['standard']): Promise<void> {
+    if (!standard) return;
+    const at = new Vector3(-5.05, 0, -0.7), size = 1.08, { hinge, group, materials, tall } = await this.#stand(campStandard(standard.how, standard.colour), at.x, at.z, size, 340, 0.12);
+    if (standard.how === 'flies') this.#swing.push({ group, seed: 2.4, much: 0.025 });
+    this.#thing('standard', at, 1.9 * size, tall * 0.97, { hinge, materials });
+    this.#cast(at.x, at.z, 0.5, 2.2);
   }
 
   async #way(): Promise<void> {

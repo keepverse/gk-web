@@ -16,6 +16,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
   const [camp, contracts, hero, tree, compendium, legion, altar, people, bond, burden, lands] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), readBond(client), client.read('burden').catch(() => null), client.read('lands').catch(() => null)]);
+  const [standard, companies] = await Promise.all([client.read('standard').catch(() => null), client.read('companies').catch(() => null)]);
   if (signal.aborted) return;
 
   // Whoever died comes before everything else.
@@ -28,7 +29,7 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
   onLeave(() => stage.dispose());
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), land = stage.add(new Camp(stage, vfx, theme));
-  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: bond.wounds.graves, burden });
+  await land.load({ camp, contracts, hero, tree, compendium, altar, friends: people.slice(1).filter(p => p.marches).map(p => ({ ...p, wound: woundOf(bond, p.id)?.tier ?? 0 })), wound: woundOf(bond, people[0]?.id ?? '')?.tier ?? 0, graves: bond.wounds.graves, burden, standard: standard && { how: standard.taken || !standard.name ? 'bare' : standard.flies ? 'flies' : 'rolled', colour: standard.patterns.find(p => p.on)?.colour ?? '#8c2f39' } });
   if (signal.aborted) return;
 
   // ---- the ways out
@@ -87,12 +88,22 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
     exit('rest', null, say('camp.rest'), bond.wounds.hurt.length ? say(bond.wounds.hurt.length === 1 ? 'camp.hurtOne' : 'camp.hurt', { n: bond.wounds.hurt.length }) : null),
+    ...(land.things.has('standard') ? [exit('standard', 'standard', standard!.name ?? say('standard.title'), standard!.taken ? say('camp.taken') : null)] : []),
     ...(land.things.has('graves') ? [exit('graves', 'graves', say('camp.graves'), null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
   ];
   // A hero alone is a second way to the same page, for the pointer only.
   const self = exits[1]!.button; if (!others) { self.tabIndex = -1; self.setAttribute('aria-hidden', 'true'); self.replaceChildren(); }
   ways.append(...exits.map(e => e.button));
+  // Whoever presses one of a stack sits down with that stack. The label of the legion still leads to all of them.
+  const sitting = land.ranks.flatMap(r => {
+    const s = legion?.stacks.find(x => x.kind === r.kind), known = companies?.companies.find(c => c.stack === s?.id);
+    if (!s || !known) return [];
+    const light = (on: boolean) => { if (leaving) return; r.puppet.sheet('glow', on ? 0.28 : 0); if (on) { sound.play('hover'); void r.puppet.pose({ lean: 7, head: -5 }, 170).then(() => r.puppet.pose({}, 420)); } };
+    const button = h('button', { type: 'button', class: 'of-stack', tabindex: '-1', 'aria-label': `${say('company.sit')}: ${known.called}`, onpointerenter: () => light(true), onpointerleave: () => light(false), onclick: () => { if (leaving) return; leaving = true; sound.play('select'); emit({ type: 'go', place: `company/${s.id}` }); } }, h('span', null, known.called));
+    return [{ ...r, button }];
+  });
+  ways.append(...sitting.map(s => s.button));
 
   // ---- who you are
   const { level, xp, xpToNext } = camp.hero, full = xpToNext > 0 ? Math.min(1, xp / xpToNext) : 1;
@@ -127,6 +138,10 @@ export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ r
       const t = land.things.get(name)!, low = stage.project(t.at.clone().setY(-0.1)), top = stage.project(t.at.clone().setY(t.tall)), side = stage.project(new Vector3(t.at.x + t.wide / 2, 0, t.at.z));
       const half = Math.abs(side.x - low.x), x1 = Math.max(6, low.x - half), x2 = Math.min(wide - 6, low.x + half), y1 = Math.max(6, top.y), y2 = Math.min(high - 6, low.y);
       button.style.transform = `translate(${x1.toFixed(1)}px,${y1.toFixed(1)}px)`; button.style.width = `${Math.max(44, x2 - x1).toFixed(1)}px`; button.style.height = `${Math.max(44, y2 - y1).toFixed(1)}px`;
+    }
+    for (const { at, tall, button } of sitting) {
+      const foot = stage.project(at), head = stage.project(at.clone().setY(at.y + tall * 0.9)), high_ = Math.max(44, foot.y - head.y), wide_ = Math.max(36, high_ * 0.48);
+      button.style.transform = `translate(${(foot.x - wide_ / 2).toFixed(1)}px,${(foot.y - high_).toFixed(1)}px)`; button.style.width = `${wide_.toFixed(1)}px`; button.style.height = `${high_.toFixed(1)}px`;
     }
     if (said) { const p = stage.project(land.voice), w = said.offsetWidth / 2 + 10; said.style.left = `${Math.min(wide - w, Math.max(w, p.x)).toFixed(1)}px`; said.style.top = `${p.y.toFixed(1)}px`; }
   };
