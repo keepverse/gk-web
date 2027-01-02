@@ -19,7 +19,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
   const [first, camp, people, bond] = await Promise.all([client.read('legion'), client.read('camp'), client.read('people').catch(() => []), readBond(client)]);
   if (signal.aborted) return;
-  let view: LegionView = first, would: LegionView | null = null, chosen: Chosen = null, lit: string | null = null, busy = false, asked = 0;
+  let wounds = bond.wounds, view: LegionView = first, would: LegionView | null = null, chosen: Chosen = null, lit: string | null = null, busy = false, asked = 0;
   let hand: { stack: string; bodies: number; drag: boolean } | null = null;
   /** What the page is thinking about now, so that a second touch does it. */
   let thought = '';
@@ -59,6 +59,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
       return;
     }
     if (signal.aborted) return;
+    if (o.do === 'legion.station') wounds = (await readBond(client)).wounds;
     known.clear(); view = now; busy = false; hand = null; parade.hand = null;
     if (chosen?.on === 'stack' && !find(chosen.id)) chosen = null;
     if (chosen?.on === 'tent' && !view.others.some(l => l.id === (chosen as { id: string }).id)) chosen = null;
@@ -130,10 +131,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
 
   // ---- the page
   const main = h('main', { class: `band${settings.textScale > 1.12 ? ' large' : ''}` }), field = h('div', { class: 'field', role: 'group', 'aria-label': say('legion.title') }), tents = h('div', { class: 'tents', role: 'group', 'aria-label': say('legion.resting') });
-  const leading = h('section', { class: 'leading' }), side = h('section', { class: 'about', 'aria-live': 'polite' }), told = h('div', { class: 'told-if', role: 'status' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' }), where = h('p', { class: 'where', role: 'status' });
+  const doom = h('p', { class: 'doomed-line', role: 'status' }), leading = h('section', { class: 'leading' }), side = h('section', { class: 'about', 'aria-live': 'polite' }), told = h('div', { class: 'told-if', role: 'status' }), ghost = h('div', { class: 'ghost', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' }), where = h('p', { class: 'where', role: 'status' });
   const back = h('button', { type: 'button', class: 'round-act', 'aria-label': say(camp.hero.place === 'map' ? 'common.backLand' : 'common.back'), onclick: () => leave() }, svg(iconOf('mark.left')));
   const leave = (place: Place = camp.hero.place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
-  main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title')), legionTabs('legion', say, leave)), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
+  main.append(h('header', { class: 'head' }, back, h('h1', null, say('legion.title')), legionTabs('legion', say, leave)), field, h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(221, 'torn')}` }), h('i', { style: `clip-path:${rim(222)}` }), h('div', { class: 'side-on' }, doom, leading, side)), h('div', { class: 'rest' }, h('h2', null, say('legion.resting')), tents), told, where, ghost, note);
   root.append(main);
 
   /** Where the scene is free: left of the side and between the head and the tents. */
@@ -237,6 +238,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const hold = h('button', { type: 'button', class: `deed main${hand ? ' held' : ''}`, onclick: () => (hand ? letGo() : take(s.id, many.value, false)) }, svg(iconOf('mark.rein')), h('span', null, say(hand ? 'legion.letGo' : 'legion.hand')));
     return [
       h('header', { class: 'who', style: `--of:${homeOf(s.kind).pale}` }, h('img', { src: portraitOf(s.kind, 'warband'), alt: '' }), h('h2', null, h('b', null, s.bodies), s.lent ? h('i', { class: 'lent' }, ` + ${s.lent}`) : null, ` ${s.name}`), h('p', { class: 'knows', title: say('people.learning', { now: s.xp, next: s.xpToNext }) }, h('b', null, say('common.level', { n: s.level })), h('i', { style: `--full:${s.xpToNext ? Math.min(1, s.xp / s.xpToNext) : 1}` }), s.lent ? h('small', { class: 'lent' }, say('legion.lent', { n: s.lent })) : null), h('p', { class: 'asks' }, ...asks)),
+      h('button', { type: 'button', class: 'deed sit-with', onclick: () => go(`company/${s.id}`) }, h('span', null, say('company.sit'))),
       // In camp nobody has to be led.
       ...(!here ? [h('p', { class: 'hint' }, say('legion.restful'))] : s.control < 100 ? [h('div', { class: `unled${s.short ? '' : ' uneasy'}` }, h('h3', null, s.short ? unled(s) : say('legion.uneasy'), h('span', null, say('legion.obeys', { n: percent(s.control) }))),
         h('p', null, ...(s.short ? [out.map(a => say('legion.lack', { what: a.name, left: Math.floor(a.left), asks: Math.round(a.asks) })).join(' '), s.tier >= view.freeBelow ? ` ${say('legion.always')}` : '', uneasy(s) ? ` ${say('legion.uneasyToo')}` : ''] : [say('legion.uneasyWhy')])), h('ul', { class: 'follows' }, ...follows(s, say)), s.short ? h('p', { class: 'cure' }, say('legion.cure')) : null)] : [h('p', { class: 'hint' }, say('legion.first'))]),
@@ -316,7 +318,13 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   };
   /** Everything that follows a look or a thought, without making the page anew. */
   const reflect = () => { parade.eager = lit; parade.chosen = chosen?.on === 'stack' ? chosen.id : null; parade.leader = chosen?.on === 'leader' ? chosen.id : chosen?.on === 'stack' && marches(chosen.id) ? leaderOf(chosen.id).id : null; parade.look(would ?? view); drawField(); drawPosts(); drawLeading(); };
-  const draw = () => { drawSide(true); drawTents(); reflect(); };
+  /** Whom the nights of one more contract kill, as the rules say it of those who march. */
+  const drawDoom = () => {
+    const names = wounds.hurt.filter(w => w.doomed && view.leaders.some(l => l.id === w.who && l.marches)).map(w => w.name);
+    doom.textContent = names.length ? say('bond.doomed', { who: both(names, say) }) : '';
+    doom.hidden = !names.length;
+  };
+  const draw = () => { drawDoom(); drawSide(true); drawTents(); reflect(); };
 
   // ---- carrying: press, move, let fall
   let pressed: { id: string; x: number; y: number; pointer: number; stack: string } | null = null;

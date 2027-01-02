@@ -38,3 +38,7 @@ export function broadStone(head: string): string {
   return picture(520, 320, shape('M20 312L26 132C40 68 120 40 260 34C400 40 480 68 494 132L500 312Z', '#9a9ec2', 8), flat('M330 40C424 52 474 82 488 136L494 308L420 308C436 200 420 92 330 40Z', '#7579a3'), cuts([44, 220, 42, 296], [62, 230, 60, 300], 3, 4, '#4a4d72'), faces,
     line('M106 232L414 232M140 258L380 258M180 284L340 284', '#3b3e62', 8), moss(60, 296, 1.7), moss(462, 292, 1.5), moss(70, 96, 1), moss(440, 84, 0.9));
 }
+/** Small enough to stand behind the plate of whoever bears it, 120 x 160. */
+export const bearerMark = (): string => picture(120, 160,
+  line('M26 18L26 152', ink, 18), line('M26 18L26 152', wood, 8), dot(26, 16, 14, ink), dot(26, 16, 8, c.gold),
+  shape('M30 30L108 34L88 62L110 92L30 94Z', c.cloth, 8), flat('M34 66L90 66L108 88L34 90Z', c.deep), line('M44 48L78 50', '#f6e9c8', 7));

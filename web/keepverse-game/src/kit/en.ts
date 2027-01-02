@@ -488,6 +488,7 @@ export const en = {
   'contracts.gone': 'Somebody else took this one.',
   'contracts.hurt': 'They march hurt: {who}.',
   'contracts.edge': 'One more fall kills {who}.',
+  'bond.doomed': 'The nights of one more contract kill {who}, without a fall too. Rest or tend first.',
   'bond.nextFall': 'One more fall: {word}.',
   'bond.falls': 'Whoever falls in a fight: {word}.',
   'bond.low': 'Whoever ends one under {n}% of their health: {word}.',

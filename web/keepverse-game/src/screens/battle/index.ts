@@ -4,6 +4,7 @@ import { absent, boardCss, Cast, Field, Framing, noMarks, PITCH, Overlay, Pointi
 import { defineScreen, h, type Cue } from '#kit';
 import { hexKey, Refused, sameHex, type BattleCommand, type BattlePreview, type BattleView, type ContentId, type Hex, type Word } from '#port';
 import { leaveFight, placeAfter } from '#people';
+import { underTheirNames } from './called.ts';
 import { hexAt, onPage, place, Stage, Vfx } from '#stage';
 import css from './battle.css?inline';
 import { Director, spotOf } from './director.ts';
@@ -21,10 +22,11 @@ const PACE = 'keepverse.pace', SKIP = 40;
 type Answer = { preview: BattlePreview; why: null } | { preview: null; why: string | null };
 const nothing: Answer = { preview: null, why: null };
 
-export const mount = defineScreen(bandCss + boardCss + css, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(bandCss + boardCss + css, async ({ root, client: port, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'application', 'aria-label': say('battle.field') });
   root.append(scene, cover);
+  const client = underTheirNames(port);
   let arrived = await client.read('battle');
   if (signal.aborted) return;
   // Enemies may have acted before the first choice: the page opens on what was, and plays what happened since.
