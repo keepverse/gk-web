@@ -15,12 +15,14 @@ function part(g: GoodView, say: Say): HTMLElement {
 export const partsOf = (c: CreatureView, say: Say): HTMLElement =>
   h('section', { class: 'dead', 'aria-labelledby': 'dead' }, h('h2', { id: 'dead' }, say('compendium.parts')), h('ul', { class: 'parts' }, ...c.parts.map(g => part(g, say))));
 
+/** A number that needs a whole sentence is told on the hero's sheet. */
+const LONGEST = 24;
 /** What it would do for this hero: first its own rule, then a few numbers. */
 function effects({ makes: item, changes, from }: RecipeView, c: CreatureView, say: Say): HTMLElement[] {
   const groups = groupChanges(changes, c.skills, null).filter(g => !g.words), learnt = groups.find(g => g.skill && g.lines.every(l => l.before === 'none')), rules = item.gifts.filter(g => ['tag', 'trigger', 'action'].includes(g.op));
   // A skill that is new has no numbers to compare with, so they stand alone; what is long is told by the skill itself.
   // Who makes more of a thing knows its skill already.
-  const fresh = (from ? null : learnt)?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).slice(0, fresh.length ? 2 : 4);
+  const fresh = (from ? null : learnt)?.lines.filter(l => l.label && l.label.length < 15 && /^[\d.]+$/.test(l.after)).slice(0, 4) ?? [], counted = groups.filter(g => g !== learnt).flatMap(g => g.lines.map(l => ({ ...l, label: l.name }))).filter(l => l.label.length <= LONGEST).slice(0, fresh.length ? 2 : 4);
   return [
     ...rules.map(g => h('p', { class: 'rule' }, learnt?.skill && g.op === 'action' ? h('i', { class: 'disc', style: `--el:${elementOf(learnt.skill.tags).ink}` }, svg(iconOf(learnt.skill.id, learnt.skill.tags))) : null, h('span', null, g.text,
       ...g.needs.filter(n => !n.met).map(n => h('em', null, svg(attributeArtOf(n.score).icon), say('common.need', { what: n.minimum })))))),

@@ -1,4 +1,4 @@
-import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, NumberView, PersonView, QuestsView, TitleView } from '#port';
+import type { AltarView, CampView, ChronicleView, CompendiumView, ContractView, CreationView, DropView, HeroDraft, HeroView, LandsView, LegionView, MapView, NumberView, PersonView, QuestsView, SetView, TitleView } from '#port';
 import souls from './altar.json';
 import creatures from './compendium.json';
 import band from './legion.json';
@@ -55,3 +55,9 @@ export function landsOf(map: MapView): LandsView {
   const { hero, day, name, text } = map;
   return { hero, day, lands: [{ id: 'land.birch-hollow', name, text, closed: null, seen: 4, parts: 6, ago: 0, kinds: ['species.bramble-boar', 'species.gryphon'] }, { id: 'land.sinking-mere', name: 'The Sinking Mere', text: 'More water than ground, and the ground moves.', closed: null, seen: 0, parts: 6, ago: null, kinds: [] }] };
 }
+
+/** One set that is worn and can grow, and one that is half made. */
+export const sets: readonly SetView[] = [
+  { id: 'set.boar', name: "The Boar's Own", kind: 'species.bramble-boar', pieces: [{ base: 'base.tusk-ram', name: 'Tusk Ram', worn: true, have: true }, { base: 'base.bramble-coat', name: 'Bramble Coat', worn: true, have: true }], whole: true, does: 'Whoever you run down is thrown 1 hex further.', next: 'Whoever you run down is thrown 2 hexes further.', needs: [{ good: 'good.boar-tusk', name: 'Boar Tusk', needs: 3, have: 8 }, { good: 'good.boar-hide', name: 'Bramble Hide', needs: 3, have: 4 }], ready: true },
+  { id: 'set.gryphon', name: "The Gryphon's Own", kind: 'species.gryphon', pieces: [{ base: 'base.pinion-mantle', name: 'Pinion Mantle', worn: false, have: false }, { base: 'base.star-grip', name: 'Star Grip', worn: false, have: true }], whole: false, does: 'You move 1 hex further.', next: 'You move 2 hexes further.', needs: [], ready: false },
+];
