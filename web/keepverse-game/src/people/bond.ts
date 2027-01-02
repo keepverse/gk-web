@@ -1,6 +1,6 @@
 import { bandage, type Hang } from '#art';
 import { h, svg, type Say } from '#kit';
-import type { CapturesView, GameClient, GraveView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
+import type { CapturesView, CompaniesView, GameClient, GraveView, MemoryView, PactsView, PactView, PersonView, Place, RenownView, WoundsView, WoundView } from '#port';
 
 /** Everything that ties people to the hero, as one: what ails them, how they feel and what they did. Empty where nobody keeps it. */
 export interface Bond { wounds: WoundsView; pacts: PactsView; renown: readonly RenownView[] }
@@ -45,7 +45,7 @@ const shown = (key: string) => {
     forget: (): void => { here = []; try { sessionStorage.removeItem(key); } catch { /* Nothing was kept. */ } },
   };
 };
-const mourned = shown('keepverse.mourned'), met = shown('keepverse.met');
+const mourned = shown('keepverse.mourned'), met = shown('keepverse.met'), named = shown('keepverse.stepped');
 const graveKey = (g: GraveView) => JSON.stringify([g.id, g.name, g.contract, g.where]), captiveKey = (c: Captured) => JSON.stringify([c.name, c.kind, c.chance, c.who]);
 /** Those who died of the last thing that happened and have had no farewell yet. */
 export const toMourn = (wounds: WoundsView): GraveView[] => wounds.new.flatMap(id => wounds.graves.filter(g => g.id === id)).filter(g => !mourned.has(graveKey(g)));
@@ -54,8 +54,13 @@ type Captured = CapturesView['last'][number];
 /** Those who fell under the seal in the last fight and have not stood before the hero yet. */
 export const toMeet = (captures: CapturesView): Captured[] => captures.last.filter(c => !met.has(captiveKey(c)));
 export const meet = (who: readonly Captured[]): void => met.add(who.map(captiveKey));
-/** Leaves the field. Whoever fell under the seal now has not been met, though one of the same name may have been. */
-export const leaveFight = async (client: GameClient): Promise<Place> => { const { place } = await client.send('battle.leave', null); met.forget(); return place; };
+type Stepped = CompaniesView['stepped'][number];
+const steppedKey = (s: Stepped) => JSON.stringify([s.who, s.stack, s.left, s.of, s.where]);
+/** Those who stepped out of a stack after the last fight and have not been seen to yet. */
+export const toStep = (companies: CompaniesView): Stepped[] => companies.stepped.filter(s => !named.has(steppedKey(s)));
+export const seeStepped = (who: readonly Stepped[]): void => named.add(who.map(steppedKey));
+/** Leaves the field. Whoever fell under the seal or stepped out of the ranks now has not been met, though one of the same name may have been. */
+export const leaveFight = async (client: GameClient): Promise<Place> => { const { place } = await client.send('battle.leave', null); met.forget(); named.forget(); return place; };
 /** The page for whoever has died and has not been parted from, or the one where a tale waits; null when neither is called for. */
 export const lastRites = async (client: GameClient): Promise<Place | null> => {
   const wounds = await client.read('wounds').catch(() => null), dead = wounds ? toMourn(wounds) : [];
@@ -64,11 +69,13 @@ export const lastRites = async (client: GameClient): Promise<Place | null> => {
   const hero = await client.read('people').then(all => all[0]?.id, () => undefined);
   return dead.some(g => g.id !== hero) ? 'parting' : 'waiting';
 };
-/** Where the book opens after something has happened: whoever died comes before everything else, and then whoever was taken. */
+/** Where the book opens after something has happened: whoever died comes before everything else, then whoever was taken,
+ *  then whoever stepped out of the ranks. */
 export const placeAfter = async (client: GameClient, place?: Place): Promise<Place> => {
   const rites = await lastRites(client);
   if (rites) return rites;
   if (await client.read('captures').then(v => toMeet(v).length, () => 0)) return 'captive';
+  if (await client.read('companies').then(v => toStep(v).length, () => 0)) return 'stepped';
   // Told on a page of its own, it goes on where the tale stands: what was found still waits to be taken, or the camp does, or the land.
   return place ?? await client.read('drop').then((): Place => 'drop', () => client.read('hero').then(v => v.hero.place, (): Place => 'camp'));
 };

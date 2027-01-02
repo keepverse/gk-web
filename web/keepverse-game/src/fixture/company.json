@@ -66,6 +66,14 @@
   ],
   "stepped": [
    {
+    "who": "person-3",
+    "stack": "stack-2",
+    "called": "Bowmen",
+    "left": 3,
+    "of": 20,
+    "where": "Silence on Kettle Moor"
+   },
+   {
     "who": "person-10",
     "stack": "stack-3",
     "called": "Swordsmen",

@@ -397,6 +397,13 @@ export const en = {
   'creation.nameHint': 'Write a name',
   'creation.rises': 'steps out of the page',
 
+  'number.words': 'one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty',
+  'stepped.stood': '{left} stood where {of} had stood.',
+  'stepped.one': 'One of {of} came back.',
+  'stepped.step': 'One of them takes a step.',
+  'stepped.theyStep': 'They take a step.',
+  'stepped.sit': 'Sit down with them',
+  'stepped.goOn': 'Go on',
   'company.sit': 'Sit down with them',
   'company.name': 'What the stack is called',
   'company.unnamed': 'They have no name of their own. Press to give them one.',

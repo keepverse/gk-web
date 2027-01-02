@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GraveView, LegionView, StackView } from '#port';
-import { deedsOf, meet, mourn, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
+import { deedsOf, meet, mourn, seeStepped, toMeet, toMourn, toStep, troubleOf, type Bond } from './bond.ts';
 import { shiftLines, shifts } from './difference.ts';
 import { often, uneasy, warning } from './terms.ts';
 
@@ -57,4 +57,11 @@ test('lets a captive stand before the hero once', () => {
   expect(toMeet(last(one, other))).toEqual([one, other]);
   meet([one]);
   expect(toMeet(last(one, other))).toEqual([other]);
+});
+
+test('whoever stepped out of the ranks is shown once', () => {
+  const one = { who: 'person-9', stack: 'stack-2', called: 'Swordsmen', left: 1, of: 7, where: 'The Quarry' }, companies = { chance: 40, companies: [], lost: [], stepped: [one] };
+  expect(toStep(companies)).toEqual([one]);
+  seeStepped([one]);
+  expect(toStep(companies)).toEqual([]);
 });

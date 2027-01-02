@@ -1,7 +1,7 @@
 import { figureOf, greyPaper, inksOf } from '#art';
 import { chance, ease } from '#kit';
 import { cut, extent, paint, Puppet, sketch, type Stage } from '#stage';
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type CanvasTexture, type Color } from 'three';
+import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type CanvasTexture } from 'three';
 
 /** How many are drawn before the chain goes on behind the page. */
 export const LINKS = 10;
@@ -22,6 +22,7 @@ const tatter = () => drawn(128, 64, c => {
   c.beginPath(); c.moveTo(128, 6); for (const [x, y] of [[44, 6], [12, 2], [40, 22], [8, 32], [46, 40], [16, 62], [50, 58], [128, 58]] as const) c.lineTo(x, y); c.closePath();
   c.fillStyle = FOLD; c.fill(); c.strokeStyle = INK; c.lineWidth = 7; c.lineJoin = 'round'; c.stroke();
 });
+const shine = () => drawn(128, 128, c => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,208,130,.95)'); g.addColorStop(0.45, 'rgba(255,176,96,.35)'); g.addColorStop(1, 'rgba(255,160,80,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
 const night = () => drawn(512, 288, c => {
   const g = c.createRadialGradient(256, 176, 10, 256, 160, 330);
   g.addColorStop(0, '#5a416e'); g.addColorStop(0.45, '#372752'); g.addColorStop(1, '#150f28'); c.fillStyle = g; c.fillRect(0, 0, 512, 288);
@@ -51,12 +52,21 @@ export class Chain {
     back.position.set(0, 1.2, -7); this.root.add(back);
   }
 
+  /** Takes the chain away again, for another one. */
+  clear(): void {
+    this.#turn++;
+    for (const l of this.links) { l.puppet.dispose(); l.grey?.dispose(); }
+    for (const m of [...this.#strips.map(s => s.mesh), ...this.#ends]) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); }
+    this.links = []; this.#strips.length = this.#ends.length = 0; this.#loose = -1;
+  }
+
   /** `more`: it goes on behind the page at the right. `torn`: it was torn off at the left. */
   async load(kind: string, shown: number, { grey = false, more = false, torn = false } = {}): Promise<void> {
+    this.clear();
     const art = figureOf(kind), picture = art.draw(inksOf('warband')), [cutout, pale] = await Promise.all([cut(picture, { thick: 10, detail: 1.45 }), grey ? cut(greyPaper(picture), { thick: 10, detail: 1.45, paper: '#d9d6d2' }) : null]);
     const e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.15, 2.4 / (e.right - e.left), 2.6 / e.top);
     this.tall = e.top * size + art.hover;
-    this.step = Math.max(1.05, Math.min(1.75, (e.right - e.left) * size * 0.86));
+    this.step = Math.max(1.05, Math.min(1.9, (e.right - e.left) * size * 0.93));
     const body = (card: typeof cutout, seed: number) => { const p = new Puppet(card, { size, hover: art.hover, sway: art.sway, seed, facing: 1, middle: (e.left + e.right) / 2 }, this.#stage.clock); p.stand(0); this.root.add(p.root); return p; };
     this.links = Array.from({ length: shown }, (_, i) => {
       const at = new Vector3((i - (shown - 1) / 2) * this.step, i % 2 ? -0.16 : 0.12, 0), link: Link = { at, tall: this.tall, puppet: body(cutout, i * 2.3 + 1), grey: pale ? body(pale, i * 2.3 + 1) : null, coloured: true, seed: i };
@@ -121,8 +131,11 @@ export class Chain {
       const y = s.mesh.position.y;
       void clock.tween(520, k => { s.mesh.position.y = y - k * k * 2.2; s.mesh.material.opacity = 1 - k; });
     }
-    const art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10, detail: 1.6 }), e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.15, 2.4 / (e.right - e.left), 2.6 / e.top), from = l.at.clone(), to = new Vector3(from.x + 0.15, -0.5, 1.5);
+    const art = figureOf(kind), cutout = await cut(art.draw(inksOf('warband')), { thick: 10, detail: 1.6 }), e = art.stands ?? extent(cutout), size = Math.min(art.size * 1.15, 2.4 / (e.right - e.left), 2.6 / e.top), from = l.at.clone(), to = this.stepped(i);
     const own = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed: 7, facing: 1, middle: (e.left + e.right) / 2 }, clock), old = l.puppet;
+    // A soft light goes with them.
+    const halo = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shine(), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending }));
+    halo.scale.setScalar(this.tall * 2); this.root.add(halo); this.#ends.push(halo);
     await clock.tween(460, k => { old.root.position.lerpVectors(from, to, k * 0.35); old.root.scale.setScalar(1 + 0.05 * k); }, ease.inOut);
     await old.pose({ head: -9, lean: -3 }, 420);
     // Only now they have a face of their own: the card turns, and it is them.
@@ -132,13 +145,13 @@ export class Chain {
     await clock.tween(220, k => { own.root.rotation.y = -(1 - k) * Math.PI / 2; }, ease.back);
     old.dispose(); l.puppet = own; l.tall = e.top * size + art.hover; l.at = to;
     const begun = own.root.position.clone();
-    await clock.tween(800, k => { own.root.position.lerpVectors(begun, to, k); own.root.scale.setScalar(1.05 + 0.13 * k); own.sheet('glow', 0.16 * k); }, ease.inOut);
+    await clock.tween(800, k => { own.root.position.lerpVectors(begun, to, k); own.root.scale.setScalar(1.05 + 0.13 * k); own.sheet('glow', 0.14 * k); halo.position.set(own.root.position.x, own.root.position.y + this.tall * 0.55, own.root.position.z - 0.5); halo.material.opacity = 0.5 * k; }, ease.inOut);
     void own.pose({ head: -6, arm: 10 }, 260).then(() => own.pose({ head: -3 }, 520, ease.back));
   }
+  /** Which of them has come loose; -1 while they all hold. */
   get loosed(): number { return this.#loose; }
-
-  /** A colour of light behind one of them. */
-  tint(i: number, colour: Color): void { this.links[i]?.puppet.tint(colour); }
+  /** Where somebody stands who came loose and took their step. */
+  stepped(i: number): Vector3 { const at = this.links[i]!.at; return new Vector3(at.x + (this.links.length > 1 ? this.step * 0.35 : 0), -0.46, 1.5); }
 
   /** What must be in sight, with room for at least a few. */
   get seen(): Vector3[] {
@@ -150,5 +163,5 @@ export class Chain {
     for (const l of this.links) { l.puppet.update(now); l.grey?.update(now); }
     if (this.#loose < 0) this.#tie();
   }
-  dispose(): void { for (const l of this.links) { l.puppet.dispose(); l.grey?.dispose(); } for (const m of [...this.#strips.map(s => s.mesh), ...this.#ends]) { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } }
+  dispose(): void { this.clear(); }
 }
