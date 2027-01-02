@@ -11,7 +11,21 @@
   "from": null,
   "traits": [],
   "points": 2,
-  "nodes": 1
+  "nodes": 1,
+  "worn": {
+   "Weapon": {
+    "base": "base.long-bow",
+    "fabled": null
+   },
+   "Armour": {
+    "base": "base.coat",
+    "fabled": null
+   },
+   "Charm": {
+    "base": "base.drum",
+    "fabled": null
+   }
+  }
  },
  {
   "id": "person-1",
@@ -30,7 +44,15 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": {
+   "Weapon": null,
+   "Armour": null,
+   "Charm": {
+    "base": "base.drum",
+    "fabled": null
+   }
+  }
  },
  {
   "id": "person-2",
@@ -49,7 +71,15 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": {
+   "Weapon": null,
+   "Armour": {
+    "base": "base.plate",
+    "fabled": null
+   },
+   "Charm": null
+  }
  },
  {
   "id": "person-3",
@@ -68,7 +98,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-4",
@@ -91,7 +122,18 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": {
+   "Weapon": {
+    "base": "base.ember-staff",
+    "fabled": null
+   },
+   "Armour": null,
+   "Charm": {
+    "base": "base.lens",
+    "fabled": null
+   }
+  }
  },
  {
   "id": "person-5",
@@ -114,7 +156,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-6",
@@ -133,7 +176,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-7",
@@ -152,7 +196,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-8",
@@ -171,7 +216,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-9",
@@ -190,7 +236,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-10",
@@ -209,7 +256,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-11",
@@ -228,7 +276,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-12",
@@ -251,7 +300,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-13",
@@ -270,7 +320,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-14",
@@ -289,7 +340,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-15",
@@ -308,7 +360,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-16",
@@ -327,7 +380,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-17",
@@ -346,7 +400,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-18",
@@ -373,7 +428,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-19",
@@ -392,7 +448,8 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  },
  {
   "id": "person-20",
@@ -411,6 +468,7 @@
    }
   ],
   "points": 0,
-  "nodes": 0
+  "nodes": 0,
+  "worn": null
  }
 ]

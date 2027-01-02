@@ -9,10 +9,14 @@
   "nodes": 0,
   "worn": {
    "Weapon": null,
-   "Armour": null,
+   "Armour": {
+    "base": "base.plate",
+    "fabled": null
+   },
    "Charm": null
   },
-  "save": "30000000000000000000000000000002"
+  "save": "30000000000000000000009885703565",
+  "place": "camp"
  },
  "attributes": [
   {
@@ -74,12 +78,20 @@
   {
    "id": "hero/armour",
    "name": "Armour",
-   "value": "5.3",
+   "value": "12.3",
    "gifts": [
     {
      "from": "species.swordsman",
      "source": "Swordsmen",
      "text": "+5.3 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "+7 armour",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -114,7 +126,7 @@
   {
    "id": "hero/speed",
    "name": "Speed",
-   "value": "11",
+   "value": "7",
    "gifts": [
     {
      "from": "species.swordsman",
@@ -128,6 +140,14 @@
      "from": "trait.swift",
      "source": "Swift",
      "text": "+4 speed",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "-4 speed",
      "op": "flat",
      "tags": [],
      "needs": []
@@ -552,7 +572,33 @@
  ],
  "worn": {
   "Weapon": null,
-  "Armour": null,
+  "Armour": {
+   "id": "w1",
+   "base": "base.plate",
+   "name": "Plate",
+   "slot": "Armour",
+   "rarity": "plain",
+   "level": 6,
+   "gifts": [
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "+7 armour",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    },
+    {
+     "from": "base.plate",
+     "source": "Plate",
+     "text": "-4 speed",
+     "op": "flat",
+     "tags": [],
+     "needs": []
+    }
+   ],
+   "fabled": null
+  },
   "Charm": null
  },
  "bag": [

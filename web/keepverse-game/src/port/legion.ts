@@ -29,6 +29,10 @@ export interface StackView {
   kind: ContentId;
   name: string;
   text: string;
+  /** What they have learnt. Whoever joins them and knows less waters it down. */
+  level: number;
+  xp: number;
+  xpToNext: number;
   bodies: number;
   /** Bodies more that go into the fight, because something worn lends them. They are not there to keep. */
   lent: number;
@@ -55,7 +59,7 @@ export interface StackView {
   facts: readonly Fact[];
 }
 
-export interface CountView { kind: ContentId; name: string; bodies: number }
+export interface CountView { kind: ContentId; name: string; bodies: number; level: number }
 
 export interface LegionView {
   /** In their order: the first are covered and led first. */

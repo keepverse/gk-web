@@ -15,6 +15,11 @@ test('the toy altar is the recorded one until somebody is called, and a look at 
 test('ten who are called rest in camp with names of their own, and one of them may march', async () => {
   const client = fixtureClient(), rite = recorded.rites[0]!, { came, altar } = await client.send('altar.call', { rite: rite.id, count: 10 });
   expect(altar.souls).toBe(recorded.souls - rite.ten);
+  // What is promised for the very first is kept once, and gone after it.
+  const rank = (rarity: string | null) => recorded.rungs.findIndex(r => r.id === rarity);
+  expect(recorded.first).not.toBeNull();
+  expect(rank(came[0]!.rarity)).toBeLessThanOrEqual(recorded.rungs.findIndex(r => r.name === recorded.first));
+  expect(altar.first).toBeNull();
   expect(new Set(came.map(p => p.id)).size).toBe(10);
   expect((await client.read('people')).slice(-10)).toEqual(came);
   const renamed = await client.send('person.name', { who: came[3]!.id, name: ' Old Ember ' });
