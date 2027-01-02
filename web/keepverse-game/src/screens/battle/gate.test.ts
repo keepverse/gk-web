@@ -36,6 +36,9 @@ test('pointing at a pack tells what is in it and draws the way of whoever goes f
   const marks = marksOf(view, null, at, null, null);
   expect(marks.plans.map(p => p.actor)).toEqual(['Boars']);
   expect(marksOf(view, null, { q: 0, r: 2 }, null, null).plans).toEqual(noMarks.plans);
+  // Who goes over the rim has a line that leads beyond it, also from the very rim.
+  const off = marksOf({ ...view, intents: [{ ...view.intents[1]!, path: [], leaves: true, off: 1 }] }, null, { q: 3, r: 2 }, null, null).plans[0]!;
+  expect(off.path).toEqual([{ q: 3, r: 2 }]); expect(Math.hypot(off.target!.q - 3, off.target!.r - 2)).toBe(1); expect(off.target!.q + off.target!.r).toBeGreaterThan(5);
   const [words] = pileWords(view, at, speaker('en'));
   expect(words!.text).toContain('30 Salt'); expect(words!.text).toContain('Boars');
   // Once somebody has it, it is told when that one is gone with it.
