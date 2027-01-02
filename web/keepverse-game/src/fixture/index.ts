@@ -17,7 +17,7 @@ export function fixtureClient(): GameClient {
   const copy = structuredClone as <T>(v: T) => T;
   const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), burden: () => band.burden, market: () => band.market };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
-    'battle.act': give => battle.preview(give), 'land.go': give => land.way(give.to),
+    'battle.act': give => battle.preview(give), 'battle.down': ({ who }) => battle.down(who, false).view, 'land.go': give => land.way(give.to),
     'hero.create': pages.born,
     'drop.take': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
     'gear.wear': ({ item }) => pages.drop.items.find(i => i.item.id === item)?.changes ?? [],
@@ -39,7 +39,7 @@ export function fixtureClient(): GameClient {
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
     'save.open': () => ({ place: 'camp' }), 'hero.create': () => ({ place: 'camp' }),
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
-    'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
+    'battle.down': ({ who }) => battle.down(who, true), 'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
