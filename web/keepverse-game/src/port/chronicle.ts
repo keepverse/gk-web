@@ -1,0 +1,33 @@
+import type { ContentId } from './index.ts';
+
+/** What has happened, as far as the player could know it, in the order it happened. It holds no sentences: the page finds the words. */
+export interface ChronicleView {
+  facts: readonly Fact[];
+  /** What the ids in `who` and `words` are called; an id without a name is one of the player's legions or one wild legion. */
+  names: Readonly<Record<string, string>>;
+}
+
+/** `kind` and what it has:
+ * `went` words land, way (out, home). `saw` who (legion, wild legion), words what (species), numbers bodies. `did` words deed, ground (what it became), numbers effort. `took` words good, thing, numbers count.
+ * `joined` words what (species), numbers bodies. `fight` who (hero, species), words result (won, lost), from, title, foe, numbers rounds, spared (health left, in percent), fell, lost (bodies), escaped, dodged and walled (charges that hit nobody, and that ended at stone).
+ * `omen` who (rule), words what (foretold, came, averted), numbers days. `fortune` who (wild legion, thing), words what (species), thing, trait. `heard` who of the fact it tells of, words what (that fact's kind), numbers ago, because (that fact's key).
+ * `quest` who (hero, quest), words quest, of, result (kept, broken), numbers count. */
+export interface Fact {
+  number: number;
+  key: string;
+  day: number;
+  place: string;
+  kind: string;
+  who: readonly string[];
+  numbers: Readonly<Record<string, number>>;
+  words: Readonly<Record<string, ContentId>>;
+  /** What it came from: an order, a rule, the key of another fact. */
+  because: string | null;
+  knownTo: readonly string[];
+  /** Why it is worth telling: `first`, `longest`, `narrowest`, `largest`, `won-3`, `lost-4`. */
+  notable: readonly string[];
+}
+
+declare module './index.ts' {
+  interface Views { chronicle: ChronicleView }
+}

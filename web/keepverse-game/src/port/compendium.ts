@@ -1,20 +1,7 @@
-import type { Arrival as Arrives, ChangeView, ContentId, HeroBrief, ItemView, NeedView, SkillView, Word } from './index.ts';
+import type { ChangeView, ContentId, Hex, HeroBrief, ItemView, NeedView, SkillView } from './index.ts';
 
-/** A legion of wild creatures somewhere out there. What is left of it after a fight is there again. */
-export interface HerdView {
-  id: string;
-  strength: 'Safe' | 'Even' | 'Bold';
-  level: number;
-  bodies: number;
-  /** As many as it was at first; left alone it breeds back to that. */
-  full: number;
-  /** How often it has met you and lived. */
-  met: number;
-  grounds: readonly ContentId[];
-  opening: { id: ContentId } & Word;
-  /** For its grounds. */
-  words: Readonly<Record<ContentId, Word>>;
-}
+/** A legion of them, where somebody last saw it or, if `hearsay`, where somebody says it is. */
+export interface WhereView { id: string; place: string; at: Hex; bodies: number; level: number; /** Days since. */ ago: number; hearsay: boolean }
 
 /** Something only this creature gives. One fallen body gives one, unless its last blow spoiled it; `text` says how. */
 export interface GoodView { id: ContentId; name: string; text: string; have: number; /** The names of what it goes into, also of what cannot be made yet. */ uses: readonly string[] }
@@ -37,35 +24,27 @@ export interface CreatureView {
   kind: ContentId;
   name: string;
   text: string;
-  /** What is known of its days. */
-  habit: string;
+  /** How they spend their days; null until somebody has seen them on enough days. */
+  habit: string | null;
+  /** On how many days somebody has seen them, and how many it takes to know their habit. */
+  watched: { days: number; of: number };
   skills: readonly (SkillView & { open: boolean; needs: string; missing: readonly NeedView[] })[];
   facts: readonly { name: string; value: string }[];
   parts: readonly GoodView[];
-  herds: readonly HerdView[];
+  where: readonly WhereView[];
   recipes: readonly RecipeView[];
 }
 
 export interface CompendiumView {
   hero: HeroBrief;
   creatures: readonly CreatureView[];
-  /** The last fight with wild creatures, when the player comes straight from it or has not been out since. */
-  last: {
-    won: boolean; fell: number; escaped: number; lost: number;
-    /** Announced blows that hit nobody, and charges that ended at stone. */
-    dodged: number; walled: number;
-    /** Why it is worth telling: `first`, `longest`, `narrowest`, `largest`, `won-3`, `lost-4`. */
-    notable: readonly string[];
-    /** What the fallen gave, by good. */
-    parts: Readonly<Record<ContentId, number>>;
-  } | null;
+  /** How many kinds live out there that nobody has seen or heard of. */
+  unknown: number;
 }
 
 declare module './index.ts' {
   interface Views { compendium: CompendiumView }
   interface Commands {
-    /** Goes after one legion. */
-    'wild.meet': { give: { herd: string }; preview: null; result: Arrives };
     /** Makes an item out of parts; it goes into the bag. */
     'good.make': { give: { recipe: ContentId }; preview: null; result: CompendiumView };
   }
