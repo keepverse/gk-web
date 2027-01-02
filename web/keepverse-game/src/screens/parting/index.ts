@@ -14,7 +14,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   root.append(scene, h('div', { class: 'cover' }));
   const [bond, people, contracts] = await Promise.all([readBond(client), client.read('people').catch(() => []), client.read('contracts').catch(() => [])]);
   if (signal.aborted) return;
-  // Told to the rules too, so that no page tells it again. They refuse it for a hero, who has the last page for it.
+  // Told to the rules too, so that no page tells it again. They refuse it for the one the player was, who has a page of their own.
   const on = () => void client.send('wound.farewell', null).catch(() => null).then(() => placeAfter(client)).then(place => emit({ type: 'go', place })), dead = toMourn(bond.wounds).filter(g => !bond.wounds.over || g.id !== people[0]?.id), all = dead.length ? dead : bond.wounds.graves.slice(-1);
   if (!all.length) { root.append(h('p', { class: 'nobody' }, say('parting.nobody'))); on(); return; }
 
