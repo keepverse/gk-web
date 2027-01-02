@@ -134,8 +134,9 @@ export const mount = defineScreen(boardCss + css, async ({ root, client, emit, t
     tooltip.explain(null, []);
     if (!at) return;
     const over = here().find(a => sameHex(a.at, at)), ground = view.tiles.find(t => sameHex(t.at, at))!.ground, spot = () => stage.project(place(at, 0.1).setZ(place(at).z + 1.05));
-    const doomed = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => m.skill);
-    const words = [...new Set([...doomed, ...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined);
+    // What is about to land here, and what it would do as everybody stands now.
+    const doom = view.marks.filter(m => m.hexes.some(h => sameHex(h, at))).map(m => ({ ...view.words[m.skill]!, text: m.harms.length ? say('battle.doom', { who: m.harms.map(x => `${view.actors.find(a => a.id === x.actor)?.name ?? ''} \u2212${x.amount}`).join(', ') }) : say('battle.doomNobody') }));
+    const words = [...doom, ...[...new Set([...(over?.statuses ?? []).map(s => s.id), ...(groundOf(ground) === groundOf('ground.open') ? [] : [ground])])].map(id => view.words[id]).filter(w => w !== undefined)];
     if (why) { tooltip.explain(spot(), [], why); return; }
     const vain = meaning(at) ? null : attempt(at);
     resting = window.setTimeout(() => void (vain ? ask(vain) : Promise.resolve(nothing)).then(a => { if (hand.cursor && sameHex(hand.cursor, at) && !busy && (words.length || a.why)) tooltip.explain(spot(), words, a.why); }), 420);

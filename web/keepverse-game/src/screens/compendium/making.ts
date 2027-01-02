@@ -24,7 +24,7 @@ export function tale(last: Last, kind: string, say: Say): HTMLElement {
 function part(g: GoodView, won: number, say: Say, i: number): HTMLElement {
   return h('li', { class: `part${g.have ? '' : ' none'}`, 'data-good': g.id },
     h('div', { class: 'pile', role: 'img', 'aria-label': say('compendium.have', { n: g.have, name: g.name }) }, good(g.id, 'big'), ...Array.from({ length: Math.min(won, 6) }, (_, k) => good(g.id, 'drop', `--k:${k};--i:${i};--turn:${(k % 2 ? 1 : -1) * (20 + k * 9)}deg`)), h('b', { class: 'have' }, `${g.have}`), won ? h('em', { class: 'gained', style: `--i:${i}` }, say('compendium.gained', { n: won })) : null),
-    h('div', null, h('h3', null, g.name), h('p', null, g.text)));
+    h('div', null, h('h3', null, g.name, ...g.uses.map(name => h('small', null, say('compendium.uses', { name })))), h('p', null, g.text)));
 }
 export const partsOf = (c: CreatureView, last: Last | null, say: Say): HTMLElement =>
   h('section', { class: 'dead', 'aria-labelledby': 'dead' }, h('h2', { id: 'dead' }, say('compendium.parts')), h('ul', { class: 'parts' }, ...c.parts.map((g, i) => part(g, last?.parts[g.id] ?? 0, say, i))));
