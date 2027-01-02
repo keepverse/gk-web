@@ -44,6 +44,7 @@ const icons: Record<string, string> = {
   'status.staggered': icon(flat('M32 2L38 22L58 14L44 30L62 42L40 40L36 62L28 42L6 50L20 34L2 20L24 24Z', I)),
   'status.leaderless': icon(bar('M6 10C18 10 20 24 26 30M58 54C46 54 44 40 38 34', 7), flat('M30 12L36 24L30 28L40 40L34 52L24 36L30 32L22 20Z', I), bar('M8 54L18 44M46 20L56 10', 5)),
   'status.ward': icon(flat('M8 8C24 10 40 10 56 8C58 32 52 52 32 63C12 52 6 32 8 8Z', I), flat('M18 18C26 20 38 20 46 18C46 34 42 44 32 51C22 44 18 34 18 18Z', P)),
+  'status.burdened': icon(flat('M8 26C6 20 9 17 14 17L30 17C35 17 38 20 36 26L40 54C40 59 37 62 32 62L12 62C7 62 4 59 4 54Z', I), line('M8 32C16 38 28 38 36 32M14 34L14 44M30 34L30 44', P, 3.4), flat('M34 10L46 10L46 0L64 14L46 28L46 18L34 18Z', I)),
   'mark.move': icon(flat('M14 2L36 2C36 18 40 26 54 32C62 36 62 46 60 50L12 50ZM10 54L60 54L60 61L10 61Z', I), cuts([20, 10, 20, 40], [30, 10, 32, 40], 3, 1.8, P)),
   'mark.falls': icon(flat('M32 2C12 2 4 16 6 30C8 40 14 42 16 46L16 56L48 56L48 46C50 42 56 40 58 30C60 16 52 2 32 2Z', I), flat('M14 26C16 18 28 20 28 30C26 38 14 36 14 26ZM50 26C48 18 36 20 36 30C38 38 50 36 50 26ZM29 42L32 36L35 42Z', P), line('M24 48L24 56M32 48L32 56M40 48L40 56', P, 3)),
   // A pack, and one that is put down.
@@ -82,5 +83,5 @@ const ofNumber: Record<string, string> = { health: 'mark.health', hp: 'mark.heal
 export const numberIconOf = (id: string): string => { const way = id.split('/'), skill = way.find(w => w.startsWith('skill.')); return icons[skill ?? ofNumber[way.at(-1)!] ?? 'mark.hold'] ?? icons['skill.strike']!; };
 
 /** Flat ink per status, for badges and words on the field. */
-const statusInk: Record<string, string> = { 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86' };
+const statusInk: Record<string, string> = { 'status.burdened': '#9c5a24', 'status.burning': '#ea4f24', 'status.bleeding': '#a52a48', 'status.chilled': '#359fce', 'status.charged': '#7c55dc', 'status.staggered': '#53647a', 'status.ward': '#c98d17', 'status.set-spears': '#3f6f4a', 'status.pinned': '#8a5a32', 'status.covered': '#2f6f9a', 'status.leaderless': '#6a4f86' };
 export const inkOf = (status: string): string => statusInk[status] ?? '#564d63';

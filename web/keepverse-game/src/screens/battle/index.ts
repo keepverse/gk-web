@@ -136,7 +136,7 @@ export const mount = defineScreen(bandCss + boardCss + css, async ({ root, clien
     draw(null);
     if (command) void ask(command).then(a => { if (turn !== asked || busy) return; draw(a.preview); if (command.do === 'move' && a.preview) price(command.to, a.preview); });
     // An enemy, or a hex while a skill is in hand: the answer comes at once. An empty hex too far to walk to waits for a resting pointer.
-    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why); });
+    else if (vain?.do === 'skill') void ask(vain).then(a => { if (turn === asked && !busy && hand.cursor && a.why) explain(hand.cursor, a.why, pileWords(view, hand.cursor, say)); });
   };
 
   /** What the way to a hex does to whoever walks it is said there before the press, and not after. */
