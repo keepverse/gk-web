@@ -130,6 +130,8 @@ export class Director {
   /** One entry per thing that can be played. A new event needs one more here and nothing else. */
   readonly #plays: { [T in Cue['type']]: (e: Of<T>, i: number) => Promise<unknown> | void } = {
     RoundStart: e => { this.#view = { ...this.#view, round: e.round }; },
+    RoundEnd: () => {},
+    Pool: () => {},
 
     Turn: async e => {
       const a = this.#shown.get(e.actor), c = this.#c;
