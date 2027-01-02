@@ -1,6 +1,6 @@
 import { blot, goodPicture, iconOf, inkedOf, portraitOf, armed, puff, rungArtOf, rungSeal, star, homeOf } from '#art';
 import { defineScreen, h, rim, sheet, svg } from '#kit';
-import { deedsOf, intoThem, kindNameOf, peopleCss, readBond, starsOf } from '#people';
+import { deedsOf, intoThem, kindNameOf, peopleCss, readBond, starsOf, woundOf } from '#people';
 import { LOW, lowEye } from '#places';
 import type { AskedView, FusionOffer, FusionView, PersonView, Place } from '#port';
 import { Stage, Vfx } from '#stage';
@@ -27,6 +27,10 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   (root as HTMLElement & { stage?: Stage }).stage = stage;
   const vfx = stage.add(new Vfx(stage.clock, { blot, star, puff })), bench = stage.add(new Bench(stage, vfx, sound));
 
+  /** Nobody who is hurt can be given away, and the rules say it in their own words: they are asked about each of them. */
+  let hurt: ReadonlyMap<string, string> = new Map();
+  const askHurt = async () => { hurt = new Map((await Promise.all(people.slice(1).filter(p => woundOf(bond, p.id)).map(p => client.preview('fusion.make', { first: p.id, second: people[0]!.id, keep: [] }).then(() => null, (e: unknown) => [p.id, e instanceof Error ? e.message : String(e)] as const)))).filter(x => x !== null)); };
+
   // ---- the page
   const leave = (place: Place) => { if (busy) return; busy = true; sound.play('select'); emit({ type: 'go', place }); };
   const tabs = h('div', { class: 'ways', role: 'group' }), side = h('div', { class: 'side-on' }), aside = h('aside', { class: 'side' }, h('i', { class: 'under', style: `clip-path:${rim(511, 'torn')}` }), h('i', { style: `clip-path:${rim(512)}` }), side), tells = h('p', { class: 'tells', 'aria-live': 'polite' }), lies = h('p', { class: 'lies', 'aria-hidden': 'true' }), note = h('p', { class: 'note', role: 'alert' });
@@ -50,7 +54,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const rising = () => !!gets && !!forged(gets)?.rises && !forged(gets)!.rises!.some(n => n.have < n.needs);
   const settle = () => { screw.ready = ready(); screw.people = Math.max(1, chosen.length); screw.quick = way === 'star' && !rising(); };
 
-  const reread = async () => { [view, people, bond] = await Promise.all([client.read('fusion'), client.read('people'), readBond(client)]); };
+  const reread = async () => { [view, people, bond] = await Promise.all([client.read('fusion'), client.read('people'), readBond(client)]); await askHurt(); };
   const shut = async () => {
     if (busy) return;
     busy = true; main.classList.add('met'); tells.textContent = ''; if (way === 'two' || rising()) frame(); main.focus({ preventScroll: true });
@@ -103,7 +107,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
 
   const face = (p: PersonView) => h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false', style: `--of:${homeOf(p.kind).pale}` });
   /** Who cannot be given away, and why, in two words. For a star they need not be free: they only stand beside it. */
-  const whyNot = (p: PersonView): string | null => (way === 'star' && !gets ? null : p.marches ? say('press.marches') : p.id === behind ? say('press.behind') : p.locked ? say('press.locked') : null);
+  const whyNot = (p: PersonView): string | null => (way === 'star' && !gets ? null : p.marches ? say('press.marches') : p.id === behind ? say('press.behind') : p.locked ? say('press.locked') : hurt.get(p.id) ?? null);
   const card = (p: PersonView, glint: string | null) => { const no = whyNot(p); return h('button', { type: 'button', class: `one${glint ? ' glint' : ''}${no ? ' no' : ''}`, 'data-who': p.id, disabled: !!no, 'aria-pressed': String(chosen.includes(p.id)), style: `--rung:${rungArtOf(p.rarity ?? '').ink}`, onclick: () => void choose(p.id) }, face(p), h('span', null, h('b', null, p.name), h('small', null, no ?? glint ?? [kindName(p.kind), say('common.level', { n: p.level })].filter(Boolean).join(', '))), starsOf(forged(p.id))); };
   const list = (all: readonly PersonView[], glint: (p: PersonView) => string | null) => h('div', { class: 'folk-list' }, ...[...all].sort((a, b) => Number(!!whyNot(a)) - Number(!!whyNot(b)) || Number(!!glint(b)) - Number(!!glint(a))).map(p => card(p, glint(p))));
   /** What is asked for as the things themselves: those one has, and the shapes of those one has not. */
@@ -114,7 +118,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const a = chosen[0] ? person(chosen[0]) : undefined;
     if (!offer) { const answers = (p: PersonView) => (a && p.id !== a.id && view.book.some(b => { const k = b.of.map(x => x?.kind); return (k[0] === a.kind && k[1] === p.kind) || (k[1] === a.kind && k[0] === p.kind); }) ? say('press.answers', { name: a.name }) : null); return [h('h2', null, a ? say('press.second', { name: a.name }) : say('press.first')), list(people.slice(1), answers)]; }
     const o = offer, full = keep.length >= o.traits;
-    return [h('h2', { class: 'comes', style: `--rung:${rungArtOf(o.rung).ink}` }, svg(rungSeal(o.rung)), o.name ? say('press.comesOf', { name: o.name, rung: o.rung }) : say('press.comes', { rung: o.rung })), o.name ? null : h('p', { class: 'still' }, say('press.notMade')),
+    return [h('h2', { class: 'comes', style: `--rung:${rungArtOf(o.rung).ink}` }, svg(rungSeal(o.rung)), o.name ? say('press.comesOf', { name: o.name, rung: o.rung }) : say('press.comes', { rung: o.rung })), o.name ? null : h('p', { class: 'still' }, say('press.notMade')), h('p', { class: 'anew' }, say('press.anew', { n: o.level })),
       h('p', { class: 'room' }, say('press.traits', { n: o.traits })), h('div', { class: 'picks' }, ...o.picks.map(p => { const short = p.needs.some(n => n.have < n.needs); return h('button', { type: 'button', class: `pick${p.picked ? ' on' : ''}${short ? ' wants' : ''}`, 'aria-pressed': String(p.picked), disabled: (short || full) && !p.picked, onclick: () => void pick(p.trait) }, h('span', null, h('b', null, p.word.name), ` ${p.word.text}`), ...needed(p.needs)); })), keep.length < o.traits ? h('p', { class: 'chance' }, say('press.chance')) : null, farewell()];
   };
   const drawStar = (): (Node | null)[] => {
@@ -155,7 +159,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
   const watch = new ResizeObserver(frame); watch.observe(root); onLeave(() => watch.disconnect());
   screw.listen(root, signal);
 
-  await Promise.all([vfx.load(), bench.load()]);
+  await Promise.all([vfx.load(), bench.load(), askHurt()]);
   if (signal.aborted) return;
   drawBook(); draw(); frame(); await Promise.all([show(), ask()]);
   if (signal.aborted) return;

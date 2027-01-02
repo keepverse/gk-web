@@ -150,6 +150,7 @@ export const en = {
   'press.notMade': 'Nobody has made one yet.',
   'press.comes': 'Something {rung} comes of them.',
   'press.comesOf': '{name}, {rung}',
+  'press.anew': 'They begin anew, at level {n}. What the two had learned is gone.',
   'press.traits': 'What shall pass on? There is room for {n}.',
   'press.chance': 'What you leave open comes by chance from these.',
   'press.from': 'from {who}',
