@@ -80,7 +80,10 @@ export interface ActorView {
   kind: ContentId;
   name: string;
   side: Side;
-  rank: 'hero' | 'troop' | 'elite';
+  /** `elite` leads the enemy; `commander` is one of the player's own who leads beside the hero. */
+  rank: 'hero' | 'commander' | 'troop' | 'elite';
+  /** Which of its side's stacks it is, or which of its leaders, from 1: two stacks of one kind share a name. */
+  place: number;
   at: Hex;
   hp: Meter;
   bodies: Meter;
@@ -335,6 +338,8 @@ export interface Arrival { place: Place }
 export interface GameClient {
   read<P extends keyof Views>(page: P): Promise<Views[P]>;
   preview<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['preview']>;
+  /** Any page as it would be then: what one part does may matter to another. */
+  preview<P extends keyof Views>(command: keyof Commands, give: unknown, page: P): Promise<Views[P]>;
   send<C extends keyof Commands>(command: C, give: Commands[C]['give']): Promise<Commands[C]['result']>;
 }
 

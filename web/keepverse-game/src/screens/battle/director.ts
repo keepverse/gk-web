@@ -215,6 +215,7 @@ export class Director {
         this.#settling.push(clock.wait(240).then(() => c.figures.pose(e.actor, 'rest', 300)));
         return;
       }
+      if (art.form === 'breath' || art.form === 'gust') { await this.#beast(e, art, struck); return; }
       const calm = ['gift', 'thread', 'order', 'doom'].includes(art.form);
       this.#focus(from, to, calm ? 0.7 : 0.53);
       this.#aim(e.actor, struck);
@@ -412,6 +413,40 @@ export class Director {
   async #once(key: string, play: () => unknown): Promise<void> { if (this.#said.has(key)) return; this.#said.add(key); await play(); }
 
   /** Cards of an element spring up over the hexes, one after another. */
+  /** What only something very large does. It is given time: the whole body goes back first, and everybody on the field feels it. */
+  async #beast(e: Of<'Acted'>, art: SkillArt, struck: readonly string[]): Promise<void> {
+    const c = this.#c, { clock } = c.stage, el = elementArtOf(e.tags), ink = elementOf(e.tags), from = this.#spot(e.actor), spot = c.spots.get(e.actor), tall = spot?.tall ?? 2, line = [...e.area].map(h => place(h, FLOOR)).sort((a, b) => a.distanceTo(from) - b.distanceTo(from)), end = line.at(-1) ?? place(e.at, FLOOR);
+    this.#focus(from, art.form === 'gust' ? from : end, art.form === 'gust' ? 0.62 : 0.66); this.#aim(e.actor, struck);
+    await c.figures.face(e.actor, end.x - from.x || (spot?.facing ?? 1));
+    c.audio.play('rustle');
+    await c.figures.pose(e.actor, art.before, 300); await clock.wait(90);
+    const act = c.figures.pose(e.actor, art.action, art.form === 'gust' ? 110 : 150);
+    if (art.form === 'breath') {
+      await act;
+      const mouth = from.clone().add(new Vector3((spot?.facing ?? 1) * 1.02, tall * 0.82, 0.5));
+      c.audio.play('Fire', 1.3); c.vfx.light(mouth, el.light, 20, 700); c.stage.kick(Math.sign(end.x - from.x) || 1, 0.2, 0.7);
+      // It rolls: each place down the line is reached later, and is hotter for longer.
+      await Promise.all(line.map(async (p, i) => {
+        await clock.wait(i * 75);
+        const low = p.clone().setY(0.35), bend = mouth.clone().lerp(low, 0.5).add(new Vector3(0, 0.16, 0.1)), far = mouth.distanceTo(low);
+        void c.vfx.thread([mouth, bend, low], ink.ink, '#ffc04d', 0.1 + i * 0.035, 120, { shine: 1.5, hold: 300 });
+        if (el.rise) for (let n = 0; n < 4; n++) void clock.wait(n * 60).then(() => c.vfx.fly(el.rise!(this.#dice), mouth.clone(), low.clone().add(new Vector3((this.#dice() - 0.5) * 0.9, this.#dice() * 0.5, (this.#dice() - 0.5) * 0.5)), 0.08, 90 + far * 45, { size: 0.34 + i * 0.1 + n * 0.05, glow: 1.3, ...(el.sparks ? { trail: el.sparks } : {}) }));
+        await clock.wait(70 + far * 22);
+        c.vfx.ink(p, '#2a161c', 1.9); c.vfx.sparks(low, el.sparks ?? ink.glow, 14, 1.2); c.vfx.light(low, el.light, 16, 460);
+        if (el.rise) for (const [dx, dz, size] of [[-0.42, -0.1, 0.7], [0.36, -0.2, 0.82], [0, 0.16, 1]] as const) void c.vfx.rise(el.rise(this.#dice), p.clone().add(new Vector3(dx, 0, dz)), el.size * size, { glow: el.glow, ms: 300, end: 'burn' });
+      }));
+      await clock.wait(120);
+    } else {
+      await clock.wait(70);
+      c.audio.play('swing', 1.5); c.audio.play('stone', 0.5); c.stage.kick(0, 1, 1);
+      const ring = (wide: number, thick: number, high: number, ms: number) => { for (const side of [1, -1]) void c.vfx.stroke(from.clone().setY(high), Math.PI / 2, Math.PI / 2 + side * Math.PI, wide, thick, '#8ba3bb', '#ffffff', -1.12, ms); };
+      ring(1.25, 0.6, 0.3, 300); void clock.wait(80).then(() => ring(2.15, 0.5, 0.24, 340)); void clock.wait(170).then(() => ring(2.95, 0.3, 0.2, 360));
+      for (const p of line) { c.vfx.dust(p, 5, 1.1); c.vfx.scraps(p.clone().setY(0.3), ['#fdf5e3', '#cfb78c', '#e9dcc0'], 7, 0.7, p.clone().sub(from).setY(0).normalize()); }
+      await clock.wait(90);
+    }
+    this.#settling.push(clock.wait(320).then(() => c.figures.pose(e.actor, 'rest', 420)));
+  }
+
   async #sweep(area: readonly Hex[], el: ReturnType<typeof elementArtOf>, light: string, gap: number): Promise<void> {
     const c = this.#c;
     c.vfx.light(place(area[0] ?? { q: 0, r: 0 }), light, 11, 700);

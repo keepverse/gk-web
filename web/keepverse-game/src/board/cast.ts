@@ -2,14 +2,15 @@ import { figureOf, statusArtOf, type FigureArt, type PoseName } from '#art';
 import { chance, ease, type Clock, type Theme } from '#kit';
 import type { StatusView } from '#port';
 import { assemble, cut, extent, hexShape, Puppet, sketch, type Cutout, type Stage, type Vfx } from '#stage';
-import { CanvasTexture, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type Material } from 'three';
+import { CanvasTexture, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type IUniform, type Material } from 'three';
 import { bodyOf, pictureOfBody } from './body.ts';
 import type { Figured, FigureLayer, Guise, Spot } from './layers.ts';
 import { Stamp } from './stamp.ts';
+import { veil } from './veil.ts';
 
 /** The room one actor may take, in world units; a hex is 1.73 wide and the next row stands 1.5 behind. Nobody reaches
  *  into the hex beside it, and nobody hides more than the feet of whoever stands behind: see `PITCH`. */
-const ROOM = { hero: { wide: 1.62, tall: 1.68 }, elite: { wide: 1.62, tall: 1.68 }, troop: { wide: 1.5, tall: 1.5 } } as const;
+const ROOM = { hero: { wide: 1.62, tall: 1.68 }, commander: { wide: 1.62, tall: 1.68 }, elite: { wide: 1.62, tall: 1.68 }, troop: { wide: 1.5, tall: 1.5 } } as const;
 /** Head and weapon tell who it is, so a figure is drawn larger than its room and stands in the page up to its knees, at most
  *  this share of it. */
 const SUNK = 0.27;
@@ -27,7 +28,7 @@ const files: readonly (readonly [number, number])[] = [[-0.09, 0.3], [0.06, 0.13
 export const inTheFlesh = (a: Figured, theme: Theme): Guise => ({ art: figureOf(bodyOf(a)), picture: pictureOfBody(a), edge: EDGE[a.side], deep: DEEP[a.side], plate: theme[a.side] });
 
 interface Sign { group: Group; spin: boolean; bob: number }
-interface Troupe { view: Figured; guise: Guise; plate: Color | null; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number }
+interface Troupe { view: Figured; guise: Guise; plate: Color | null; art: FigureArt; cutout: Cutout; holder: Group; bodies: Puppet[]; worn: string; signs: Sign[]; glow: number; size: number; middle: number; sink: number; /** How much its wings let through. */ clear: IUniform<number>[]; /** It is at something: then they are whole. */ acts: boolean }
 
 /** Every actor as paper figures, one per body. They stand where the director puts their spot. */
 export class Cast implements FigureLayer {
@@ -62,9 +63,9 @@ export class Cast implements FigureLayer {
     await Promise.all(actors.map(async view => {
       const guise = guised(view), { art, edge, plate } = guise, cutout = await cut(guise.picture, { thick: 10, margin: 7, band: { ink: edge, wide: 11 } }), holder = new Group();
       if (this.#gone) return;
-      const troupe: Troupe = { view, guise, plate: plate === null ? null : new Color(plate), art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, ...this.#measure(view, guise, cutout) };
+      const troupe: Troupe = { view, guise, plate: plate === null ? null : new Color(plate), art, cutout, holder, bodies: [], worn: '', signs: [], glow: 0, clear: [], acts: false, ...this.#measure(view, guise, cutout) };
       const spot = this.#spots.get(view.id);
-      if (spot) spot.tall = extent(cutout).top * troupe.size - troupe.sink + art.hover * 0.3;
+      if (spot) spot.tall = (art.stands ?? extent(cutout)).top * troupe.size - troupe.sink + art.hover * 0.3;
       for (let i = 0; i < Math.min(files.length, view.bodies.now); i++) this.#body(troupe, i);
       for (const b of troupe.bodies) b.stand(0);
       this.#troupes.set(view.id, troupe);
@@ -75,7 +76,7 @@ export class Cast implements FigureLayer {
 
   /** The largest size at which the figure stays inside its room, and where its middle is. */
   #measure(view: Figured, { art, sunk = SUNK }: Guise, cutout: Cutout): { size: number; middle: number; sink: number } {
-    const e = extent(cutout), room = ROOM[view.rank], tall = room.tall - art.hover * 0.3, size = Math.min((room.wide - (view.bodies.max > 1 ? 0.3 : 0)) / (e.right - e.left), tall / (1 - sunk) / e.top);
+    const e = art.stands ?? extent(cutout), room = ROOM[view.rank], tall = room.tall * art.grand - art.hover * 0.3, size = Math.min((room.wide - (view.bodies.max > 1 ? 0.3 : 0)) / (e.right - e.left), tall / (1 - sunk) / e.top);
     return { size, middle: (e.left + e.right) / 2, sink: Math.max(0, e.top * size - tall) };
   }
 
@@ -86,6 +87,7 @@ export class Cast implements FigureLayer {
     puppet.root.rotation.y = (chance(i + 3)() - 0.5) * 0.1;
     if (i) puppet.dye(t.guise.deep, 0.92);
     puppet.root.userData.shade = t.size * (t.art.hover ? 1.35 : 1);
+    if (t.art.veils.length) t.clear.push(veil(puppet, t.cutout, t.art.veils));
     t.holder.add(puppet.root);
     t.bodies.push(puppet);
     return puppet;
@@ -101,6 +103,10 @@ export class Cast implements FigureLayer {
       if (spot) { t.holder.position.set(spot.x, spot.y, spot.z); if (t.bodies.length && t.plate) { inks.push(t.plate); sides.push(new Matrix4().makeTranslation(spot.hex?.x ?? spot.x, 0.16, spot.hex?.z ?? spot.z)); } }
       const follow = 1 - Math.exp(-dt * 14);
       t.glow += ((this.#warm.has(id) ? 0.17 + Math.sin(now * 6) * 0.05 : 0) - t.glow) * follow;
+      if (t.clear.length && spot) {
+        const behind = !t.acts && [...this.#troupes].some(([other, o]) => { const s = this.#spots.get(other); return other !== id && s && o.bodies.length > 0 && spot.z - s.z > 0.3 && spot.z - s.z < 4.8 && Math.abs(s.x - spot.x) < 2.7; });
+        for (const c of t.clear) c.value += ((behind ? 1 : 0) - c.value) * follow * 0.5;
+      }
       for (const b of t.bodies) {
         b.update(now); b.sheet('glow', t.glow);
         if (b.root.visible) feet.push(new Matrix4().compose(p.set(t.holder.position.x + b.root.position.x * size + 0.02, 0.17, t.holder.position.z + b.root.position.z * size + 0.04), q, s.setScalar((b.root.userData.shade as number) * size)));
@@ -144,6 +150,7 @@ export class Cast implements FigureLayer {
   async pose(actor: string, pose: string, ms: number): Promise<void> {
     const t = this.#troupes.get(actor);
     if (!t) return;
+    t.acts = pose !== 'rest';
     const to = t.art.poses[pose as PoseName] ?? t.art.poses.strike ?? {};
     await Promise.all(t.bodies.map((b, i) => this.#clock.wait(i * 24).then(() => b.pose(pose === 'rest' ? {} : to, ms, pose === 'rest' ? ease.back : pose === 'strike' ? ease.in : ease.out))));
   }

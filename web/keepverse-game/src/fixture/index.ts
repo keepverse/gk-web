@@ -23,6 +23,7 @@ export function fixtureClient(): GameClient {
     'tree.open': ({ node }) => tree.preview(node),
     'legion.order': give => legion.preview({ do: 'legion.order', give }), 'legion.split': give => legion.preview({ do: 'legion.split', give }), 'legion.join': give => legion.preview({ do: 'legion.join', give }),
     'legion.send': give => legion.preview({ do: 'legion.send', give }), 'legion.name': give => legion.preview({ do: 'legion.name', give }), 'legion.accept': give => legion.preview({ do: 'legion.accept', give }),
+    'legion.lead': give => legion.preview({ do: 'legion.lead', give }), 'legion.station': give => legion.preview({ do: 'legion.station', give }),
   };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
     'save.open': () => ({ place: 'camp' }), 'hero.create': () => ({ place: 'camp' }),
@@ -35,10 +36,11 @@ export function fixtureClient(): GameClient {
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
     'legion.order': give => legion.send({ do: 'legion.order', give }), 'legion.split': give => legion.send({ do: 'legion.split', give }), 'legion.join': give => legion.send({ do: 'legion.join', give }),
     'legion.send': give => legion.send({ do: 'legion.send', give }), 'legion.name': give => legion.send({ do: 'legion.name', give }), 'legion.accept': give => legion.send({ do: 'legion.accept', give }),
+    'legion.lead': give => legion.send({ do: 'legion.lead', give }), 'legion.station': give => legion.send({ do: 'legion.station', give }),
   };
   return {
     read: async <P extends keyof Views>(page: P) => { const r: unknown = read[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },
-    preview: async (command, give) => copy((previews[command]?.(give) ?? null) as never),
+    preview: async <C extends keyof Commands>(command: C, give: Commands[C]['give']) => copy((previews[command]?.(give) ?? null) as never),
     send: async (command, give) => copy(sends[command](give) as never),
   };
 }

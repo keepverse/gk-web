@@ -7,6 +7,7 @@ import { fenner } from './figures/fenner.ts';
 import { barding, caparison, gryphon } from './figures/gryphon.ts';
 import { lancer } from './figures/lancer.ts';
 import { korrin } from './figures/korrin.ts';
+import { bard, mightyDragon, surcoat } from './figures/mighty-dragon.ts';
 import { reedWitch } from './figures/reed-witch.ts';
 import { cuirass, seraph } from './figures/seraph.ts';
 import { spearman } from './figures/spearman.ts';
@@ -15,7 +16,7 @@ import { heldOf, type Held } from './items.ts';
 
 /** Degrees per part. `lean` turns the whole upper body; `reach` slides the figure forward, in hex widths. */
 export type Pose = Readonly<Record<string, number>>;
-export type PoseName = 'rest' | 'ready' | 'strike' | 'aim' | 'loose' | 'cast' | 'guard';
+export type PoseName = 'rest' | 'ready' | 'strike' | 'aim' | 'loose' | 'cast' | 'guard' | 'breathe' | 'rear' | 'beat';
 
 export interface FigureArt {
   draw: (inks: Inks) => string;
@@ -31,6 +32,15 @@ export interface FigureArt {
   /** The same figure with empty hands, for a clear face. */
   bare?: (inks: Inks) => string;
   wears: Wears;
+  /** What of it has to fit into a place, at size 1 and in world units from its middle and from the ground. What is beyond, like
+   *  the wings of a dragon, may hang over its neighbours. Without it all of it has to fit. */
+  stands?: { readonly left: number; readonly right: number; readonly top: number };
+  /** How many times as high as anybody else it may stand. */
+  grand: number;
+  /** Parts that can let through whoever stands behind them. */
+  veils: readonly string[];
+  /** Square of the drawing that holds all of it, when that is more than usual. */
+  whole?: readonly [number, number, number];
 }
 /** Where a worn thing is on a body: x, y, size, and its place in the stack of cards. */
 export type Place = readonly [x: number, y: number, size: number, z: number];
@@ -38,7 +48,7 @@ export type Place = readonly [x: number, y: number, size: number, z: number];
 export interface Wears { pot?: Place; lens?: Place; drum?: Place; banner?: Place; /** Null for a body without shoulders to put steel on. */ pauldron?: null; coat?: (c: Inks) => string; plate?: (c: Inks) => string }
 
 const sway: Pose = { cape: 3.5, head: 1.5, arm: 2, tail: 9, shield: 1.2, quiver: 1, lean: 1 };
-const figure = (draw: FigureArt['draw'], size: number, face: FigureArt['face'], poses: FigureArt['poses'], more: Partial<FigureArt> = {}): FigureArt => ({ draw, size, face, hover: 0, sway, wears: {}, ...more, poses: { rest: {}, ...poses } });
+const figure = (draw: FigureArt['draw'], size: number, face: FigureArt['face'], poses: FigureArt['poses'], more: Partial<FigureArt> = {}): FigureArt => ({ draw, size, face, hover: 0, sway, wears: {}, grand: 1, veils: [], ...more, poses: { rest: {}, ...poses } });
 
 /** How a hero fights with each kind of weapon, whoever it is. */
 const fights: Record<Held['way'], FigureArt['poses']> = {
@@ -70,9 +80,19 @@ const tusked: People['fights'] = {
   bow: { ready: { lean: 7, head: 14, tusk: 14, bow: 4, draw: 4, cape: -6, tail: 10 }, aim: { lean: 6, head: 12, tusk: 12, bow: 2, draw: 5, cape: -6, tail: 8 }, loose: { lean: 0, head: 4, tusk: 4, bow: -4, draw: 9, cape: 8, tail: -12, reach: -0.08 }, strike: { lean: -7, head: -13, tusk: -14, bow: -14, draw: -4, cape: 14, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -6, tusk: -6, bow: 4, draw: 6, cape: 9, tail: -10, reach: 0.08 }, guard: { lean: 3, head: 10, tusk: 10, bow: -4, cape: -4 } },
   staff: { ready: { lean: 8, head: 16, tusk: 16, arm: 22, cape: -8, tail: 14, reach: -0.24 }, aim: { lean: 7, head: 14, tusk: 14, arm: 18, cape: -7, tail: 10, reach: -0.14 }, loose: { lean: -5, head: -8, tusk: -8, arm: -50, cape: 12, tail: -16, reach: 0.16 }, strike: { lean: -7, head: -12, tusk: -13, arm: -62, cape: 15, tail: -22, reach: 0.48 }, cast: { lean: -4, head: -7, tusk: -7, arm: -38, cape: 10, tail: -10, reach: 0.1 }, guard: { lean: 3, head: 10, tusk: 10, arm: 7, cape: -4 } },
 };
+/** It hardly moves from its place: the neck goes out, and the wings say how much is behind it. */
+const draconic: People['fights'] = {
+  axe: { ready: { lean: 7, head: 12, jaw: 12, arm: 26, wing: -18, wing2: 18, tail: -6, reach: -0.12 }, strike: { lean: -11, head: -14, jaw: -21, arm: -52, wing: 28, wing2: -24, tail: 12, reach: 0.34 }, cast: { lean: -5, head: -6, jaw: -12, arm: -34, wing: -12, wing2: 12, reach: 0.06 }, guard: { lean: 4, head: 8, jaw: 8, wing: 20, wing2: -18 } },
+  bow: { ready: { lean: 5, head: 6, jaw: 6, bow: 6, draw: 4, wing: -14, wing2: 14 }, aim: { lean: 4, head: 4, jaw: 4, bow: 2, draw: 6, wing: -12, wing2: 12 }, loose: { lean: 0, head: 0, jaw: -5, bow: -3, draw: 13, wing: 14, wing2: -12, reach: -0.05 }, strike: { lean: -11, head: -14, jaw: -21, bow: -16, draw: -4, wing: 28, wing2: -24, reach: 0.32 }, cast: { lean: -5, head: -6, jaw: -12, bow: 4, draw: 6, wing: -12, wing2: 12 }, guard: { lean: 4, head: 8, jaw: 8, bow: -4, wing: 20, wing2: -18 } },
+  staff: { ready: { lean: 6, head: 10, jaw: 10, arm: 18, wing: -16, wing2: 16, tail: -6, reach: -0.1 }, aim: { lean: 5, head: 6, jaw: 6, arm: 16, wing: -14, wing2: 14 }, loose: { lean: -7, head: -8, jaw: -15, arm: -36, wing: 18, wing2: -16, reach: 0.1 }, strike: { lean: -11, head: -14, jaw: -21, arm: -50, wing: 28, wing2: -24, tail: 12, reach: 0.34 }, cast: { lean: -5, head: -6, jaw: -12, arm: -30, wing: -12, wing2: 12, reach: 0.06 }, guard: { lean: 4, head: 8, jaw: 8, arm: 6, wing: 20, wing2: -18 } },
+};
+/** What only a dragon does: fire out of the throat, and both wings down at once. */
+const dragonly: FigureArt['poses'] = { breathe: { lean: -9, head: -20, jaw: -30, wing: -30, wing2: 30, tail: 10, reach: 0.1 }, rear: { lean: 9, head: 8, jaw: 8, wing: -46, wing2: 46, reach: -0.05 }, beat: { lean: -7, head: 6, jaw: -1, wing: 50, wing2: -46, tail: 14, reach: 0.04 } };
+/** The skin of a wing goes where its bones go. */
+const skinned = (poses: FigureArt['poses']): FigureArt['poses'] => Object.fromEntries(Object.entries(poses).map(([name, p]) => [name, { ...p, wingskin: p.wing ?? 0, wingskin2: p.wing2 ?? 0 }]));
 /** One body for each people. `draw` takes the weapon in hand, `null` for empty hands, and nothing at all for the weapon a
  *  people is born with. `own` is how it fights with that; one that has none fights with its fists. */
-interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number }
+interface People { draw: (weapon?: Held | null) => FigureArt['draw']; /** As a hero. */ size: number; face: FigureArt['face']; sway: Pose; hover?: number; own?: { size: number; poses: FigureArt['poses']; sway?: Pose }; wears?: Wears; /** Where it fights otherwise than most. */ fights?: Partial<Record<Held['way'], FigureArt['poses']>>; /** How much of a lean its skirts allow, 0 to 1. */ leans?: number; stands?: FigureArt['stands']; grand?: number; whole?: FigureArt['whole']; veils?: readonly string[]; /** What it does besides, with any weapon. */ also?: FigureArt['poses'] }
 const peoples: Record<string, People> = {
   'species.korrin': { draw: w => korrin(w ?? null), size: 1.06, face: [148, 72, 220], sway: { crag: 0.7, head: 1, arm: 1.3, arm2: 1, lean: 0.7 } },
   'species.ashling': { draw: w => ashling(w ?? null), size: 0.94, face: [92, -22, 236], sway: { cape: 4.5, hair: 3.4, head: 1.4, arm: 1.8, arm2: 1.5, lean: 1.3 } },
@@ -101,6 +121,10 @@ const peoples: Record<string, People> = {
   'species.cleric': { draw: cleric, size: 1, face: [110, 14, 210], sway: { tail: 11, arm: 2, head: 1.5, lean: 1 }, wears: { pot: [206, 372, 0.8, 0.6], lens: [248, 408, 1, 0.8], banner: [116, 334, 1, -2.8] }, leans: 0.6, own: { size: 0.84, poses: {
     ready: { lean: 5, arm: 10, head: 6 }, cast: { lean: -5, arm: -16, tail: 26, head: -6, reach: 0.06 }, strike: { lean: -12, arm: -34, tail: -20, reach: 0.22 }, guard: { lean: -3, arm: -8 },
   } } },
+  'species.mighty-dragon': { draw: mightyDragon, size: 1, face: [262, -96, 236], grand: 1.5, stands: { left: -0.7, right: 0.78, top: 2.46 }, whole: [-266, -262, 1000], veils: ['wingskin', 'wingskin2'], sway: { wing: 2.4, wing2: -2.4, wingskin: 2.4, wingskin2: -2.4, tail: 3.5, head: 1.4, jaw: 1.4, arm: 1.6, lean: 0.6, bow: 1, draw: 1 }, fights: draconic, also: dragonly,
+    wears: { pot: [300, 226, 0.8, 1.3], lens: [300, 400, 1, 0.8], drum: [118, 322, 0.95, 1.2], banner: [150, 250, 1.1, -0.8], coat: surcoat, plate: bard }, own: { size: 1, poses: {
+      ready: { lean: 8, head: 16, jaw: 16, arm: 18, wing: -20, wing2: 20, tail: -8, reach: -0.14 }, strike: { lean: -12, head: -22, jaw: -30, arm: -44, wing: 30, wing2: -26, tail: 14, reach: 0.36 }, cast: { lean: -5, head: -6, jaw: -12, wing: -14, wing2: 14 }, guard: { lean: 4, head: 8, jaw: 8, wing: 20, wing2: -18 },
+    } } },
   'species.seraph': { draw: seraph, size: 1, face: [130, 8, 200], hover: 0.3, sway: { wing: 3.5, wing2: 2.4, cape: 2.5, head: 1, arm: 2, lean: 1 }, wears: { pot: [226, 358, 0.84, 1.4], lens: [272, 356, 0.95, 1.5], drum: [140, 392, 0.86, -1], banner: [128, 250, 1, -2.5], coat: c => cuirass(c.cloth, c.deep, c), plate: c => cuirass(c.metal, c.metalDeep, c) }, own: { size: 0.94, poses: {
     ready: { lean: 7, arm: 34, wing: -10, wing2: -7, cape: 6, reach: -0.14 }, strike: { lean: -13, arm: -74, wing: 16, wing2: 11, cape: -14, head: 6, reach: 0.42 }, cast: { lean: -4, arm: 22, wing: 12, wing2: 10, head: -4 }, guard: { arm: 10, wing: -8 },
   } } },
@@ -115,9 +139,9 @@ export function figureOf(kind: string): FigureArt {
   if (!art) {
     const [who = '', weapon] = kind.split('+'), p = peoples[who];
     if (!p) throw new Error(`There is no figure for '${kind}'.`);
-    const held = heldOf(weapon ?? ''), { own, hover = 0, wears = {} } = p, size = weapon === undefined && own ? own.size : p.size, more = { hover, sway: p.sway, wears };
-    const way = held?.way ?? 'axe', poses = Object.fromEntries(Object.entries({ ...fights[way], ...p.fights?.[way] }).map(([name, pose]) => [name, p.leans ? { ...pose, lean: (pose.lean ?? 0) * p.leans } : pose]));
-    art = held || !own ? figure(p.draw(held), size, p.face, poses, { ...more, bare: p.draw(null) }) : figure(p.draw(), size, p.face, own.poses, { ...more, sway: own.sway ?? p.sway });
+    const held = heldOf(weapon ?? ''), { own, hover = 0, wears = {} } = p, size = weapon === undefined && own ? own.size : p.size, more = { hover, sway: p.sway, wears, grand: p.grand ?? 1, ...(p.stands ? { stands: p.stands } : {}), ...(p.whole ? { whole: p.whole } : {}), ...(p.veils ? { veils: p.veils } : {}) }, full = p.veils ? skinned : (poses: FigureArt['poses']) => poses;
+    const way = held?.way ?? 'axe', poses = Object.fromEntries(Object.entries({ ...fights[way], ...p.fights?.[way], ...p.also }).map(([name, pose]) => [name, p.leans ? { ...pose, lean: (pose.lean ?? 0) * p.leans } : pose]));
+    art = held || !own ? figure(p.draw(held), size, p.face, full(poses), { ...more, bare: p.draw(null) }) : figure(p.draw(), size, p.face, full({ ...own.poses, ...p.also }), { ...more, sway: own.sway ?? p.sway });
     made.set(kind, art);
   }
   return art;
@@ -126,7 +150,7 @@ export const inksOf = (side: 'warband' | 'enemy'): Inks => (side === 'enemy' ? e
 
 const portraits = new Map<string, string>();
 /** The whole figure as an image address. */
-export const pictureOf = (kind: string, side: 'warband' | 'enemy'): string => portraitOf(kind, side, [-30, -70, 580]);
+export const pictureOf = (kind: string, side: 'warband' | 'enemy'): string => portraitOf(kind, side, figureOf(kind).whole ?? [-30, -70, 580]);
 /** A square out of a drawing, cut out with a rim, as an image address. */
 export function framed(drawing: string, [x, y, size]: readonly [number, number, number], rim: 'paper' | 'gold' | null = 'paper'): string {
   const wide = size > 300 ? 560 : 240, seen = drawing.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${x} ${y} ${size} ${size}" width="${wide}" height="${wide}"`);
