@@ -14,3 +14,4 @@
 .nobody { grid-column: 1 / -1; justify-self: center; max-width: 36em; padding: .8em 1.4em; text-align: center; font: 700 calc(var(--rem) * 1.5)/1.2 var(--type-display); color: var(--paper-light); text-shadow: 0 2px 0 var(--ink), 0 0 8px #000; }
 .note { position: absolute; z-index: 9; left: 50%; bottom: 3cqh; translate: -50% 20px; max-width: 80%; padding: .6em 1.2em; background: var(--enemy); color: #fff; font-weight: 700; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; } .note.shown { opacity: 1; translate: -50% 0; }
 .calm .ask { transition: none; }
+.costs { font-weight: 800; color: var(--enemy); } .takes { font-weight: 800; color: var(--paper-light); text-shadow: 0 1px 2px #000, 0 0 5px var(--ink); }

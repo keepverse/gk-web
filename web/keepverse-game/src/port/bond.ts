@@ -69,8 +69,8 @@ export interface PactView {
 export interface PactsView { places: Meter; /** Souls for one place more. */ price: number; /** What a won and a lost fight do to everyone's loyalty. */ won: number; lost: number; /** Every rank there is, the lowest first, and the loyalty it begins at. */ ranks: readonly { name: string; from: number }[]; people: readonly PactView[]; /** How it was with those who died. */ dead: readonly PactView[] }
 
 /** Something they did, or that was done to them. `captain`: felled somebody with a name. `greatest`: the dearest body they ever felled.
- *  `last`: stood alone at the end of a won fight. `fell`: and to whom. */
-export interface MemoryView { kind: 'captain' | 'greatest' | 'last' | 'fell'; name: string | null; /** Their kind; null where it was about nobody. */ of: ContentId | null; where: string; contract: number }
+ *  `last`: stood alone at the end of a won fight. `fell`: and to whom. `alive`: brought somebody down who serves now. */
+export interface MemoryView { kind: 'captain' | 'greatest' | 'last' | 'fell' | 'alive'; name: string | null; /** Their kind; null where it was about nobody. */ of: ContentId | null; where: string; contract: number }
 /** Of the living and of the dead alike. */
 export interface RenownView { who: string; name: string; fights: number; won: number; felled: number; fell: number; memories: readonly MemoryView[] }
 

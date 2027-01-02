@@ -1,5 +1,5 @@
-import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, numberIconOf, portraitOf, puff, satchel, star, type Outfit } from '#art';
-import { changeLine, defineScreen, elementOf, groupChanges, h, needPips, rim, sheet, svg, waiting, type Cue, type Need } from '#kit';
+import { attributeArtOf, blot, dressedParts, iconOf, itemImage, nodeIconOf, numberIconOf, type Outfit, portraitOf, puff, satchel, soul, star } from '#art';
+import { changeLine, type Cue, defineScreen, elementOf, groupChanges, grouped, h, type Need, needPips, rim, sheet, svg, waiting } from '#kit';
 import type { ChangeView, GiftView, HeroView, ItemSlot, ItemView, NumberView, Place, SkillView } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './hero.css?inline';
@@ -64,8 +64,14 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
   root.append(name, worn, vitals, crew, h('section', { class: 'bag' }, svg(satchel(false), 'bag-back'), bag, svg(satchel(true), 'bag-front')), page);
 
   /** Anything above the one point everybody starts with can be taken back. */
-  const spent = () => view.attributes.some(a => a.score > 1), reset = h('button', { class: 'reset', type: 'button' }, say('hero.reset'));
+  const spent = () => view.attributes.some(a => a.score > 1), reset = h('button', { class: 'reset', type: 'button' });
+  /** Beginning anew is free once, and dearer each time after it. */
+  const priced = () => reset.replaceChildren(say('hero.reset'), ...(view.againPrice ? [svg(soul()), h('b', null, grouped(view.againPrice))] : []));
   reset.addEventListener('click', () => void again(() => client.send('attribute.reset', other ? about : null), 'rustle'));
+
+  /** Learned skills take a place to go along. What one is born with, or gear teaches, takes none; what stays at home is kept. */
+  const takes = (s: HeroView['skills'][number]) => s.places && s.open, along = () => view.skills.filter(s => takes(s) && s.carried), rank = (s: HeroView['skills'][number]) => (!s.open ? 3 : !s.places ? 0 : s.carried ? 1 : 2);
+  const carry = (id: string) => { const now = along().map(s => s.id), goes = !now.includes(id); void again(() => client.send('skills.carry', { skills: goes ? [...now, id] : now.filter(x => x !== id), ...about }), goes ? 'deal' : 'rustle'); };
 
   /** What waits for the fewest points: the reason to spend the next one. */
   const reach = (): HTMLElement[] => {
@@ -85,12 +91,13 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     }));
     bag.replaceChildren(...[...view.bag].reverse().map((item, i) => h('button', { class: `loose ${item.rarity}`, type: 'button', style: `--i:${i}`, 'data-key': `bag:${item.id}`, 'aria-label': item.name }, thing(item), item.gifts.some(g => g.needs.some(n => !n.met)) ? svg(lock, 'loose-lock') : null)), ...(view.bag.length ? [] : [h('p', null, say('hero.bagEmpty'))]));
     const own = view.numbers.filter(n => !isTroop(n) && !view.skills.some(s => isOf(n, s))), theirs = troop ? view.numbers.filter(isTroop) : [];
-    const sign = (n: NumberView, title: string) => h('button', { class: 'vital', type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
+    const sign = (n: NumberView, title: string) => h('button', { class: `vital${/\/(load|slots)$/.test(n.id) ? ' named' : ''}`, type: 'button', 'data-key': `number:${n.id}`, title }, svg(numberIconOf(n.id)), value(n), h('small', null, title));
     vitals.replaceChildren(...own.map(n => sign(n, n.name)));
     crew.hidden = !theirs.length;
     crew.replaceChildren(...(theirs.length ? [troop ? h('i', { class: 'disc', style: '--el:#1b8577' }, face(troop.kind)) : '', ...theirs.map(n => sign(n, n.name.slice(n.name.indexOf(': ') + 2)))] : []));
     points.replaceChildren(h('span', null, view.hero.points ? say(view.hero.points === 1 ? 'hero.point' : 'hero.points', { n: view.hero.points }) : ''), ...(spent() ? [reset] : []));
     points.classList.toggle('still', !view.hero.points);
+    seals.classList.toggle('dozen', view.attributes.length > 6);
     seals.replaceChildren(...view.attributes.map(a => {
       // What one more step, or a few, would open: the reason to branch out.
       const ahead = [...view.skills.filter(s => !s.open).flatMap(s => skillNeeds(s).filter(n => n.score === a.id && n.minimum > a.score).map(n => ({ at: n.minimum, picture: skillDisc(s), key: s.id }))),
@@ -101,12 +108,13 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
         h('span', { class: 'wax' }, h('i', null), svg(attributeArtOf(a.id).icon), can ? h('span', { class: 'plus' }, '+') : null), h('b', { class: 'score' }, a.score), h('span', { class: 'seal-name' }, a.name), h('span', { class: 'ahead' }, ...ahead.map(x => h('span', null, x.picture, h('small', null, x.at)))));
     }));
     // Two rows at most, so that there is always room for the slip below.
+    priced();
     skills.style.setProperty('--across', String(Math.max(5, Math.ceil(view.skills.length / 2))));
     skills.classList.toggle('many', view.skills.length > 10);
-    skills.replaceChildren(...view.skills.map(s => {
+    skills.replaceChildren(...[...view.skills].sort((a, b) => rank(a) - rank(b)).map(s => {
       const n = damageOf(s);
-      return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
-        h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? null : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
+      return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}${takes(s) ? (s.carried ? ' along' : ' at-home') : ''}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${takes(s) ? `, ${say(s.carried ? 'hero.along' : 'hero.atHome')}` : ''}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
+        h('span', { class: 'medal' }, skillDisc(s), s.open ? null : svg(lock, 'medal-lock'), n ? value(n) : null), h('span', { class: 'skill-name' }, s.name), s.open ? (takes(s) && !s.carried ? h('span', { class: 'skill-need' }, say('hero.atHome')) : null) : h('span', { class: 'skill-need' }, ...needs(skillNeeds(s), false))));
     }));
     ways.replaceChildren(way(say('hero.tree'), other ? `tree/${other}` : 'tree', true, view.hero.nodes), ...(order.length > 1 ? [way(say('hero.people'), 'people', !other)] : []), ...(other ? [] : view.hero.place === 'map' ? [way(say('hero.land'), 'map', false)] : [way(say('hero.camp'), 'camp', true), way(say('common.contracts'), 'contracts', false)]));
     near.replaceChildren(...reach());
@@ -165,7 +173,7 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
     trying = setTimeout(() => { world.hero.shine = aimed && a.on === 'bag' ? 1 : 0; void world.hero.wear(dressedParts(view.hero.species, outfit(aimed))); }, 120);
     if (a.on === 'skill') {
       const s = view.skills.find(x => x.id === a.id), n = s && damageOf(s);
-      if (s) write(head(skillDisc(s), s.name, say(`hero.${s.slot}`), s.open ? null : h('span', { class: 'head-need' }, svg(lock), ...needs(skillNeeds(s).filter(x => x.have < x.minimum)))), h('p', { class: 'what' }, s.text), n ? sum(n) : null);
+      if (s) write(head(skillDisc(s), s.name, say(`hero.${s.slot}`), s.open ? null : h('span', { class: 'head-need' }, svg(lock), ...needs(skillNeeds(s).filter(x => x.have < x.minimum)))), h('p', { class: 'what' }, s.text), takes(s) ? h('p', { class: 'carry' }, h('button', { type: 'button', onclick: () => carry(s.id) }, say(s.carried ? 'hero.leave' : 'hero.takeAlong')), h('small', null, say('hero.places', { n: along().length, max: view.skillPlaces }))) : null, n ? sum(n) : null);
       return;
     }
     if (a.on === 'number') { const n = view.numbers.find(x => x.id === a.id); if (n) write(head(disc('#3b3560', svg(numberIconOf(n.id))), n.name, null), sum(n)); return; }
@@ -193,6 +201,9 @@ export const mount = defineScreen(css, async ({ root, client, of, emit, settings
 
   const act = async (a: Aim): Promise<void> => {
     if (busy) return;
+    // Pressed once it is told, pressed again it is put in or taken out.
+    const again_ = a.on === 'skill' && keyOf(a) === keyOf(pinned) ? view.skills.find(s => s.id === a.id) : undefined;
+    if (again_ && takes(again_)) { carry(again_.id); return; }
     if (a.on === 'skill' || a.on === 'number') { pinned = a; sound.play('select'); show(); return; }
     if ((a.on === 'slot' && !view.worn[a.slot]) || (a.on === 'attribute' && !view.hero.points)) { sound.play('denied'); return; }
     await again(() => a.on === 'slot' ? client.send('gear.remove', { slot: a.slot, ...about }) : a.on === 'bag' ? client.send('gear.wear', { item: a.item, ...about }) : client.send('attribute.raise', { attribute: a.id, ...about }), a.on === 'attribute' ? 'ward' : a.on === 'bag' ? 'unfold' : 'rustle', a);

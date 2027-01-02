@@ -141,6 +141,7 @@ export class Stage {
 
   /** Starts drawing. Without it, `step` can drive the scene by hand. */
   start(): void {
+    if (this.#gone) return;
     if (this.#still) { void this.#settle(); return; }
     const loop = (now: number) => {
       this.#frame = requestAnimationFrame(loop);

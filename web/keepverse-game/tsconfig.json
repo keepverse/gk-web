@@ -21,6 +21,7 @@
     { "path": "src/screens/parting" },
     { "path": "src/screens/people" },
     { "path": "src/screens/person" },
+    { "path": "src/screens/press" },
     { "path": "src/screens/quests" },
     { "path": "src/screens/title" },
     { "path": "src/screens/tree" },

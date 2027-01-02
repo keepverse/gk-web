@@ -4,8 +4,22 @@
   "fights": 0,
   "craves": [
    {
-    "id": "good.ash-pelt",
-    "name": "Ash Pelt"
+    "id": "good.oil",
+    "name": "Oil"
+   },
+   {
+    "id": "good.cloth",
+    "name": "Cloth"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "enough": [
+   {
+    "id": "good.split-tusk",
+    "name": "Split Tusk"
    },
    {
     "id": "good.boar-hide",
@@ -16,23 +30,40 @@
     "name": "Star Iron"
    }
   ],
-  "craved": 180,
-  "enough": [
+  "step": 6
+ },
+ "after": {
+  "name": "Widow Pash",
+  "fights": 3,
+  "craves": [
    {
-    "id": "good.herbs",
-    "name": "Herbs"
+    "id": "good.boar-tusk",
+    "name": "Boar Tusk"
    },
+   {
+    "id": "good.amber",
+    "name": "Amber"
+   },
+   {
+    "id": "good.wyrm-plate",
+    "name": "Wyrm Plate"
+   }
+  ],
+  "enough": [
    {
     "id": "good.salt",
     "name": "Salt"
    },
    {
-    "id": "good.hides",
-    "name": "Hides"
+    "id": "good.moon-cap",
+    "name": "Moon Cap"
+   },
+   {
+    "id": "good.gryphon-pinion",
+    "name": "Pinion"
    }
   ],
-  "had": 50,
-  "step": 6
+  "step": 7
  },
  "here": true,
  "gear": [
@@ -101,7 +132,7 @@
       ],
       "needs": [
        {
-        "score": "might",
+        "score": "onslaught",
         "minimum": 4,
         "met": false
        }
@@ -117,9 +148,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -127,18 +158,43 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
      "name": "Strike damage",
-     "before": "60.9",
-     "after": "52.2",
-     "better": false,
+     "before": "56.7",
+     "after": "65.4",
+     "better": true,
      "of": "skill.strike"
     },
     {
      "name": "Strike range",
-     "before": "5",
+     "before": "4",
      "after": "1",
      "better": false,
      "of": "skill.strike"
@@ -152,24 +208,17 @@
     },
     {
      "name": "Seal status strength",
-     "before": "110",
-     "after": "154",
+     "before": "125",
+     "after": "165",
      "better": true,
      "of": "skill.seal"
     },
     {
-     "name": "Hookline damage",
-     "before": "24.4",
-     "after": "26.8",
+     "name": "Pincer bonus",
+     "before": "0",
+     "after": "25",
      "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
+     "of": null
     },
     {
      "name": "Strike push",
@@ -181,7 +230,7 @@
     {
      "name": "Strike: damage for each hex a wall or body cuts short",
      "before": "none",
-     "after": "21.9",
+     "after": "27.5",
      "better": true,
      "of": "skill.strike"
     }
@@ -238,9 +287,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "focus",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -252,7 +301,7 @@
       "tags": [],
       "needs": [
        {
-        "score": "might",
+        "score": "fortitude",
         "minimum": 3,
         "met": false
        }
@@ -262,19 +311,44 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
      "name": "Armour",
-     "before": "3.8",
-     "after": "2.1",
+     "before": "4.3",
+     "after": "2.6",
      "better": false,
      "of": null
     },
     {
      "name": "Move",
-     "before": "6",
-     "after": "5",
+     "before": "5",
+     "after": "4",
      "better": false,
      "of": null
     },
@@ -291,55 +365,6 @@
      "after": "12",
      "better": true,
      "of": null
-    },
-    {
-     "name": "Trade Places cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.trade-places"
-    },
-    {
-     "name": "Seal cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
-     "name": "Hookline cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Stone Oath cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.stone-oath"
-    },
-    {
-     "name": "Rally cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.rally"
-    },
-    {
-     "name": "Troops: Health",
-     "before": "11616",
-     "after": "9936",
-     "better": false,
-     "of": "species.spearman"
-    },
-    {
-     "name": "Troops: Strike damage",
-     "before": "2523.1",
-     "after": "2162.6",
-     "better": false,
-     "of": "species.spearman"
     }
    ]
   },
@@ -378,9 +403,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "focus",
         "minimum": 3,
-        "met": true
+        "met": false
        }
       ]
      },
@@ -396,70 +421,39 @@
     "fabled": null,
     "once": null
    },
-   "asks": 100,
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 14,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 11,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 21,
+      "all": false
+     }
+    ]
+   ],
    "changes": [
     {
-     "name": "Trade Places cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.trade-places"
-    },
-    {
-     "name": "Seal cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.seal"
-    },
-    {
      "name": "Seal status strength",
-     "before": "110",
-     "after": "154",
+     "before": "125",
+     "after": "165",
      "better": true,
      "of": "skill.seal"
-    },
-    {
-     "name": "Hookline cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Hookline status strength",
-     "before": "110",
-     "after": "154",
-     "better": true,
-     "of": "skill.hookline"
-    },
-    {
-     "name": "Stone Oath cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.stone-oath"
-    },
-    {
-     "name": "Rally cooldown",
-     "before": "2",
-     "after": "1",
-     "better": true,
-     "of": "skill.rally"
-    },
-    {
-     "name": "Troops: Health",
-     "before": "11616",
-     "after": "9936",
-     "better": false,
-     "of": "species.spearman"
-    },
-    {
-     "name": "Troops: Strike damage",
-     "before": "2523.1",
-     "after": "2162.6",
-     "better": false,
-     "of": "species.spearman"
     }
    ]
   }
@@ -470,7 +464,32 @@
    "name": "Swordsmen",
    "text": "Friends beside them take 20% less from hits. Hard to push.",
    "bodies": 2,
-   "asks": 56.3
+   "ways": [
+    [
+     {
+      "id": "good.cloth",
+      "name": "Cloth",
+      "n": 8,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.oil",
+      "name": "Oil",
+      "n": 6,
+      "all": false
+     }
+    ],
+    [
+     {
+      "id": "good.timber",
+      "name": "Timber",
+      "n": 11,
+      "all": false
+     }
+    ]
+   ]
   }
  ],
  "yours": [
@@ -478,9 +497,8 @@
    "id": "good.amber",
    "name": "Amber",
    "have": 11,
-   "want": 100,
-   "why": "plain",
-   "next": 4,
+   "why": [],
+   "share": 15,
    "given": 0,
    "until": 6
   },
@@ -488,9 +506,8 @@
    "id": "good.bled-hide",
    "name": "Bled Hide",
    "have": 1,
-   "want": 100,
-   "why": "plain",
-   "next": 6,
+   "why": [],
+   "share": 23,
    "given": 0,
    "until": 6
   },
@@ -498,9 +515,10 @@
    "id": "good.boar-hide",
    "name": "Bramble Hide",
    "have": 4,
-   "want": 180,
-   "why": "craved",
-   "next": 10.8,
+   "why": [
+    "enough"
+   ],
+   "share": 11,
    "given": 0,
    "until": 6
   },
@@ -508,9 +526,8 @@
    "id": "good.boar-tusk",
    "name": "Boar Tusk",
    "have": 3,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [],
+   "share": 34,
    "given": 0,
    "until": 6
   },
@@ -518,9 +535,10 @@
    "id": "good.cloth",
    "name": "Cloth",
    "have": 38,
-   "want": 100,
-   "why": "plain",
-   "next": 7,
+   "why": [
+    "craved"
+   ],
+   "share": 48,
    "given": 0,
    "until": 6
   },
@@ -528,9 +546,8 @@
    "id": "good.herbs",
    "name": "Herbs",
    "have": 16,
-   "want": 50,
-   "why": "enough",
-   "next": 2,
+   "why": [],
+   "share": 15,
    "given": 0,
    "until": 6
   },
@@ -538,9 +555,8 @@
    "id": "good.hides",
    "name": "Hides",
    "have": 52,
-   "want": 50,
-   "why": "enough",
-   "next": 2.5,
+   "why": [],
+   "share": 19,
    "given": 0,
    "until": 6
   },
@@ -548,9 +564,10 @@
    "id": "good.oil",
    "name": "Oil",
    "have": 19,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [
+    "craved"
+   ],
+   "share": 62,
    "given": 0,
    "until": 6
   },
@@ -558,9 +575,8 @@
    "id": "good.ore",
    "name": "Ore",
    "have": 28,
-   "want": 100,
-   "why": "plain",
-   "next": 11,
+   "why": [],
+   "share": 42,
    "given": 0,
    "until": 6
   },
@@ -568,9 +584,8 @@
    "id": "good.salt",
    "name": "Salt",
    "have": 46,
-   "want": 50,
-   "why": "enough",
-   "next": 3.5,
+   "why": [],
+   "share": 26,
    "given": 0,
    "until": 6
   },
@@ -578,9 +593,10 @@
    "id": "good.split-tusk",
    "name": "Split Tusk",
    "have": 5,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [
+    "enough"
+   ],
+   "share": 17,
    "given": 0,
    "until": 6
   },
@@ -588,9 +604,8 @@
    "id": "good.timber",
    "name": "Timber",
    "have": 48,
-   "want": 100,
-   "why": "plain",
-   "next": 9,
+   "why": [],
+   "share": 34,
    "given": 0,
    "until": 6
   }
@@ -651,9 +666,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -661,7 +676,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 6.6
+   "share": 43
   },
   {
    "item": {
@@ -734,9 +749,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -744,7 +759,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 16
+   "share": 100
   },
   {
    "item": {
@@ -803,7 +818,7 @@
     "fabled": null,
     "once": "Vigdis Brightwater"
    },
-   "worth": 13
+   "share": 80
   },
   {
    "item": {
@@ -876,9 +891,9 @@
       ],
       "needs": [
        {
-        "score": "agility",
+        "score": "precision",
         "minimum": 4,
-        "met": true
+        "met": false
        }
       ]
      }
@@ -886,7 +901,7 @@
     "fabled": null,
     "once": null
    },
-   "worth": 16
+   "share": 100
   }
  ]
 }

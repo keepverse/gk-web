@@ -37,6 +37,7 @@ export class NightGate extends Tome {
     this.#lantern.position.set(-1.6, 3.6, 7.2);
     this.root.add(this.door, this.#glow, this.#lantern, this.folk);
     this.linen.light(this.#light, this.#light, 0);
+    this.door.visible = false;
   }
 
   protected async build(): Promise<void> {
@@ -52,7 +53,13 @@ export class NightGate extends Tome {
     const b = assemble(ring).group; b.position.y = -130 / 215; this.#bell.add(b); this.#bell.scale.setScalar(0.62); this.#bell.position.set(0, (GATE.height - 64) / 215, 0.24); gate.add(this.#bell);
   }
 
-  override open(): Promise<unknown> { for (const [h, wait] of this.#hinges) void h.rise(this.stage.clock, 950, wait); return super.open(); }
+  override open(): Promise<unknown> {
+    const { clock } = this.stage;
+    for (const [h, wait] of this.#hinges) void h.rise(clock, 950, wait);
+    // The linen hangs in the gate, so it comes up with it: alone it is a black board.
+    void clock.wait(420).then(() => { this.door.visible = true; return clock.tween(620, k => this.door.scale.set(1, Math.max(0.01, k), 1), ease.out); });
+    return super.open();
+  }
   hurry(): void { this.hurried = true; this.stage.clock.hurry = 22; }
   protected play(...cue: Parameters<Synth['play']>): void { if (!this.hurried) this.sound.play(...cue); }
   /** One stroke of the bell, and it swings for a while. */

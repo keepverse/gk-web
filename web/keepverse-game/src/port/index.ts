@@ -191,6 +191,8 @@ export type BattleCommand =
   | { do: 'leave' }
   /** Puts down what it bears, and ends the turn. */
   | { do: 'down' }
+  /** Whoever acts now decides for themselves. */
+  | { do: 'auto' }
   | { do: 'end' };
 
 /** Events that share a beat happen at the same moment; beats play in order. */
@@ -289,6 +291,8 @@ export interface CampView {
   troops: readonly { kind: ContentId; name: string; bodies: number }[];
   /** What the camp wants to say today, one line each. */
   notes: readonly string[];
+  /** What to hear before setting out: a promise that would run out. */
+  warnings: readonly string[];
   /** How the last contract ended, until the next one is taken. */
   news: { won: boolean; xp: number; levelled: boolean } | null;
 }
@@ -309,15 +313,21 @@ export interface ContractView {
   words: Readonly<Record<ContentId, Word>>;
   /** What wearing the promised item would change now. */
   changes: readonly ChangeView[];
+  /** How long it takes. */
+  days: number;
 }
 
-export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean; /** What it cost that the hero fell, as a sentence; null when the hero stood. */ cost: string | null }
+export interface DropView { items: readonly { item: ItemView; changes: readonly ChangeView[] }[]; xp: number; levelled: boolean; /** What it cost that the hero fell, as a sentence; null when the hero stood. */ cost: string | null; /** What the player's dead wore, won back in this fight. It is theirs already, and no choice. */ home: readonly ItemView[] }
 
 export interface HeroView {
   hero: HeroBrief;
   attributes: readonly AttributeView[];
   numbers: readonly NumberView[];
-  skills: readonly (SkillView & { open: boolean; needs: string; missing: readonly NeedView[] })[];
+  skills: readonly (SkillView & { open: boolean; needs: string; missing: readonly NeedView[]; /** It goes along; what was learned and stays at home is kept. */ carried: boolean; /** It takes one of the places. What one is born with, or gear teaches, takes none. */ places: boolean })[];
+  /** How many learned skills can go along. */
+  skillPlaces: number;
+  /** Souls for taking every point back: each time it is dearer. */
+  againPrice: number;
   worn: Readonly<Record<ItemSlot, ItemView | null>>;
   bag: readonly ItemView[];
   /** Gifts carried but not in force yet. */
@@ -391,6 +401,7 @@ export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 export type * from './altar.ts';
 export type * from './band.ts';
 export type * from './bond.ts';
+export type * from './fusion.ts';
 export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './quests.ts';

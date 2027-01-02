@@ -1,6 +1,6 @@
 import { armed, bandage, cord, homeOf, iconOf, portraitOf, rungArtOf, rungSeal, soul, wholePicture } from '#art';
 import { defineScreen, grouped, h, rim, svg, type Cue } from '#kit';
-import { ailment, type Bond, both, knotsOf, leadingBars, pactOf, peopleCss, personHead, readBond, stepUp, traitsOf, troubleOf, warnOfFalls, woundOf } from '#people';
+import { ailment, type Bond, both, knotsOf, leadingBars, pactOf, peopleCss, personHead, readBond, starsOf, stepUp, traitsOf, troubleOf, warnOfFalls, woundOf } from '#people';
 import type { LeaderView, LegionView, PersonView, Place } from '#port';
 import css from './people.css?inline';
 
@@ -11,7 +11,7 @@ let last: string | null = null, sorted: Order = 'came';
 /** Everyone who has a name: who stands beside the hero, who rests and for how long. From here to anybody's sheet and tree. */
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
   root.append(h('div', { class: 'cover' }, h('h2', null, say('common.loading'))));
-  const [first, band, ties, altar] = await Promise.all([client.read('people'), client.read('legion'), readBond(client), client.read('altar').catch(() => null)]);
+  const [first, band, ties, altar, forged] = await Promise.all([client.read('people'), client.read('legion'), readBond(client), client.read('altar').catch(() => null), client.read('fusion').catch(() => null)]);
   if (signal.aborted) return;
   let people: readonly PersonView[] = first, legion: LegionView = band, bond: Bond = ties, busy = false, chosen: string | 'place' = people.some(p => p.id === last) ? last! : people[0]?.id ?? 'place';
   const kinds = new Map(altar?.rungs.flatMap(r => r.kinds).map(k => [k.kind, k.name]) ?? []), ranks = altar?.rungs.map(r => r.id) ?? [], rungName = (p: PersonView) => altar?.rungs.find(r => r.id === p.rarity)?.name ?? '';
@@ -48,7 +48,7 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     return [kinds.get(p.kind) ?? '', kin.length > 1 ? trait ?? `${kin.indexOf(p) + 1}` : ''].filter(Boolean).join(', ');
   };
   const card = (p: PersonView, large: boolean) => h('button', { type: 'button', class: `folk${large ? ' large-card' : ''}${p.shining ? ' shines' : ''}${chosen === p.id ? ' chosen' : ''}${!troubleOf(bond, p.id, say)?.stays ? '' : pactOf(bond, p.id)?.bound ? ' rests' : ' guest'}`, 'data-who': p.id, 'aria-pressed': String(chosen === p.id), 'aria-label': spoken(p), style: `--of:${homeOf(p.kind).pale};--deep:${homeOf(p.kind).deep};--rung:${p.rarity ? rungArtOf(p.rarity).ink : 'var(--gold)'}`, onclick: () => (chosen === p.id ? leave(nearOf(p)) : choose(p.id)) },
-    h('span', { class: 'figure' }, h('img', { src: large ? wholePicture(p.kind, { ...p.worn, wound: woundOf(bond, p.id)?.tier ?? 0 }) : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), apart(p) ? h('small', { class: 'apart' }, apart(p)) : null, h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, h('span', { class: 'signs' }, ...signs(p)));
+    h('span', { class: 'figure' }, h('img', { src: large ? wholePicture(p.kind, { ...p.worn, wound: woundOf(bond, p.id)?.tier ?? 0 }) : portraitOf(armed(p.kind), 'warband'), alt: '', draggable: 'false' })), h('b', null, p.name), apart(p) ? h('small', { class: 'apart' }, apart(p)) : null, h('small', null, say('common.level', { n: p.level })), p.rarity ? svg(rungSeal(p.rarity), 'rung') : null, starsOf(forged?.people.find(f => f.who === p.id)), h('span', { class: 'signs' }, ...signs(p)));
   const choose = (id: string) => { chosen = id; if (id !== 'place') last = id; sound.play('select'); draw(); main.querySelector<HTMLElement>(`[data-who="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
 
   const drawSide = (): (Node | null)[] => {
