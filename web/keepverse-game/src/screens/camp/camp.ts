@@ -208,7 +208,7 @@ export class Camp extends Tome {
 
   async #people(hero: string, species: string, kinds: readonly string[], points: number): Promise<void> {
     const body = async (kind: string, x: number, z: number, turn: number, facing: 1 | -1, scale: number, seed: number, picture = figureOf(kind).draw(inksOf('warband'))) => {
-      const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
+      const art = figureOf(kind), cutout = await cut(picture, { thick: 10 }), { left, right } = art.stands ?? extent(cutout), size = Math.min(art.size * scale, 2.8 / (right - left)), puppet = new Puppet(cutout, { size, hover: art.hover, sway: art.sway, seed, facing }, this.#stage.clock);
       puppet.root.position.set(x, FLOOR, z); puppet.root.rotation.y = turn; puppet.stand(0);
       this.root.add(puppet.root); this.#folk.push(puppet);
       this.#cast(x, z, size * 1.1, 2.3 * size);
