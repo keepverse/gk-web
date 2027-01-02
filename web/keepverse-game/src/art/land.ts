@@ -79,7 +79,7 @@ export const thingPicture = (id: string, full: boolean): string => (things[id] ?
 
 const flag = () => picture(200, 380, `<ellipse cx="62" cy="364" rx="44" ry="12" fill="#6d4630"/>`, line('M62 362L62 24', ink, 17), line('M62 362L62 24', '#a5713f', 9), shape('M68 32C106 18 130 52 184 34L164 78L186 122C138 140 108 106 68 122Z', '#1f8c7c', 8), cuts([84, 46, 82, 108], [150, 56, 148, 112], 6, 4, '#0e4c4b'), dot(62, 22, 12, '#e6ab2f'));
 /** What stands on the page beside creatures: it is cut, lit and pointed at as they are. */
-const standing = (draw: () => string): FigureArt => ({ draw, size: 1, hover: 0, poses: { rest: {} }, face: [0, 0, 300], sway: {}, wears: {} });
+const standing = (draw: () => string): FigureArt => ({ draw, size: 1, hover: 0, poses: { rest: {} }, face: [0, 0, 300], sway: {}, wears: {}, grand: 1, veils: [] });
 export const thingArt = (id: string, full: boolean): FigureArt => standing(() => thingPicture(id, full));
 export const campArt = standing(tent), goalArt = standing(flag);
 

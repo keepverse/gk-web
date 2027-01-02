@@ -6,8 +6,9 @@ export interface SkillArt {
   action: PoseName;
   /** `rush` runs down a line, `blow` lands by hand, `shot` flies, `wave` runs over an area, `lance` along a line, `bolt` jumps, `rope` drags,
    *  `thread` mends, `gift` rises from a friend, `order` calls others, `leap` folds away, `doom` falls on marked ground.
+   *  `breath` rolls down a line out of a throat; `gust` goes out to all sides from under two wings.
    *  `pour` lands in an arc on a hex, in `ink`; `go` leaves the showing to the walk that follows. */
-  form: 'rush' | 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go';
+  form: 'rush' | 'blow' | 'shot' | 'wave' | 'lance' | 'bolt' | 'rope' | 'thread' | 'gift' | 'order' | 'leap' | 'doom' | 'pour' | 'go' | 'breath' | 'gust';
   ink?: string;
   /** 0.5 light to 1.5 heavy: hit stop, camera, scraps, loudness. */
   weight: number;
@@ -39,6 +40,8 @@ const skills: Record<string, SkillArt> = {
   'skill.shed-brambles': { before: 'ready', action: 'cast', form: 'pour', weight: 0.7, ink: '#4f9a63' },
   'skill.light': { before: 'ready', action: 'cast', form: 'pour', weight: 0.7, ink: '#ff8a24' },
   'skill.trade-places': { before: 'ready', action: 'ready', form: 'go', weight: 0.5 },
+  'skill.dragonfire': { before: 'ready', action: 'breathe', form: 'breath', weight: 1.5, trace: 'line' },
+  'skill.wing-beat': { before: 'rear', action: 'beat', form: 'gust', weight: 1.2, trace: 'arc' },
   'skill.name-the-judged': { before: 'guard', action: 'cast', form: 'doom', weight: 0.9 },
   'skill.judgement': { before: 'guard', action: 'cast', form: 'doom', weight: 1.3 },
 };
