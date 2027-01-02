@@ -60,6 +60,7 @@ const icons: Record<string, string> = {
   // A rein nobody holds, a way that bends off on its own, and a heart with a blade in it.
   'mark.rein': icon(bar('M4 10C22 8 14 46 30 50C44 53 42 34 52 36', 7), bar('M52 36L62 30M52 36L63 38M52 36L60 46', 4)), 'mark.astray': icon(bar('M6 58C6 34 20 22 34 26C48 30 42 48 32 44C22 40 32 20 48 14', 7), flat('M40 2L62 8L50 26Z', I)),
   'mark.wild': icon(flat('M32 60C10 44 2 32 4 18C6 4 24 2 32 16C40 2 58 4 60 18C62 32 54 44 32 60Z', I), flat('M44 4L50 10L36 30L40 36L24 52L28 38L22 32Z', P)),
+  'mark.pen': icon(flat('M58 4C40 6 22 20 14 42L8 58L12 60L20 44C40 42 56 26 58 4Z', I), line('M20 44L44 18', P, 3)),
   'mark.left': icon(flat('M42 4L50 14L32 32L50 50L42 60L14 32Z', I)),
   'mark.right': icon(flat('M22 4L14 14L32 32L14 50L22 60L50 32Z', I)),
   'mark.sound': icon(flat('M4 22L16 22L34 6L34 58L16 42L4 42Z', I), bar('M42 20C48 26 48 38 42 44M50 12C62 24 62 40 50 52', 5)),

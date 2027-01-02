@@ -349,5 +349,6 @@ export class Refused extends Error {}
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
+export type * from './altar.ts';
 export type * from './compendium.ts';
 export type * from './legion.ts';

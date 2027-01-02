@@ -1,3 +1,4 @@
+export * from './altar.ts';
 export * from './attributes.ts';
 export * from './camp.ts';
 export * from './contracts.ts';

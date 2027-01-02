@@ -1,4 +1,5 @@
-import type { Commands, GameClient, Views } from '#port';
+import { Refused, type Commands, type GameClient, type Views } from '#port';
+import { ToyAltar } from './altar.ts';
 import { ToyLegion } from './legion.ts';
 import * as pages from './pages.ts';
 import { ToyBattle } from './toy.ts';
@@ -9,9 +10,9 @@ export function fixtureClient(): GameClient {
   let battle = new ToyBattle();
   let won = false;
   const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
-  const legion = new ToyLegion(pages.legion);
+  const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion);
   const copy = structuredClone as <T>(v: T) => T;
-  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view() };
+  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people() };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give),
     'hero.create': pages.born,
@@ -23,6 +24,14 @@ export function fixtureClient(): GameClient {
     'legion.send': give => legion.preview({ do: 'legion.send', give }), 'legion.name': give => legion.preview({ do: 'legion.name', give }), 'legion.accept': give => legion.preview({ do: 'legion.accept', give }),
     'legion.lead': give => legion.preview({ do: 'legion.lead', give }), 'legion.station': give => legion.preview({ do: 'legion.station', give }),
   };
+  /** Pages as they would be, where the toys can tell. */
+  const then: { [C in keyof Commands]?: (give: never, page: keyof Views) => unknown } = {
+    'altar.bodies': ({ species, bodies }: Commands['altar.bodies']['give'], page) => {
+      const offer = altar.view().bodies.find(b => b.kind === species)!;
+      if (offer.price * bodies > altar.view().souls) throw new Refused(`That takes ${offer.price * bodies} souls, and you have ${altar.view().souls}.`);
+      return page === 'legion' ? legion.with(species, offer.name, bodies) : altar.view();
+    },
+  };
   const sends: { [C in keyof Commands]: (give: Commands[C]['give']) => Commands[C]['result'] } = {
     'save.open': () => ({ place: 'camp' }), 'hero.create': () => ({ place: 'camp' }),
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
@@ -30,13 +39,14 @@ export function fixtureClient(): GameClient {
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
     'drop.take': () => ({ place: 'camp' }), 'wild.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; }, 'good.make': ({ recipe }) => pages.made(recipe),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),
+    'altar.call': ({ rite, count }) => altar.call(rite, count), 'altar.bodies': ({ species, bodies }) => altar.bodies(species, bodies), 'altar.promote': ({ stack }) => altar.promote(stack), 'person.name': ({ who, name }) => altar.rename(who, name), 'person.lock': ({ who }) => altar.lock(who),
     'legion.order': give => legion.send({ do: 'legion.order', give }), 'legion.split': give => legion.send({ do: 'legion.split', give }), 'legion.join': give => legion.send({ do: 'legion.join', give }),
     'legion.send': give => legion.send({ do: 'legion.send', give }), 'legion.name': give => legion.send({ do: 'legion.name', give }), 'legion.accept': give => legion.send({ do: 'legion.accept', give }),
     'legion.lead': give => legion.send({ do: 'legion.lead', give }), 'legion.station': give => legion.send({ do: 'legion.station', give }),
   };
   return {
     read: async <P extends keyof Views>(page: P) => { const r: unknown = read[page]; return copy((typeof r === 'function' ? r() : r) as Views[P]); },
-    preview: async <C extends keyof Commands>(command: C, give: Commands[C]['give']) => copy((previews[command]?.(give) ?? null) as never),
+    preview: async <C extends keyof Commands>(command: C, give: Commands[C]['give'], page?: keyof Views) => copy(((page ? then[command]?.(give as never, page) : previews[command]?.(give)) ?? null) as never),
     send: async (command, give) => copy(sends[command](give) as never),
   };
 }
