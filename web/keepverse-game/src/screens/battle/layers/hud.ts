@@ -8,7 +8,7 @@ import type { HudLayer } from '../layers.ts';
 /** The key of each skill in the hand, from left to right. */
 export const KEYS = '1234567890-';
 
-export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Puts down what it bears. */ down(): void; /** The pointer rests on that, or goes away. */ weigh(on: boolean): void; /** Why one of them cannot be done now. */ why(what: 'leave' | 'down'): Promise<string | null>; leave(): void; mute(): boolean; faster(): void; skip(): void }
+export interface HudActions { choose(skill: ContentId): void; /** Takes the last move back. */ back(): void; hold(): void; end(): void; /** Over the rim, alive. */ flee(): void; /** Puts down what it bears. */ down(): void; /** The pointer rests on that, or goes away. */ weigh(on: boolean): void; /** Why one of them cannot be done now. */ why(what: 'leave' | 'down'): Promise<string | null>; leave(): void; /** Whoever acts now decides for themselves. */ auto(): void; /** So do all of them, until the reins are taken again. */ loosen(on: boolean): void; mute(): boolean; faster(): void; skip(): void }
 
 /** How many turns ahead are always shown. */
 const NEAR = 17;
@@ -42,6 +42,8 @@ export class Hud implements HudLayer {
   #cardKey = '';
   #handKey = '';
   #marks = new Map<ContentId, HTMLButtonElement>();
+  readonly #auto: HTMLButtonElement;
+  readonly #all: HTMLButtonElement;
 
   constructor(holder: HTMLElement, say: Say, actions: HudActions, silent: boolean) {
     this.#say = say; this.#do = actions;
@@ -75,11 +77,14 @@ export class Hud implements HudLayer {
     sound.addEventListener('click', () => hear(this.#do.mute()));
     this.#speed = h('button', { class: 'speed', type: 'button' });
     this.#speed.addEventListener('click', () => this.#do.faster());
+    this.#auto = h('button', { type: 'button', class: 'let', title: say('battle.autoHint'), onclick: () => this.#do.auto() }, svg(iconOf('mark.rein')), say('battle.auto')) as HTMLButtonElement;
+    this.#all = h('button', { type: 'button', class: 'let on', title: say('battle.autoOnHint'), 'aria-label': `${say('battle.auto')} ${say('battle.autoOn')}`, onclick: () => this.#do.loosen(true) }, say('battle.autoOn')) as HTMLButtonElement;
+    const reins = sheet({ tag: 'button', seed: 27, corner: 9, className: 'act reins' }, svg(iconOf('mark.rein')), say('battle.reins')); reins.addEventListener('click', () => this.#do.loosen(false));
     const skip = sheet({ tag: 'button', seed: 22, corner: 8, className: 'act quiet skip' }, svg(iconOf('mark.skip')), say('battle.skip'));
     skip.addEventListener('click', () => this.#do.skip());
     this.#page = h('div', { class: 'hud' },
       h('header', { class: 'plaque' }, h('i', { style: `clip-path:${rim(44, 'torn')}` }), h('div', null, this.#title, this.#round), this.#twists),
-      h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), this.#card,
+      h('div', { class: 'line' }, this.#order), h('div', { class: 'corner' }, this.#speed, sound), h('div', { class: 'lets', role: 'group' }, this.#auto, this.#all), h('div', { class: 'taken' }, reins), this.#card,
       h('div', { class: 'shelf' }, this.#hand), h('div', { class: 'choices' }, this.#back, this.#down, this.#flee, this.#hold, this.#end), h('div', { class: 'watch' }, skip));
     holder.append(this.#page);
   }
@@ -110,8 +115,11 @@ export class Hud implements HudLayer {
     this.#page.classList.toggle('watching', watching);
   }
 
+  loose(on: boolean): void { this.#page.classList.toggle('loose', on); }
+
   choose(choices: Choices | null, chosen: ContentId | null, spent: boolean, kept: readonly string[]): void {
     this.#end.classList.toggle('call', spent); this.#end.classList.toggle('kept', kept.includes('end')); this.#hold.classList.toggle('kept', kept.includes('hold'));
+    this.#auto.disabled = !choices; this.#auto.classList.toggle('kept', kept.includes('auto'));
     this.#end.disabled = !choices; this.#hold.disabled = !choices?.canHold; this.#back.hidden = !choices?.canTakeBack;
     this.#flee.disabled = !choices; this.#flee.setAttribute('aria-disabled', String(!choices?.canLeave)); if (!choices) this.#calm();
     this.#bears(choices, kept.includes('down'));

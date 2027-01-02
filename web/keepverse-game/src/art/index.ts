@@ -18,6 +18,7 @@ export * from './nodes.ts';
 export * from './packs.ts';
 export * from './peddlers.ts';
 export * from './places.ts';
+export * from './press.ts';
 export * from './props.ts';
 export * from './scenery.ts';
 export * from './skills.ts';

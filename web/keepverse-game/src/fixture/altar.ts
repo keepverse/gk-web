@@ -43,6 +43,9 @@ export class ToyAltar {
     return this.#born({ id: `person-${n}`, kind: kind.kind, name: `${this.#names[(n * 7) % this.#names.length]}${['', ' of the Ford', '', '', ' Nightjar', ''][n % 6]}`, level: 1, marches: false, rarity: rung.id, shining: n % 9 === 4, locked: false, from, traits: [...new Map(Array.from({ length: rank < 2 ? 3 : 1 }, (_, i) => like[(n * 5 + i * 3) % like.length]!.traits[0]!).map(t => [t.name, t])).values()], points: 0, nodes: 0, worn: null });
   }
 
+  /** Somebody comes who was not called. */
+  born(p: PersonView): PersonView { return this.#born({ ...p, id: `person-${this.#people.length + 1}` }); }
+  part(who: readonly string[]): void { this.#people = this.#people.filter(p => !who.includes(p.id)); }
   #born(p: PersonView): PersonView { this.#people.push(p); this.#legion.born(p); return p; }
 
   bodies(kind: string, bodies: number): AltarView {

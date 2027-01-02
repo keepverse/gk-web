@@ -128,6 +128,11 @@
      "kind": "species.ashling",
      "name": "Ashling",
      "text": "Ember-blooded. When they fell a burning enemy, its hex becomes Ember and its Burning leaps to enemies beside it."
+    },
+    {
+     "kind": "species.quarry-wyrm",
+     "name": "Quarry Wyrm",
+     "text": "Goes through rock as others go through grass. Breaks the ground open along a whole line, and does not ask who stands there. Nothing throws it far."
     }
    ]
   },
@@ -322,8 +327,8 @@
   }
  ],
  "board": {
-  "c4-safe": 2090,
-  "c4-even": 2980,
-  "c4-bold": 3640
+  "c4-safe": 1540,
+  "c4-even": 2200,
+  "c4-bold": 2720
  }
 }

@@ -1,6 +1,6 @@
 import { along, armed, blot, cord, homeOf, iconOf, portraitOf, puff, rungArtOf, rungSeal, soul, star, type Hang } from '#art';
 import { defineScreen, grouped, h, svg, type Cue } from '#kit';
-import { ailment, deedsOf, kindNameOf, knotsOf, pactOf, peopleCss, readBond, type Bond, woundOf } from '#people';
+import { ailment, deedsOf, intoThem, kindNameOf, knotsOf, pactOf, peopleCss, readBond, starsOf, type Bond, woundOf } from '#people';
 import type { Commands, LegionView, PactsView, PersonView, Place } from '#port';
 import { Stage, Vfx } from '#stage';
 import css from './person.css?inline';
@@ -13,8 +13,9 @@ type Deed = 'pact.ritual' | 'pact.bind' | 'pact.release' | 'wound.tend' | 'legio
 export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client, of, emit, settings, say, sound, signal, onLeave }) => {
   const scene = h('div', { class: 'scene', 'aria-hidden': 'true' }), cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading')));
   root.append(scene, cover);
-  const [first, band, ties, altar, behind] = await Promise.all([client.read('people'), client.read('legion').catch(() => null), readBond(client), client.read('altar').catch(() => null), client.read('patron').catch(() => null)]);
+  const [first, band, ties, altar, behind, pressed] = await Promise.all([client.read('people'), client.read('legion').catch(() => null), readBond(client), client.read('altar').catch(() => null), client.read('patron').catch(() => null), client.read('fusion').catch(() => null)]);
   if (signal.aborted) return;
+  const forged = pressed?.people.find(p => p.who === of);
   let patron = behind, choosesPatron = false;
   let people: readonly PersonView[] = first, legion: LegionView | null = band, bond: Bond = ties, souls = altar?.souls ?? 0, busy = false, sure = false;
   const id = people.some(p => p.id === of) ? of! : people[0]!.id, hero = people[0]!, isHero = id === hero.id, me = () => people.find(p => p.id === id)!;
@@ -94,19 +95,21 @@ export const mount = defineScreen(`${peopleCss}\n${css}`, async ({ root, client,
     const p = me(), pact = pactOf(bond, id), wound = woundOf(bond, id), art = rungArtOf(p.rarity ?? ''), deeds = deedsOf(bond.renown.find(r => r.who === id), say, isHero), name = h('input', { type: 'text', maxlength: 24, autocomplete: 'off', spellcheck: 'false', value: p.name, 'aria-label': say('people.name') });
     name.addEventListener('change', () => { const text = name.value.trim(); if (!text || text === p.name) { name.value = p.name; return; } void client.send('person.name', { who: id, name: text }).then(all => { people = all; sound.play('rustle'); draw(); }, e => { name.value = p.name; tell(e); }); }, { signal });
     name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); e.stopPropagation(); }, { signal });
-    const tend = wound ? client.preview('wound.tend', { who: id }).then(w => w.hurt.find(x => x.who === id)?.word.name ?? null, () => null) : null, tendWhat = h('small', null, ''), nextRank = pact?.next && pact.nextAt !== null && pact.loyalty + pact.brings >= pact.nextAt ? pact.next : null;
-    void tend?.then(now => { tendWhat.textContent = now ? say('bond.tendWhat', { now }) : say('bond.tendWell'); });
+    const tend = wound ? client.preview('wound.tend', { who: id }).then(w => w.hurt.find(x => x.who === id)?.word.name ?? null, () => undefined) : null, tendWhat = h('small', null, ''), nextRank = pact?.next && pact.nextAt !== null && pact.loyalty + pact.brings >= pact.nextAt ? pact.next : null;
+    void tend?.then(now => { tendWhat.textContent = now === undefined ? say('bond.tendStep') : now ? say('bond.tendWhat', { now }) : say('bond.tendWell'); });
     const tending = wound ? act(say('bond.tend'), null, null, wound.price, () => void send('wound.tend', { who: id }, 'heal')) : null; tending?.querySelector('span')?.append(tendWhat); const ails = wound ? ailment(wound, p.marches, say) : null; if (tending && !over) ails?.append(tending);
     const release = act(say('bond.release'), sure ? say('bond.releaseSure') : null, svg(iconOf('mark.leave')), null, () => { if (!sure) { sure = true; sound.play('hover'); draw(); side.querySelector<HTMLElement>('.sure')?.focus({ preventScroll: true }); return; } sure = false; void send('pact.release', { who: id }, 'fall'); }); if (sure) release.classList.add('sure');
     name.disabled = over; side.style.setProperty('--rung', art.ink);
-    side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
+    side.replaceChildren(h('header', null, h('label', { class: 'person-name' }, name, svg(iconOf('mark.pen'))), h('p', { class: 'is' }, p.rarity ? svg(rungSeal(p.rarity)) : null, [kindName, say('common.level', { n: p.level }), rungName, p.shining ? say('people.shining') : ''].filter(Boolean).join(', ')), starsOf(forged), pact ? h('p', { class: 'temper' }, h('b', null, pact.temper.name), ` ${pact.temper.text}`) : null),
       h('div', { class: 'told' }, ...(ails ? [ails] : []), ...(isHero && patron && !over ? [standing(patron, people, say, () => void choose(true), free)] : patron?.who === id ? [h('p', { class: 'gives' }, h('b', null, say('patron.who', { name: p.name })), ` ${lentBy(patron, id, say)}. ${say('patron.stays')}`)] : []),
         h('ul', { class: 'did' }, ...deeds.map((d, i) => h('li', { class: d.kind ? `did-${d.kind}` : null, style: `--i:${i}` }, d.kind === 'last' ? h('img', { src: portraitOf(armed(p.kind), 'warband'), alt: '', style: `--of:${homeOf(p.kind).pale}` }) : d.of ? h('img', { class: 'foe', src: portraitOf(d.of, 'enemy'), alt: '' }) : d.kind ? svg(iconOf(d.kind === 'fell' ? 'mark.falls' : 'skill.strike'), 'sign') : null, h('span', null, d.text))), p.from ? h('li', { class: 'came' }, h('span', null, say('bond.from', { from: p.from }))) : null),
+        intoThem(forged, say),
         ...(pact?.bound ? [h('p', { class: 'gives' }, pact.refuses ? h('b', null, say('bond.wontMarch')) : pact.gifts.length ? [h('b', null, `${say('bond.gives', { rank: pact.rank ?? '' })}: `), pact.gifts.map(g => g.text).join(', '), '. '] : pact.next ? say('bond.givesNothing', { next: pact.next }) : '', ' ', say('bond.grows'), !pact.brings && pact.loyalty < pact.most ? ` ${say('bond.mended')}` : '')] : [])),
       h('div', { class: 'deeds' }, ...(over ? [] : [pact?.bound && pact.loyalty < pact.most && pact.brings > 0 ? act(say('bond.ritual'), nextRank ? say('bond.ritualRank', { rank: nextRank }) : say('bond.ritualWhat'), null, pact.price, () => void send('pact.ritual', { who: id }, 'bloom'), foresee, true) : null,
         pact && !pact.bound ? act(say('bond.bind'), say('bond.places', { n: bond.pacts.places.now, max: bond.pacts.places.max }), svg(iconOf('mark.rein')), null, () => void send('pact.bind', { who: id }, 'thread'), undefined, true) : null]).filter(n => n !== null),
         ...(!over && !isHero && pact?.bound && !pact.refuses && patron && patron.who !== id && patron.lends.some(l => l.who === id) ? [act(say('patron.be'), `${lentBy(patron, id, say)}. ${say('patron.stays')}`, null, patron.price || null, () => name_(id))] : []),
         ...(!over && !isHero && patron?.who === id ? [act(say('patron.free'), null, null, null, free)] : []),
+        ...(!over && !isHero && forged && (forged.takes !== null || forged.rises) ? [act(say('press.forThem'), forged.takes === null ? say('press.riseTitle') : say('press.takes', { n: forged.takes }), null, null, () => leave(`press/${id}`))] : []),
         h('div', { class: 'ways' }, act(say('people.sheet'), null, null, null, () => leave(isHero ? 'hero' : `hero/${id}`)), act(say('people.tree'), null, null, null, () => leave(isHero ? 'tree' : `tree/${id}`)),
           ...(over || isHero || !pact?.bound || pact.refuses ? [] : [act(say(p.marches ? 'people.toCamp' : 'people.march'), null, null, null, () => void send('legion.station', { who: id, marches: !p.marches }, p.marches ? 'rustle' : 'turn'))]), ...(!over && pact?.bound && !p.marches ? [release] : []))));
   };
