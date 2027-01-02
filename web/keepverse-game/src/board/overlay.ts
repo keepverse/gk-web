@@ -219,8 +219,8 @@ export class Overlay implements OverlayLayer {
 
   /** Lays the hint near the one it is about, where it covers nobody's label. Where there is no such place it is not shown. */
   #lay(by: { x: number; y: number; wide: number; top: number }, labels: readonly Flying[], people: readonly Flying[], width: number): void {
-    const { w, h } = this.#hintSize, high = this.#stage.canvas.clientHeight, side = w / 2 + by.wide * 0.6, middle = (by.y + by.top) / 2 - h / 2;
-    const places = [[by.x, by.y + by.wide * 0.3], [by.x, by.top - h - by.wide * 0.3], [by.x + side, middle], [by.x - side, middle], [by.x + side, by.y], [by.x - side, by.y], [by.x + side, by.top - h], [by.x - side, by.top - h]] as const;
+    const { w, h } = this.#hintSize, high = this.#stage.canvas.clientHeight, side = w / 2 + by.wide * 0.6, middle = (by.y + by.top) / 2 - h / 2, low = Math.min(by.y, high * 0.83) - h;
+    const places: readonly (readonly [number, number])[] = [[by.x, by.y + by.wide * 0.3], [by.x, by.top - h - by.wide * 0.3], [by.x + side, middle], [by.x - side, middle], [by.x + side, low], [by.x - side, low], [by.x + side, by.y], [by.x - side, by.y], [by.x + side, by.top - h], [by.x - side, by.top - h], ...[1, -1].flatMap(way => [1, 2].flatMap(far => [middle, low, by.top - h].map(y => [by.x + way * (side + by.wide * far), y] as const)))];
     const clear = (of: readonly Flying[]) => ([x, y]: readonly [number, number]) => x - w / 2 > 6 && x + w / 2 < width - 6 && y > high * 0.12 && y + h < high * 0.84 && (y + h < high * 0.66 || (x - w / 2 > width * 0.28 && x + w / 2 < width * 0.86)) && !of.some(l => Math.abs(l.x - x) < (l.w + w) / 2 + 4 && y < l.y + l.h + 4 && y + h + 4 > l.y);
     // Best beside everybody, else at least beside every label.
     const free = places.some(clear(people)) ? clear(people) : clear(labels);
