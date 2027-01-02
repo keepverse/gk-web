@@ -23,6 +23,7 @@ const skills: Record<string, SkillArt> = {
   'skill.forked-spark': { before: 'ready', action: 'cast', form: 'bolt', weight: 0.9, trace: 'chain' },
   'skill.shoulder-charge': { before: 'ready', action: 'strike', form: 'blow', weight: 1.35, trace: 'line' },
   'skill.boars-run': { before: 'ready', action: 'strike', form: 'rush', weight: 1.5, trace: 'line' },
+  'skill.fault-line': { before: 'ready', action: 'strike', form: 'doom', weight: 1.5, trace: 'line' },
   'skill.hookline': { before: 'ready', action: 'cast', form: 'rope', weight: 0.7, trace: 'rope' },
   'skill.slipstep': { before: 'guard', action: 'guard', form: 'leap', weight: 0.5 },
   'skill.stone-oath': { before: 'guard', action: 'guard', form: 'gift', weight: 0.6 },
