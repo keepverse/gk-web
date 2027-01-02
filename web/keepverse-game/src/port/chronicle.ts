@@ -8,10 +8,10 @@ export interface ChronicleView {
 }
 
 /** `kind` and what it has:
- * `went` words land, way (out, home). `saw` who (legion, wild legion), words what (species), numbers bodies. `did` words deed, ground (what it became), numbers effort. `took` words good, thing, numbers count.
- * `joined` words what (species), numbers bodies. `fight` who (hero, species), words result (won, lost), from, title, foe, numbers rounds, spared (health left, in percent), fell, lost (bodies), escaped, dodged and walled (charges that hit nobody, and that ended at stone).
+ * `went` words land, way (out, home). `saw` who (legion, wild legion), words what (species), trait (of one among them, or empty), numbers bodies. `met` who (wild legion, legion), words what (species), did (fled, attacked, cornered), numbers bodies. `did` words deed, ground (what it became), numbers effort. `took` words good, thing, numbers count.
+ * `joined` words what (species), numbers bodies. `fight` who (hero, species), words result (won, lost), from (contract, map), title, foe, opening (how it began), captain (the name of who led them, or empty), numbers rounds, spared (health left, in percent), fell, lost (bodies), escaped, dodged and walled (charges that hit nobody, and that ended at stone).
  * `omen` who (rule), words what (foretold, came, averted), numbers days. `fortune` who (wild legion, thing), words what (species), thing, trait. `heard` who of the fact it tells of, words what (that fact's kind), numbers ago, because (that fact's key).
- * `quest` who (hero, quest), words quest, of, result (kept, broken), numbers count. */
+ * `made` who (hero), words made (the item), numbers level. `quest` who (hero, quest), words quest, of, result (kept, broken), numbers count. */
 export interface Fact {
   number: number;
   key: string;
