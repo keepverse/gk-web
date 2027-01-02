@@ -1,10 +1,10 @@
 import type { ContentId, ItemSlot, Word, WornBrief } from './index.ts';
 
 /** Souls of one kind, and how many fell for them. */
-export interface TakenView { kind: ContentId; name: string; bodies: number; souls: number }
+export interface TakenView { kind: ContentId; name: string; bodies: number; souls: number; /** Those of them who had a name. */ called: readonly string[] }
 
 /** One way to call. A rite may lean to one element, and turns to the next after so many contracts. */
-export interface RiteView { id: ContentId; name: string; text: string; one: number; ten: number; element: string | null; turns: number | null }
+export interface RiteView { id: ContentId; name: string; text: string; one: number; ten: number; element: string | null; turns: number | null; /** So many times likelier is a kind of that element among its rung. */ leans: number; /** The kinds of that element. */ toward: readonly ContentId[] }
 
 export interface RungView {
   id: string;
@@ -54,6 +54,8 @@ export interface AltarView {
   bodies: readonly BodyOffer[];
   /** What it costs to make somebody of one body of a stack. */
   promotions: readonly BodyOffer[];
+  /** The souls of everybody who waits in a contract, by its id. */
+  board: Readonly<Record<string, number>>;
 }
 
 /** Who came, in the order they came. */

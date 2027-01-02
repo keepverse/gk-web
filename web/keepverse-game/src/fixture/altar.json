@@ -6,55 +6,66 @@
    "kind": "species.spearman",
    "name": "Spearmen",
    "bodies": 11,
-   "souls": 220
+   "souls": 220,
+   "called": []
   },
   {
    "kind": "species.bowman",
    "name": "Bowman",
    "bodies": 1,
-   "souls": 20
+   "souls": 20,
+   "called": [
+    "Hollis Graymane"
+   ]
   },
   {
    "kind": "species.gryphon",
    "name": "Gryphons",
    "bodies": 11,
-   "souls": 330
+   "souls": 330,
+   "called": []
   },
   {
    "kind": "species.lancer",
    "name": "Lancers",
    "bodies": 11,
-   "souls": 440
+   "souls": 440,
+   "called": []
   },
   {
    "kind": "species.ashling",
    "name": "Ashling",
    "bodies": 11,
-   "souls": 440
+   "souls": 440,
+   "called": []
   },
   {
    "kind": "species.reed-witch",
    "name": "Reed Witches",
    "bodies": 11,
-   "souls": 330
+   "souls": 330,
+   "called": []
   },
   {
    "kind": "species.swordsman",
    "name": "Swordsmen",
    "bodies": 10,
-   "souls": 300
+   "souls": 300,
+   "called": []
   },
   {
    "kind": "species.korrin",
    "name": "Korrin",
    "bodies": 10,
-   "souls": 400
+   "souls": 400,
+   "called": []
   },
   {
    "kind": "species.mighty-dragon",
    "name": "Mighty Dragon",
    "bodies": 1,
-   "souls": 1000
+   "souls": 1000,
+   "called": []
   }
  ],
  "rites": [
@@ -65,7 +76,9 @@
    "one": 200,
    "ten": 1800,
    "element": null,
-   "turns": null
+   "turns": null,
+   "leans": 1,
+   "toward": []
   },
   {
    "id": "rite.leaning",
@@ -74,7 +87,12 @@
    "one": 240,
    "ten": 2160,
    "element": "Fire",
-   "turns": 3
+   "turns": 3,
+   "leans": 3,
+   "toward": [
+    "species.ashling",
+    "species.mighty-dragon"
+   ]
   }
  ],
  "rungs": [
@@ -298,5 +316,10 @@
    "price": 300,
    "have": 7
   }
- ]
+ ],
+ "board": {
+  "c3-safe": 1320,
+  "c3-even": 1840,
+  "c3-bold": 2560
+ }
 }
