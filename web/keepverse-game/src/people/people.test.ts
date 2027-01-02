@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GraveView, LegionView, StackView } from '#port';
-import { deedsOf, meet, mourn, toMeet, toMourn, troubleOf, type Bond } from './bond.ts';
+import { deedsOf, meet, mourn, seeStepped, toMeet, toMourn, toStep, troubleOf, type Bond } from './bond.ts';
 import { shiftLines, shifts } from './difference.ts';
 import { often, uneasy, warning } from './terms.ts';
 
@@ -38,7 +38,7 @@ test('what somebody did is told the newest first, and who will not march is told
   const deeds = deedsOf({ who: 'a', name: 'A', fights: 3, won: 2, felled: 4, fell: 1, memories: [{ kind: 'captain', name: 'Ivo', of: 'species.x', where: 'One', contract: 2 }, { kind: 'fell', name: null, of: null, where: 'Two', contract: 5 }] }, tell);
   expect(deeds.map(d => d.text)).toEqual(['bond.fought 3 bond.felled', 'bond.fellAlone', 'bond.captain Ivo']);
   expect(deedsOf(undefined, tell).map(d => d.text)).toEqual(['bond.noFights']);
-  const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1, falls: null }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
+  const wound = (who: string) => ({ who, name: who, tier: 3, tiers: 3, word: { name: 'Near death', text: '' }, health: 50, until: 6, left: 3, deadly: true, price: 1, falls: null, doomed: false }), pact = (who: string, bound: boolean, refuses: boolean) => ({ who, bound, refuses }) as never;
   const bond: Bond = { wounds: { hurt: ['a', 'b', 'c'].map(wound), graves: [], new: [], over: null, falls: '', below: 0, low: '' }, pacts: { places: { now: 2, max: 6 }, price: 1, won: 1, lost: 1, ranks: [], dead: [], people: [pact('a', true, false), pact('b', true, true), pact('c', false, false)] }, renown: [] };
   expect(['a', 'b', 'c', 'd'].map(id => troubleOf(bond, id, tell))).toEqual([{ text: 'Near death', stays: false }, { text: 'bond.refuses', stays: true }, { text: 'bond.free', stays: true }, null]);
 });
@@ -57,4 +57,11 @@ test('lets a captive stand before the hero once', () => {
   expect(toMeet(last(one, other))).toEqual([one, other]);
   meet([one]);
   expect(toMeet(last(one, other))).toEqual([other]);
+});
+
+test('whoever stepped out of the ranks is shown once', () => {
+  const one = { who: 'person-9', stack: 'stack-2', called: 'Swordsmen', left: 1, of: 7, where: 'The Quarry' }, companies = { chance: 40, companies: [], lost: [], stepped: [one] };
+  expect(toStep(companies)).toEqual([one]);
+  seeStepped([one]);
+  expect(toStep(companies)).toEqual([]);
 });

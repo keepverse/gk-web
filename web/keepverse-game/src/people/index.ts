@@ -11,3 +11,4 @@ export * from './stepper.ts';
 export * from './tabs.ts';
 export * from './terms.ts';
 export * from './welcome.ts';
+export * from './goods.ts';

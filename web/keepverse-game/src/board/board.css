@@ -8,6 +8,7 @@
 .head { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .25s; z-index: 900; }
 .overlay.open .tag, .overlay.open .head { opacity: 1; }
 .tag.leaving, .head.leaving { opacity: 0 !important; }
+.tag-standard { position: absolute; z-index: -1; right: calc(100% - var(--u) * .7); bottom: 30%; width: calc(var(--u) * 2.3); pointer-events: none; }
 .tag-strip { width: 100%; box-sizing: border-box; display: flex; align-items: stretch; height: calc(var(--u) * 1.32); background: var(--ink); padding: 2px; }
 .tag-count { display: grid; place-items: center; min-width: 1.5em; font: 800 var(--u)/1 var(--type-text); font-style: normal; color: var(--ink); background: var(--paper-light); }
 .tag-track { position: relative; flex: 1; background: #3a344f; overflow: hidden; }

@@ -59,3 +59,8 @@ export const rimmed = (svg: string, colour = '#fdf5e3', width = 7, glow?: string
   `<feMorphology in="SourceAlpha" operator="dilate" radius="${width}" result="wide"/><feGaussianBlur in="wide" stdDeviation="1" result="round"/><feComponentTransfer in="round" result="edge"><feFuncA type="linear" slope="3" intercept="-.8"/></feComponentTransfer><feFlood flood-color="${colour}"/><feComposite in2="edge" operator="in" result="paper"/><feGaussianBlur in="edge" stdDeviation="${glow ? 14 : 6}"/><feOffset dx="${glow ? 0 : 9}" dy="${glow ? 0 : 9}" result="soft"/><feFlood flood-color="${glow ?? '#28141e'}" flood-opacity="${glow ? 0.85 : 0.45}"/><feComposite in2="soft" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="paper"/><feMergeNode in="SourceGraphic"/></feMerge>`);
 /** The rim of a find tells how rare it is. */
 export const rareRim: Readonly<Record<string, readonly [colour: string, glow?: string]>> = { plain: ['#fff8e6'], wrought: ['#8fd6ff'], fabled: ['#ffe08a', '#ffb13d'] };
+/** The same picture in bare grey paper: every colour in it loses its hue, and the ink stays dark. */
+export const greyPaper = (svg: string): string => svg.replace(/#([0-9a-f]{6})\b/gi, (_, hex: string) => {
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)), v = Math.round(52 + (0.3 * r! + 0.59 * g! + 0.11 * b!) * 0.6).toString(16).padStart(2, '0');
+  return `#${v}${v}${v}`;
+});

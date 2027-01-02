@@ -1,4 +1,4 @@
-import { figureOf, homeOf, iconOf, inkOf, skillArtOf } from '#art';
+import { bearerMark, figureOf, homeOf, iconOf, inkOf, skillArtOf } from '#art';
 import { chance, ease, h, rim, svg } from '#kit';
 import type { ActorView, IntentView, StatusView } from '#port';
 import { sketch, type Stage } from '#stage';
@@ -56,6 +56,8 @@ export class Overlay implements OverlayLayer {
       const nth = placeOf(a), seal = h('div', { class: 'tag-seal' }), will = h('div', { class: 'tag-will' }), threat = h('div', { class: 'tag-threat' }), doom = h('i', { class: 'doom' }, svg(iconOf('mark.falls')));
       const bar = h('b', { class: 'tag-bar' }), loss = h('b', { class: 'tag-loss' }), number = h('span', { class: 'tag-number' }), count = a.bodies.max > 1 ? h('em', { class: 'tag-count' }) : null, badges = h('div', { class: 'tag-badges' }), plan = h('div', { class: 'tag-plan' }), words = h('div', { class: 'tag-words' });
       const root = h('div', { class: `tag ${a.side} ${a.rank}`, style: `--of:${homeOf(a.kind).ink}` }, h('div', { class: 'tag-strip' }, nth ? h('i', { class: 'tag-nth' }, nth) : null, count, h('div', { class: 'tag-track' }, loss, bar, number)), h('div', { class: 'tag-under' }, seal, threat, plan, will, badges));
+      // Whoever bears the standard has it behind their shoulder.
+      if (a.facts.some(f => f.kind === 'standard')) root.prepend(h('img', { class: 'tag-standard', src: `data:image/svg+xml,${encodeURIComponent(bearerMark())}`, alt: '' }));
       const head = h('div', { class: `head ${a.side} ${a.rank}` }, words, doom, h('i', { class: 'pointer', 'aria-hidden': 'true' }));
       this.#tags.set(a.id, { side: a.side, seal, will, threat, root, head, bar, loss, number, count, badges, plan, words, size: null, lift: 0, wide: 0, doom, under: null, face: { x: 0, y: 0.7, size: 0.4 }, dx: 0, dy: 0 });
       this.#page.append(root, head);

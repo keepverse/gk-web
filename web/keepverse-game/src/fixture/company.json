@@ -1,0 +1,1375 @@
+{
+ "companies": {
+  "chance": 40,
+  "companies": [
+   {
+    "stack": "stack-1",
+    "species": "species.spearman",
+    "called": "The Long Row",
+    "own": true,
+    "bodies": 40,
+    "fights": 2,
+    "won": 2,
+    "felled": 14,
+    "captains": [
+     "Needle Nan"
+    ],
+    "narrow": null,
+    "steps": 5
+   },
+   {
+    "stack": "stack-2",
+    "species": "species.bowman",
+    "called": "Bowmen",
+    "own": false,
+    "bodies": 24,
+    "fights": 2,
+    "won": 2,
+    "felled": 10,
+    "captains": [
+     "Gilda Ironpot",
+     "Rook Tallow"
+    ],
+    "narrow": {
+     "left": 10,
+     "of": 12,
+     "where": "Broken Bread on the Mill Road"
+    },
+    "steps": 2
+   },
+   {
+    "stack": "stack-3",
+    "species": "species.swordsman",
+    "called": "Swordsmen",
+    "own": false,
+    "bodies": 22,
+    "fights": 2,
+    "won": 2,
+    "felled": 1,
+    "captains": [],
+    "narrow": null,
+    "steps": 2
+   }
+  ],
+  "lost": [
+   {
+    "species": "species.spearman",
+    "called": "The Old Dozen",
+    "fights": 2,
+    "won": 1,
+    "felled": 3,
+    "captains": [],
+    "where": "Steel at Reed Crossing",
+    "by": "Oda Kettle",
+    "contract": 3
+   }
+  ],
+  "stepped": [
+   {
+    "who": "person-3",
+    "stack": "stack-2",
+    "called": "Bowmen",
+    "left": 3,
+    "of": 20,
+    "where": "Silence on Kettle Moor"
+   },
+   {
+    "who": "person-10",
+    "stack": "stack-3",
+    "called": "Swordsmen",
+    "left": 1,
+    "of": 7,
+    "where": "A Quarrel at the Old Quarry"
+   }
+  ]
+ },
+ "outfits": {
+  "pathFrom": 5,
+  "stacks": [
+   {
+    "stack": "stack-1",
+    "species": "species.spearman",
+    "name": "Spearmen",
+    "bodies": 40,
+    "level": 6,
+    "places": [
+     {
+      "id": "arms",
+      "name": "Arms",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.broad-heads",
+        "name": "Broad Heads",
+        "text": "Blades and arrowheads wide enough to matter.",
+        "gifts": [
+         {
+          "from": "outfit.broad-heads",
+          "source": "Broad Heads",
+          "text": "12% increased damage",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 4,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.hooked-heads",
+        "name": "Hooked Heads",
+        "text": "Whoever they hit is thrown a step.",
+        "gifts": [
+         {
+          "from": "outfit.hooked-heads",
+          "source": "Hooked Heads",
+          "text": "+1 Strike push",
+          "op": "flat",
+          "tags": [
+           "Strike"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 4,
+          "have": 14
+         },
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 4,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.soaked-wicks",
+        "name": "Tarred Wicks",
+        "text": "What they leave on someone is stronger.",
+        "gifts": [
+         {
+          "from": "outfit.soaked-wicks",
+          "source": "Tarred Wicks",
+          "text": "35% increased status strength",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.oil",
+          "name": "Oil",
+          "needs": 4,
+          "have": 0
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "coats",
+      "name": "Coats",
+      "on": "outfit.quilted-coats",
+      "offers": [
+       {
+        "id": "outfit.quilted-coats",
+        "name": "Quilted Coats",
+        "text": "Warm, thick, and worth a second blow.",
+        "gifts": [
+         {
+          "from": "outfit.quilted-coats",
+          "source": "Quilted Coats",
+          "text": "12% increased health",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 30,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.scale-coats",
+        "name": "Scale Coats",
+        "text": "Heavy. Small blows do nothing to them.",
+        "gifts": [
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "+2 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "-2 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         },
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 4,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.wet-hides",
+        "name": "Wet Hides",
+        "text": "Fire hisses on them and goes out.",
+        "gifts": [
+         {
+          "from": "outfit.wet-hides",
+          "source": "Wet Hides",
+          "text": "40% less Fire damage taken",
+          "op": "more",
+          "tags": [
+           "Fire"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 8,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "kit",
+      "name": "Kit",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.nailed-boots",
+        "name": "Nailed Boots",
+        "text": "They stand where they stand.",
+        "gifts": [
+         {
+          "from": "outfit.nailed-boots",
+          "source": "Nailed Boots",
+          "text": "-1 hexes when pushed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.marching-shoes",
+        "name": "Marching Shoes",
+        "text": "One step more, every time.",
+        "gifts": [
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "+1 move",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "5% less health",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 4,
+          "have": 12
+         },
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.bone-whistles",
+        "name": "Bone Whistles",
+        "text": "One blows, and all of them move.",
+        "gifts": [
+         {
+          "from": "outfit.bone-whistles",
+          "source": "Bone Whistles",
+          "text": "+3 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.amber",
+          "name": "Amber",
+          "needs": 4,
+          "have": 8
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "path",
+      "name": "Path",
+      "on": null,
+      "offers": [
+       {
+        "id": "path.pikewall",
+        "name": "Pikewall",
+        "text": "They stand shoulder to shoulder: nothing moves them, and they move slowly.",
+        "gifts": [
+         {
+          "from": "path.pikewall",
+          "source": "Pikewall",
+          "text": "-2 hexes when pushed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.pikewall",
+          "source": "Pikewall",
+          "text": "+2 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.pikewall",
+          "source": "Pikewall",
+          "text": "-1 move",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.pikewall",
+          "source": "Pikewall",
+          "text": "-15% pincer bonus",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 4,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "path.harpooners",
+        "name": "Harpooners",
+        "text": "They throw a barbed line and pull whoever it catches.",
+        "gifts": [
+         {
+          "from": "path.harpooners",
+          "source": "Harpooners",
+          "text": "Hookline: The target bleeds, then is pulled 2 towards you.",
+          "op": "action",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.harpooners",
+          "source": "Harpooners",
+          "text": "10% less health",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 40,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         },
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 4,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "stack": "stack-2",
+    "species": "species.bowman",
+    "name": "Bowmen",
+    "bodies": 24,
+    "level": 6,
+    "places": [
+     {
+      "id": "arms",
+      "name": "Arms",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.broad-heads",
+        "name": "Broad Heads",
+        "text": "Blades and arrowheads wide enough to matter.",
+        "gifts": [
+         {
+          "from": "outfit.broad-heads",
+          "source": "Broad Heads",
+          "text": "12% increased damage",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.hooked-heads",
+        "name": "Hooked Heads",
+        "text": "Whoever they hit is thrown a step.",
+        "gifts": [
+         {
+          "from": "outfit.hooked-heads",
+          "source": "Hooked Heads",
+          "text": "+1 Strike push",
+          "op": "flat",
+          "tags": [
+           "Strike"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         },
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 2,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.soaked-wicks",
+        "name": "Tarred Wicks",
+        "text": "What they leave on someone is stronger.",
+        "gifts": [
+         {
+          "from": "outfit.soaked-wicks",
+          "source": "Tarred Wicks",
+          "text": "35% increased status strength",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.oil",
+          "name": "Oil",
+          "needs": 2,
+          "have": 0
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "coats",
+      "name": "Coats",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.quilted-coats",
+        "name": "Quilted Coats",
+        "text": "Warm, thick, and worth a second blow.",
+        "gifts": [
+         {
+          "from": "outfit.quilted-coats",
+          "source": "Quilted Coats",
+          "text": "12% increased health",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.scale-coats",
+        "name": "Scale Coats",
+        "text": "Heavy. Small blows do nothing to them.",
+        "gifts": [
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "+2 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "-2 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         },
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.wet-hides",
+        "name": "Wet Hides",
+        "text": "Fire hisses on them and goes out.",
+        "gifts": [
+         {
+          "from": "outfit.wet-hides",
+          "source": "Wet Hides",
+          "text": "40% less Fire damage taken",
+          "op": "more",
+          "tags": [
+           "Fire"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "kit",
+      "name": "Kit",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.nailed-boots",
+        "name": "Nailed Boots",
+        "text": "They stand where they stand.",
+        "gifts": [
+         {
+          "from": "outfit.nailed-boots",
+          "source": "Nailed Boots",
+          "text": "-1 hexes when pushed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.marching-shoes",
+        "name": "Marching Shoes",
+        "text": "One step more, every time.",
+        "gifts": [
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "+1 move",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "5% less health",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         },
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.bone-whistles",
+        "name": "Bone Whistles",
+        "text": "One blows, and all of them move.",
+        "gifts": [
+         {
+          "from": "outfit.bone-whistles",
+          "source": "Bone Whistles",
+          "text": "+3 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.amber",
+          "name": "Amber",
+          "needs": 2,
+          "have": 8
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "path",
+      "name": "Path",
+      "on": null,
+      "offers": [
+       {
+        "id": "path.longbows",
+        "name": "Longbows",
+        "text": "They shoot further, and need longer for it.",
+        "gifts": [
+         {
+          "from": "path.longbows",
+          "source": "Longbows",
+          "text": "+2 Strike range",
+          "op": "flat",
+          "tags": [
+           "Strike"
+          ],
+          "needs": []
+         },
+         {
+          "from": "path.longbows",
+          "source": "Longbows",
+          "text": "-4 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 2,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "path.skirmishers",
+        "name": "Skirmishers",
+        "text": "Quick on their feet: they shoot and are gone.",
+        "gifts": [
+         {
+          "from": "path.skirmishers",
+          "source": "Skirmishers",
+          "text": "Break Off: After a Main skill, get up to 3 hexes away. Nobody gets a parting blow.",
+          "op": "action",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.skirmishers",
+          "source": "Skirmishers",
+          "text": "+1 move",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.skirmishers",
+          "source": "Skirmishers",
+          "text": "12% less damage",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 24,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "stack": "stack-3",
+    "species": "species.swordsman",
+    "name": "Swordsmen",
+    "bodies": 22,
+    "level": 6,
+    "places": [
+     {
+      "id": "arms",
+      "name": "Arms",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.broad-heads",
+        "name": "Broad Heads",
+        "text": "Blades and arrowheads wide enough to matter.",
+        "gifts": [
+         {
+          "from": "outfit.broad-heads",
+          "source": "Broad Heads",
+          "text": "12% increased damage",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.hooked-heads",
+        "name": "Hooked Heads",
+        "text": "Whoever they hit is thrown a step.",
+        "gifts": [
+         {
+          "from": "outfit.hooked-heads",
+          "source": "Hooked Heads",
+          "text": "+1 Strike push",
+          "op": "flat",
+          "tags": [
+           "Strike"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         },
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 2,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.soaked-wicks",
+        "name": "Tarred Wicks",
+        "text": "What they leave on someone is stronger.",
+        "gifts": [
+         {
+          "from": "outfit.soaked-wicks",
+          "source": "Tarred Wicks",
+          "text": "35% increased status strength",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.oil",
+          "name": "Oil",
+          "needs": 2,
+          "have": 0
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "coats",
+      "name": "Coats",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.quilted-coats",
+        "name": "Quilted Coats",
+        "text": "Warm, thick, and worth a second blow.",
+        "gifts": [
+         {
+          "from": "outfit.quilted-coats",
+          "source": "Quilted Coats",
+          "text": "12% increased health",
+          "op": "increased",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.scale-coats",
+        "name": "Scale Coats",
+        "text": "Heavy. Small blows do nothing to them.",
+        "gifts": [
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "+2 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.scale-coats",
+          "source": "Scale Coats",
+          "text": "-2 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         },
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 2,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.wet-hides",
+        "name": "Wet Hides",
+        "text": "Fire hisses on them and goes out.",
+        "gifts": [
+         {
+          "from": "outfit.wet-hides",
+          "source": "Wet Hides",
+          "text": "40% less Fire damage taken",
+          "op": "more",
+          "tags": [
+           "Fire"
+          ],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 4,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "kit",
+      "name": "Kit",
+      "on": null,
+      "offers": [
+       {
+        "id": "outfit.nailed-boots",
+        "name": "Nailed Boots",
+        "text": "They stand where they stand.",
+        "gifts": [
+         {
+          "from": "outfit.nailed-boots",
+          "source": "Nailed Boots",
+          "text": "-1 hexes when pushed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.marching-shoes",
+        "name": "Marching Shoes",
+        "text": "One step more, every time.",
+        "gifts": [
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "+1 move",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "outfit.marching-shoes",
+          "source": "Marching Shoes",
+          "text": "5% less health",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.cloth",
+          "name": "Cloth",
+          "needs": 2,
+          "have": 12
+         },
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "outfit.bone-whistles",
+        "name": "Bone Whistles",
+        "text": "One blows, and all of them move.",
+        "gifts": [
+         {
+          "from": "outfit.bone-whistles",
+          "source": "Bone Whistles",
+          "text": "+3 speed",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.amber",
+          "name": "Amber",
+          "needs": 2,
+          "have": 8
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     },
+     {
+      "id": "path",
+      "name": "Path",
+      "on": null,
+      "offers": [
+       {
+        "id": "path.shieldbearers",
+        "name": "Shieldbearers",
+        "text": "Whoever stands beside them is hit far less.",
+        "gifts": [
+         {
+          "from": "path.shieldbearers",
+          "source": "Shieldbearers",
+          "text": "+20% protection for friends beside it",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.shieldbearers",
+          "source": "Shieldbearers",
+          "text": "+1 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.shieldbearers",
+          "source": "Shieldbearers",
+          "text": "15% less damage",
+          "op": "more",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.hides",
+          "name": "Hides",
+          "needs": 2,
+          "have": 12
+         },
+         {
+          "good": "good.timber",
+          "name": "Timber",
+          "needs": 2,
+          "have": 27
+         }
+        ],
+        "souls": 0,
+        "why": null
+       },
+       {
+        "id": "path.greatswords",
+        "name": "Greatswords",
+        "text": "Each swings at two at once, and leaves the shield at home.",
+        "gifts": [
+         {
+          "from": "path.greatswords",
+          "source": "Greatswords",
+          "text": "+1 bodies struck at once",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.greatswords",
+          "source": "Greatswords",
+          "text": "-2 armour",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         },
+         {
+          "from": "path.greatswords",
+          "source": "Greatswords",
+          "text": "-10% protection for friends beside it",
+          "op": "flat",
+          "tags": [],
+          "needs": []
+         }
+        ],
+        "bodies": 0,
+        "of": 22,
+        "works": false,
+        "inStore": 0,
+        "needs": [
+         {
+          "good": "good.ore",
+          "name": "Ore",
+          "needs": 4,
+          "have": 14
+         }
+        ],
+        "souls": 0,
+        "why": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
