@@ -58,6 +58,7 @@ Screens show and never decide: no rule, formula or guess. Ask `client.preview`.
 - **A wild people:** besides that, what its feet leave behind, in `traces.ts`.
 - **A thing on the land:** a drawing for each state it can be in, in `land.ts`, by the name of the state. One without a drawing throws.
 - **An item:** its picture in `src/art/items` and a line in `items.ts`. A weapon is drawn once, upright around the grip, for hand and shelf.
+- **A piece of gear for a whole stack, or a path:** a drawing of 240 x 240 in `outfits.ts`; paths that do alike share one. Without one the page throws.
 - **A good:** one entry of 240 x 240 in `goods.ts`. A pack is a picture in `packs.ts` with the places where goods show on it; where a body wears it
   is `pack` in its `wears`. Something else that is borne hangs on a puppet's `hook`.
   A level of burden that makes a pack larger is a line in `sizes`; how one looks on the ground is `pilePicture`.

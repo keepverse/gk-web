@@ -1,6 +1,5 @@
-import { cloud, dawn, fern, graveLight, groundOf, headstone, lychgate, meadow, moon, oldTree, pine, ridge } from '#art';
+import { broadStone, cloud, dawn, fern, graveLight, groundOf, headstone, lychgate, meadow, moon, oldTree, pine, ridge } from '#art';
 import { chance, ease } from '#kit';
-import type { GraveView } from '#port';
 import { assemble, cut, Hinge, layFlat, sketch, Tome, type PaperMaterial, type Stage, type Stand, type Vfx } from '#stage';
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, Vector3 } from 'three';
 
@@ -29,7 +28,8 @@ export class Yard extends Tome {
     this.root.add(this.#flame);
   }
 
-  async load(graves: readonly GraveView[]): Promise<void> {
+  /** One stone for each: somebody's with their face, or the broad one of a stack. */
+  async load(graves: readonly { kind: string; broad?: boolean }[]): Promise<void> {
     const d = chance(73), grass = groundOf('ground.brush').props[1]!.draw, stands: Stand[] = [
       { picture: dawn(d), x: 0, z: -10.9, size: 7, glow: 0.3 }, { picture: moon(), x: 1.2, z: -10.5, y: 2.2, size: 1.5, hang: true, glow: 0.9 }, { picture: cloud(d), x: -5.2, z: -10.3, y: 5, size: 1.2, hang: true }, { picture: cloud(d), x: 6.4, z: -10.4, y: 5.6, size: 1.1, hang: true },
       ...([[-3.4, 3.9, 0.5], [3.1, 4.1, 0.5], [-1.1, 4.4, 0.4], [1.3, 3.9, 0.36], [-4.6, 1.2, 0.6], [4.4, 1, 0.6], [0.6, -0.3, 0.44], [-2, -1.4, 0.5]] as const).map(([x, z, size]): Stand => ({ picture: grass(d), x, z, size })),
@@ -41,8 +41,8 @@ export class Yard extends Tome {
     this.#flameCut = await cut(graveLight(), { thick: 5, margin: 3, detail: 1.6 });
     const green = layFlat(await cut(meadow(d), { thick: 5 }), -0.19, 6); green.position.z -= 1.2; this.root.add(green);
     await Promise.all([this.furnish(stands), ...graves.map(async (g, i) => {
-      const { group, materials } = assemble(await cut(headstone(chance(i * 7 + 11), g.kind), { thick: 20, margin: 5, detail: 1.25 })), hinge = new Hinge(group, -0.05), at = placeOf(i, graves.length);
-      group.scale.setScalar(0.95); hinge.root.position.copy(at); hinge.root.rotation.y = (chance(i + 3)() - 0.5) * 0.14; this.root.add(hinge.root);
+      const { group, materials } = assemble(await cut((g.broad ? broadStone : headstone)(chance(i * 7 + 11), g.kind), { thick: 20, margin: 5, detail: 1.25 })), hinge = new Hinge(group, -0.05), at = placeOf(i, graves.length);
+      group.scale.setScalar(g.broad ? 0.78 : 0.95); hinge.root.position.copy(at); hinge.root.rotation.y = (chance(i + 3)() - 0.5) * 0.14; this.root.add(hinge.root);
       this.#stones[i] = { hinge, materials, light: null, at, glow: 0 };
     })]);
     // Mist lies between the rows and drifts.

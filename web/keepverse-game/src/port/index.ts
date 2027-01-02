@@ -398,6 +398,8 @@ export interface GameClient {
 export class Refused extends Error {}
 
 export const hexKey = (h: Hex): string => `${h.q},${h.r}`;
+/** The place a stack's path has among what it is given; the rules' own word. */
+export const PATH = 'path';
 export const sameHex = (a: Hex, b: Hex): boolean => a.q === b.q && a.r === b.r;
 
 export type * from './altar.ts';
@@ -410,3 +412,5 @@ export type * from './quests.ts';
 export type * from './chronicle.ts';
 export type * from './sets.ts';
 export type * from './legion.ts';
+export type * from './company.ts';
+export type * from './standard.ts';

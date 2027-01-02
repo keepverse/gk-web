@@ -8,6 +8,7 @@
     { "path": "src/screens/camp" },
     { "path": "src/screens/captive" },
     { "path": "src/screens/chronicle" },
+    { "path": "src/screens/company" },
     { "path": "src/screens/compendium" },
     { "path": "src/screens/contracts" },
     { "path": "src/screens/creation" },
@@ -23,6 +24,8 @@
     { "path": "src/screens/person" },
     { "path": "src/screens/press" },
     { "path": "src/screens/quests" },
+    { "path": "src/screens/standard" },
+    { "path": "src/screens/stepped" },
     { "path": "src/screens/title" },
     { "path": "src/screens/tree" },
     { "path": "src/screens/waiting" }

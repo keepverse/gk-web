@@ -20,6 +20,8 @@ export interface WoundView {
   price: number;
   /** What one more fall makes of it; null when they die of it. */
   falls: string | null;
+  /** The nights of one more contract kill them, whether they fall in it or not. */
+  doomed: boolean;
 }
 
 /** Somebody who is dead, and what is remembered of them. */
