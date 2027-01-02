@@ -37,11 +37,15 @@ pages |= {page: call("read", page=page) for page in ("camp", "contracts")}
 parts = {page: call("read", page=page) for page in ("compendium", "legion", "altar", "people", "burden", "market", "hauls")}
 parts["bond"] = {page: call("read", page=page) for page in ("wounds", "pacts", "renown", "patron", "captures")}
 parts["fusion"] = call("read", page="fusion")
+fixture = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture"
+# What one save cannot show stands by hand beside what is recorded, and is kept: who was lost and who stepped forward, and
+# a standard that flies and one the enemy has.
+kept = {name: json.loads((fixture / f"{name}.json").read_text(encoding="utf-8")) for name in ("company", "standard")}
 parts["company"] = {page: call("read", page=page) for page in ("companies", "outfits")}
-# Beside it the fixture keeps one that flies and one the enemy has; put those back by hand.
-parts["standard"] = {"page": call("read", page="standard")}
+parts["company"]["companies"] |= {key: kept["company"]["companies"][key] for key in ("lost", "stepped")}
+parts["standard"] = kept["standard"] | {"page": call("read", page="standard")}
 parts["someone"] = call("read", page=f"hero/{next(p['id'] for p in parts['people'] if p['rarity'] and p['marches'])}")
-target = pathlib.Path(__file__).resolve().parent.parent / "src" / "fixture" / "recorded.json"
+target = fixture / "recorded.json"
 target.write_text(json.dumps(pages, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 for name, page in parts.items():
     (target.parent / f"{name}.json").write_text(json.dumps(page, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
