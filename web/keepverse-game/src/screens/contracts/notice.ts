@@ -1,5 +1,5 @@
 import { attributeArtOf, dagger, iconOf, itemImage, nail, shaded, soul, tack, twistArtOf } from '#art';
-import { haulOf } from '#band';
+import { haulOf, storesStrip } from '#band';
 import { changeLine, elementOf, groupChanges, grouped, h, halves, loudness, rim, sheet, svg, type Say } from '#kit';
 import type { ContractView, Fact, HaulsView, HeroView } from '#port';
 import { theatre } from './theatre.ts';
@@ -51,6 +51,8 @@ export function makeNotice(c: ContractView, i: number, hero: HeroView, souls: nu
     h('div', { class: 'on' },
       h('header', null, h('div', { class: 'offer' }, h('b', null, say(words[c.offer])), h('span', null, say('common.level', { n: c.level })), h('span', null, say('contracts.days', { n: c.days }))), h('h2', { id: `name${i}` }, c.title)),
       h('div', { class: 'view' }, theatre(c, i * 7 + c.level, 260 + i * 130), elite ? scores(elite, hero) : null, haul ? haulOf(haul, hauls!, say) : null),
+      // Three days there and back, by what is eaten and drunk on the way.
+      haul ? h('div', { class: 'home-then' }, h('span', null, say('contracts.home')), storesStrip(hauls!.stores, say, { then: haul.home })) : null,
       h('div', { class: 'rest' }, h('div', { class: 'tell', id: `notice${i}` },
         h('ul', { class: 'foes' }, ...[...c.foes].sort((a, b) => Number(b.elite) - Number(a.elite)).map(f => h('li', { class: f.elite ? 'elite' : null }, f.bodies > 1 ? h('b', null, `${f.bodies}`) : null, f.name, f.late ? h('small', null, say('contracts.late', { n: f.late })) : null))),
         elite ? captain(elite, hero) : null,

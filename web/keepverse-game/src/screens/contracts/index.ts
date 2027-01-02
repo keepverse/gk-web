@@ -1,5 +1,5 @@
 import { bandage, blurred, dusk, eave, fern, iconOf, lantern, nail, pine, planks, ridge, rimmed, shaded } from '#art';
-import { bandCss, lying } from '#band';
+import { bandCss, lying, storesStrip } from '#band';
 import { chance, defineScreen, h, rim, sheet, svg } from '#kit';
 import { both, marchHurt, onTheEdge, warning } from '#people';
 import css from './contracts.css?inline';
@@ -54,7 +54,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
     layer('roof', 0.9, pic('eave', shaded(eave(d), 0, 12, 9, 0.62))),
     layer('lamps', 1.3, ...[3.4, 96.6].map((x, i) => h('div', { class: 'lamp', style: `left:${x}%;--wait:${i * -1.7}s` }, h('i', null), pic('', rimmed(lantern(true), '#fff3d6', 2, '#ffbe50'))))),
     layer('near', 2.2, pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'left:-5%'), pic('fern', blurred(fern(d, '#12283a', '#2b5a62'), 4), 'right:-5%')),
-    h('header', { class: 'eaves' }, h('div', { class: 'left' }, back, lying(burden, say, () => leave('burden'))), h('h1', null, say('contracts.title')), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), dying, unruly, owed, asked)), note);
+    h('header', { class: 'eaves' }, h('div', { class: 'left' }, back, lying(burden, say, () => leave('burden'))), h('div', { class: 'head-mid' }, h('h1', null, say('contracts.title')), hauls ? storesStrip(hauls.stores, say) : null), h('div', { class: 'you' }, h('p', null, say('contracts.you', { name: hero.hero.name, n: hero.hero.level })), dying, unruly, owed, asked)), note);
   root.append(room);
 
   // ---- light and depth follow the pointer

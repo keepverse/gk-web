@@ -519,6 +519,7 @@ export const en = {
 
   'contracts.title': 'The board',
   'contracts.days': 'Takes {n} days',
+  'contracts.home': 'Home',
   'contracts.take': 'Tear it off',
   'contracts.promise': 'Promised',
   'contracts.worn': '{name} has it. You win it.',
