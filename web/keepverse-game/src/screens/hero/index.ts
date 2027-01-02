@@ -93,6 +93,8 @@ export const mount = defineScreen(css, async ({ root, client, emit, settings, sa
       return h('button', { class: `seal${can ? ' can' : ''}`, type: 'button', 'data-key': `attribute:${a.id}`, style: `--at:${attributeArtOf(a.id).ink}`, 'aria-label': `${a.name} ${a.score}. ${a.gives}` },
         h('span', { class: 'wax' }, h('i', null), svg(attributeArtOf(a.id).icon), can ? h('span', { class: 'plus' }, '+') : null), h('b', { class: 'score' }, a.score), h('span', { class: 'seal-name' }, a.name), h('span', { class: 'ahead' }, ...ahead.map(x => h('span', null, x.picture, h('small', null, x.at)))));
     }));
+    // More than two rows of five would leave the slip no room.
+    skills.classList.toggle('many', view.skills.length > 10);
     skills.replaceChildren(...view.skills.map(s => {
       const n = damageOf(s);
       return h('li', null, h('button', { class: `skill${s.open ? '' : ' shut'}`, type: 'button', 'data-key': `skill:${s.id}`, style: `--el:${elementOf(s.tags).ink}`, 'aria-label': `${s.name}${s.open ? '' : `, ${say('hero.closed')}: ${s.needs}`}` },
