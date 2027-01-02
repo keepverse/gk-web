@@ -429,7 +429,6 @@ export const en = {
   'standard.cloth': 'The cloth',
   'standard.anew': 'Or cut a new one',
   'standard.on': 'On the pole',
-  'standard.cut': 'Cut it so',
   'standard.name': 'Its name',
   'standard.raise': 'Raise it',
   'standard.cancel': 'Not yet',
