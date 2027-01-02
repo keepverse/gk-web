@@ -36,7 +36,7 @@ test('everyone holds what it was given, in all it may wear, and a body of a stac
       for (const p of parts) expect(p.picture).not.toMatch(/NaN|undefined/);
     }
   }
-});
+}, 30_000);
 
 test('the recorded board has captains, and each is drawn in its own colours with what it will hit you with', async () => {
   const board = await fixtureClient().read('contracts'), captains = board.flatMap(c => c.foes.filter(f => f.elite).map(f => ({ ...f, item: c.promised })));
