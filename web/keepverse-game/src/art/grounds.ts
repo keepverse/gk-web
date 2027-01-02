@@ -67,6 +67,12 @@ const grounds: Record<string, GroundArt> = {
     lift: 0.1, chip: '#d8c08c', props: [],
     tile: d => printed(pick(d, ['#eedfb8', '#e8d7a9', '#f2e6c6', '#e4d3a2']), '#b99c62', edgeCuts('#c6aa70'), openMarks[Math.floor(d() * openMarks.length)]!(d)),
   },
+  // A dark mouth with stakes at its bottom, and the earth that came out of it.
+  'ground.pit': {
+    lift: 0.05, chip: '#8a5f3c', props: [],
+    tile: d => printed(pick(d, ['#eedfb8', '#e8d7a9']), '#b99c62', edgeCuts('#c6aa70'), shape('M40 92C48 58 82 42 112 46C148 50 168 76 164 108C160 142 128 160 94 156C58 152 34 126 40 92Z', '#a9774a', 5), shape('M52 98C58 72 84 60 110 62C138 66 152 84 150 108C146 132 122 146 96 142C68 138 48 122 52 98Z', '#2b1d22', 5),
+      ...[[74, 126], [98, 134], [124, 124], [88, 108], [112, 104]].map(([x, y]) => shape(`M${x! - 6} ${y}L${x! + d() * 4 - 2} ${y! - 30}L${x! + 6} ${y}Z`, '#d9b98c', 3)), cuts([46, 70, 58, 80], [150, 66, 140, 78], 7, 2.4, '#5b3b2a'), spots(d, 5, (x, y) => (Math.hypot(x - 100, y - 102) > 58 ? flat(`M${x - 7} ${y + 2}L${x} ${y - 6}L${x + 8} ${y + 3}Z`, '#8a5f3c') : ''), 80)),
+  },
   'ground.brush': {
     lift: 0.14, chip: '#5f8a3c',
     tile: d => printed('#93ab57', '#4f6b2f', edgeCuts('#5f7d38'), spots(d, 9, tuft('#3f5c2c'))),

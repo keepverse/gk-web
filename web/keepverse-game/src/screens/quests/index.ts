@@ -32,7 +32,7 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
 
   const note = (q: QuestView, i: number): HTMLElement => {
     const { pay } = q, part = Math.min(1, q.have / q.need);
-    const press = q.state === 'open' ? null : sheet({ tag: 'button', seed: i + 31, corner: 8, className: `act${q.state === 'over' ? ' quiet' : ''}` }, say(q.state === 'offered' ? 'quests.take' : q.state === 'ready' ? 'quests.reward' : 'quests.cross'));
+    const press = q.state === 'open' || !view.here ? null : sheet({ tag: 'button', seed: i + 31, corner: 8, className: `act${q.state === 'over' ? ' quiet' : ''}` }, say(q.state === 'offered' ? 'quests.take' : q.state === 'ready' ? 'quests.reward' : 'quests.cross'));
     press?.addEventListener('click', () => void does(q));
     press?.setAttribute('aria-label', `${press.textContent}: ${q.name}`);
     return h('article', { class: `ask ${q.state === 'ready' ? 'done' : q.state}`, 'data-quest': q.id, 'aria-label': q.name, style: `--i:${i}` }, h('i', { class: 'under', style: `clip-path:${rim(i + 610, 'torn')}` }), h('i', { class: 'face', style: `clip-path:${rim(i + 620, 'torn')}` }),
@@ -40,9 +40,9 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
         h('p', { class: 'state' }, say(stands[q.state])), h('h2', null, q.name), h('p', { class: 'why' }, q.text),
         h('p', { class: 'what' }, say(goes[q.asks], { n: q.need, of: q.of }), h('small', null, say('quests.where', { place: q.place }))),
         q.state === 'offered' ? null : h('div', { class: 'far', role: 'img', 'aria-label': say('quests.progress', { have: q.have, n: q.need }), style: `--n:${q.need <= NOTCHES ? q.need : 1}` }, h('i', { style: `width:${part * 100}%` }), h('b', null, say('quests.progress', { have: q.have, n: q.need }))),
-        q.state === 'offered' || q.state === 'open' ? h('p', { class: 'left' }, say(q.left > 1 ? 'quests.left' : q.left ? 'quests.leftOne' : 'quests.leftNone', { n: q.left })) : null,
+        q.state === 'offered' || q.state === 'open' ? h('p', { class: 'left' }, say(q.state === 'offered' ? 'quests.time' : q.left > 1 ? 'quests.left' : q.left ? 'quests.leftOne' : 'quests.leftNone', { n: q.left })) : null,
         h('div', { class: 'pay' }, h('img', { src: pay.joins ? portraitOf(pay.kind, 'warband') : url(goodPicture(pay.kind)), alt: '' }), h('p', null, h('b', null, say(pay.joins ? 'quests.joins' : 'quests.pay', { n: pay.count, name: pay.name })), h('small', null, pay.text))),
-        press));
+        press ?? (q.state === 'open' ? null : h('p', { class: 'away' }, say('quests.away')))));
   };
   const draw = () => board.replaceChildren(...(view.quests.length ? view.quests.map(note) : [h('p', { class: 'nobody' }, view.nothing ?? '')]), ...(view.quests.length && view.nothing ? [h('p', { class: 'nobody' }, view.nothing)] : []));
 

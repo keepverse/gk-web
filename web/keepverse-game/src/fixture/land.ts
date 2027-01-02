@@ -134,7 +134,7 @@ export class ToyLand {
     if (!d.can) throw new Error('Nobody in this legion can do that.');
     if (!makes) throw new Error('Nothing would come of it there.');
     if (this.#us.effort.now < d.effort) throw new Error('They are too tired for that today. End the day first.');
-    return { effort: d.effort, makes, threatened: this.#after(() => this.#lay(to, makes)) };
+    return { effort: d.effort, makes, threatened: this.#after(() => this.#lay(to, makes)), gives: [] };
   }
   act(deed: ContentId, to: Hex): MapReport {
     const { makes, effort } = this.foresee(deed, to);

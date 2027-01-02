@@ -95,3 +95,8 @@
 /* Who was only heard of is not there for certain. */
 .hearsay { --offer: #7d7391; --offer-deep: #4b4363; } .hearsay .one { opacity: .55; } .tell { text-align: center; font-size: calc(var(--rem) * .95); color: var(--ink-soft); }
 .unsure { color: var(--enemy); } .title small { margin-left: 1em; font: 700 calc(var(--rem) * 1)/1 var(--type-text); }
+
+/* What belongs together, one strip under what it is made of. */
+.sets:empty { display: none; } .together { position: relative; } .together > .face { background: var(--grain), linear-gradient(90deg, #f4ead2, #e2d3b0); } .together.whole > .face { background: var(--grain), linear-gradient(90deg, #d5f0e2, #b4dcc9); }
+.together .on { position: relative; height: auto; display: flex; flex-direction: row; align-items: center; gap: calc(var(--rem) * .8); padding: calc(var(--rem) * .45) calc(var(--rem) * .9) calc(var(--rem) * .55); } .pieces { display: flex; } .pieces figure { margin: 0 calc(var(--rem) * -.2) 0 0; width: calc(var(--rem) * 3); aspect-ratio: 1; } .pieces img { width: 100%; height: 100%; object-fit: contain; } .pieces .had { opacity: .6; } .pieces .none { opacity: .28; filter: grayscale(1); }
+.does { flex: 1; min-width: 0; line-height: 1.15; } .does h3 { font-size: calc(var(--rem) * 1.15); } .does h3 small { margin-left: .6em; font: 800 calc(var(--rem) * .82)/1 var(--type-text); color: var(--warband-deep); } .next { font-size: .94em; color: var(--ink-soft); } .next span { display: inline-flex; align-items: center; gap: .2em; margin-left: .6em; font-weight: 800; color: var(--good); } .next .short { color: var(--enemy); } .next img { width: calc(var(--rem) * 1.5); height: calc(var(--rem) * 1.5); } .feed .sheet-on { padding: .45em .9em .55em; white-space: nowrap; }

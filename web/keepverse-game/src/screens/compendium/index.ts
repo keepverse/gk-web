@@ -1,14 +1,15 @@
 import { homeOf, picture, planks, portraitOf } from '#art';
 import { chance, defineScreen, deskCss, h, rim, sheet } from '#kit';
-import type { CompendiumView, CreatureView, RecipeView } from '#port';
+import type { CompendiumView, CreatureView, RecipeView, SetView } from '#port';
 import css from './compendium.css?inline';
 import { pic, portrait, seedOf, url, type Beast } from './creature.ts';
 import { makeHerd, type Herd } from './herds.ts';
 import { feast, partsOf, recipesOf } from './making.ts';
+import { togetherOf } from './together.ts';
 
 /** The book's pages about wild creatures: who they are, where they are, what their dead give and what can be made of it. */
 export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, emit, settings, say, sound, signal }) => {
-  let view: CompendiumView = await client.read('compendium');
+  let [view, sets]: [CompendiumView, readonly SetView[]] = await Promise.all([client.read('compendium'), client.read('sets')]);
   if (signal.aborted) return;
   const d = chance(77);
   let at = 0, busy = false, herds: Herd[] = [], beast: Beast | null = null, shut: (() => void) | null = null;
@@ -41,7 +42,7 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
       }
       const now = await answer, c = view.creatures[at]!;
       if (signal.aborted) return;
-      view = now;
+      view = now; sets = await client.read('sets');
       const made = feast(r, c, say, () => { busy = false; leave('hero'); }, () => shut?.());
       refresh();
       room.append(made.root); book.inert = true; bar.inert = true;
@@ -54,6 +55,16 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
   // ---- the two pages
   const left = h('div', { class: 'leaf left' }), right = h('div', { class: 'leaf right' });
   let dead = h('section', null), making = h('section', null);
+  /** Of this creature, once one of its pieces is there. */
+  const together = h('div', { class: 'sets' });
+  const belong = () => together.replaceChildren(...sets.filter(s => s.kind === view.creatures[at]?.kind && s.pieces.some(p => p.have)).map(s => togetherOf(s, say, () => void feed(s))));
+  const feed = async (s: SetView) => {
+    if (busy) return;
+    busy = true;
+    try { sets = await client.send('set.feed', { set: s.id }); view = await client.read('compendium'); sound.play('won'); refresh(); belong(); }
+    catch (error) { refuse(error); }
+    busy = false;
+  };
   /** Parts and recipes as they are now. */
   const refresh = () => {
     const c = view.creatures[at]!, a = partsOf(c, say), b = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
@@ -71,8 +82,9 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
     herds = c.where.slice(0, 3).map((herd, k) => makeHerd(herd, c, k, say, () => void meet()));
     dead = partsOf(c, say); making = recipesOf(c, say, { make: (r, card) => void make(r, card), hero: () => leave('hero') });
     for (const herd of herds) for (const way of ['pointerenter', 'focusin'] as const) herd.root.addEventListener(way, () => { if (!busy) sound.play('hover'); });
-    left.replaceChildren(...sheets(501), h('div', { class: 'leaf-on' }, star.root, dead));
+    left.replaceChildren(...sheets(501), h('div', { class: 'leaf-on' }, star.root, dead, together));
     right.replaceChildren(...sheets(502), h('div', { class: 'leaf-on' }, h('section', { class: 'out', 'aria-labelledby': 'out' }, h('h2', { id: 'out' }, say('compendium.herds')), herds.length ? h('div', { class: 'herds' }, ...herds.map(x => x.root)) : h('p', { class: 'nobody' }, say('compendium.noHerds'))), making));
+    belong();
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
   };
   const turn = (to: number, focus = false) => {
@@ -90,7 +102,7 @@ export const mount = defineScreen(`${deskCss}\n${css}`, async ({ root, client, e
   });
   const cover = pic('', '');
   const book = h('div', { class: 'book' }, h('div', { class: 'cover' }, cover), h('div', { class: 'tabs', role: 'tablist', 'aria-label': say('compendium.turn') }, ...tabs), left, right, h('i', { class: 'gutter' }));
-  const bar = h('header', { class: 'bar' }, back, h('p', { class: 'title' }, say('compendium.title'), view.creatures.length && view.unknown ? h('small', null, say(view.unknown === 1 ? 'compendium.unknownOne' : 'compendium.unknown', { n: view.unknown })) : null), tales);
+  const bar = h('header', { class: 'bar' }, h('div', { class: 'ways' }, back, tales), h('p', { class: 'title' }, say('compendium.title'), view.creatures.length && view.unknown ? h('small', null, say(view.unknown === 1 ? 'compendium.unknownOne' : 'compendium.unknown', { n: view.unknown })) : null));
   const room = h('main', { class: `room${settings.textScale > 1.15 ? ' large' : ''}`, tabindex: '-1', 'aria-label': say('compendium.title') },
     h('div', { class: 'desk', 'aria-hidden': 'true' }, pic('', url(planks(d))), h('i', null)), bar, book, note);
   open(0);

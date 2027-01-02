@@ -40,7 +40,7 @@ export function tell(f: Happened, { facts, names }: ChronicleView, say: Say): Li
   const mark = (id: string): About => ({ kind: 'mark', id }), species = (id: string | undefined): About => ({ kind: 'species', id: id ?? '' });
   switch (f.kind) {
     case 'saw': return line(w.trait ? say('chronicle.sawLed', { n: n.bodies!, what, trait: called(w.trait) }) : say('chronicle.saw', { n: n.bodies!, what }), species(w.what));
-    case 'met': return w.did === 'fled' || w.did === 'attacked' || w.did === 'cornered' ? line(say(`chronicle.${w.did}`, { n: n.bodies!, what }), species(w.what)) : null;
+    case 'met': return w.did === 'fled' || w.did === 'attacked' || w.did === 'cornered' || w.did === 'held' ? line(say(`chronicle.${w.did}`, { n: n.bodies!, what }), species(w.what)) : null;
     case 'joined': return line(say('chronicle.joined', { n: n.bodies!, what }), species(w.what));
     case 'did': return line(say('chronicle.did', { deed: called(w.deed), ground: called(w.ground) }), { kind: 'ground', id: w.ground ?? '' });
     case 'took': return line(say('chronicle.took', { n: n.count!, good: called(w.good), thing: called(w.thing) }), { kind: 'good', id: w.good ?? '' });

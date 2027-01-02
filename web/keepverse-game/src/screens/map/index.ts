@@ -233,7 +233,12 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
     if (!signal.aborted && !left) settle();
   };
   const go = (to: Hex) => order(() => client.send('land.go', { legion: mine, to }), to);
-  const again = (id: string) => { const to = held.get(id)?.to ?? map.legions.find(l => l.id === id)?.goal; if (to) { mine = id; void go(to); } };
+  const again = (id: string) => {
+    const to = held.get(id)?.to ?? map.legions.find(l => l.id === id)?.goal;
+    if (!to) return;
+    mine = id;
+    void ways().then(w => (w.get(id)?.now ? go(to) : onward()));
+  };
   /** Sends them where the pin is. */
   const walk = () => { const at = pinned(); if (at && !busy) void upTo(at).then(({ answer, to }) => { if (answer.value) void go(to); else sound.play('denied'); }); };
   /** Where everybody is on the way to, for the list beside the page. */
@@ -250,8 +255,14 @@ export const mount = defineScreen(boardCss + peopleCss + css, async ({ root, cli
   };
 
   /** What happens while nobody walks. */
-  const nightly = new Set(['roamed', 'gone', 'foretold', 'came', 'averted', 'found', 'heard']);
+  const nightly = new Set(['roamed', 'gone', 'foretold', 'came', 'averted', 'found', 'heard', 'held']);
+  /** What is nothing to stop for: it can be seen without being told. */
+  const quiet = new Set(['moved', 'roamed', 'changed', 'tracks']);
+  let lately: readonly Told[] = [];
+  /** Day after day, until they are there or something happens. */
+  const onward = async () => { for (let n = 0; n < 12 && us()?.goal && !busy && !left && !signal.aborted; n++) { lately = []; await endDay(); if (!lately.length || lately.some(t => !quiet.has(t.what))) return; } };
   const endDay = () => order(() => client.send('land.end', {}), null, async report => {
+    lately = report.told;
     // Somebody who forces a fight in the evening leaves no night to tell of.
     if (report.place !== 'map') return telling.play(report);
     // First the evening, with everybody where they stood; what the night changed is seen in the morning.

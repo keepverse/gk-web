@@ -15,7 +15,7 @@ export function fixtureClient(alive = false): GameClient {
   const tree = new ToyTree(Object.fromEntries(pages.hero.attributes.map(a => [a.name, a.score])), 3);
   const legion = new ToyLegion(pages.legion), altar = new ToyAltar(pages.altar, pages.people, legion), band = new ToyBand(pages.burden, pages.market);
   const copy = structuredClone as <T>(v: T) => T;
-  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), burden: () => band.burden, market: () => band.market };
+  const read = { ...pages, battle: () => battle.view(), tree: () => tree.view(), legion: () => legion.view(), altar: () => altar.view(), people: () => altar.people(), map: () => land.view(), lands: () => pages.landsOf(land.view()), burden: () => band.burden, market: () => band.market };
   const previews: { [C in keyof Commands]?: (give: Commands[C]['give']) => Commands[C]['preview'] } = {
     'battle.act': give => battle.preview(give), 'battle.down': ({ who }) => battle.down(who, false).view, 'land.go': give => land.way(give.to), 'land.do': give => land.foresee(give.deed, give.to), 'land.use': give => land.foreseeUse(give.thing, give.with), 'land.welcome': give => land.foreseeWelcome(give.whom, give.bodies),
     'hero.create': pages.born, 'land.meet': () => ({ resting: false, field: [{ ground: 'ground.brush', name: 'Brush', count: 9 }, { ground: 'ground.water', name: 'Water', count: 4 }] }),
@@ -43,7 +43,7 @@ export function fixtureClient(alive = false): GameClient {
     'contract.take': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'battle.down': ({ who }) => battle.down(who, true), 'battle.act': give => { const step = battle.act(give); won = step.view.result === 'won'; return step; },
     'battle.leave': () => { battle = new ToyBattle(); return { place: won ? 'drop' : 'camp' }; },
-    'drop.take': () => ({ place: 'camp' }), 'quest.take': () => pages.quests, 'quest.close': () => pages.quests, 'good.make': ({ recipe }) => pages.made(recipe),
+    'drop.take': () => ({ place: 'camp' }), 'set.feed': () => pages.sets, 'quest.take': () => pages.quests, 'quest.close': () => pages.quests, 'good.make': ({ recipe }) => pages.made(recipe),
     'land.enter': () => ({ place: 'map' }), 'land.leave': () => ({ place: 'camp' }), 'land.meet': () => { battle = new ToyBattle(); return { place: 'battle' }; },
     'land.go': give => forced(land.go(give.to)), 'land.creep': give => land.creep(give.creeps), 'land.halt': () => land.halt(), 'land.use': give => land.use(give.thing, give.with), 'land.do': give => land.act(give.deed, give.to), 'land.end': () => forced(land.end()), 'land.welcome': give => land.welcome(give.whom, give.bodies),
     'gear.wear': () => pages.hero, 'gear.remove': () => pages.hero, 'attribute.raise': () => pages.hero, 'attribute.reset': () => pages.hero, 'tree.open': ({ node }) => tree.open(node), 'tree.reset': () => tree.reset(),

@@ -383,4 +383,5 @@ export type * from './compendium.ts';
 export type * from './land.ts';
 export type * from './quests.ts';
 export type * from './chronicle.ts';
+export type * from './sets.ts';
 export type * from './legion.ts';
