@@ -1,6 +1,6 @@
 import { Refused, type ContentId, type Commands, type LegionView, type PersonView, type StackView } from '#port';
 
-type Troop = Pick<StackView, 'id' | 'kind' | 'name' | 'text' | 'tier' | 'asks' | 'facts' | 'bodies' | 'lent'> & { leader: string };
+type Troop = Pick<StackView, 'id' | 'kind' | 'name' | 'text' | 'tier' | 'asks' | 'facts' | 'bodies' | 'lent' | 'level' | 'xp' | 'xpToNext'> & { leader: string };
 type Order = { [C in Extract<keyof Commands, `legion.${string}`>]: { do: C; give: Commands[C]['give'] } }[Extract<keyof Commands, `legion.${string}`>];
 interface State { mine: Troop[]; others: { id: string; name: string; stacks: Troop[] }[]; marching: string[]; next: number; yielded: boolean }
 const HERO = 'hero', by = (id: string) => Number(/\d+$/.exec(id)?.[0] ?? 0);
@@ -49,16 +49,17 @@ export class ToyLegion {
     const like = this.#from.leaders.find(l => l.kind === p.kind && l.id !== HERO) ?? this.#from.leaders.at(-1)!;
     this.#from = { ...this.#from, leaders: [...this.#from.leaders, { ...like, id: p.id, kind: p.kind, name: p.name, level: p.level, marches: false, rests: 0, leads: [], leadership: like.leadership.map(x => ({ ...x, used: 0 })) }] };
   }
-  take(kind: ContentId, name: string, bodies: number): void { this.#take(this.#state, kind, name, bodies); this.#state.mine = this.#state.mine.filter(t => t.bodies > 0); }
+  take(kind: ContentId, name: string, bodies: number): void { this.#take(this.#state, kind, name, bodies, 1); this.#state.mine = this.#state.mine.filter(t => t.bodies > 0); }
   /** The legion with them in it. */
-  with(kind: ContentId, name: string, bodies: number): LegionView { const s = structuredClone(this.#state); this.#take(s, kind, name, bodies); return this.view(s); }
+  with(kind: ContentId, name: string, bodies: number): LegionView { const s = structuredClone(this.#state); this.#take(s, kind, name, bodies, 1); return this.view(s); }
 
   /** Bodies from elsewhere: to their own kind, or to a place of their own. */
-  #take(s: State, kind: ContentId, name: string, bodies: number): void {
+  #take(s: State, kind: ContentId, name: string, bodies: number, level: number): void {
     const kin = s.mine.find(t => t.kind === kind);
-    if (kin) { kin.bodies += bodies; return; }
+    // Who is new waters down what they know.
+    if (kin) { if (bodies > 0) kin.level = Math.max(1, Math.floor((kin.level * kin.bodies + level * bodies) / (kin.bodies + bodies))); kin.bodies += bodies; return; }
     if (s.mine.length >= this.#from.places) throw new Refused(`A legion has ${this.#from.places} places for stacks, and all are taken.`);
-    s.mine.push({ id: `stack-${s.next++}`, kind, name, text: '', bodies, lent: 0, tier: 3, asks: [{ id: 'finesse', name: 'Finesse', amount: 24 }, { id: 'command', name: 'Command', amount: 16 }], facts: [], leader: HERO });
+    s.mine.push({ id: `stack-${s.next++}`, kind, name, text: '', level, xp: 0, xpToNext: 100, bodies, lent: 0, tier: 3, asks: [{ id: 'finesse', name: 'Finesse', amount: 24 }, { id: 'command', name: 'Command', amount: 16 }], facts: [], leader: HERO });
   }
 
   preview(order: Order): LegionView { return this.view(this.#after(order)); }
@@ -99,7 +100,7 @@ export class ToyLegion {
       if (!marches) for (const t of s.mine) if (t.leader === who) t.leader = HERO;
     }
     if (order.do === 'legion.name') { const l = s.others.find(l => l.id === order.give.legion), name = order.give.name.trim(); if (!l || !name || name.length > 24) throw new Refused('A name has 1 to 24 letters.'); l.name = name; }
-    if (order.do === 'legion.accept') { const y = this.#from.after!.yielded!; this.#take(s, y.kind, y.name, order.give.bodies); s.yielded = false; }
+    if (order.do === 'legion.accept') { const y = this.#from.after!.yielded!; this.#take(s, y.kind, y.name, order.give.bodies, y.level); s.yielded = false; }
     return s;
   }
 }

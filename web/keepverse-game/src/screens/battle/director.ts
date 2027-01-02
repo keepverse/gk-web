@@ -1,7 +1,7 @@
 import { crest, elementArtOf, figureOf, groundOf, iconOf, inkOf, shaft, skillArtOf, spring, type SkillArt } from '#art';
 import { packOn } from '#band';
 import { bodyOf, standing, type FigureLayer, type GroundLayer, type OverlayLayer, type Spot } from '#board';
-import { chance, ease, elementOf, isCue, motion, type Theme } from '#kit';
+import { chance, ease, elementOf, isCue, motion, type Theme, type Say } from '#kit';
 import type { ActorView, BattleStep, BattleView, Hex, MarkView, PileView, StatusView } from '#port';
 import { place, type Stage, type Vfx } from '#stage';
 import { Vector3 } from 'three';
@@ -12,6 +12,9 @@ export interface Stagehands {
   stage: Stage; ground: GroundLayer; figures: FigureLayer; vfx: Vfx; piles: PileLayer; hud: HudLayer; overlay: OverlayLayer; audio: AudioLayer; spots: Map<string, Spot>; theme: Theme;
   /** Name of a source or boost, or null when nobody knows it. */
   name: (id: string) => string | null;
+  say: Say;
+  /** What statuses and sources mean, in the words of the rules. */
+  words: BattleView['words'];
 }
 type Of<T extends Cue['type']> = T extends 'Moved' ? Walk : Extract<Cue, { type: T }>;
 type Shown = Omit<ActorView, 'statuses'> & { statuses: StatusView[] };
@@ -390,7 +393,7 @@ export class Director {
       await c.stage.clock.wait(190);
     },
 
-    ActorFell: async e => { this.#shown.delete(e.actor); this.#c.overlay.leave(e.actor); await this.#c.stage.clock.wait(300); this.#settling.push(this.#c.stage.clock.wait(700).then(() => this.#c.spots.delete(e.actor))); },
+    ActorFell: async e => { this.#tellOf(e.actor); this.#shown.delete(e.actor); this.#c.overlay.leave(e.actor); await this.#c.stage.clock.wait(300); this.#settling.push(this.#c.stage.clock.wait(700).then(() => this.#c.spots.delete(e.actor))); },
 
     PutDown: async e => {
       const c = this.#c;
@@ -455,6 +458,19 @@ export class Director {
   async #once(key: string, play: () => unknown): Promise<void> { if (this.#said.has(key)) return; this.#said.add(key); await play(); }
 
   /** Cards of an element spring up over the hexes, one after another. */
+  /** When the last of a stack falls, or somebody who leads, it is said aloud: a gap in the line is easily missed. */
+  #tellOf(id: string): void {
+    const a = this.#shown.get(id), c = this.#c, { say, words } = c;
+    if (!a || (a.side === 'enemy' && a.rank === 'troop')) return;
+    this.#telling = this.#telling.then(() => {
+      if (a.rank === 'troop') c.overlay.caption('', say('battle.stackFell', { name: a.name }));
+      else c.overlay.announce(say('battle.leaderFell', { name: a.name }), a.rank === 'commander' ? '' : words['status.leaderless']?.text ?? '');
+      return c.stage.clock.wait(c.stage.clock.lasting(a.rank === 'troop' ? 900 : 1500));
+    });
+  }
+  /** What is said aloud waits for what was said before it. */
+  #telling: Promise<unknown> = Promise.resolve();
+
   /** What only something very large does. It is given time: the whole body goes back first, and everybody on the field feels it. */
   async #beast(e: Of<'Acted'>, art: SkillArt, struck: readonly string[]): Promise<void> {
     const c = this.#c, { clock } = c.stage, el = elementArtOf(e.tags), ink = elementOf(e.tags), from = this.#spot(e.actor), spot = c.spots.get(e.actor), tall = spot?.tall ?? 2, line = [...e.area].map(h => place(h, FLOOR)).sort((a, b) => a.distanceTo(from) - b.distanceTo(from)), end = line.at(-1) ?? place(e.at, FLOOR);

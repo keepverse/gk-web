@@ -21,6 +21,9 @@ const own: Record<string, GroundArt> = {
     props: [{ count: 1, size: 0.42, spread: 0.9, sway: 0.06, margin: 1.5, draw: d => picture(200, 130, cuts([34, 30, 84, 130], [170, 24, 116, 130], 6, 9, '#6f8a3e'), d() < 0.5 ? flower(60, 26) + flower(146, 30) : '') }],
   },
   'ground.brush': { ...groundOf('ground.brush'), tile: d => plate(pick(d, ['#86a24c', '#7f9c48', '#8ea953']), '#5b7a33', strewn(d, 9, grass('#4b6a30'))) },
+  // A gate that has grown shut has to be found from the very top: nothing else on the page is so dark.
+  'ground.bramble': { ...groundOf('ground.bramble'), tile: d => plate(pick(d, ['#5f4757', '#594152']), '#33222f', strewn(d, 9, (x, y) => line(`M${x - 14} ${y + 5}Q${x} ${y - 14} ${x + 14} ${y + 4}`, '#35232f', 5)), strewn(d, 4, (x, y) => dot(x, y, 5, '#d2456a'))) },
+  'ground.ash': { ...groundOf('ground.ash'), tile: d => plate(pick(d, ['#8f8993', '#979099', '#88828d']), '#5f5863', strewn(d, 6, (x, y) => shape(`M${x - 12} ${y + 4}C${x - 9} ${y - 7} ${x + 9} ${y - 8} ${x + 13} ${y + 3}C${x + 7} ${y + 7} ${x - 7} ${y + 8} ${x - 12} ${y + 4}Z`, '#bdb7bd', 2, '#6d6671')), strewn(d, 5, (x, y) => line(`M${x - 8} ${y}L${x + 7} ${y - 5}`, '#2f2833', 5))) },
   'ground.water': { ...groundOf('ground.water'), tile: d => plate(pick(d, ['#2f88b0', '#2b80a8']), '#1f6a90', ...[56, 88, 120, 150].map((y, i) => line(`M${40 + (i % 2) * 14} ${y}q13 -13 26 0t26 0t26 0t26 0`, i % 2 ? '#7cc8dc' : '#1d6188', 5))) },
   'ground.stone': { ...groundOf('ground.stone'), tile: d => plate(pick(d, ['#a7a099', '#9d978f']), '#7d766e', strewn(d, 7, (x, y) => shape(`M${x - 11} ${y}L${x - 5} ${y - 10}L${x + 8} ${y - 7}L${x + 12} ${y + 3}Z`, '#7f8091', 3))) },
 };
@@ -39,9 +42,9 @@ export const pencilled = (svg: string): string => inked(svg, c => mix('#77737f',
 const THEN = ' then';
 export const remembered = (ground: string): string => ground + THEN;
 const asNow = (id: string): GroundArt => own[id] ?? groundOf(id);
-const old = (id: string, art = asNow(id)): GroundArt => ({
-  // So much colour is left that water is still told from a thicket.
-  ...art, lift: art.lift - 0.03, tile: d => faded(art.tile(d), id === 'ground.open' ? 0.1 : id === 'ground.water' ? 0.42 : 0.34), paper: '#e2cda0', chip: '#cdb68a',
+const old = (id: string, { light: _, ...art } = asNow(id)): GroundArt => ({
+  // A fire that is only remembered lights nothing. So much colour is left that a meadow is no desert, and water no thicket.
+  ...art, lift: art.lift - 0.03, tile: d => faded(art.tile(d), id === 'ground.open' ? 0.3 : id === 'ground.water' ? 0.42 : 0.34), paper: '#e2cda0', chip: '#cdb68a',
   // Small things and waves are only printed on it.
   props: id === 'ground.water' ? [] : art.props.filter(p => p.size > 0.45).map((p): Prop => ({ ...p, draw: d => faded(p.draw(d)), size: p.size * 0.72, sway: 0, glow: 0 })),
 });
@@ -67,14 +70,24 @@ const lookout = () => picture(340, 700, `<ellipse cx="170" cy="680" rx="104" ry=
   shape('M34 344C6 300 40 262 74 268C70 224 126 202 156 226C178 196 236 204 246 240C292 236 328 282 304 322C318 364 268 392 238 374C214 404 156 404 136 378C104 398 50 388 34 344Z', '#2f7f5e', 9), flat('M246 240C292 236 328 282 304 322C318 364 268 392 238 374C214 404 180 400 168 392C230 370 262 310 246 240Z', '#1f5b4b'), cuts([70, 290, 58, 346], [214, 250, 190, 330], 8, 6, '#7cc08d', 8),
   shape('M84 206L256 206L240 236L100 236Z', '#c98a4b', 8), shape('M92 206L92 158L248 158L248 206Z', '#e0a860', 8), line('M130 160L130 206M170 160L170 206M210 160L210 206', ink, 6),
   line('M170 158L170 22', ink, 15), line('M170 158L170 22', '#a5713f', 8), shape('M176 26C214 10 244 46 322 24L296 64L322 106C258 124 214 88 176 104Z', '#e8432e', 8), cuts([194, 40, 192, 92], [286, 44, 282, 96], 6, 5, '#8c1c22'), dot(170, 18, 12, '#ffd35c'));
+/** A dam of stakes and clay across a stream; `full` while it holds the water back. */
+const dam = (full: boolean) => { const stake = (x: number, top: number, lean = 0) => shape(`M${x - 13} 300L${x - 12 + lean} ${top + 22}L${x + lean} ${top}L${x + 12 + lean} ${top + 22}L${x + 13} 300Z`, '#a8713f', 7) + cuts([x - 5 + lean, top + 34, x - 6, 280], [x + 4 + lean, top + 34, x + 4, 280], 2, 4, ink); return picture(460, 320, ...(full
+  ? [flat('M14 196C90 168 150 190 230 176C310 164 380 186 446 170L452 262L10 268Z', '#2f88b0'), line('M40 204q16 -13 32 0t32 0M300 190q16 -13 32 0t32 0t32 0', '#9ad8e6', 6), stake(54, 120), stake(112, 92), stake(172, 110), stake(232, 84), stake(292, 104), stake(350, 90), stake(408, 118), shape('M26 214C110 196 350 190 436 208L440 246C340 230 120 236 24 252Z', '#8a5f3c', 7), shape('M30 262C120 246 340 242 434 256L438 300L26 304Z', '#6d4630', 7), cuts([60, 222, 90, 236], [400, 214, 420, 230], 9, 4, '#4f2e2b'), line('M206 246C204 270 208 286 204 302M262 244C264 268 258 286 264 300', '#7cc8dc', 8)]
+  : [flat('M10 300C110 262 340 262 450 300Z', '#c49a5e'), stake(54, 128), stake(112, 150, -18), shape('M150 300L196 232L214 246L178 300Z', '#a8713f', 7), shape('M262 300L330 214L350 230L296 300Z', '#a8713f', 7), stake(408, 122, 10), shape('M26 262C60 250 104 254 132 268L128 302L24 304Z', '#6d4630', 7), shape('M350 264C380 250 420 252 440 262L440 302L346 302Z', '#6d4630', 7), line('M150 292C190 282 262 282 330 292M170 306C220 298 270 298 316 306', '#9a6c3c', 6)])); };
+/** A pool of pitch; `full` until it has burnt out. */
+const pitchPool = (full: boolean) => picture(460, 300, `<ellipse cx="230" cy="216" rx="214" ry="76" fill="#6d4630"/><ellipse cx="230" cy="210" rx="196" ry="64" fill="${full ? '#1b1626' : '#57505c'}" stroke="${ink}" stroke-width="8"/>`, ...(full
+  ? [flat('M70 196C110 166 200 152 268 158C200 166 130 184 104 214C88 212 76 206 70 196Z', '#4f4470'), flat('M300 236C340 234 378 224 394 208C392 232 352 250 306 250Z', '#3a3153'), ...[[186, 216, 24], [284, 196, 17], [240, 244, 13]].map(([x, y, s]) => shape(`M${x! - s!} ${y}C${x! - s!} ${y! - s! * 1.3} ${x! + s!} ${y! - s! * 1.3} ${x! + s!} ${y}C${x! + s! * 0.6} ${y! + s! * 0.4} ${x! - s! * 0.6} ${y! + s! * 0.4} ${x! - s!} ${y}Z`, '#2c2440', 6) + line(`M${x! - s! * 0.4} ${y! - s! * 0.5}q${s! * 0.3} ${-s! * 0.3} ${s! * 0.6} 0`, '#a79cc8', 4))]
+  : [line('M92 212L150 196L204 222L262 194L318 224L372 204M204 222L214 256M262 194L250 168', ink, 7), shape('M150 180C130 150 168 132 150 100C186 118 184 150 170 180Z', '#a9a3ab', 5), shape('M290 176C274 140 310 126 296 92C330 112 330 148 312 176Z', '#c9c3c8', 5)]),
+  // A torch somebody left: it says what this is good for.
+  line('M392 226L412 60', ink, 17), line('M392 226L412 60', '#a5713f', 9), full ? shape('M400 66C388 44 404 32 410 8C432 30 436 50 424 68Z', '#4a3a30', 6) : shape('M402 66L406 44L414 52L422 40L424 68Z', '#2f2833', 6));
 /** Something nobody has drawn yet: a heap under a flag that asks. */
 const unknown = () => picture(300, 380, line('M150 352L150 40', ink, 16), line('M150 352L150 40', '#a5713f', 8), shape('M156 44L276 62L250 112L276 160L156 152Z', '#e6ab2f', 8), line('M190 84C192 66 226 66 224 90C222 104 206 104 206 118', ink, 10), dot(206, 136, 6.5, ink),
   shape('M44 356L66 300L112 282L134 246L186 250L206 290L244 306L262 356Z', '#9a9aa8', 9), flat('M186 250L206 290L244 306L262 356L190 356L176 300Z', '#666a7e'), cuts([78, 306, 72, 346], [146, 262, 148, 346], 5, 6, ink));
-const things: Record<string, (full: boolean) => string> = { 'thing.rubbing-stone': rubbingStone, 'thing.lookout': lookout };
+const things: Record<string, (full: boolean) => string> = { 'thing.rubbing-stone': rubbingStone, 'thing.lookout': lookout, 'thing.dam': dam, 'thing.pitch-pool': pitchPool };
 /** How much taller than a figure a thing stands. */
 const tall: Record<string, number> = { 'thing.lookout': 1.75 };
 export const tallOf = (id: string): number => tall[id] ?? 1;
-/** A thing of the land. `full` while there is something to take from it. */
+/** A thing of the land. `full` while something can still be done with it. */
 export const thingPicture = (id: string, full: boolean): string => (things[id] ?? unknown)(full);
 
 const flag = () => picture(200, 380, `<ellipse cx="62" cy="364" rx="44" ry="12" fill="#6d4630"/>`, line('M62 362L62 24', ink, 17), line('M62 362L62 24', '#a5713f', 9), shape('M68 32C106 18 130 52 184 34L164 78L186 122C138 140 108 106 68 122Z', '#1f8c7c', 8), cuts([84, 46, 82, 108], [150, 56, 148, 112], 6, 4, '#0e4c4b'), dot(62, 22, 12, '#e6ab2f'));
@@ -107,6 +120,8 @@ const signs = {
   told: sign(flat('M6 8L58 8L58 42L34 42L20 58L20 42L6 42Z', I), cuts([14, 18, 50, 18], [14, 32, 42, 32], 3, 2.4, P)),
   creep: sign(flat('M6 50C10 34 24 28 38 30C40 20 52 18 58 26C62 32 60 40 52 42L50 54L42 54L42 46L24 48L22 56L14 56L14 50Z', I), dot(51, 29, 2.6, P), bar('M4 60L60 60', 4)),
   climb: sign(bar('M20 62L20 4M44 62L44 4M20 16L44 16M20 30L44 30M20 44L44 44M20 58L44 58', 6)),
+  fire: sign(flat('M32 62C14 62 6 48 12 34C16 24 26 20 24 4C38 12 42 22 40 32C46 30 48 24 46 18C58 30 60 62 32 62Z', I), flat('M32 58C24 58 22 50 26 44C30 40 32 36 32 30C40 38 42 58 32 58Z', P)),
+  again: sign(flat('M8 26L34 26L34 12L60 34L34 56L34 42L8 42Z', I)),
   halt: sign(flat('M14 12L26 12L26 52L14 52ZM38 12L50 12L50 52L38 52Z', I)),
   page: sign(flat('M4 12L22 6L42 14L60 8L60 52L42 58L22 50L4 56Z', I), line('M22 10L22 48M42 16L42 54', P, 3)),
   bag: sign(flat('M14 24L50 24L58 58L6 58Z', I), bar('M22 26C22 4 42 4 42 26', 5), flat('M26 34L38 34L38 42L26 42Z', P)),

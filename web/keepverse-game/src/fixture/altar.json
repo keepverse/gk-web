@@ -1,5 +1,6 @@
 {
  "souls": 8240,
+ "first": "Cultivated",
  "last": [
   {
    "kind": "species.spearman",
@@ -61,8 +62,8 @@
    "id": "rite.open",
    "name": "The Open Rite",
    "text": "Whoever hears it may come.",
-   "one": 300,
-   "ten": 2700,
+   "one": 200,
+   "ten": 1800,
    "element": null,
    "turns": null
   },
@@ -70,15 +71,16 @@
    "id": "rite.leaning",
    "name": "The Leaning Rite",
    "text": "Leans to one element, and turns to the next after some contracts.",
-   "one": 360,
-   "ten": 3240,
+   "one": 240,
+   "ten": 2160,
    "element": "Fire",
-   "turns": 3
+   "turns": 2
   }
  ],
  "rungs": [
   {
    "id": "Sunwoven",
+   "name": "Sunwoven",
    "each": 2.76,
    "sureIn": 24,
    "kinds": [
@@ -96,6 +98,7 @@
   },
   {
    "id": "Heirloom",
+   "name": "Heirloom",
    "each": 5.29,
    "sureIn": 18,
    "kinds": [
@@ -113,6 +116,7 @@
   },
   {
    "id": "Cultivated",
+   "name": "Cultivated",
    "each": 19.72,
    "sureIn": null,
    "kinds": [
@@ -134,7 +138,7 @@
     {
      "kind": "species.reed-witch",
      "name": "Reed Witch",
-     "text": "Frost Strikes that flood Open ground. The next one freezes it."
+     "text": "Frost Strikes that flood Open ground. The next one freezes it. Their reeds hold liquids: twice as many to a slot, at 40% of the weight."
     },
     {
      "kind": "species.cleric",
@@ -145,13 +149,14 @@
   },
   {
    "id": "Chaff",
+   "name": "Chaff",
    "each": 72.23,
    "sureIn": null,
    "kinds": [
     {
      "kind": "species.spearman",
      "name": "Spearman",
-     "text": "Brace: the first enemy each round to move next to them is Struck at 50%."
+     "text": "Brace: the first enemy each round to move next to them is Struck at 50%. Long goods hang on their shafts, three times as many to a slot."
     },
     {
      "kind": "species.bowman",
@@ -175,78 +180,78 @@
   {
    "kind": "species.korrin",
    "name": "Korrin",
-   "tier": 3,
-   "price": 120,
+   "tier": 5,
+   "price": 200,
    "have": 0
   },
   {
    "kind": "species.ashling",
    "name": "Ashling",
-   "tier": 3,
-   "price": 120,
+   "tier": 5,
+   "price": 200,
    "have": 0
   },
   {
    "kind": "species.fenner",
    "name": "Fenner",
    "tier": 3,
-   "price": 120,
+   "price": 200,
    "have": 0
   },
   {
    "kind": "species.spearman",
    "name": "Spearmen",
    "tier": 1,
-   "price": 60,
+   "price": 100,
    "have": 52
   },
   {
    "kind": "species.bowman",
    "name": "Bowmen",
    "tier": 1,
-   "price": 60,
+   "price": 100,
    "have": 24
   },
   {
    "kind": "species.gryphon",
    "name": "Gryphons",
    "tier": 3,
-   "price": 90,
+   "price": 150,
    "have": 9
   },
   {
    "kind": "species.swordsman",
    "name": "Swordsmen",
    "tier": 2,
-   "price": 90,
+   "price": 150,
    "have": 22
   },
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
-   "price": 120,
+   "tier": 5,
+   "price": 200,
    "have": 16
   },
   {
    "kind": "species.reed-witch",
    "name": "Reed Witches",
    "tier": 3,
-   "price": 90,
+   "price": 150,
    "have": 7
   },
   {
    "kind": "species.cleric",
    "name": "Clerics",
    "tier": 3,
-   "price": 90,
+   "price": 150,
    "have": 0
   },
   {
    "kind": "species.mighty-dragon",
    "name": "Mighty Dragons",
    "tier": 9,
-   "price": 3000,
+   "price": 5000,
    "have": 0
   }
  ],
@@ -282,7 +287,7 @@
   {
    "kind": "species.lancer",
    "name": "Lancers",
-   "tier": 4,
+   "tier": 5,
    "price": 400,
    "have": 16
   },

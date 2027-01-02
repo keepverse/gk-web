@@ -29,5 +29,5 @@ export function welcome(who: CountView, before: LegionView, { say, signal, ask, 
   const many = stepper(say, signal, show);
   many.of(who.bodies, who.bodies); show(who.bodies);
   button.addEventListener('click', () => take(many.value), { signal });
-  return { take: button, root: h('div', { class: 'welcome' }, h('div', { class: 'welcome-who' }, h('img', { src: portraitOf(who.kind, 'enemy'), alt: '' }), h('p', null, h('b', null, say('people.yield', { n: who.bodies, name: who.name })), say('people.wouldCome'))), many.root, list, button) };
+  return { take: button, root: h('div', { class: 'welcome' }, h('div', { class: 'welcome-who' }, h('img', { src: portraitOf(who.kind, 'enemy'), alt: '' }), h('p', null, h('b', null, say(who.bodies === 1 ? 'people.yieldOne' : 'people.yield', { n: who.bodies, name: who.name })), say(who.level > 1 ? 'people.wouldComeAt' : 'people.wouldCome', { n: who.level }))), many.root, list, button) };
 }

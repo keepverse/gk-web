@@ -1,5 +1,5 @@
 import { cuts, dot, flat, line, part, plainInks, shape, type Inks } from './draw.ts';
-import { armed, figureOf, inksOf, type Place } from './figures.ts';
+import { armed, figureOf, framed, inksOf, type Place } from './figures.ts';
 import { lookOf, type Thing } from './items.ts';
 
 /** What a hero has on. Anything with a base will do. */
@@ -68,3 +68,12 @@ export interface Known { kind: string; weapon: string | null; worn?: Outfit | nu
 export const heldBy = ({ kind, weapon, worn }: Known): string => (worn ? armed(kind, worn.Weapon ? lookOf(worn.Weapon) : null) : weapon ? armed(kind, weapon) : kind);
 /** The figure of anyone, dressed in what is known. */
 export const figurePicture = (who: Known, side: 'warband' | 'enemy' = 'warband'): string => (who.worn ? dressed(who.kind, who.worn, side) : figureOf(heldBy(who)).draw(inksOf(side)));
+
+const wholes = new Map<string, string>();
+/** All of somebody, in everything they wear, as an image address. */
+export function wholePicture(kind: string, worn: Outfit | null): string {
+  const key = `${kind} ${(['Weapon', 'Armour', 'Charm'] as const).map(s => worn?.[s]?.fabled ?? worn?.[s]?.base ?? '').join()}`;
+  let url = wholes.get(key);
+  if (!url) wholes.set(key, (url = framed(dressed(kind, worn ?? {}), figureOf(kind).whole ?? [-30, -70, 580])));
+  return url;
+}

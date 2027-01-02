@@ -9,3 +9,6 @@ export function speaker(locale: string): Say {
   const table = tables[locale] ?? tables[locale.split('-')[0]!] ?? en;
   return (key, values) => (table[key] ?? en[key]).replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''));
 }
+
+/** 14000 is read more easily with a gap. */
+export const grouped = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');

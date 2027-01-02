@@ -2,6 +2,7 @@ import { blot, puff, star } from '#art';
 import { backs, bandCss, gathered, told } from '#band';
 import { defineScreen, h, sheet } from '#kit';
 import type { Place } from '#port';
+import { farewell, peopleCss, toll, untold } from '#people';
 import { Stage, Vfx } from '#stage';
 import { Vector3 } from 'three';
 import css from './camp.css?inline';
@@ -10,7 +11,7 @@ import { Camp, type ThingName } from './camp.ts';
 interface Exit { name: ThingName; place: Place; button: HTMLButtonElement }
 
 /** Home between fights. The ways out are things in the scene; each has a button lying over it. */
-export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
+export const mount = defineScreen(`${peopleCss}\n${bandCss}\n${css}`, async ({ root, client, emit, theme, settings, say, sound, signal, onLeave }) => {
   const cover = h('div', { class: 'cover' }, h('h2', null, say('common.loading'))), scene = h('div', { class: 'scene' });
   root.append(scene, cover);
   const [camp, contracts, hero, tree, compendium, legion, altar, people, burden] = await Promise.all([client.read('camp'), client.read('contracts'), client.read('hero'), client.read('tree'), client.read('compendium').catch(() => null), client.read('legion').catch(() => null), client.read('altar').catch(() => null), client.read('people').catch(() => []), client.read('burden').catch(() => null)]);
@@ -59,11 +60,11 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   };
   const nobody = !camp.troops.some(t => t.bodies), unruly = legion?.stacks.filter(s => s.short).length ?? 0;
   const ready = compendium?.creatures.flatMap(c => c.recipes).filter(r => r.ready && r.owned === null).length ?? 0;
-  const others = people.length > 1, spend = people.reduce((n, p) => n + (p.rarity === null ? 0 : p.points + p.nodes), 0);
+  const others = people.length > 1, spend = people.slice(1).reduce((n, p) => n + p.points + p.nodes, 0);
   const exits = [
     exit('hero', 'hero', say('camp.hero'), camp.hero.points ? say('camp.points', { n: camp.hero.points }) : null), exit('self', others ? 'people' : 'hero', say('camp.people'), spend ? say('camp.points', { n: spend }) : null), exit('land', 'map', say('camp.land'), null), exit('contracts', 'contracts', say('camp.contracts'), null),
     exit('tree', 'tree', say('camp.tree'), camp.hero.nodes ? say('camp.nodes', { n: camp.hero.nodes }) : null), exit('title', 'title', say('camp.title'), null),
-    exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say('camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
+    exit('legion', 'legion', say('camp.legion'), legion?.after?.yielded ? say('camp.asks', { n: legion.after.yielded.bodies }) : nobody ? say('camp.nobody') : unruly ? say(unruly === 1 ? 'camp.unrulyOne' : 'camp.unruly', { n: unruly }) : null, burden?.line.some(b => b.pack.length) ? backs(burden, say) : null),
     ...(land.things.has('market') ? [exit('market', 'market', burden!.peddler.name, say('camp.market'))] : []),
     ...(altar ? [exit('altar', 'altar', say('camp.altar'), altar.rites.some(r => r.one <= altar.souls) ? say('camp.souls', { n: altar.souls }) : null)] : []),
     ...(land.things.has('compendium') ? [exit('compendium', 'compendium', say('camp.compendium'), ready ? say('compendium.ready', { n: ready }) : null)] : []),
@@ -82,10 +83,15 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   const brought = burden?.last ? gathered([...burden.last.taken, ...burden.last.parts]) : [], notes = [...(brought.length && !burden!.ground.length ? [say('burden.onBacks', { what: told(brought, say) })] : []), ...camp.notes];
   const words = h('div', { class: 'words' }), all = h('ul', { class: 'sr' }, ...notes.map(n => h('li', null, n)));
   root.append(ways, plate, words, all);
+
+  // ---- who did not come back: told once aloud, and then still to be seen until the next fight
+  const souls = altar?.last ?? [], tell = () => farewell(root, legion!, souls, { say, signal, lost: camp.news?.won === false, sound: what => sound.play(what), ask: n => client.preview('legion.accept', { bodies: n }).catch((e: unknown) => (e instanceof Error ? e.message : String(e))), take: n => client.send('legion.accept', { bodies: n }).then(() => { emit({ type: 'go', place: 'camp' }); }) });
+  const missed = legion && toll(legion, say, () => { sound.play('rustle'); void tell(); });
+  if (missed) plate.after(missed);
   let line = 0, said: HTMLElement | null = null;
   const speak = (own?: string) => {
     if (!(own || notes.length) || leaving || signal.aborted) return;
-    said?.classList.add('gone'); const old = said; setTimeout(() => old?.remove(), 260);
+    said?.classList.add('went'); const old = said; setTimeout(() => old?.remove(), 260);
     said = h('button', { type: 'button', class: 'say', tabindex: '-1', 'aria-hidden': 'true', onclick: () => { sound.play('rustle'); speak(); } }, h('i', null), h('span', null, own ?? notes[line % notes.length]!));
     words.append(said); land.speak(own ? line : line++);
     clearTimeout(next); next = setTimeout(() => speak(), 5600);
@@ -119,6 +125,7 @@ export const mount = defineScreen(`${bandCss}\n${css}`, async ({ root, client, e
   root.classList.add('ready');
   sound.play('unfold');
   ways.focus({ preventScroll: true });
+  if (legion && untold(legion, souls)) void tell();
   void land.open().then(() => { root.classList.add('settled'); speak(); });
 });
 export default mount;

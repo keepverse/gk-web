@@ -22,15 +22,15 @@ const scores: Record<Bed, Score> = {
       return [{ beat: 0, key: turn % 2 ? 45 : 50, long: 7.5, gain: 0.05, voice: 'breath' }, ...phrase(lines[turn]!, 1, 3.4, 0.06, dice, 0.06)];
     },
   },
-  // A lute by the fire, in G.
+  // A lute by the fire, in G. It also goes along over the land, for hours: so it is soft, and rests longer than it plays.
   camp: {
     beat: 0.36, bar: 12,
     write: (bar, dice) => {
-      const turn = bar % 8;
+      const turn = bar % 12;
       if (turn > 4) return [];
       const chords = [[43, 55, 59, 62, 67], [48, 55, 60, 64, 67], [40, 55, 59, 64, 67], [45, 57, 60, 64, 69], [43, 55, 59, 62, 71]] as const, [low, a, b, c, top] = chords[turn]!;
       const over = [[74, null, 71, null], [null, 72, 71, 67], [71, null, null, 69], [72, null, 69, null], [67, null, null, null]][turn]!;
-      return [...phrase([low, a, b, c, b, a, low + 12, b, c, top, c, b], 1, 1.5, 0.05, dice, 0.16), ...over.flatMap((key, i) => key === null ? [] : [{ beat: i * 3, key, long: 2.6, gain: 0.06, voice: 'string' as const }])];
+      return [...phrase([low, a, b, c, b, a, low + 12, b, c, top, c, b], 1, 1.5, 0.028, dice, 0.24), ...over.flatMap((key, i) => key === null ? [] : [{ beat: i * 3, key, long: 2.6, gain: 0.036, voice: 'string' as const }])];
     },
   },
   // Under a fight, mostly space: a hand on a drum and low strings.

@@ -18,7 +18,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -57,7 +58,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -103,7 +105,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -142,7 +145,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -209,7 +213,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -262,7 +267,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -352,7 +358,7 @@
     "upTo": 100,
     "takes": [
      "-8 speed",
-     "20% less damage",
+     "30% less damage",
      "no run-up"
     ]
    },
@@ -387,7 +393,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "next": {
@@ -396,7 +403,7 @@
     "upTo": 100,
     "takes": [
      "-8 speed",
-     "20% less damage",
+     "30% less damage",
      "cannot fly"
     ]
    },
@@ -436,7 +443,8 @@
     "name": "Laden",
     "upTo": 80,
     "takes": [
-     "-4 speed"
+     "-4 speed",
+     "10% less damage"
     ]
    },
    "load": {
@@ -1734,7 +1742,8 @@
    "name": "Laden",
    "upTo": 80,
    "takes": [
-    "-4 speed"
+    "-4 speed",
+    "10% less damage"
    ]
   },
   {
@@ -1743,7 +1752,7 @@
    "upTo": 100,
    "takes": [
     "-8 speed",
-    "20% less damage",
+    "30% less damage",
     "no run-up",
     "cannot fly"
    ]

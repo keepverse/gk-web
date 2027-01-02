@@ -51,6 +51,17 @@ const openMarks: readonly ((d: Dice) => string)[] = [
   d => line(`M70 40L${86 + d() * 10} 74L64 100L96 128L88 164M86 74L124 88L150 76M96 128L130 138`, '#b59556', 3.5) + spots(d, 3, pebble),
 ];
 
+/** One arm of a bramble: it arches over and comes down again, pale thorns on its back. */
+const arm = (x1: number, x2: number, top: number, wide: number, fill: string) => {
+  const middle = (x1 + x2) / 2, half = (x2 - x1) / 2, on = (k: number) => [middle - Math.cos(k * Math.PI) * half, 216 - Math.sin(k * Math.PI) ** 0.7 * (216 - top)] as const;
+  const d = `M${Array.from({ length: 13 }, (_, i) => on(i / 12).map(Math.round).join(' ')).join('L')}`;
+  const thorns = [0.16, 0.29, 0.42, 0.56, 0.7, 0.84].map(k => { const [x, y] = on(k), out = Math.atan2(y - 230, x - middle), at = (turn: number, far: number) => `${Math.round(x + Math.cos(out + turn) * far)} ${Math.round(y + Math.sin(out + turn) * far)}`; return shape(`M${at(-1.35, 12)}L${at(0.25, 36)}L${at(1.35, 12)}Z`, '#f3dfb6', 4); }).join('');
+  return line(d, ink, wide + 10) + line(d, fill, wide) + line(d, '#b0708c', 3.5) + thorns;
+};
+/** The dark mass behind the arms: nobody looks or walks through it. */
+const thicket = (tall: number) => shape(`M${Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (1 - i / 24), k = i % 2 ? 1 : 0.84; return `${Math.round(150 + Math.cos(a) * 144 * k)} ${Math.round(220 - Math.sin(a) * tall * k)}`; }).join('L')}Z`, '#46303f', 6) + cuts([54, 176, 74, 210], [244, 170, 226, 210], 12, 5, '#6b4a5e', 8);
+const leaves = (at: readonly (readonly [number, number])[]) => at.map(([x, y], i) => i % 2 ? shape(`M${x - 9} ${y}C${x - 9} ${y - 13} ${x + 9} ${y - 13} ${x + 9} ${y}C${x + 9} ${y + 11} ${x - 9} ${y + 11} ${x - 9} ${y}Z`, '#e0456c', 4) : shape(`M${x} ${y}C${x + 12} ${y - 20} ${x + 32} ${y - 16} ${x + 36} ${y - 2}C${x + 24} ${y + 11} ${x + 8} ${y + 11} ${x} ${y}Z`, '#6b9a4f', 4)).join('');
+
 const grounds: Record<string, GroundArt> = {
   'ground.open': {
     lift: 0.1, chip: '#d8c08c', props: [],
@@ -92,6 +103,21 @@ const grounds: Record<string, GroundArt> = {
       { count: 1, size: 1.12, spread: 0.1, sway: 0, behind: true, draw: d => { const t = d() * 20; return picture(240, 260, shape(`M26 260L18 150L48 ${70 + t}L92 52L112 ${10 + t / 2}L168 20L190 78L222 118L226 260Z`, '#7d8394', 6), flat(`M112 ${10 + t / 2}L168 20L190 78L222 118L226 260L150 260L160 150L128 90Z`, '#4d5366'), flat(`M48 ${70 + t}L92 52L112 ${10 + t / 2}L124 40L96 84L60 100Z`, '#b9bfca'), cuts([40, 120, 44, 240], [110, 110, 124, 246], 7, 4.5, ink), cuts([176, 110, 172, 240], [212, 130, 212, 246], 4, 3.5, '#8d93a3'), line('M84 150L84 196M84 150L104 168L84 178M84 168L66 184', '#ffe08a', 6)); } },
       { count: 1, size: 0.56, spread: 0.3, sway: 0, draw: () => picture(200, 150, shape('M10 150L22 78L70 40L128 26L176 70L192 150Z', '#9aa0af', 6), flat('M128 26L176 70L192 150L118 150L132 84Z', '#616779'), cuts([40, 84, 42, 142], [104, 64, 108, 144], 5, 4, ink)) },
     ],
+  },
+  // A wall of thorns: as closed as stone, but it can be got through.
+  'ground.bramble': {
+    lift: 0.14, chip: '#7d3f5c', paper: '#e9d6c0',
+    tile: d => printed('#6d5560', '#3d2a38', edgeCuts('#4a3444'), spots(d, 9, (x, y) => line(`M${x - 12} ${y + 4}Q${x} ${y - 12} ${x + 12} ${y + 3}`, '#3d2a38', 4)), spots(d, 4, (x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="#d2456a"/>`)),
+    props: [
+      { count: 1, size: 1.52, spread: 0.06, sway: 0.01, behind: true, margin: 5, draw: d => { const t = d() * 20; return picture(300, 220, thicket(196), arm(18, 176, 58 + t, 15, '#6d3a56'), arm(118, 284, 40 + t / 2, 15, '#7d4463'), arm(62, 236, 104, 16, '#8a4c6c'), leaves([[70, 130], [204, 96], [150, 70 + t], [112, 168], [226, 160], [184, 138]])); } },
+      { count: 2, size: 0.62, spread: 0.6, sway: 0.016, margin: 5, draw: () => picture(300, 220, thicket(150), arm(30, 190, 96, 17, '#7d4463'), arm(120, 276, 80, 17, '#8a4c6c'), leaves([[90, 150], [212, 140]])) },
+    ],
+  },
+  // What a fire leaves: soft and grey, with black stumps that hide nobody.
+  'ground.ash': {
+    lift: 0.08, chip: '#a9a3ab', paper: '#e8e2dc',
+    tile: d => printed('#a59fa6', '#6d6671', edgeCuts('#857e88'), spots(d, 7, (x, y) => shape(`M${x - 10} ${y + 3}C${x - 8} ${y - 6} ${x + 8} ${y - 7} ${x + 11} ${y + 2}C${x + 6} ${y + 6} ${x - 6} ${y + 7} ${x - 10} ${y + 3}Z`, '#c9c3c8', 2, '#857e88')), spots(d, 5, (x, y) => line(`M${x - 7} ${y}L${x + 6} ${y - 4}`, '#2f2833', 4))),
+    props: [{ count: 2, size: 0.4, spread: 0.7, sway: 0, margin: 4, draw: d => { const t = d() * 24; return picture(170, 170, shape(`M30 170L36 ${96 - t}L50 ${74 - t}L56 170Z`, '#2f2833', 5), shape(`M80 170L84 ${50 + t}L${96 + t / 2} ${26 + t}L104 170Z`, '#3d3441', 5), shape('M126 170L130 108L144 92L148 170Z', '#2f2833', 5), line('M44 150L46 120M94 150L96 90', '#8a8090', 4)); } }],
   },
 };
 

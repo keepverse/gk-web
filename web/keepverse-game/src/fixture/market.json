@@ -435,18 +435,11 @@
  ],
  "people": [
   {
-   "kind": "species.cleric",
-   "name": "Clerics",
-   "text": "Red Thread every other turn.",
+   "kind": "species.swordsman",
+   "name": "Swordsmen",
+   "text": "Friends beside them take 20% less from hits. Hard to push.",
    "bodies": 2,
-   "asks": 180
-  },
-  {
-   "kind": "species.mighty-dragon",
-   "name": "Mighty Dragons",
-   "text": "Flies. Breathes fire down a line and beats away whoever crowds it. One is worth fifty spears, and asks a lord who could lead a thousand.",
-   "bodies": 2,
-   "asks": 6000
+   "asks": 56.3
   }
  ],
  "yours": [

@@ -24,3 +24,5 @@
 .power-of { padding-top: calc(var(--rem) * .6); border-top: 2px dashed rgba(86,77,99,.4); } .power-of h3 { margin-bottom: calc(var(--rem) * .35); font-size: calc(var(--rem) * 1.25); } .step-up h2 { font-size: calc(var(--rem) * 1.6); }
 .note { position: absolute; z-index: 21; left: calc((100cqw - var(--side)) / 2); bottom: calc(var(--rem) * 2); transform: translateX(-50%); padding: .55em 1.1em .65em; background: var(--enemy); color: #fff; font-weight: 800; opacity: 0; pointer-events: none; clip-path: polygon(0 5%, 100% 0, 99% 94%, 1% 100%); } .note.on { animation: said 3.4s both; } @keyframes said { 0% { opacity: 0; } 7%, 88% { opacity: 1; } } .calm .note.on { animation-duration: 3.4s !important; }
 .large .camp { grid-template-columns: repeat(auto-fill, minmax(calc(var(--rem) * 5.4), 1fr)); } .large .large-card .figure { aspect-ratio: 1.15; }
+/* two of one name */
+.kv .folk .apart { color: var(--ink); font-weight: 800; }
