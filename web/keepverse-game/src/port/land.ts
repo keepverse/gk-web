@@ -107,6 +107,8 @@ export interface UsePreview { effort: number; changes: readonly { at: Hex; groun
 export interface Told { what: string; day: number; at: Hex; who: string; whom: string | null; numbers: Readonly<Record<string, number>> }
 /** `place`: where the player is now, the land still or a fight somebody forced on them. */
 export interface MapReport { told: readonly Told[]; map: MapView; place: Place }
+/** What a fight would begin like. `resting`: they are found so, because somebody crept up on them, and it begins closer. `field`: what lies on it besides open ground, most first. */
+export interface MeetPreview { resting: boolean; field: readonly { ground: ContentId; name: string; count: number }[] }
 /** So many of them for so many souls, and what is left in the purse. */
 export interface WelcomePreview { bodies: number; of: number; souls: number; left: number }
 /** A way as far as anyone knows it. `nights`: where the legion would be at the end of each day before it arrives. `left`: the effort it has there when it can be ordered again, so that one sees whether a fight is still possible. */
@@ -135,6 +137,6 @@ declare module './index.ts' {
     /** Takes in wild creatures who are willing today, as many as `bodies`, or as can be paid. The preview says what it costs, or why not. */
     'land.welcome': { give: Ordered<{ whom: string; bodies?: number }>; preview: WelcomePreview; result: MapReport };
     /** A fight with a wild legion beside ours. The preview says why not. */
-    'land.meet': { give: Ordered<{ whom: string }>; preview: Arrival; result: Arrival };
+    'land.meet': { give: Ordered<{ whom: string }>; preview: MeetPreview; result: Arrival };
   }
 }

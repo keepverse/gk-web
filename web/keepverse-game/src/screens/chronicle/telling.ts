@@ -16,6 +16,8 @@ export function chapters({ facts }: ChronicleView): Chapter[] {
       continue;
     }
     now ??= open(false, f.day);
+    // Who stays in sight is seen anew every day; once an outing is enough, unless something has become of them.
+    if (f.kind === 'saw' && now.facts.some(x => x.kind === 'saw' && x.who[1] === f.who[1] && x.words.trait === f.words.trait)) continue;
     now.facts.push(f); now.to = Math.max(now.to, f.day);
   }
   // A step out of the camp and back in with nothing told of it is no outing, and two stretches in camp are one.
@@ -42,9 +44,10 @@ export function tell(f: Happened, { facts, names }: ChronicleView, say: Say): Li
     case 'joined': return line(say('chronicle.joined', { n: n.bodies!, what }), species(w.what));
     case 'did': return line(say('chronicle.did', { deed: called(w.deed), ground: called(w.ground) }), { kind: 'ground', id: w.ground ?? '' });
     case 'took': return line(say('chronicle.took', { n: n.count!, good: called(w.good), thing: called(w.thing) }), { kind: 'good', id: w.good ?? '' });
+    case 'spoils': return line(say('chronicle.spoils', { n: n.count!, good: called(w.good), what }), { kind: 'good', id: w.good ?? '' });
     case 'made': return line(say('chronicle.made', { made: called(w.made) }), { kind: 'item', id: w.made ?? '' });
     case 'fortune': return line(say('chronicle.fortune', { what, thing: called(w.thing), trait: called(w.trait) }), species(w.what));
-    case 'quest': return w.result === 'kept' || w.result === 'broken' ? line(say(`chronicle.${w.result}`, { quest: called(w.quest) }), mark(w.result)) : null;
+    case 'quest': return w.result === 'given' || w.result === 'kept' || w.result === 'broken' ? line(say(`chronicle.${w.result}`, { quest: called(w.quest), n: n.count ?? 0, of: called(w.of) }), mark(w.result)) : null;
     case 'omen': return w.what === 'foretold' || w.what === 'came' || w.what === 'averted' ? line(say(`chronicle.${w.what}`, { rule: called(f.who[0]), n: n.days ?? 0 }), mark(w.what)) : null;
     case 'heard': { const of = facts.find(x => x.key === f.because), told = of && tell(of, { facts, names }, say); return told ? line(say('chronicle.heard', { fact: told.text, n: n.ago ?? 0 }), told.about) : null; }
     case 'fight': return line(say(w.result === 'won' ? 'chronicle.won' : 'chronicle.lost', { foe: called(w.foe), fell: n.fell! }), species(w.foe), [w.captain ? say('chronicle.captain', { name: w.captain }) : null, n.escaped ? say('chronicle.escaped', { n: n.escaped }) : null,

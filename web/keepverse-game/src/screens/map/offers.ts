@@ -1,5 +1,5 @@
 import type { Say } from '#kit';
-import type { ContentId, DeedPreview, DeedView, GoodView, Hex, LandLegion, LandPiece, MapView, TileView, UsePreview, WayPreview, WelcomePreview } from '#port';
+import type { ContentId, DeedPreview, DeedView, GoodView, Hex, LandLegion, LandPiece, MapView, MeetPreview, TileView, UsePreview, WayPreview, WelcomePreview } from '#port';
 import { sameHex } from '#port';
 import { apart, deedsOn, groundAt, hexOfGround, knownOf } from './chart.ts';
 import { list, type Subject } from './subject.ts';
@@ -34,7 +34,7 @@ export interface Table {
   /** What doing this to a hex would make. */
   foresee(deed: ContentId, to: Hex): Promise<Answer<DeedPreview>>;
   foreseeUse(thing: string, use: string): Promise<Answer<UsePreview>>;
-  mayMeet(whom: string): Promise<Answer<unknown>>;
+  mayMeet(whom: string): Promise<Answer<MeetPreview>>;
   /** What so many of them ask for; without a number, as many as can be paid. */
   mayWelcome(whom: string, bodies?: number): Promise<Answer<WelcomePreview>>;
   go(to: Hex): void; meet(whom: string): void; welcome(whom: string, bodies: number): void; use(thing: string, use: string): void; act(deed: ContentId, to: Hex): void;
@@ -65,7 +65,7 @@ export async function offers(s: Subject, piece: LandPiece | null, t: Table): Pro
     return [...on, ...(way.value || !beside ? [{ ...walk, call: !beside && !on.length }] : []), ...sorted.map(d => ({ ...d, call: beside && sorted.length === 1 }))];
   }
 
-  if (piece.kind === 'wild') { const may = await t.mayMeet(piece.id); return [...(beside ? [] : [walk]), ...(knownOf(piece) === 'now' ? [await comers(piece, beside, t, { ...walk, ...plain })] : []), { ...plain, name: say('map.attack'), key: 'A', cost: String(map.costs.fight), call: beside && piece.asks === null, why: may.why, run: () => t.meet(piece.id) }]; }
+  if (piece.kind === 'wild') { const may = await t.mayMeet(piece.id); return [...(beside ? [] : [walk]), ...(knownOf(piece) === 'now' ? [await comers(piece, beside, t, { ...walk, ...plain })] : []), { ...plain, name: say('map.attack'), means: may.value ? [say(may.value.resting ? 'map.resting' : 'map.ready'), may.value.field.length ? say('map.fieldOf', { what: list(may.value.field.map(g => `${g.count} ${g.name}`), say('map.and')) }) : say('map.fieldOpen')] : [], key: 'A', cost: String(map.costs.fight), call: beside && piece.asks === null, why: may.why, run: () => t.meet(piece.id) }]; }
   const uses = await Promise.all(piece.uses.map(async (u, i): Promise<Deed> => {
     const deed = map.deeds.find(d => d.id === u.with), a = deed && !deed.can ? null : await t.foreseeUse(piece.id, u.with), v = a?.value, changes = v?.changes ?? [];
     return {

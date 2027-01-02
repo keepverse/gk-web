@@ -4,7 +4,7 @@
    "number": 1,
    "key": "went/out/1/0",
    "day": 1,
-   "place": "the Salt Lick",
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -23,10 +23,10 @@
    ]
   },
   {
-   "number": 3,
-   "key": "went/home/2/2",
+   "number": 2,
+   "key": "went/home/2/1",
    "day": 2,
-   "place": "the Salt Lick",
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -43,10 +43,10 @@
    "notable": []
   },
   {
-   "number": 4,
+   "number": 3,
    "key": "fight/1",
-   "day": 1,
-   "place": "Lanterns in the Birch Hollow",
+   "day": 2,
+   "place": "Footprints at the Toll Bridge",
    "kind": "fight",
    "who": [
     "hero",
@@ -57,15 +57,17 @@
     "escaped": 0,
     "fell": 2,
     "lost": 0,
-    "rounds": 4,
-    "spared": 83,
+    "rounds": 3,
+    "spared": 91,
     "walled": 0
    },
    "words": {
+    "captain": "",
     "foe": "species.bowman",
     "from": "contract",
+    "opening": "opening.head-on",
     "result": "won",
-    "title": "Lanterns in the Birch Hollow"
+    "title": "Footprints at the Toll Bridge"
    },
    "because": null,
    "knownTo": [
@@ -76,10 +78,79 @@
    ]
   },
   {
-   "number": 5,
-   "key": "went/out/5/4",
+   "number": 4,
+   "key": "came/rule.falling-star-3",
    "day": 5,
-   "place": "the Salt Lick",
+   "place": "the Long Ditch",
+   "kind": "omen",
+   "who": [
+    "rule.falling-star"
+   ],
+   "numbers": {
+    "days": 0
+   },
+   "words": {
+    "what": "came"
+   },
+   "because": "rule.falling-star",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 5,
+   "key": "foretold/omen-4",
+   "day": 5,
+   "place": "the Old Coppice",
+   "kind": "omen",
+   "who": [
+    "rule.wildfire"
+   ],
+   "numbers": {
+    "days": 4
+   },
+   "words": {
+    "what": "foretold"
+   },
+   "because": "rule.wildfire",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 6,
+   "key": "heard/4",
+   "day": 5,
+   "place": "the Long Ditch",
+   "kind": "heard",
+   "who": [
+    "rule.falling-star"
+   ],
+   "numbers": {
+    "ago": 0
+   },
+   "words": {
+    "what": "omen"
+   },
+   "because": "came/rule.falling-star-3",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 7,
+   "key": "went/out/5/6",
+   "day": 5,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -96,19 +167,60 @@
    "notable": []
   },
   {
-   "number": 6,
-   "key": "5/1/5/wild-2",
+   "number": 8,
+   "key": "went/home/5/7",
+   "day": 5,
+   "place": "the Drowned Field",
+   "kind": "went",
+   "who": [
+    "hero"
+   ],
+   "numbers": {},
+   "words": {
+    "land": "land.birch-hollow",
+    "way": "home"
+   },
+   "because": "home",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 9,
+   "key": "went/out/5/8",
+   "day": 5,
+   "place": "the Drowned Field",
+   "kind": "went",
+   "who": [
+    "hero"
+   ],
+   "numbers": {},
+   "words": {
+    "land": "land.birch-hollow",
+    "way": "out"
+   },
+   "because": "out",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 10,
+   "key": "5/1/5/wild-1",
    "day": 5,
    "place": "the Long Ditch",
    "kind": "saw",
    "who": [
     "legion-1",
-    "wild-2"
+    "wild-1"
    ],
    "numbers": {
-    "bodies": 9
+    "bodies": 3
    },
    "words": {
+    "trait": "",
     "what": "species.bramble-boar"
    },
    "because": "5/1",
@@ -120,33 +232,48 @@
    ]
   },
   {
-   "number": 7,
-   "key": "foretold/omen-6",
-   "day": 7,
-   "place": "Tanner's Gate",
-   "kind": "omen",
+   "number": 11,
+   "key": "fight/2",
+   "day": 6,
+   "place": "the Drowned Field",
+   "kind": "fight",
    "who": [
-    "rule.wildfire"
+    "hero",
+    "species.bramble-boar"
    ],
    "numbers": {
-    "days": 2
+    "dodged": 2,
+    "escaped": 0,
+    "fell": 3,
+    "lost": 0,
+    "rounds": 9,
+    "spared": 81,
+    "walled": 0
    },
    "words": {
-    "what": "foretold"
+    "captain": "",
+    "foe": "species.bramble-boar",
+    "from": "map",
+    "opening": "opening.dug-in",
+    "result": "won",
+    "title": "Bramble Boars at the Drowned Field"
    },
-   "because": "rule.wildfire",
+   "because": null,
    "knownTo": [
     "everyone"
    ],
    "notable": [
-    "first"
+    "first",
+    "longest",
+    "narrowest",
+    "largest"
    ]
   },
   {
-   "number": 8,
-   "key": "8/1/thing-2/good.boar-tusk",
-   "day": 8,
-   "place": "Widow's Ford",
+   "number": 12,
+   "key": "7/1/thing-2/good.boar-tusk",
+   "day": 7,
+   "place": "Bell Meadow",
    "kind": "took",
    "who": [
     "legion-1",
@@ -159,147 +286,22 @@
     "good": "good.boar-tusk",
     "thing": "thing.rubbing-stone"
    },
-   "because": "8/1",
+   "because": "7/1",
    "knownTo": [
     "everyone"
    ],
    "notable": [
     "first"
    ]
-  },
-  {
-   "number": 9,
-   "key": "8/2/8/wild-1",
-   "day": 8,
-   "place": "Widow's Ford",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-1"
-   ],
-   "numbers": {
-    "bodies": 3
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "8/2",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 11,
-   "key": "9/0/9/wild-1",
-   "day": 9,
-   "place": "Bell Meadow",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-1"
-   ],
-   "numbers": {
-    "bodies": 3
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "9/0",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 12,
-   "key": "10/3/10/wild-1",
-   "day": 10,
-   "place": "Bell Meadow",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-1"
-   ],
-   "numbers": {
-    "bodies": 3
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "10/3",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
   },
   {
    "number": 13,
-   "key": "11/0/11/wild-1",
-   "day": 11,
-   "place": "Bell Meadow",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-1"
-   ],
-   "numbers": {
-    "bodies": 3
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "11/0",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 14,
-   "key": "fight/2",
-   "day": 11,
-   "place": "Bell Meadow",
-   "kind": "fight",
-   "who": [
-    "hero",
-    "species.bramble-boar"
-   ],
-   "numbers": {
-    "dodged": 1,
-    "escaped": 0,
-    "fell": 3,
-    "lost": 0,
-    "rounds": 5,
-    "spared": 96,
-    "walled": 0
-   },
-   "words": {
-    "foe": "species.bramble-boar",
-    "from": "map",
-    "result": "won",
-    "title": "Bramble Boars at Bell Meadow"
-   },
-   "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first",
-    "longest",
-    "largest"
-   ]
-  },
-  {
-   "number": 15,
-   "key": "came/rule.moon-caps-11",
-   "day": 12,
-   "place": "Widow's Ford",
+   "key": "came/omen-4",
+   "day": 9,
+   "place": "the Old Coppice",
    "kind": "omen",
    "who": [
-    "rule.moon-caps"
+    "rule.wildfire"
    ],
    "numbers": {
     "days": 0
@@ -307,30 +309,65 @@
    "words": {
     "what": "came"
    },
-   "because": "rule.moon-caps",
+   "because": "rule.wildfire",
    "knownTo": [
     "everyone"
    ],
    "notable": []
   },
   {
+   "number": 15,
+   "key": "fight/3",
+   "day": 9,
+   "place": "the Long Ditch",
+   "kind": "fight",
+   "who": [
+    "hero",
+    "species.bramble-boar"
+   ],
+   "numbers": {
+    "dodged": 0,
+    "escaped": 0,
+    "fell": 3,
+    "lost": 0,
+    "rounds": 3,
+    "spared": 100,
+    "walled": 0
+   },
+   "words": {
+    "captain": "",
+    "foe": "species.bramble-boar",
+    "from": "map",
+    "opening": "opening.dug-in",
+    "result": "won",
+    "title": "Bramble Boars at the Long Ditch"
+   },
+   "because": null,
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "won-3"
+   ]
+  },
+  {
    "number": 16,
-   "key": "12/2/rule.moon-caps-11/good.moon-cap",
-   "day": 12,
-   "place": "Widow's Ford",
+   "key": "9/1/rule.falling-star-3/good.star-iron",
+   "day": 9,
+   "place": "the Long Ditch",
    "kind": "took",
    "who": [
     "legion-1",
-    "rule.moon-caps-11"
+    "rule.falling-star-3"
    ],
    "numbers": {
     "count": 1
    },
    "words": {
-    "good": "good.moon-cap",
-    "thing": "thing.moon-cap"
+    "good": "good.star-iron",
+    "thing": "thing.fallen-star"
    },
-   "because": "12/2",
+   "because": "9/1",
    "knownTo": [
     "everyone"
    ],
@@ -340,9 +377,9 @@
   },
   {
    "number": 17,
-   "key": "went/home/14/16",
-   "day": 14,
-   "place": "the Salt Lick",
+   "key": "went/home/10/16",
+   "day": 10,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -361,15 +398,15 @@
   {
    "number": 18,
    "key": "quest/quest.too-many/0",
-   "day": 14,
-   "place": "Widow's Ford",
+   "day": 10,
+   "place": "the Old Coppice",
    "kind": "quest",
    "who": [
     "hero",
     "quest.too-many"
    ],
    "numbers": {
-    "count": 2
+    "count": 6
    },
    "words": {
     "of": "species.bramble-boar",
@@ -386,44 +423,58 @@
   },
   {
    "number": 19,
-   "key": "fight/3",
-   "day": 2,
-   "place": "Trouble behind the Granary",
-   "kind": "fight",
+   "key": "quest/quest.what-they-carry/0",
+   "day": 10,
+   "place": "the Old Coppice",
+   "kind": "quest",
    "who": [
     "hero",
-    "species.spearman"
+    "quest.what-they-carry"
    ],
    "numbers": {
-    "dodged": 0,
-    "escaped": 0,
-    "fell": 4,
-    "lost": 0,
-    "rounds": 4,
-    "spared": 90,
-    "walled": 0
+    "count": 5
    },
    "words": {
-    "foe": "species.spearman",
-    "from": "contract",
-    "result": "won",
-    "title": "Trouble behind the Granary"
+    "of": "good.boar-tusk",
+    "quest": "quest.what-they-carry",
+    "result": "kept"
    },
    "because": null,
    "knownTo": [
     "everyone"
    ],
    "notable": [
-    "first",
-    "largest",
-    "won-3"
+    "first"
    ]
   },
   {
    "number": 20,
-   "key": "went/out/17/19",
-   "day": 17,
-   "place": "the Salt Lick",
+   "key": "made/made-recipe.bramble-coat/19",
+   "day": 10,
+   "place": "the Drowned Field",
+   "kind": "made",
+   "who": [
+    "hero"
+   ],
+   "numbers": {
+    "level": 2
+   },
+   "words": {
+    "made": "base.bramble-coat"
+   },
+   "because": null,
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 21,
+   "key": "went/out/10/20",
+   "day": 10,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -440,10 +491,10 @@
    "notable": []
   },
   {
-   "number": 21,
-   "key": "went/home/17/20",
-   "day": 17,
-   "place": "the Salt Lick",
+   "number": 22,
+   "key": "went/home/10/21",
+   "day": 10,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -460,36 +511,45 @@
    "notable": []
   },
   {
-   "number": 22,
-   "key": "quest/quest.what-they-carry/0",
-   "day": 17,
-   "place": "the Long Ditch",
-   "kind": "quest",
+   "number": 23,
+   "key": "fight/4",
+   "day": 10,
+   "place": "A Quarrel at Reed Crossing",
+   "kind": "fight",
    "who": [
     "hero",
-    "quest.what-they-carry"
+    "species.bowman"
    ],
    "numbers": {
-    "count": 5
+    "dodged": 0,
+    "escaped": 0,
+    "fell": 3,
+    "lost": 0,
+    "rounds": 4,
+    "spared": 90,
+    "walled": 0
    },
    "words": {
-    "of": "good.boar-hide",
-    "quest": "quest.what-they-carry",
-    "result": "broken"
+    "captain": "",
+    "foe": "species.bowman",
+    "from": "contract",
+    "opening": "opening.head-on",
+    "result": "won",
+    "title": "A Quarrel at Reed Crossing"
    },
    "because": null,
    "knownTo": [
     "everyone"
    ],
    "notable": [
-    "first"
+    "won-4"
    ]
   },
   {
-   "number": 23,
-   "key": "went/out/17/22",
-   "day": 17,
-   "place": "the Salt Lick",
+   "number": 24,
+   "key": "went/out/13/23",
+   "day": 13,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -506,44 +566,23 @@
    "notable": []
   },
   {
-   "number": 24,
-   "key": "18/0/18/wild-2",
-   "day": 18,
-   "place": "the Long Ditch",
+   "number": 25,
+   "key": "13/0/13/wild-1.10",
+   "day": 13,
+   "place": "Crow Acre",
    "kind": "saw",
    "who": [
     "legion-1",
-    "wild-2"
+    "wild-1.10"
    ],
    "numbers": {
-    "bodies": 9
+    "bodies": 3
    },
    "words": {
+    "trait": "",
     "what": "species.bramble-boar"
    },
-   "because": "18/0",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 25,
-   "key": "joined/wild-2",
-   "day": 18,
-   "place": "the Long Ditch",
-   "kind": "joined",
-   "who": [
-    "legion-1",
-    "wild-2"
-   ],
-   "numbers": {
-    "bodies": 9
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "welcome",
+   "because": "13/0",
    "knownTo": [
     "everyone"
    ],
@@ -553,9 +592,165 @@
   },
   {
    "number": 26,
-   "key": "19/1/457",
-   "day": 19,
-   "place": "the Salt Lick",
+   "key": "met/wild-1.10/13",
+   "day": 13,
+   "place": "Crow Acre",
+   "kind": "met",
+   "who": [
+    "wild-1.10",
+    "legion-1"
+   ],
+   "numbers": {
+    "bodies": 3
+   },
+   "words": {
+    "did": "fled",
+    "what": "species.bramble-boar"
+   },
+   "because": "moods",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 27,
+   "key": "13/2/13/wild-1.10",
+   "day": 13,
+   "place": "Crow Acre",
+   "kind": "saw",
+   "who": [
+    "legion-1",
+    "wild-1.10"
+   ],
+   "numbers": {
+    "bodies": 3
+   },
+   "words": {
+    "trait": "",
+    "what": "species.bramble-boar"
+   },
+   "because": "13/2",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 28,
+   "key": "met/wild-1.10/14",
+   "day": 14,
+   "place": "Crow Acre",
+   "kind": "met",
+   "who": [
+    "wild-1.10",
+    "legion-1"
+   ],
+   "numbers": {
+    "bodies": 3
+   },
+   "words": {
+    "did": "fled",
+    "what": "species.bramble-boar"
+   },
+   "because": "moods",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 29,
+   "key": "fight/5",
+   "day": 14,
+   "place": "Crow Acre",
+   "kind": "fight",
+   "who": [
+    "hero",
+    "species.bramble-boar"
+   ],
+   "numbers": {
+    "dodged": 0,
+    "escaped": 0,
+    "fell": 3,
+    "lost": 0,
+    "rounds": 3,
+    "spared": 99,
+    "walled": 0
+   },
+   "words": {
+    "captain": "",
+    "foe": "species.bramble-boar",
+    "from": "map",
+    "opening": "opening.dug-in",
+    "result": "won",
+    "title": "Bramble Boars at Crow Acre"
+   },
+   "because": null,
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "won-5"
+   ]
+  },
+  {
+   "number": 30,
+   "key": "14/2/rule.moon-caps-8/good.moon-cap",
+   "day": 14,
+   "place": "Crow Acre",
+   "kind": "took",
+   "who": [
+    "legion-1",
+    "rule.moon-caps-8"
+   ],
+   "numbers": {
+    "count": 1
+   },
+   "words": {
+    "good": "good.moon-cap",
+    "thing": "thing.moon-cap"
+   },
+   "because": "14/2",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 31,
+   "key": "15/0/15/wild-3.13",
+   "day": 15,
+   "place": "Crow Acre",
+   "kind": "saw",
+   "who": [
+    "legion-1",
+    "wild-3.13"
+   ],
+   "numbers": {
+    "bodies": 15
+   },
+   "words": {
+    "trait": "",
+    "what": "species.gryphon"
+   },
+   "because": "15/0",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 32,
+   "key": "16/1/241",
+   "day": 16,
+   "place": "Crow Acre",
    "kind": "did",
    "who": [
     "legion-1"
@@ -567,7 +762,7 @@
     "deed": "deed.smash",
     "ground": "ground.open"
    },
-   "because": "19/1",
+   "because": "16/1",
    "knownTo": [
     "everyone"
    ],
@@ -576,10 +771,104 @@
    ]
   },
   {
-   "number": 27,
-   "key": "20/1/thing-4/good.boar-tusk",
-   "day": 20,
-   "place": "Gallow Hill",
+   "number": 33,
+   "key": "17/1/thing-6/good.boar-tusk",
+   "day": 17,
+   "place": "the Long Ditch",
+   "kind": "took",
+   "who": [
+    "legion-1",
+    "thing-6"
+   ],
+   "numbers": {
+    "count": 2
+   },
+   "words": {
+    "good": "good.boar-tusk",
+    "thing": "thing.rubbing-stone"
+   },
+   "because": "17/1",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 34,
+   "key": "made/made-recipe.tusk-ram/33",
+   "day": 17,
+   "place": "the Drowned Field",
+   "kind": "made",
+   "who": [
+    "hero"
+   ],
+   "numbers": {
+    "level": 3
+   },
+   "words": {
+    "made": "base.tusk-ram"
+   },
+   "because": null,
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 35,
+   "key": "18/1/18/wild-3.13",
+   "day": 18,
+   "place": "Widow's Ford",
+   "kind": "saw",
+   "who": [
+    "legion-1",
+    "wild-3.13"
+   ],
+   "numbers": {
+    "bodies": 15
+   },
+   "words": {
+    "trait": "",
+    "what": "species.gryphon"
+   },
+   "because": "18/1",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 36,
+   "key": "met/wild-3.13/18",
+   "day": 18,
+   "place": "Widow's Ford",
+   "kind": "met",
+   "who": [
+    "wild-3.13",
+    "legion-1"
+   ],
+   "numbers": {
+    "bodies": 15
+   },
+   "words": {
+    "did": "fled",
+    "what": "species.gryphon"
+   },
+   "because": "moods",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": [
+    "first"
+   ]
+  },
+  {
+   "number": 37,
+   "key": "18/4/thing-4/good.boar-tusk",
+   "day": 18,
+   "place": "Widow's Ford",
    "kind": "took",
    "who": [
     "legion-1",
@@ -592,169 +881,7 @@
     "good": "good.boar-tusk",
     "thing": "thing.rubbing-stone"
    },
-   "because": "20/1",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 28,
-   "key": "21/1/21/wild-1.12",
-   "day": 21,
-   "place": "Gallow Hill",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-1.12"
-   ],
-   "numbers": {
-    "bodies": 11
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "21/1",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 29,
-   "key": "joined/wild-1.12",
-   "day": 21,
-   "place": "Gallow Hill",
-   "kind": "joined",
-   "who": [
-    "legion-1",
-    "wild-1.12"
-   ],
-   "numbers": {
-    "bodies": 11
-   },
-   "words": {
-    "what": "species.bramble-boar"
-   },
-   "because": "welcome",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 31,
-   "key": "22/1/439",
-   "day": 22,
-   "place": "Tanner's Gate",
-   "kind": "did",
-   "who": [
-    "legion-1"
-   ],
-   "numbers": {
-    "effort": 4
-   },
-   "words": {
-    "deed": "deed.smash",
-    "ground": "ground.open"
-   },
-   "because": "22/1",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 32,
-   "key": "foretold/omen-22",
-   "day": 23,
-   "place": "Bell Meadow",
-   "kind": "omen",
-   "who": [
-    "rule.thorns"
-   ],
-   "numbers": {
-    "days": 3
-   },
-   "words": {
-    "what": "foretold"
-   },
-   "because": "rule.thorns",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 33,
-   "key": "23/2/342",
-   "day": 23,
-   "place": "Bell Meadow",
-   "kind": "did",
-   "who": [
-    "legion-1"
-   ],
-   "numbers": {
-    "effort": 2
-   },
-   "words": {
-    "deed": "deed.work",
-    "ground": "ground.open"
-   },
-   "because": "23/2",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 34,
-   "key": "25/0/25/wild-3",
-   "day": 25,
-   "place": "Bell Meadow",
-   "kind": "saw",
-   "who": [
-    "legion-1",
-    "wild-3"
-   ],
-   "numbers": {
-    "bodies": 16
-   },
-   "words": {
-    "what": "species.gryphon"
-   },
-   "because": "25/0",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first"
-   ]
-  },
-  {
-   "number": 36,
-   "key": "came/rule.falling-star-25",
-   "day": 26,
-   "place": "Widow's Ford",
-   "kind": "omen",
-   "who": [
-    "rule.falling-star"
-   ],
-   "numbers": {
-    "days": 0
-   },
-   "words": {
-    "what": "came"
-   },
-   "because": "rule.falling-star",
+   "because": "18/4",
    "knownTo": [
     "everyone"
    ],
@@ -764,20 +891,21 @@
   },
   {
    "number": 39,
-   "key": "foretold/omen-32",
-   "day": 33,
-   "place": "Bell Meadow",
-   "kind": "omen",
+   "key": "19/2/490",
+   "day": 19,
+   "place": "Widow's Ford",
+   "kind": "did",
    "who": [
-    "rule.thorns"
+    "legion-1"
    ],
    "numbers": {
-    "days": 3
+    "effort": 4
    },
    "words": {
-    "what": "foretold"
+    "deed": "deed.work",
+    "ground": "ground.open"
    },
-   "because": "rule.thorns",
+   "because": "19/2",
    "knownTo": [
     "everyone"
    ],
@@ -785,21 +913,20 @@
   },
   {
    "number": 40,
-   "key": "34/1/101",
-   "day": 34,
+   "key": "foretold/omen-23",
+   "day": 24,
    "place": "the Long Ditch",
-   "kind": "did",
+   "kind": "omen",
    "who": [
-    "legion-1"
+    "rule.wildfire"
    ],
    "numbers": {
-    "effort": 2
+    "days": 4
    },
    "words": {
-    "deed": "deed.work",
-    "ground": "ground.open"
+    "what": "foretold"
    },
-   "because": "34/1",
+   "because": "rule.wildfire",
    "knownTo": [
     "everyone"
    ],
@@ -807,21 +934,22 @@
   },
   {
    "number": 41,
-   "key": "34/1/34/wild-2.27",
-   "day": 34,
-   "place": "the Long Ditch",
-   "kind": "saw",
+   "key": "met/wild-1.14/26",
+   "day": 26,
+   "place": "Widow's Ford",
+   "kind": "met",
    "who": [
-    "legion-1",
-    "wild-2.27"
+    "wild-1.14",
+    "legion-1"
    ],
    "numbers": {
-    "bodies": 14
+    "bodies": 21
    },
    "words": {
+    "did": "fled",
     "what": "species.bramble-boar"
    },
-   "because": "34/1",
+   "because": "moods",
    "knownTo": [
     "everyone"
    ],
@@ -831,55 +959,22 @@
   },
   {
    "number": 42,
-   "key": "fight/4",
-   "day": 34,
-   "place": "the Long Ditch",
-   "kind": "fight",
-   "who": [
-    "hero",
-    "species.bramble-boar"
-   ],
-   "numbers": {
-    "dodged": 5,
-    "escaped": 0,
-    "fell": 14,
-    "lost": 1,
-    "rounds": 5,
-    "spared": 93,
-    "walled": 0
-   },
-   "words": {
-    "foe": "species.bramble-boar",
-    "from": "map",
-    "result": "won",
-    "title": "Bramble Boars at the Long Ditch"
-   },
-   "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "largest",
-    "won-4"
-   ]
-  },
-  {
-   "number": 43,
-   "key": "joined/wild-1.30",
-   "day": 35,
-   "place": "the Long Ditch",
-   "kind": "joined",
+   "key": "26/1/26/wild-1.14",
+   "day": 26,
+   "place": "Widow's Ford",
+   "kind": "saw",
    "who": [
     "legion-1",
-    "wild-1.30"
+    "wild-1.14"
    ],
    "numbers": {
-    "bodies": 13
+    "bodies": 21
    },
    "words": {
+    "trait": "",
     "what": "species.bramble-boar"
    },
-   "because": "welcome",
+   "because": "26/1",
    "knownTo": [
     "everyone"
    ],
@@ -888,42 +983,56 @@
    ]
   },
   {
-   "number": 45,
-   "key": "went/home/36/44",
-   "day": 36,
-   "place": "the Salt Lick",
-   "kind": "went",
+   "number": 43,
+   "key": "26/1/26/wild-2.23",
+   "day": 26,
+   "place": "Widow's Ford",
+   "kind": "saw",
    "who": [
-    "hero"
+    "legion-1",
+    "wild-2.23"
    ],
-   "numbers": {},
-   "words": {
-    "land": "land.birch-hollow",
-    "way": "home"
+   "numbers": {
+    "bodies": 22
    },
-   "because": "home",
+   "words": {
+    "trait": "",
+    "what": "species.bramble-boar"
+   },
+   "because": "26/1",
    "knownTo": [
     "everyone"
    ],
-   "notable": []
+   "notable": [
+    "first"
+   ]
   },
   {
-   "number": 46,
-   "key": "quest/quest.too-many/2",
-   "day": 36,
-   "place": "Gallow Hill",
-   "kind": "quest",
+   "number": 44,
+   "key": "fight/6",
+   "day": 26,
+   "place": "the Old Coppice",
+   "kind": "fight",
    "who": [
     "hero",
-    "quest.too-many"
+    "species.bramble-boar"
    ],
    "numbers": {
-    "count": 7
+    "dodged": 0,
+    "escaped": 11,
+    "fell": 10,
+    "lost": 0,
+    "rounds": 5,
+    "spared": 87,
+    "walled": 0
    },
    "words": {
-    "of": "species.bramble-boar",
-    "quest": "quest.too-many",
-    "result": "broken"
+    "captain": "",
+    "foe": "species.bramble-boar",
+    "from": "map",
+    "opening": "opening.dug-in",
+    "result": "lost",
+    "title": "Bramble Boars at the Old Coppice"
    },
    "because": null,
    "knownTo": [
@@ -932,20 +1041,63 @@
    "notable": []
   },
   {
-   "number": 47,
-   "key": "went/out/36/46",
-   "day": 36,
-   "place": "the Salt Lick",
-   "kind": "went",
+   "number": 45,
+   "key": "made/made-recipe.bled-coat/44",
+   "day": 26,
+   "place": "the Drowned Field",
+   "kind": "made",
    "who": [
     "hero"
    ],
-   "numbers": {},
-   "words": {
-    "land": "land.birch-hollow",
-    "way": "out"
+   "numbers": {
+    "level": 3
    },
-   "because": "out",
+   "words": {
+    "made": "base.bled-coat"
+   },
+   "because": null,
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 46,
+   "key": "came/omen-23",
+   "day": 28,
+   "place": "the Long Ditch",
+   "kind": "omen",
+   "who": [
+    "rule.wildfire"
+   ],
+   "numbers": {
+    "days": 0
+   },
+   "words": {
+    "what": "came"
+   },
+   "because": "rule.wildfire",
+   "knownTo": [
+    "everyone"
+   ],
+   "notable": []
+  },
+  {
+   "number": 47,
+   "key": "made/made-recipe.split-ram/46",
+   "day": 28,
+   "place": "the Drowned Field",
+   "kind": "made",
+   "who": [
+    "hero"
+   ],
+   "numbers": {
+    "level": 3
+   },
+   "words": {
+    "made": "base.split-ram"
+   },
+   "because": null,
    "knownTo": [
     "everyone"
    ],
@@ -953,9 +1105,9 @@
   },
   {
    "number": 48,
-   "key": "39/0/341",
-   "day": 39,
-   "place": "Gallow Hill",
+   "key": "28/1/372",
+   "day": 28,
+   "place": "the Long Ditch",
    "kind": "did",
    "who": [
     "legion-1"
@@ -964,10 +1116,10 @@
     "effort": 4
    },
    "words": {
-    "deed": "deed.smash",
+    "deed": "deed.work",
     "ground": "ground.open"
    },
-   "because": "39/0",
+   "because": "28/1",
    "knownTo": [
     "everyone"
    ],
@@ -975,46 +1127,9 @@
   },
   {
    "number": 49,
-   "key": "fight/5",
-   "day": 40,
-   "place": "Gallow Hill",
-   "kind": "fight",
-   "who": [
-    "hero",
-    "species.gryphon"
-   ],
-   "numbers": {
-    "dodged": 0,
-    "escaped": 0,
-    "fell": 16,
-    "lost": 9,
-    "rounds": 7,
-    "spared": 76,
-    "walled": 0
-   },
-   "words": {
-    "foe": "species.gryphon",
-    "from": "map",
-    "result": "won",
-    "title": "Gryphons at Gallow Hill"
-   },
-   "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "first",
-    "longest",
-    "narrowest",
-    "largest",
-    "won-5"
-   ]
-  },
-  {
-   "number": 50,
-   "key": "went/home/42/49",
-   "day": 42,
-   "place": "the Salt Lick",
+   "key": "went/home/30/48",
+   "day": 30,
+   "place": "the Drowned Field",
    "kind": "went",
    "who": [
     "hero"
@@ -1031,187 +1146,24 @@
    "notable": []
   },
   {
-   "number": 51,
-   "key": "quest/quest.too-many/5",
-   "day": 42,
-   "place": "Gallow Hill",
+   "number": 50,
+   "key": "quest/quest.too-many/1",
+   "day": 30,
+   "place": "Widow's Ford",
    "kind": "quest",
    "who": [
     "hero",
     "quest.too-many"
    ],
    "numbers": {
-    "count": 10
+    "count": 5
    },
    "words": {
     "of": "species.gryphon",
     "quest": "quest.too-many",
-    "result": "kept"
+    "result": "broken"
    },
    "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 52,
-   "key": "quest/quest.what-they-carry/5",
-   "day": 42,
-   "place": "Gallow Hill",
-   "kind": "quest",
-   "who": [
-    "hero",
-    "quest.what-they-carry"
-   ],
-   "numbers": {
-    "count": 8
-   },
-   "words": {
-    "of": "good.gryphon-talon",
-    "quest": "quest.what-they-carry",
-    "result": "kept"
-   },
-   "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 53,
-   "key": "went/out/42/52",
-   "day": 42,
-   "place": "the Salt Lick",
-   "kind": "went",
-   "who": [
-    "hero"
-   ],
-   "numbers": {},
-   "words": {
-    "land": "land.birch-hollow",
-    "way": "out"
-   },
-   "because": "out",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 54,
-   "key": "46/0/114",
-   "day": 46,
-   "place": "Widow's Ford",
-   "kind": "did",
-   "who": [
-    "legion-1"
-   ],
-   "numbers": {
-    "effort": 3
-   },
-   "words": {
-    "deed": "deed.freeze",
-    "ground": "ground.ice"
-   },
-   "because": "46/0",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 55,
-   "key": "fight/6",
-   "day": 46,
-   "place": "Widow's Ford",
-   "kind": "fight",
-   "who": [
-    "hero",
-    "species.bramble-boar"
-   ],
-   "numbers": {
-    "dodged": 2,
-    "escaped": 0,
-    "fell": 20,
-    "lost": 0,
-    "rounds": 5,
-    "spared": 99,
-    "walled": 0
-   },
-   "words": {
-    "foe": "species.bramble-boar",
-    "from": "map",
-    "result": "won",
-    "title": "Bramble Boars at Widow's Ford"
-   },
-   "because": null,
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": [
-    "largest",
-    "won-6"
-   ]
-  },
-  {
-   "number": 56,
-   "key": "foretold/omen-49",
-   "day": 50,
-   "place": "Tanner's Gate",
-   "kind": "omen",
-   "who": [
-    "rule.thorns"
-   ],
-   "numbers": {
-    "days": 3
-   },
-   "words": {
-    "what": "foretold"
-   },
-   "because": "rule.thorns",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 57,
-   "key": "came/rule.falling-star-51",
-   "day": 52,
-   "place": "Widow's Ford",
-   "kind": "omen",
-   "who": [
-    "rule.falling-star"
-   ],
-   "numbers": {
-    "days": 0
-   },
-   "words": {
-    "what": "came"
-   },
-   "because": "rule.falling-star",
-   "knownTo": [
-    "everyone"
-   ],
-   "notable": []
-  },
-  {
-   "number": 58,
-   "key": "came/omen-49",
-   "day": 53,
-   "place": "Tanner's Gate",
-   "kind": "omen",
-   "who": [
-    "rule.thorns"
-   ],
-   "numbers": {
-    "days": 0
-   },
-   "words": {
-    "what": "came"
-   },
-   "because": "rule.thorns",
    "knownTo": [
     "everyone"
    ],
@@ -1221,25 +1173,26 @@
  "names": {
   "land.birch-hollow": "The Birch Hollow",
   "species.bowman": "Bowmen",
-  "species.bramble-boar": "Bramble Boars",
+  "opening.head-on": "Head On",
+  "rule.falling-star": "Falling Star",
   "rule.wildfire": "Wildfire",
+  "species.bramble-boar": "Bramble Boars",
+  "opening.dug-in": "Dug In",
   "good.boar-tusk": "Boar Tusk",
   "thing.rubbing-stone": "Rubbing Stone",
-  "rule.moon-caps": "Moon Caps",
+  "good.star-iron": "Star Iron",
+  "thing.fallen-star": "Fallen Star",
+  "quest.too-many": "Too Many of Them",
+  "quest.what-they-carry": "What They Carry",
+  "base.bramble-coat": "Bramble Coat",
   "good.moon-cap": "Moon Cap",
   "thing.moon-cap": "Moon Cap",
-  "quest.too-many": "Too Many of Them",
-  "species.spearman": "Spearmen",
-  "quest.what-they-carry": "What They Carry",
-  "good.boar-hide": "Bramble Hide",
+  "species.gryphon": "Gryphons",
   "deed.smash": "Smash",
   "ground.open": "Open",
-  "rule.thorns": "Thorns",
+  "base.tusk-ram": "Tusk Ram",
   "deed.work": "Clear",
-  "species.gryphon": "Gryphons",
-  "rule.falling-star": "Falling Star",
-  "good.gryphon-talon": "Talon",
-  "deed.freeze": "Freeze",
-  "ground.ice": "Ice"
+  "base.bled-coat": "Bled Coat",
+  "base.split-ram": "Split Ram"
  }
 }
